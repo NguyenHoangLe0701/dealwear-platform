@@ -17,16 +17,63 @@ node_modules/
 # ======================
 # Build / Dist
 # ======================
+target/
 dist/
 dist-ssr/
 build/
+out/
+.gradle/
+.settings/
+.classpath
+.project
+.factorypath
+.springBeans
+.sts4-cache
 
 # ======================
-# Env files (QUAN TRỌNG)
+# Env / Secrets (IMPORTANT)
 # ======================
 .env
 .env.*
 !.env.example
+*.local
+# Spring Boot profiles with secrets
+**/src/main/resources/application-local.*
+**/src/main/resources/application-secrets.*
+**/src/main/resources/application-dev.*
+# Certificates and Keystores
+*.jks
+*.p12
+*.pfx
+*.pem
+*.crt
+*.key
+*.pub
+*.sig
+# Other secrets
+secrets/
+credentials/
+*.gpg
+
+# ======================
+# Infrastructure / DevOps
+# ======================
+docker-compose.override.yml
+.kube/config
+.terraform/
+*.tfstate
+*.tfstate.backup
+.aws/
+.google/
+.azure/
+
+# ======================
+# Database
+# ======================
+*.sql
+*.dump
+*.db
+*.sqlite
 
 # ======================
 # OS files
@@ -40,13 +87,28 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+*.iws
+*.iml
+*.ipr
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*~
 
 # ======================
 # Misc
 # ======================
-*.local
+HELP.md
+mvnw
+mvnw.cmd
+.mvn/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/wrapper/maven-wrapper.jar
