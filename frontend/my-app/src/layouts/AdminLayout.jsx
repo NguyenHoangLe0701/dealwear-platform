@@ -1,0 +1,38 @@
+/**
+ * AdminLayout — master layout for all /admin/* pages.
+ * Composed of: Sidebar + Header + Content + Footer.
+ * Fully scoped — no CSS leaks to future public pages.
+ */
+import { useState } from 'react';
+import { Outlet } from 'react-router-dom';
+import Sidebar from './components/Sidebar';
+import AdminHeader from './components/AdminHeader';
+import AdminFooter from './components/AdminFooter';
+
+export default function AdminLayout() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <div className="flex min-h-screen bg-surface-900">
+      {/* Sidebar */}
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        setCollapsed={setSidebarCollapsed}
+        mobileOpen={mobileOpen}
+        setMobileOpen={setMobileOpen}
+      />
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col min-h-screen min-w-0">
+        <AdminHeader onMenuToggle={() => setMobileOpen((v) => !v)} />
+
+        <main className="flex-1 p-4 lg:p-6 overflow-x-hidden">
+          <Outlet />
+        </main>
+
+        <AdminFooter />
+      </div>
+    </div>
+  );
+}

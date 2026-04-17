@@ -1,0 +1,62 @@
+/**
+ * Dropdown menu component.
+ */
+import { useState, useRef, useEffect } from 'react';
+
+export default function Dropdown({ trigger, children, align = 'right', className = '' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  return (
+    <div ref={ref} className={`relative inline-flex ${className}`}>
+      <div onClick={() => setOpen((v) => !v)} className="cursor-pointer">
+        {trigger}
+      </div>
+      {open && (
+        <div
+          className={`
+            absolute top-full mt-2 z-50 min-w-[200px]
+            bg-surface-800 border border-surface-700 rounded-xl
+            shadow-2xl shadow-black/30 py-1.5
+            animate-fade-in
+            ${align === 'right' ? 'right-0' : 'left-0'}
+          `}
+        >
+          {typeof children === 'function' ? children(() => setOpen(false)) : children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Dropdown.Item */
+Dropdown.Item = function DropdownItem({ children, icon: Icon, danger = false, onClick, ...props }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`
+        w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors text-left
+        ${danger
+          ? 'text-danger-400 hover:bg-danger-500/10'
+          : 'text-surface-300 hover:bg-surface-700 hover:text-surface-100'}
+      `}
+      {...props}
+    >
+      {Icon && <Icon className="w-4 h-4" />}
+      {children}
+    </button>
+  );
+};
+
+/** Dropdown.Separator */
+Dropdown.Separator = function DropdownSeparator() {
+  return <div className="my-1.5 border-t border-surface-700" />;
+};
