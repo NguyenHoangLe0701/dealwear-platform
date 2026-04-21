@@ -47,8 +47,10 @@ export default function LoginPage() {
 
   return (
     <div className="animate-fade-in">
-      <h2 className="text-2xl font-bold text-surface-100 mb-2">Chào mừng trở lại</h2>
-      <p className="text-surface-400 mb-8">Đăng nhập để quản lý hệ thống affiliate của bạn</p>
+      <h2 className="text-2xl font-bold text-surface-100 mb-2">DealWear Owner</h2>
+      <p className="text-surface-400 mb-8">
+        Trang đăng nhập biểu tượng (Nhập email bất kỳ để vào Admin as ROLE_OWNER)
+      </p>
 
       {serverError && (
         <div className="mb-6 px-4 py-3 rounded-xl bg-danger-500/10 border border-danger-500/20 text-sm text-danger-400">
