@@ -1,68 +1,44 @@
 /**
  * Sidebar menu configuration for Admin layout.
- * Separated from UI so we can swap/extend easily.
+ * Updated to reflect ROLE_OWNER strategy (Separating System Admin vs Personal Affiliate).
  */
 import {
   LayoutDashboard,
-  ShoppingBag,
-  ClipboardList,
-  Coins,
+  Store,
   Users,
-  Megaphone,
-  BarChart3,
   Settings,
   Link as LinkIcon,
+  Search,
+  TrendingUp,
+  Wallet,
+  ClipboardList,
 } from 'lucide-react';
 
-const adminMenuItems = [
+const adminMenuGroups = [
   {
-    id: 'dashboard',
-    label: 'Tổng quan',
-    icon: LayoutDashboard,
-    path: '/admin/dashboard',
+    group: 'Quản trị hệ thống',
+    items: [
+      { id: 'dashboard', label: 'Tổng quan Hệ Thống', icon: LayoutDashboard, path: '/admin/dashboard' },
+      { id: 'dealers', label: 'Đối tác (Brands)', icon: Store, path: '/admin/dealers' },
+      { id: 'orders', label: 'Đơn hàng toàn sàn', icon: ClipboardList, path: '/admin/orders' },
+      { id: 'system-profits', label: 'Doanh thu Phí Sàn', icon: TrendingUp, path: '/admin/system-profits' },
+      { id: 'users', label: 'Người dùng', icon: Users, path: '/admin/users' },
+    ],
   },
   {
-    id: 'products',
-    label: 'Sản phẩm',
-    icon: ShoppingBag,
-    path: '/admin/products',
+    group: 'Affiliate cá nhân của bạn',
+    items: [
+      { id: 'products', label: 'Tìm & lấy link SP', icon: Search, path: '/admin/products' },
+      { id: 'commissions', label: 'Hoa hồng cá nhân', icon: Wallet, path: '/admin/commissions' },
+      { id: 'campaigns', label: 'Quản lý Campaign', icon: LinkIcon, path: '/admin/campaigns' },
+    ],
   },
   {
-    id: 'orders',
-    label: 'Đơn hàng',
-    icon: ClipboardList,
-    path: '/admin/orders',
-  },
-  {
-    id: 'commissions',
-    label: 'Hoa hồng',
-    icon: Coins,
-    path: '/admin/commissions',
-  },
-  {
-    id: 'affiliate-links',
-    label: 'Link Affiliate',
-    icon: LinkIcon,
-    path: '/admin/campaigns',
-  },
-  {
-    id: 'users',
-    label: 'Người dùng',
-    icon: Users,
-    path: '/admin/users',
-  },
-  {
-    id: 'reports',
-    label: 'Báo cáo',
-    icon: BarChart3,
-    path: '/admin/reports',
-  },
-  {
-    id: 'settings',
-    label: 'Cài đặt',
-    icon: Settings,
-    path: '/admin/settings',
+    group: 'Hệ thống',
+    items: [
+      { id: 'settings', label: 'Cài đặt chung', icon: Settings, path: '/admin/settings' },
+    ],
   },
 ];
 
-export default adminMenuItems;
+export default adminMenuGroups;

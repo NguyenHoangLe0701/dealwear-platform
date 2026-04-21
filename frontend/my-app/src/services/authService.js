@@ -20,12 +20,12 @@ export const login = async (credentials) => {
   ) {
     return {
       data: {
-        token: 'mock-jwt-token-xyz',
+        token: 'mock-jwt-token-owner',
         user: {
           id: 1,
-          name: 'Admin DealWear',
+          name: 'Owner DealWear',
           email: 'admin@dealwear.vn',
-          role: 'admin',
+          role: 'OWNER',
           avatar: null,
         },
       },
@@ -38,9 +38,9 @@ export const login = async (credentials) => {
       token: 'mock-jwt-token-abc',
       user: {
         id: 2,
-        name: credentials.email.split('@')[0],
+        name: credentials.email.split('@')[0] || 'Demo User',
         email: credentials.email,
-        role: 'affiliate',
+        role: 'OWNER', // By default test as OWNER
         avatar: null,
       },
     },

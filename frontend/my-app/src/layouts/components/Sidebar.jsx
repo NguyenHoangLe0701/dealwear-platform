@@ -6,7 +6,7 @@
 import { NavLink } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Logo from '../../components/common/Logo';
-import adminMenuItems from '../../constants/menuItems';
+import adminMenuGroups from '../../constants/menuItems';
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const linkBase =
@@ -38,20 +38,29 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
-        {adminMenuItems.map((item) => (
-          <NavLink
-            key={item.id}
-            to={item.path}
-            onClick={() => setMobileOpen(false)}
-            className={({ isActive }) =>
-              `${linkBase} ${isActive ? linkActive : linkInactive} ${collapsed ? 'justify-center px-2' : ''}`
-            }
-            title={collapsed ? item.label : undefined}
-          >
-            <item.icon className="w-5 h-5 flex-shrink-0" />
-            {!collapsed && <span>{item.label}</span>}
-          </NavLink>
+      <nav className="flex-1 px-3 py-2 space-y-6 overflow-y-auto custom-scrollbar">
+        {adminMenuGroups.map((group, idx) => (
+          <div key={idx} className="space-y-1">
+            {!collapsed && (
+              <h3 className="px-3 text-xs font-bold uppercase tracking-wider text-surface-500 mb-2">
+                {group.group}
+              </h3>
+            )}
+            {group.items.map((item) => (
+              <NavLink
+                key={item.id}
+                to={item.path}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `${linkBase} ${isActive ? linkActive : linkInactive} ${collapsed ? 'justify-center px-2' : ''}`
+                }
+                title={collapsed ? item.label : undefined}
+              >
+                <item.icon className="w-5 h-5 flex-shrink-0" />
+                {!collapsed && <span>{item.label}</span>}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
 
