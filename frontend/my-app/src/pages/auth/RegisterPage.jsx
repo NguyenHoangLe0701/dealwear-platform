@@ -58,9 +58,12 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/admin/dashboard');
+      navigate('/admin/users');
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.');
+      const serverMsg = typeof err.response?.data === 'string' 
+        ? err.response.data 
+        : err.response?.data?.message;
+      setServerError(serverMsg || 'Đăng ký thất bại. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }

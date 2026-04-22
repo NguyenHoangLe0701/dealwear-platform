@@ -10,37 +10,10 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 
 /**
  * Standard Email/Password Login
- * POST /auth/login (Currently mocked for UI demo purposes)
+ * POST /auth/login
  */
 export const login = async (credentials) => {
-  // Simulate network delay
-  await new Promise((resolve) => setTimeout(resolve, 800));
-
-  // Hardcode admin logic
-  if (credentials.email === 'admin@dealwear.vn' && credentials.password === '123456') {
-    return {
-      data: {
-        token: 'mock-jwt-token-owner',
-        refreshToken: 'mock-refresh-token-owner',
-        user: {
-          id: 1,
-          name: 'Owner DealWear',
-          email: 'admin@dealwear.vn',
-          role: 'OWNER',
-          avatar: null,
-        },
-      },
-    };
-  }
-
-  // Any other login attempts error out for demo
-  throw {
-    response: {
-      data: {
-        message: 'Tài khoản demo bắt buộc là admin@dealwear.vn / 123456'
-      }
-    }
-  };
+  return await api.post('/auth/login', credentials);
 };
 
 /**

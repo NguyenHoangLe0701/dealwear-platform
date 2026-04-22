@@ -1,10 +1,10 @@
 /**
  * UsersPage — affiliate user management.
  */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Search, Plus, UserCheck, UserX, Shield } from 'lucide-react';
 import { Card, Badge, Table, Button, Avatar, Modal, Input } from '../../components/ui';
-import { mockUsers } from '../../constants/dashboardData';
+import api from '../../services/api';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 const roleLabels = { admin: 'Admin', manager: 'Manager', affiliate: 'Affiliate' };
@@ -14,16 +14,38 @@ const statusLabels = { active: 'Hoạt động', suspended: 'Bị khóa', pendin
 export default function UsersPage() {
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [usersData, setUsersData] = useState([]);
+
+  useEffect(() => {
+    const fetchRealUsers = async () => {
+      try {
+        const response = await api.get('/auth/users');
+        const mappedUsers = response.data.map(u => ({
+          id: u.id,
+          name: u.fullName || u.email.split('@')[0], 
+          email: u.email,
+          role: u.role === 'ROLE_ADMIN' ? 'admin' : (u.role === 'ROLE_MANAGER' ? 'manager' : 'affiliate'),
+          status: u.status ? u.status.toLowerCase() : 'pending',
+          totalCommission: 0,
+          joinDate: u.createdAt || new Date().toISOString()
+        }));
+        setUsersData(mappedUsers);
+      } catch (err) {
+        console.error('Failed to fetch real users:', err);
+      }
+    };
+    fetchRealUsers();
+  }, []);
 
   const filtered = useMemo(() => {
-    return mockUsers.filter((u) =>
+    return usersData.filter((u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) ||
       u.email.toLowerCase().includes(search.toLowerCase()),
     );
-  }, [search]);
+  }, [search, usersData]);
 
-  const activeCount = mockUsers.filter((u) => u.status === 'active').length;
-  const pendingCount = mockUsers.filter((u) => u.status === 'pending').length;
+  const activeCount = usersData.filter((u) => u.status === 'active').length;
+  const pendingCount = usersData.filter((u) => u.status === 'pending').length;
 
   const columns = [
     {
@@ -50,7 +72,7 @@ export default function UsersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-surface-100">Quản lý người dùng</h1>
-          <p className="text-sm text-surface-400 mt-1">{mockUsers.length} người dùng trong hệ thống</p>
+          <p className="text-sm text-surface-400 mt-1">{usersData.length} người dùng trong hệ thống (Dữ liệu Live Thực)</p>
         </div>
         <Button icon={Plus} onClick={() => setModalOpen(true)}>Thêm người dùng</Button>
       </div>
@@ -60,7 +82,7 @@ export default function UsersPage() {
         <Card>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-brand-500/15 flex items-center justify-center"><Shield className="w-5 h-5 text-brand-400" /></div>
-            <div><p className="text-sm text-surface-400">Tổng người dùng</p><p className="text-xl font-bold text-surface-100">{mockUsers.length}</p></div>
+            <div><p className="text-sm text-surface-400">Tổng người dùng</p><p className="text-xl font-bold text-surface-100">{usersData.length}</p></div>
           </div>
         </Card>
         <Card>
@@ -86,7 +108,7 @@ export default function UsersPage() {
       </Card>
 
       <Card padding="p-0">
-        <Table columns={columns} data={filtered} emptyMessage="Không tìm thấy người dùng" />
+        <Table columns={columns} data={filtered} emptyMessage="Hệ thống cơ sở dữ liệu hiện chưa có người dùng nào đăng ký." />
       </Card>
 
       {/* Add user modal */}
