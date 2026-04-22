@@ -1,5 +1,5 @@
 /**
- * LoginPage — email/password login form.
+ * LoginPage — email/password login form and OAuth2 integration.
  */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { Mail, Lock } from 'lucide-react';
 import { Button, Input } from '../../components/ui';
 import useAuth from '../../hooks/useAuth';
 import { validateEmail, validatePassword } from '../../utils/validators';
+import { GOOGLE_AUTH_URL, FACEBOOK_AUTH_URL } from '../../services/authService';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -20,7 +21,9 @@ export default function LoginPage() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((p) => ({ ...p, [name]: value }));
-    setErrors((p) => ({ ...p, [name]: '' }));
+    if (errors[name]) {
+      setErrors((p) => ({ ...p, [name]: '' }));
+    }
     setServerError('');
   };
 
@@ -39,7 +42,7 @@ export default function LoginPage() {
       await login(form);
       navigate('/admin/dashboard');
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.');
+      setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Email hoặc mật khẩu không chính xác.');
     } finally {
       setLoading(false);
     }
@@ -47,13 +50,13 @@ export default function LoginPage() {
 
   return (
     <div className="animate-fade-in">
-      <h2 className="text-2xl font-bold text-surface-100 mb-2">DealWear Owner</h2>
+      <h2 className="text-2xl font-bold text-surface-100 mb-2">Đăng nhập DealWear</h2>
       <p className="text-surface-400 mb-8">
-        Trang đăng nhập biểu tượng (Nhập email bất kỳ để vào Admin as ROLE_OWNER)
+        Đăng nhập vào hệ thống quản lý hoặc tài khoản Affiliate của bạn.
       </p>
 
       {serverError && (
-        <div className="mb-6 px-4 py-3 rounded-xl bg-danger-500/10 border border-danger-500/20 text-sm text-danger-400">
+        <div className="mb-6 px-4 py-3 rounded-xl bg-danger-500/10 border border-danger-500/20 text-sm text-danger-400 font-medium">
           {serverError}
         </div>
       )}
@@ -89,30 +92,36 @@ export default function LoginPage() {
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
-              className="w-4 h-4 rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
+              className="w-4 h-4 rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50 transition-all cursor-pointer"
             />
             <span className="text-sm text-surface-400">Ghi nhớ đăng nhập</span>
           </label>
-          <a href="#" className="text-sm text-brand-400 hover:text-brand-300 transition-colors">
+          <a href="#" className="text-sm text-brand-400 hover:text-brand-300 transition-colors font-medium">
             Quên mật khẩu?
           </a>
         </div>
 
         <Button type="submit" loading={loading} className="w-full" size="lg">
-          Đăng nhập
+          Đăng nhập hệ thống
         </Button>
       </form>
 
       {/* Divider */}
       <div className="my-8 flex items-center gap-4">
         <div className="flex-1 border-t border-surface-700" />
-        <span className="text-xs text-surface-500 uppercase">hoặc</span>
+        <span className="text-xs text-surface-500 uppercase font-medium tracking-wider">hoặc đăng nhập với</span>
         <div className="flex-1 border-t border-surface-700" />
       </div>
 
       {/* Social login */}
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" size="md">
+        <Button 
+          variant="outline" 
+          size="md" 
+          type="button"
+          onClick={() => { window.location.href = GOOGLE_AUTH_URL; }}
+          className="hover:bg-surface-800 transition-colors"
+        >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -121,7 +130,13 @@ export default function LoginPage() {
           </svg>
           Google
         </Button>
-        <Button variant="outline" size="md">
+        <Button 
+          variant="outline" 
+          size="md"
+          type="button"
+          onClick={() => { window.location.href = FACEBOOK_AUTH_URL; }}
+          className="hover:bg-surface-800 transition-colors"
+        >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#1877F2">
             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
           </svg>

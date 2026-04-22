@@ -12,6 +12,7 @@ import AdminLayout from '../layouts/AdminLayout';
 // Auth pages
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
+import OAuth2RedirectHandler from '../pages/auth/OAuth2RedirectHandler';
 
 // Admin pages
 import DashboardPage from '../pages/admin/DashboardPage';
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/oauth2/redirect', element: <OAuth2RedirectHandler /> },
     ],
   },
 
