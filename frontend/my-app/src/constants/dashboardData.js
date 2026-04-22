@@ -1,21 +1,21 @@
 /**
  * Mock data for Admin Dashboard.
- * Will be replaced with real API calls later.
+ * Logic updated: DealWear is a Pro Affiliate platform, tracking Clicks, EPC, Campaigns.
  */
 
 export const statsCards = [
   {
-    id: 'revenue',
-    label: 'Tổng doanh thu',
-    value: 285400000,
-    change: 12.5,
+    id: 'clicks',
+    label: 'Tổng lượt Click (Traffic)',
+    value: 12845,
+    change: 24.1,
     changeType: 'increase',
-    format: 'currency',
-    gradient: 'from-brand-600 to-brand-400',
+    format: 'number',
+    gradient: 'from-sky-600 to-sky-400',
   },
   {
     id: 'commission',
-    label: 'Hoa hồng tháng',
+    label: 'Hoa hồng ước tính (VND)',
     value: 42800000,
     change: 8.3,
     changeType: 'increase',
@@ -23,17 +23,17 @@ export const statsCards = [
     gradient: 'from-success-600 to-success-400',
   },
   {
-    id: 'orders',
-    label: 'Đơn hàng',
-    value: 1284,
-    change: -2.1,
-    changeType: 'decrease',
-    format: 'number',
-    gradient: 'from-sky-600 to-sky-400',
+    id: 'epc',
+    label: 'EPC (Thu nhập trên Click)',
+    value: 3332, // 42,800,000 / 12845
+    change: 15.2,
+    changeType: 'increase',
+    format: 'currency',
+    gradient: 'from-brand-600 to-brand-400',
   },
   {
     id: 'conversion',
-    label: 'Tỉ lệ chuyển đổi',
+    label: 'Tỉ lệ chuyển đổi (Ước tính)',
     value: 3.8,
     change: 0.5,
     changeType: 'increase',
@@ -65,21 +65,31 @@ export const commissionDistribution = [
   { name: 'Khác', value: 8, color: '#f59e0b' },
 ];
 
-export const recentOrders = [
-  { id: 'DW-2024001', customer: 'Nguyễn Văn An', product: 'Áo Hoodie Streetwear', amount: 450000, commission: 67500, status: 'completed', date: '2026-04-17T10:30:00' },
-  { id: 'DW-2024002', customer: 'Trần Thị Bích', product: 'Tai nghe Bluetooth Pro', amount: 890000, commission: 133500, status: 'pending', date: '2026-04-17T09:15:00' },
-  { id: 'DW-2024003', customer: 'Lê Minh Cường', product: 'Balo Laptop chống sốc', amount: 320000, commission: 48000, status: 'completed', date: '2026-04-16T22:45:00' },
-  { id: 'DW-2024004', customer: 'Phạm Hồng Đào', product: 'Serum dưỡng da Vitamin C', amount: 280000, commission: 42000, status: 'processing', date: '2026-04-16T18:20:00' },
-  { id: 'DW-2024005', customer: 'Hoàng Anh Tuấn', product: 'Giày thể thao Air Max', amount: 1250000, commission: 187500, status: 'completed', date: '2026-04-16T14:00:00' },
-  { id: 'DW-2024006', customer: 'Vũ Thị Mai', product: 'Đèn LED Decor phòng ngủ', amount: 150000, commission: 22500, status: 'cancelled', date: '2026-04-16T11:30:00' },
+// Legacy export kept to prevent compilation errors in OrdersPage.jsx
+export const recentOrders = [];
+
+export const recentClicks = [
+  { id: 'CLK-85739', user: 'Khách vãng lai', product: 'Áo Hoodie Streetwear', source: 'facebook_ads', platform: 'Shopee', date: '2026-04-17T10:30:15', status: 'redirected' },
+  { id: 'CLK-85740', user: 'Lê Minh Cường', product: 'Tai nghe Bluetooth Pro', source: 'tiktok_review_1', platform: 'Shopee', date: '2026-04-17T09:15:22', status: 'redirected' },
+  { id: 'CLK-85741', user: 'Nguyễn Văn An', product: 'Balo Laptop chống sốc', source: 'zalo_group', platform: 'Shopee', date: '2026-04-16T22:45:00', status: 'redirected' },
+  { id: 'CLK-85742', user: 'Khách vãng lai', product: 'Serum dưỡng da Vitamin C', source: 'tiktok_bio', platform: 'Shopee', date: '2026-04-16T18:20:10', status: 'bounced' },
+  { id: 'CLK-85743', user: 'Hoàng Anh Tuấn', product: 'Giày thể thao Air Max', source: 'seo_blog', platform: 'Shopee', date: '2026-04-16T14:00:05', status: 'redirected' },
+  { id: 'CLK-85744', user: 'Khách vãng lai', product: 'Đèn LED Decor phòng ngủ', source: 'google_search', platform: 'Shopee', date: '2026-04-16T11:30:45', status: 'redirected' },
 ];
 
 export const topProducts = [
-  { id: 1, name: 'Áo Hoodie Streetwear Premium', category: 'Thời trang', orders: 342, revenue: 153900000, commission: 23085000, rate: 15 },
-  { id: 2, name: 'Tai nghe Bluetooth TWS Pro', category: 'Điện tử', orders: 218, revenue: 87200000, commission: 13080000, rate: 15 },
-  { id: 3, name: 'Serum Vitamin C 20% Hàn Quốc', category: 'Mỹ phẩm', orders: 189, revenue: 56700000, commission: 8505000, rate: 15 },
-  { id: 4, name: 'Balo Laptop chống sốc 15.6"', category: 'Phụ kiện', orders: 156, revenue: 49920000, commission: 7488000, rate: 15 },
-  { id: 5, name: 'Giày thể thao Air Max Rep', category: 'Thời trang', orders: 134, revenue: 67000000, commission: 10050000, rate: 15 },
+  { id: 1, name: 'Áo Hoodie Streetwear Premium', category: 'Thời trang', clicks: 3420, revenue: 153900000, commission: 23085000, rate: 15, epc: 6750 },
+  { id: 2, name: 'Tai nghe Bluetooth TWS Pro', category: 'Điện tử', clicks: 2185, revenue: 87200000, commission: 13080000, rate: 15, epc: 5986 },
+  { id: 3, name: 'Serum Vitamin C 20% Hàn Quốc', category: 'Mỹ phẩm', clicks: 1890, revenue: 56700000, commission: 8505000, rate: 15, epc: 4500 },
+  { id: 4, name: 'Balo Laptop chống sốc 15.6"', category: 'Phụ kiện', clicks: 1560, revenue: 49920000, commission: 7488000, rate: 15, epc: 4800 },
+  { id: 5, name: 'Giày thể thao Air Max Rep', category: 'Thời trang', clicks: 1340, revenue: 67000000, commission: 10050000, rate: 15, epc: 7500 },
+];
+
+export const mockCampaigns = [
+  { id: 1, name: 'tiktok_review_1', type: 'TikTok', clicks: 12500, conversions: 342, commission: 4560000 },
+  { id: 2, name: 'facebook_ads_summer', type: 'Facebook', clicks: 8900, conversions: 215, commission: 3210000 },
+  { id: 3, name: 'seo_blog_top_sneakers', type: 'Website', clicks: 25000, conversions: 580, commission: 8900000 },
+  { id: 4, name: 'zalo_group_share', type: 'Zalo', clicks: 3400, conversions: 45, commission: 650000 },
 ];
 
 export const mockProducts = [
@@ -103,16 +113,9 @@ export const mockUsers = [
 ];
 
 export const mockCommissions = [
-  { id: 1, orderId: 'DW-2024001', product: 'Áo Hoodie Streetwear', affiliate: 'Lê Affiliate Pro', amount: 67500, rate: 15, status: 'paid', date: '2026-04-17' },
-  { id: 2, orderId: 'DW-2024002', product: 'Tai nghe Bluetooth Pro', affiliate: 'Phạm Hồng Hoa', amount: 133500, rate: 15, status: 'pending', date: '2026-04-17' },
-  { id: 3, orderId: 'DW-2024003', product: 'Balo Laptop chống sốc', affiliate: 'Lê Affiliate Pro', amount: 48000, rate: 15, status: 'paid', date: '2026-04-16' },
-  { id: 4, orderId: 'DW-2024004', product: 'Serum Vitamin C', affiliate: 'Trần Thị Manager', amount: 42000, rate: 18, status: 'processing', date: '2026-04-16' },
-  { id: 5, orderId: 'DW-2024005', product: 'Giày thể thao Air Max', affiliate: 'Phạm Hồng Hoa', amount: 187500, rate: 15, status: 'paid', date: '2026-04-16' },
-];
-
-export const mockCampaigns = [
-  { id: 1, name: 'Flash Sale Mùa Hè 2026', status: 'active', startDate: '2026-04-01', endDate: '2026-04-30', budget: 5000000, spent: 3200000, clicks: 12500, conversions: 342, revenue: 45600000 },
-  { id: 2, name: 'Back to School', status: 'scheduled', startDate: '2026-05-01', endDate: '2026-05-31', budget: 8000000, spent: 0, clicks: 0, conversions: 0, revenue: 0 },
-  { id: 3, name: 'Valentine Promotion', status: 'completed', startDate: '2026-02-01', endDate: '2026-02-14', budget: 3000000, spent: 2800000, clicks: 8900, conversions: 215, revenue: 32100000 },
-  { id: 4, name: 'Tết Nguyên Đán Sale', status: 'completed', startDate: '2026-01-15', endDate: '2026-02-05', budget: 10000000, spent: 9500000, clicks: 25000, conversions: 580, revenue: 89000000 },
+  { id: 1, orderId: '240417-SHOPEE-XYZ1', product: 'Áo Hoodie Streetwear', affiliate: 'Lê Affiliate Pro', amount: 67500, rate: 15, status: 'paid', date: '2026-04-17' },
+  { id: 2, orderId: '240417-SHOPEE-XYZ2', product: 'Tai nghe Bluetooth Pro', affiliate: 'Phạm Hồng Hoa', amount: 133500, rate: 15, status: 'pending', date: '2026-04-17' },
+  { id: 3, orderId: '240416-SHOPEE-XYZ3', product: 'Balo Laptop chống sốc', affiliate: 'Lê Affiliate Pro', amount: 48000, rate: 15, status: 'paid', date: '2026-04-16' },
+  { id: 4, orderId: '240416-SHOPEE-XYZ4', product: 'Serum Vitamin C', affiliate: 'Trần Thị Manager', amount: 42000, rate: 18, status: 'processing', date: '2026-04-16' },
+  { id: 5, orderId: '240416-SHOPEE-XYZ5', product: 'Giày thể thao Air Max', affiliate: 'Phạm Hồng Hoa', amount: 187500, rate: 15, status: 'paid', date: '2026-04-16' },
 ];
