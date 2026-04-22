@@ -1,42 +1,40 @@
 /**
  * Sidebar menu configuration for Admin layout.
- * Updated to reflect ROLE_OWNER strategy (Separating System Admin vs Personal Affiliate).
+ * Updated: Pure Affiliate Network Navigation (Removing legacy E-commerce).
  */
 import {
   LayoutDashboard,
-  Store,
+  Box,
   Users,
   Settings,
   Link as LinkIcon,
-  Search,
+  MousePointerClick,
   TrendingUp,
   Wallet,
-  ClipboardList,
 } from 'lucide-react';
 
 const adminMenuGroups = [
   {
-    group: 'Quản trị hệ thống',
+    group: 'Phân tích & Tracking',
     items: [
-      { id: 'dashboard', label: 'Tổng quan Hệ Thống', icon: LayoutDashboard, path: '/admin/dashboard' },
-      { id: 'dealers', label: 'Đối tác (Brands)', icon: Store, path: '/admin/dealers' },
-      { id: 'orders', label: 'Đơn hàng toàn sàn', icon: ClipboardList, path: '/admin/orders' },
-      { id: 'system-profits', label: 'Doanh thu Phí Sàn', icon: TrendingUp, path: '/admin/system-profits' },
-      { id: 'users', label: 'Người dùng', icon: Users, path: '/admin/users' },
+      { id: 'dashboard', label: 'Tổng quan Mạng lưới', icon: LayoutDashboard, path: '/admin/dashboard' },
+      { id: 'clicks', label: 'Lịch sử Traffic (Clicks)', icon: MousePointerClick, path: '/admin/orders' }, // Reusing orders route layout temporarily for Traffic Logs
+      { id: 'commissions', label: 'Đối soát Hoa hồng', icon: Wallet, path: '/admin/commissions' },
+      { id: 'reports', label: 'Báo cáo Hiệu suất', icon: TrendingUp, path: '/admin/reports' },
     ],
   },
   {
-    group: 'Affiliate cá nhân của bạn',
+    group: 'Công cụ Affiliate',
     items: [
-      { id: 'products', label: 'Tìm & lấy link SP', icon: Search, path: '/admin/products' },
-      { id: 'commissions', label: 'Hoa hồng cá nhân', icon: Wallet, path: '/admin/commissions' },
-      { id: 'campaigns', label: 'Quản lý Campaign', icon: LinkIcon, path: '/admin/campaigns' },
+      { id: 'products', label: 'Kho Sản phẩm & Link', icon: Box, path: '/admin/products' },
+      { id: 'campaigns', label: 'Quản lý Chiến dịch', icon: LinkIcon, path: '/admin/campaigns' },
     ],
   },
   {
-    group: 'Hệ thống',
+    group: 'Hệ thống Quản trị',
     items: [
-      { id: 'settings', label: 'Cài đặt chung', icon: Settings, path: '/admin/settings' },
+      { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
+      { id: 'settings', label: 'Cài đặt hệ thống', icon: Settings, path: '/admin/settings' },
     ],
   },
 ];
