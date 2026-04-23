@@ -1,0 +1,11 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: notification-service
+
+logging:
+  level:
+    com.dealwear: DEBUG
+    org.springframework.web: INFO
