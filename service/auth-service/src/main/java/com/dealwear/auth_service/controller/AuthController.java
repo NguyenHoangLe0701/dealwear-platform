@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/")
+@RequestMapping("/auth")
 public class AuthController {
 
     @Autowired

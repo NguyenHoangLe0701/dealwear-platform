@@ -24,6 +24,10 @@
 		<module>common-lib</module>
 		<module>gateway</module>
 		<module>service/affiliate-service</module>
+		<module>service/auth-service</module>
+		<module>service/user-service</module>
+		<module>service/product-service</module>
+		<module>service/notification-service</module>
 	</modules>
 
 	<dependencyManagement>
@@ -41,6 +45,11 @@
 				<version>${spring-cloud.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>io.github.cdimascio</groupId>
+				<artifactId>dotenv-java</artifactId>
+				<version>3.0.0</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
