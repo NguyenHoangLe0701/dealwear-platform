@@ -160,3 +160,45 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-surface-500);
 }
+
+/* ============================================================
+   Public Website — Additional Animations & Utilities
+   ============================================================ */
+
+/* Hero floating animation */
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-20px); }
+}
+
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+/* Hero slide-up entrance */
+@keyframes hero-slide-up-kf {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-slide-up {
+  animation: hero-slide-up-kf 0.8s ease-out both;
+}
+
+/* Line clamp utility */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+

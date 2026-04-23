@@ -1,13 +1,14 @@
 /**
  * Application routes.
- * Admin routes nested under AdminLayout, Auth routes under AuthLayout.
- * Clean separation — public routes can be added later without conflicts.
+ * Public routes under PublicLayout, Admin routes under AdminLayout, Auth under AuthLayout.
+ * Clean separation — public site is completely independent from admin.
  */
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 // Layouts
 import AuthLayout from '../layouts/AuthLayout';
 import AdminLayout from '../layouts/AdminLayout';
+import PublicLayout from '../layouts/PublicLayout';
 
 // Auth pages
 import LoginPage from '../pages/auth/LoginPage';
@@ -24,7 +25,22 @@ import CampaignsPage from '../pages/admin/CampaignsPage';
 import ReportsPage from '../pages/admin/ReportsPage';
 import SettingsPage from '../pages/admin/SettingsPage';
 
+// Public pages
+import HomePage from '../pages/public/HomePage';
+import PublicProductsPage from '../pages/public/PublicProductsPage';
+import ProductDetailPage from '../pages/public/ProductDetailPage';
+
 const router = createBrowserRouter([
+  // ──── Public routes ────
+  {
+    element: <PublicLayout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/products', element: <PublicProductsPage /> },
+      { path: '/products/:id', element: <ProductDetailPage /> },
+    ],
+  },
+
   // ──── Auth routes ────
   {
     element: <AuthLayout />,
@@ -51,19 +67,6 @@ const router = createBrowserRouter([
       { path: 'settings', element: <SettingsPage /> },
     ],
   },
-
-  // ──── Root redirect ────
-  { path: '/', element: <Navigate to="/login" replace /> },
-
-  // ──── Future: Public routes will go here ────
-  // {
-  //   path: '/',
-  //   element: <PublicLayout />,
-  //   children: [
-  //     { index: true, element: <HomePage /> },
-  //     { path: 'products', element: <PublicProductsPage /> },
-  //   ],
-  // },
 ]);
 
 export default router;

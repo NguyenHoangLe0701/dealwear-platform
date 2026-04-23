@@ -1,77 +1,157 @@
 /**
- * ProductsPage — product management with CRUD, search, filter.
+ * ProductsPage — Professional product management with full CRUD,
+ * image thumbnails, preview, search, filter, and data flows to public site.
  */
-import { useState, useMemo } from 'react';
-import { Plus, Search, Edit2, Trash2, ExternalLink, Filter } from 'lucide-react';
-import { Card, Button, Badge, Table, Modal, Input } from '../../components/ui';
-import { mockProducts } from '../../constants/dashboardData';
+import { useState, useMemo, useCallback } from 'react';
+import {
+  Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
+  Eye, Copy, CheckCheck, Package, Link2, AlertTriangle, X,
+} from 'lucide-react';
+import { Card, Button, Badge, Modal, Input } from '../../components/ui';
+import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
 
 const statusLabels = { active: 'Đang bán', pending: 'Chờ duyệt', inactive: 'Ngưng bán' };
-const categories = ['Tất cả', 'Thời trang', 'Điện tử', 'Mỹ phẩm', 'Phụ kiện', 'Gia dụng'];
+const statusOptions = [
+  { value: 'active', label: 'Đang bán' },
+  { value: 'pending', label: 'Chờ duyệt' },
+  { value: 'inactive', label: 'Ngưng bán' },
+];
+const categoryOptions = ['Thời trang', 'Điện tử', 'Mỹ phẩm', 'Phụ kiện', 'Gia dụng'];
+const filterCategories = ['Tất cả', ...categoryOptions];
+
+const EMPTY_FORM = {
+  name: '', sku: '', category: 'Thời trang', price: '', originalPrice: '',
+  commission: '', stock: '', imageUrl: '', affiliateLink: '', description: '', status: 'active',
+};
 
 export default function ProductsPage() {
+  const { products, addProduct, updateProduct, deleteProduct } = useProducts();
+
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('Tất cả');
   const [modalOpen, setModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [deletingProduct, setDeletingProduct] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [copiedId, setCopiedId] = useState(null);
+  const [imagePreviewError, setImagePreviewError] = useState(false);
 
+  // ──── Filter products ────
   const filtered = useMemo(() => {
-    return mockProducts.filter((p) => {
-      const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
-                          p.sku.toLowerCase().includes(search.toLowerCase());
+    return products.filter((p) => {
+      const matchSearch =
+        p.name.toLowerCase().includes(search.toLowerCase()) ||
+        p.sku.toLowerCase().includes(search.toLowerCase());
       const matchCat = categoryFilter === 'Tất cả' || p.category === categoryFilter;
       return matchSearch && matchCat;
     });
-  }, [search, categoryFilter]);
+  }, [products, search, categoryFilter]);
 
-  const openAdd = () => { setEditingProduct(null); setModalOpen(true); };
-  const openEdit = (p) => { setEditingProduct(p); setModalOpen(true); };
+  // ──── Stats ────
+  const stats = useMemo(() => ({
+    total: products.length,
+    active: products.filter((p) => p.status === 'active').length,
+    pending: products.filter((p) => p.status === 'pending').length,
+    inactive: products.filter((p) => p.status === 'inactive').length,
+  }), [products]);
 
-  const columns = [
-    {
-      key: 'name',
-      label: 'Sản phẩm',
-      render: (v, row) => (
-        <div>
-          <p className="font-medium text-surface-200">{v}</p>
-          <p className="text-xs text-surface-500 mt-0.5">SKU: {row.sku}</p>
-        </div>
-      ),
-    },
-    { key: 'category', label: 'Danh mục', className: 'hidden md:table-cell', cellClassName: 'hidden md:table-cell' },
-    { key: 'price', label: 'Giá', render: (v) => formatCurrency(v) },
-    { key: 'commission', label: 'Hoa hồng', render: (v) => <Badge variant="brand">{v}%</Badge> },
-    { key: 'stock', label: 'Tồn kho', className: 'hidden lg:table-cell', cellClassName: 'hidden lg:table-cell',
-      render: (v) => <span className={v === 0 ? 'text-danger-400 font-semibold' : 'text-surface-300'}>{v}</span> },
-    { key: 'status', label: 'Trạng thái', render: (v) => <Badge status={v}>{statusLabels[v]}</Badge> },
-    {
-      key: 'actions',
-      label: '',
-      render: (_, row) => (
-        <div className="flex items-center gap-1">
-          <button onClick={(e) => { e.stopPropagation(); openEdit(row); }} className="p-1.5 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa">
-            <Edit2 className="w-4 h-4" />
-          </button>
-          <a href={row.shopeeUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="p-1.5 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors" title="Shopee">
-            <ExternalLink className="w-4 h-4" />
-          </a>
-          <button onClick={(e) => e.stopPropagation()} className="p-1.5 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa">
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
-      ),
-    },
-  ];
+  // ──── Form helpers ────
+  const setField = useCallback((field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }, []);
+
+  const openAdd = () => {
+    setEditingProduct(null);
+    setForm(EMPTY_FORM);
+    setImagePreviewError(false);
+    setModalOpen(true);
+  };
+
+  const openEdit = (p) => {
+    setEditingProduct(p);
+    setForm({
+      name: p.name || '',
+      sku: p.sku || '',
+      category: p.category || 'Thời trang',
+      price: p.price || '',
+      originalPrice: p.originalPrice || '',
+      commission: p.commission || '',
+      stock: p.stock || '',
+      imageUrl: p.imageUrl || '',
+      affiliateLink: p.affiliateLink || '',
+      description: p.description || '',
+      status: p.status || 'active',
+    });
+    setImagePreviewError(false);
+    setModalOpen(true);
+  };
+
+  const handleSave = () => {
+    const data = {
+      ...form,
+      price: Number(form.price) || 0,
+      originalPrice: Number(form.originalPrice) || 0,
+      commission: Number(form.commission) || 0,
+      stock: Number(form.stock) || 0,
+    };
+
+    if (editingProduct) {
+      updateProduct(editingProduct.id, data);
+    } else {
+      addProduct(data);
+    }
+    setModalOpen(false);
+  };
+
+  const openDelete = (p) => {
+    setDeletingProduct(p);
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (deletingProduct) {
+      deleteProduct(deletingProduct.id);
+    }
+    setDeleteModalOpen(false);
+    setDeletingProduct(null);
+  };
+
+  const copyLink = (link, id) => {
+    navigator.clipboard.writeText(link);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const isFormValid = form.name && form.sku && form.price;
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-surface-100">Quản lý sản phẩm</h1>
-          <p className="text-sm text-surface-400 mt-1">{mockProducts.length} sản phẩm trong hệ thống</p>
+          <h1 className="text-2xl font-bold text-surface-100">Kho Sản phẩm & Link</h1>
+          <p className="text-sm text-surface-400 mt-1">
+            Quản lý sản phẩm & affiliate link — dữ liệu sẽ hiển thị trực tiếp trên website
+          </p>
         </div>
         <Button icon={Plus} onClick={openAdd}>Thêm sản phẩm</Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: 'Tổng sản phẩm', value: stats.total, color: 'text-brand-400', bg: 'bg-brand-500/10 border-brand-500/20' },
+          { label: 'Đang bán', value: stats.active, color: 'text-success-400', bg: 'bg-success-500/10 border-success-500/20' },
+          { label: 'Chờ duyệt', value: stats.pending, color: 'text-warning-400', bg: 'bg-warning-500/10 border-warning-500/20' },
+          { label: 'Ngưng bán', value: stats.inactive, color: 'text-danger-400', bg: 'bg-danger-500/10 border-danger-500/20' },
+        ].map((s) => (
+          <div key={s.label} className={`p-4 rounded-xl border ${s.bg} transition-all`}>
+            <p className="text-xs text-surface-400 font-medium">{s.label}</p>
+            <p className={`text-2xl font-bold mt-1 ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
       </div>
 
       {/* Filters */}
@@ -84,12 +164,12 @@ export default function ProductsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo tên hoặc SKU..."
-              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
             />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             <Filter className="w-4 h-4 text-surface-500 flex-shrink-0" />
-            {categories.map((cat) => (
+            {filterCategories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
@@ -106,34 +186,378 @@ export default function ProductsPage() {
         </div>
       </Card>
 
-      {/* Table */}
+      {/* Product Table */}
       <Card padding="p-0">
-        <Table columns={columns} data={filtered} emptyMessage="Không tìm thấy sản phẩm phù hợp" />
+        {filtered.length === 0 ? (
+          <div className="py-16 text-center">
+            <Package className="w-12 h-12 text-surface-600 mx-auto mb-3" />
+            <p className="text-surface-400 font-medium">Không tìm thấy sản phẩm</p>
+            <p className="text-surface-500 text-sm mt-1">Thử thay đổi bộ lọc hoặc thêm sản phẩm mới</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-surface-700/50">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden md:table-cell">Danh mục</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Giá gốc</th>
+                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Hoa hồng</th>
+                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Tồn kho</th>
+                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
+                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
+                  <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-surface-800/50">
+                {filtered.map((p) => (
+                  <tr key={p.id} className="hover:bg-surface-800/30 transition-colors group">
+                    {/* Product with thumbnail */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
+                          {p.imageUrl ? (
+                            <img
+                              src={p.imageUrl}
+                              alt={p.name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                            />
+                          ) : null}
+                          <div className={`w-full h-full items-center justify-center ${p.imageUrl ? 'hidden' : 'flex'}`}>
+                            <Image className="w-5 h-5 text-surface-500" />
+                          </div>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-surface-200 truncate max-w-[200px]">{p.name}</p>
+                          <p className="text-xs text-surface-500 mt-0.5">SKU: {p.sku}</p>
+                        </div>
+                      </div>
+                    </td>
+                    {/* Category */}
+                    <td className="px-4 py-3 hidden md:table-cell">
+                      <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-md">{p.category}</span>
+                    </td>
+                    {/* Price */}
+                    <td className="px-4 py-3">
+                      <span className="font-semibold text-surface-200">{formatCurrency(p.price)}</span>
+                    </td>
+                    {/* Original Price */}
+                    <td className="px-4 py-3 hidden lg:table-cell">
+                      {p.originalPrice ? (
+                        <span className="text-surface-500 line-through text-xs">{formatCurrency(p.originalPrice)}</span>
+                      ) : (
+                        <span className="text-surface-600">—</span>
+                      )}
+                    </td>
+                    {/* Commission */}
+                    <td className="px-4 py-3 text-center">
+                      <Badge variant="brand">{p.commission}%</Badge>
+                    </td>
+                    {/* Stock */}
+                    <td className="px-4 py-3 text-center hidden lg:table-cell">
+                      <span className={`font-medium ${p.stock === 0 ? 'text-danger-400' : p.stock < 20 ? 'text-warning-400' : 'text-surface-300'}`}>
+                        {p.stock}
+                      </span>
+                    </td>
+                    {/* Status */}
+                    <td className="px-4 py-3 text-center">
+                      <Badge status={p.status}>{statusLabels[p.status]}</Badge>
+                    </td>
+                    {/* Affiliate Link */}
+                    <td className="px-4 py-3 text-center hidden xl:table-cell">
+                      {p.affiliateLink ? (
+                        <button
+                          onClick={() => copyLink(p.affiliateLink, p.id)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
+                          title={p.affiliateLink}
+                        >
+                          {copiedId === p.id ? (
+                            <>
+                              <CheckCheck className="w-3.5 h-3.5 text-success-400" />
+                              <span className="text-success-400">Đã copy!</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              Copy link
+                            </>
+                          )}
+                        </button>
+                      ) : (
+                        <span className="text-surface-600 text-xs">Chưa có</span>
+                      )}
+                    </td>
+                    {/* Actions */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => openEdit(p)}
+                          className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"
+                          title="Sửa"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        {p.affiliateLink && (
+                          <a
+                            href={p.affiliateLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p-2 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors"
+                            title="Xem trên Shopee"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </a>
+                        )}
+                        <button
+                          onClick={() => openDelete(p)}
+                          className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"
+                          title="Xóa"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
 
-      {/* Add/Edit Modal */}
+      {/* ──── Add/Edit Product Modal ──── */}
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingProduct ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}
-        size="lg"
+        size="xl"
         footer={
           <>
             <Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button>
-            <Button onClick={() => setModalOpen(false)}>
+            <Button onClick={handleSave} disabled={!isFormValid}>
               {editingProduct ? 'Cập nhật' : 'Thêm mới'}
             </Button>
           </>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input id="prod-name" label="Tên sản phẩm" defaultValue={editingProduct?.name} placeholder="Nhập tên sản phẩm" className="sm:col-span-2" />
-          <Input id="prod-sku" label="SKU" defaultValue={editingProduct?.sku} placeholder="VD: HW-001" />
-          <Input id="prod-category" label="Danh mục" defaultValue={editingProduct?.category} placeholder="Thời trang" />
-          <Input id="prod-price" label="Giá bán (VNĐ)" type="number" defaultValue={editingProduct?.price} placeholder="450000" />
-          <Input id="prod-commission" label="% Hoa hồng" type="number" defaultValue={editingProduct?.commission} placeholder="15" />
-          <Input id="prod-stock" label="Tồn kho" type="number" defaultValue={editingProduct?.stock} placeholder="100" />
-          <Input id="prod-shopee" label="Link Shopee" defaultValue={editingProduct?.shopeeUrl} placeholder="https://shopee.vn/..." />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left: Image preview */}
+          <div className="lg:col-span-1">
+            <label className="text-sm font-medium text-surface-300 block mb-2">Ảnh sản phẩm</label>
+            <div className="aspect-square rounded-xl overflow-hidden bg-surface-800/60 border-2 border-dashed border-surface-600 flex items-center justify-center">
+              {form.imageUrl && !imagePreviewError ? (
+                <img
+                  src={form.imageUrl}
+                  alt="Preview"
+                  className="w-full h-full object-cover"
+                  onError={() => setImagePreviewError(true)}
+                />
+              ) : (
+                <div className="text-center p-4">
+                  <Image className="w-10 h-10 text-surface-600 mx-auto mb-2" />
+                  <p className="text-xs text-surface-500">Nhập URL ảnh bên dưới</p>
+                  <p className="text-xs text-surface-600 mt-1">Hỗ trợ JPG, PNG, WebP</p>
+                </div>
+              )}
+            </div>
+            <div className="mt-3">
+              <input
+                type="text"
+                value={form.imageUrl}
+                onChange={(e) => { setField('imageUrl', e.target.value); setImagePreviewError(false); }}
+                placeholder="https://images.unsplash.com/..."
+                className="w-full px-3 py-2 text-xs rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+              />
+            </div>
+
+            {/* Status */}
+            <div className="mt-4">
+              <label className="text-sm font-medium text-surface-300 block mb-2">Trạng thái</label>
+              <div className="space-y-2">
+                {statusOptions.map((opt) => (
+                  <label
+                    key={opt.value}
+                    className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer border transition-all ${
+                      form.status === opt.value
+                        ? 'border-brand-500/50 bg-brand-500/10'
+                        : 'border-surface-700 bg-surface-800/30 hover:border-surface-600'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="status"
+                      value={opt.value}
+                      checked={form.status === opt.value}
+                      onChange={(e) => setField('status', e.target.value)}
+                      className="accent-brand-500"
+                    />
+                    <span className="text-sm text-surface-200">{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Form fields */}
+          <div className="lg:col-span-2 space-y-4">
+            {/* Row: Name */}
+            <Input
+              id="prod-name"
+              label="Tên sản phẩm *"
+              value={form.name}
+              onChange={(e) => setField('name', e.target.value)}
+              placeholder="VD: Áo Hoodie Streetwear Premium"
+            />
+
+            {/* Row: SKU + Category */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                id="prod-sku"
+                label="SKU *"
+                value={form.sku}
+                onChange={(e) => setField('sku', e.target.value)}
+                placeholder="VD: HW-001"
+              />
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-surface-300">Danh mục</label>
+                <select
+                  value={form.category}
+                  onChange={(e) => setField('category', e.target.value)}
+                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+                >
+                  {categoryOptions.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Row: Prices */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Input
+                id="prod-price"
+                label="Giá bán (₫) *"
+                type="number"
+                value={form.price}
+                onChange={(e) => setField('price', e.target.value)}
+                placeholder="450000"
+              />
+              <Input
+                id="prod-original-price"
+                label="Giá gốc (₫)"
+                type="number"
+                value={form.originalPrice}
+                onChange={(e) => setField('originalPrice', e.target.value)}
+                placeholder="650000"
+              />
+              <Input
+                id="prod-commission"
+                label="% Hoa hồng"
+                type="number"
+                value={form.commission}
+                onChange={(e) => setField('commission', e.target.value)}
+                placeholder="15"
+              />
+            </div>
+
+            {/* Row: Stock */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                id="prod-stock"
+                label="Tồn kho"
+                type="number"
+                value={form.stock}
+                onChange={(e) => setField('stock', e.target.value)}
+                placeholder="100"
+              />
+              {form.price && form.originalPrice && Number(form.originalPrice) > Number(form.price) && (
+                <div className="flex items-end">
+                  <div className="px-4 py-2.5 rounded-lg bg-success-500/10 border border-success-500/20 text-sm">
+                    <span className="text-success-400 font-semibold">
+                      Giảm {Math.round(((Number(form.originalPrice) - Number(form.price)) / Number(form.originalPrice)) * 100)}%
+                    </span>
+                    <span className="text-surface-400 ml-2">
+                      (Tiết kiệm {formatCurrency(Number(form.originalPrice) - Number(form.price))})
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Affiliate Link */}
+            <div>
+              <label className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-1.5">
+                <Link2 className="w-4 h-4 text-brand-400" />
+                Link Affiliate (Shopee)
+              </label>
+              <input
+                type="text"
+                value={form.affiliateLink}
+                onChange={(e) => setField('affiliateLink', e.target.value)}
+                placeholder="https://shope.ee/aff-..."
+                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500"
+              />
+              <p className="text-xs text-surface-500 mt-1.5">
+                💡 Link này sẽ được dùng làm nút "Mua ngay" trên website công khai
+              </p>
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả sản phẩm</label>
+              <textarea
+                value={form.description}
+                onChange={(e) => setField('description', e.target.value)}
+                placeholder="Mô tả chi tiết sản phẩm, chất liệu, kích thước, tính năng..."
+                rows={3}
+                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500 resize-none"
+              />
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* ──── Delete Confirmation Modal ──── */}
+      <Modal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        title="Xác nhận xóa sản phẩm"
+        size="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteModalOpen(false)}>Hủy</Button>
+            <button
+              onClick={confirmDelete}
+              className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors"
+            >
+              Xóa vĩnh viễn
+            </button>
+          </>
+        }
+      >
+        <div className="text-center py-4">
+          <div className="w-14 h-14 mx-auto mb-4 bg-danger-500/10 rounded-2xl flex items-center justify-center">
+            <AlertTriangle className="w-7 h-7 text-danger-400" />
+          </div>
+          <p className="text-surface-200 font-medium mb-2">
+            Bạn có chắc chắn muốn xóa sản phẩm này?
+          </p>
+          {deletingProduct && (
+            <div className="flex items-center justify-center gap-3 p-3 bg-surface-800/50 rounded-xl mt-3">
+              {deletingProduct.imageUrl && (
+                <img src={deletingProduct.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />
+              )}
+              <div className="text-left">
+                <p className="text-sm font-semibold text-surface-200">{deletingProduct.name}</p>
+                <p className="text-xs text-surface-500">SKU: {deletingProduct.sku}</p>
+              </div>
+            </div>
+          )}
+          <p className="text-xs text-surface-500 mt-3">
+            Sản phẩm sẽ bị xóa khỏi cả Admin lẫn website công khai. Thao tác này không thể hoàn tác.
+          </p>
         </div>
       </Modal>
     </div>
