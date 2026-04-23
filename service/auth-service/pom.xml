@@ -14,7 +14,6 @@
     <groupId>com.dealwear</groupId>
     <artifactId>auth-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-<<<<<<< HEAD
     <packaging>jar</packaging>
     <name>Auth Service</name>
     <description>Authentication and JWT Service</description>
