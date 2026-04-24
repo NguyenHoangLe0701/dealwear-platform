@@ -10,4 +10,6 @@ public class AffiliateServiceApplication {
 		SpringApplication.run(AffiliateServiceApplication.class, args);
 	}
 
+
+	/*HH */
 }
