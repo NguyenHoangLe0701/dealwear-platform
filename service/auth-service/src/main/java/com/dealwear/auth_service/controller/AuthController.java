@@ -34,7 +34,11 @@ public class AuthController {
         }
         User user = new User(request.getEmail(), passwordEncoder.encode(request.getPassword()), "ROLE_AFFILIATE", request.getName(), request.getPhone(), "PENDING", null);
         userRepository.save(user);
-        return ResponseEntity.ok(Map.of("message", "User registered successfully"));
+
+        // Return token + user so frontend can auto-login after registration
+        String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
+        String createdAt = user.getCreatedAt() != null ? user.getCreatedAt().toString() : null;
+        return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail(), user.getRole(), user.getFullName(), user.getStatus(), createdAt));
     }
 
     @PostMapping("/login")
