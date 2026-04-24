@@ -18,7 +18,7 @@ import java.util.Objects;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = Exception.class)
-    public ResponseEntity<ApiResponse<Void>> handlingRuntimeException(RuntimeException exception) {
+    public ResponseEntity<ApiResponse<Void>> handlingRuntimeException(Exception exception) {
         log.error("Unhandled RuntimeException: ", exception);
         ApiResponse<Void> apiResponse = ApiResponse.error(
                 CommonErrorCode.UNCATEGORIZED_EXCEPTION.getCode(),

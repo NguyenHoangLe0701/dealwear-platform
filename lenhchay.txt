@@ -1,0 +1,3 @@
+docker-compose up -d mysql redis rabbitmq
+
+chạy các services 
