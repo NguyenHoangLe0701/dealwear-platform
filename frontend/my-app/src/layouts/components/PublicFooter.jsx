@@ -46,16 +46,16 @@ const FOOTER_LINKS = {
     { label: 'Gia dụng', path: '/products?category=Gia+dụng' },
   ],
   'Hỗ trợ': [
-    { label: 'Hướng dẫn mua hàng', path: '#' },
-    { label: 'Chính sách đổi trả', path: '#' },
-    { label: 'Câu hỏi thường gặp', path: '#' },
-    { label: 'Liên hệ', path: '#' },
+    { label: 'Hướng dẫn mua hàng', path: '/shopping-guide' },
+    { label: 'Chính sách đổi trả', path: '/return-policy' },
+    { label: 'Câu hỏi thường gặp', path: '/faq' },
+    { label: 'Liên hệ', path: '/contact' },
   ],
   'Về chúng tôi': [
-    { label: 'Giới thiệu', path: '#' },
-    { label: 'Blog', path: '#' },
-    { label: 'Cơ hội nghề nghiệp', path: '#' },
-    { label: 'Điều khoản sử dụng', path: '#' },
+    { label: 'Giới thiệu', path: '/about' },
+    { label: 'Blog', path: '/blog' },
+    { label: 'Cơ hội nghề nghiệp', path: '/careers' },
+    { label: 'Điều khoản sử dụng', path: '/terms' },
   ],
 };
 
