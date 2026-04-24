@@ -29,6 +29,14 @@ import SettingsPage from '../pages/admin/SettingsPage';
 import HomePage from '../pages/public/HomePage';
 import PublicProductsPage from '../pages/public/PublicProductsPage';
 import ProductDetailPage from '../pages/public/ProductDetailPage';
+import AboutPage from '../pages/public/AboutPage';
+import BlogPage from '../pages/public/BlogPage';
+import CareersPage from '../pages/public/CareersPage';
+import TermsPage from '../pages/public/TermsPage';
+import ShoppingGuidePage from '../pages/public/ShoppingGuidePage';
+import ReturnPolicyPage from '../pages/public/ReturnPolicyPage';
+import FAQPage from '../pages/public/FAQPage';
+import ContactPage from '../pages/public/ContactPage';
 
 const router = createBrowserRouter([
   // ──── Public routes ────
@@ -38,6 +46,14 @@ const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/products', element: <PublicProductsPage /> },
       { path: '/products/:id', element: <ProductDetailPage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '/blog', element: <BlogPage /> },
+      { path: '/careers', element: <CareersPage /> },
+      { path: '/terms', element: <TermsPage /> },
+      { path: '/shopping-guide', element: <ShoppingGuidePage /> },
+      { path: '/return-policy', element: <ReturnPolicyPage /> },
+      { path: '/faq', element: <FAQPage /> },
+      { path: '/contact', element: <ContactPage /> },
     ],
   },
 
