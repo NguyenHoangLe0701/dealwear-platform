@@ -27,7 +27,7 @@
 		<module>service/affiliate-service</module>
 		<module>service/auth-service</module>
 		<module>service/user-service</module>
-		<!-- <module>service/product-service</module> -->
+		<module>service/product-service</module>
 		<module>service/notification-service</module>
 	</modules>
 
