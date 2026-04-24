@@ -23,6 +23,7 @@ const filterCategories = ['Tất cả', ...categoryOptions];
 const EMPTY_FORM = {
   name: '', sku: '', category: 'Thời trang', price: '', originalPrice: '',
   commission: '', stock: '', imageUrl: '', affiliateLink: '', description: '', status: 'active',
+  discount: '',
 };
 
 export default function ProductsPage() {
@@ -59,7 +60,38 @@ export default function ProductsPage() {
 
   // ──── Form helpers ────
   const setField = useCallback((field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      
+      // Bi-directional sync logic
+      if (field === 'price') {
+        // Change Price -> Update Discount %
+        const p = Number(value);
+        const op = Number(prev.originalPrice);
+        if (op > 0) {
+          next.discount = Math.round(((op - p) / op) * 100);
+        }
+      } else if (field === 'originalPrice') {
+        // Change Original Price -> Update Price based on current Discount %
+        const op = Number(value);
+        const d = Number(prev.discount);
+        if (d > 0) {
+          next.price = Math.round(op * (1 - d / 100));
+        } else if (prev.price && op > 0) {
+          // If no discount set yet but price exists, calculate discount
+          next.discount = Math.round(((op - Number(prev.price)) / op) * 100);
+        }
+      } else if (field === 'discount') {
+        // Change Discount % -> Update Price
+        const d = Number(value);
+        const op = Number(prev.originalPrice);
+        if (op > 0) {
+          next.price = Math.round(op * (1 - d / 100));
+        }
+      }
+      
+      return next;
+    });
   }, []);
 
   const openAdd = () => {
@@ -71,6 +103,10 @@ export default function ProductsPage() {
 
   const openEdit = (p) => {
     setEditingProduct(p);
+    const op = Number(p.originalPrice || 0);
+    const pr = Number(p.price || 0);
+    const calculatedDiscount = op > 0 ? Math.round(((op - pr) / op) * 100) : 0;
+    
     setForm({
       name: p.name || '',
       sku: p.sku || '',
@@ -83,6 +119,7 @@ export default function ProductsPage() {
       affiliateLink: p.affiliateLink || '',
       description: p.description || '',
       status: p.status || 'active',
+      discount: p.discount !== undefined ? p.discount : calculatedDiscount,
     });
     setImagePreviewError(false);
     setModalOpen(true);
@@ -95,6 +132,7 @@ export default function ProductsPage() {
       originalPrice: Number(form.originalPrice) || 0,
       commission: Number(form.commission) || 0,
       stock: Number(form.stock) || 0,
+      discount: Number(form.discount) || 0,
     };
 
     if (editingProduct) {
@@ -462,8 +500,8 @@ export default function ProductsPage() {
               />
             </div>
 
-            {/* Row: Stock */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Row: Stock + Discount */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input
                 id="prod-stock"
                 label="Tồn kho"
@@ -472,18 +510,22 @@ export default function ProductsPage() {
                 onChange={(e) => setField('stock', e.target.value)}
                 placeholder="100"
               />
-              {form.price && form.originalPrice && Number(form.originalPrice) > Number(form.price) && (
-                <div className="flex items-end">
-                  <div className="px-4 py-2.5 rounded-lg bg-success-500/10 border border-success-500/20 text-sm">
-                    <span className="text-success-400 font-semibold">
-                      Giảm {Math.round(((Number(form.originalPrice) - Number(form.price)) / Number(form.originalPrice)) * 100)}%
-                    </span>
-                    <span className="text-surface-400 ml-2">
-                      (Tiết kiệm {formatCurrency(Number(form.originalPrice) - Number(form.price))})
-                    </span>
-                  </div>
-                </div>
-              )}
+              <div className="sm:col-span-2">
+                <Input
+                  id="prod-discount"
+                  label="% Giảm giá"
+                  type="number"
+                  value={form.discount}
+                  onChange={(e) => setField('discount', e.target.value)}
+                  placeholder="33"
+                  className="!bg-success-500/5 !border-success-500/20 text-success-400 font-bold"
+                />
+                {form.price && form.originalPrice && Number(form.originalPrice) > Number(form.price) && (
+                  <p className="text-[10px] text-success-500 mt-1.5 font-medium ml-1">
+                    Tiết kiệm {formatCurrency(Number(form.originalPrice) - Number(form.price))} so với giá gốc
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Affiliate Link */}
