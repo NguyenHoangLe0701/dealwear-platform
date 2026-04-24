@@ -34,4 +34,4 @@ management:
       application: ${spring.application.name}
 
 server:
-  port: 8081
+  port: 8083
