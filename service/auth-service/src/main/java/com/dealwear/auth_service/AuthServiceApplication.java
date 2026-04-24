@@ -7,9 +7,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @SpringBootApplication
+@EnableJpaAuditing
 public class AuthServiceApplication {
 
     public static void main(String[] args) {
@@ -39,15 +41,14 @@ public class AuthServiceApplication {
                     System.out.println(">>> Đã cập nhật mật khẩu Admin: " + adminEmail + " / " + adminPass);
                 },
                 () -> {
-                    User admin = new User(
-                        adminEmail,
-                        passwordEncoder.encode(adminPass),
-                        "ROLE_ADMIN",
-                        "System Admin",
-                        "0900000000",
-                        "ACTIVE",
-                        null
-                    );
+                    User admin = User.builder()
+                        .email(adminEmail)
+                        .password(passwordEncoder.encode(adminPass))
+                        .role("ROLE_ADMIN")
+                        .fullName("System Admin")
+                        .phoneNumber("0900000000")
+                        .status("ACTIVE")
+                        .build();
                     userRepository.save(admin);
                     System.out.println(">>> Đã khởi tạo mới tài khoản Admin: " + adminEmail + " / " + adminPass);
                 }

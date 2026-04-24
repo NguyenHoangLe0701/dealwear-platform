@@ -3,16 +3,16 @@ package com.dealwear.auth_service.controller;
 import com.dealwear.auth_service.dto.AuthRequest;
 import com.dealwear.auth_service.dto.AuthResponse;
 import com.dealwear.auth_service.entity.User;
+import com.dealwear.auth_service.exception.AuthErrorCode;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.security.JwtUtil;
+import com.dealwear.common_lib.dto.ApiResponse;
+import com.dealwear.common_lib.exception.AppException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
-
-import java.util.Map;
+import java.util.List;
 
 @RestController
 @RequestMapping("/auth")
@@ -28,40 +28,45 @@ public class AuthController {
     private JwtUtil jwtUtil;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody AuthRequest request) {
+    public ApiResponse<AuthResponse> register(@RequestBody AuthRequest request) {
         if(userRepository.findByEmail(request.getEmail()).isPresent()) {
-            return ResponseEntity.badRequest().body(Map.of("message", "Email is already taken!"));
+            throw new AppException(AuthErrorCode.EMAIL_TAKEN);
         }
-        User user = new User(request.getEmail(), passwordEncoder.encode(request.getPassword()), "ROLE_AFFILIATE", request.getName(), request.getPhone(), "PENDING", null);
+        User user = User.builder()
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role("ROLE_AFFILIATE")
+                .fullName(request.getName())
+                .phoneNumber(request.getPhone())
+                .status("PENDING")
+                .build();
         userRepository.save(user);
 
         // Return token + user so frontend can auto-login after registration
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
         String createdAt = user.getCreatedAt() != null ? user.getCreatedAt().toString() : null;
-        return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail(), user.getRole(), user.getFullName(), user.getStatus(), createdAt));
+        return ApiResponse.success(new AuthResponse(token, user.getId(), user.getEmail(), user.getRole(), user.getFullName(), user.getStatus(), createdAt));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
-        if (userOptional.isEmpty()) {
-            return ResponseEntity.status(401).body(Map.of("message", "Tài khoản hoặc mật khẩu không chính xác"));
-        }
+    public ApiResponse<AuthResponse> login(@RequestBody AuthRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_CREDENTIALS));
 
-        User user = userOptional.get();
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            return ResponseEntity.status(401).body(Map.of("message", "Tài khoản hoặc mật khẩu không chính xác"));
+            throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
         }
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
         String createdAt = user.getCreatedAt() != null ? user.getCreatedAt().toString() : null;
-        return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail(), user.getRole(), user.getFullName(), user.getStatus(), createdAt));
+        return ApiResponse.success(new AuthResponse(token, user.getId(), user.getEmail(), user.getRole(), user.getFullName(), user.getStatus(), createdAt));
     }
 
     @GetMapping("/users")
-    public ResponseEntity<?> getAllUsers() {
-        return ResponseEntity.ok(userRepository.findAll().stream()
+    public ApiResponse<List<AuthResponse.UserDto>> getAllUsers() {
+        List<AuthResponse.UserDto> users = userRepository.findAll().stream()
                 .map(u -> new AuthResponse.UserDto(u.getId(), u.getEmail(), u.getRole(), u.getFullName(), u.getStatus(), u.getCreatedAt() != null ? u.getCreatedAt().toString() : null))
-                .toList());
+                .toList();
+        return ApiResponse.success(users);
     }
 }

@@ -1,0 +1,30 @@
+package com.dealwear.auth_service.exception;
+
+import com.dealwear.common_lib.exception.ErrorCode;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+
+/**
+ * Error codes specific to the Auth Service.
+ */
+@Getter
+public enum AuthErrorCode implements ErrorCode {
+    INVALID_TOKEN(401, "Invalid or expired token", HttpStatus.UNAUTHORIZED),
+    UNAUTHORIZED(1006, "Unauthorized access", HttpStatus.UNAUTHORIZED),
+    FORBIDDEN(1007, "Forbidden access", HttpStatus.FORBIDDEN),
+    NOT_FOUND(1005, "Resource not found", HttpStatus.NOT_FOUND),
+    BAD_REQUEST(1008, "Bad request", HttpStatus.BAD_REQUEST),
+    EMAIL_TAKEN(1002, "Email is already taken!", HttpStatus.BAD_REQUEST),
+    INVALID_CREDENTIALS(1003, "Tài khoản hoặc mật khẩu không chính xác", HttpStatus.UNAUTHORIZED);
+
+    private final int code;
+    private final String message;
+    private final HttpStatusCode httpStatus;
+
+    AuthErrorCode(int code, String message, HttpStatusCode httpStatus) {
+        this.code = code;
+        this.message = message;
+        this.httpStatus = httpStatus;
+    }
+}
