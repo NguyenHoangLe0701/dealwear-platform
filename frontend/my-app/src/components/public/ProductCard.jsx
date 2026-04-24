@@ -19,9 +19,9 @@ export default function ProductCard({ product, index = 0 }) {
     affiliateLink,
   } = product;
 
-  const discount = originalPrice
-    ? Math.round(((originalPrice - price) / originalPrice) * 100)
-    : 0;
+  const discount = product.discount !== undefined && product.discount > 0 
+    ? product.discount 
+    : (originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0);
 
   const handleImageClick = (e) => {
     // Don't navigate if clicking on quick action buttons

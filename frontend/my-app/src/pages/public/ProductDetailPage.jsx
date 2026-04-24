@@ -44,9 +44,9 @@ export default function ProductDetailPage() {
     );
   }
 
-  const discount = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
+  const discount = product.discount !== undefined && product.discount > 0 
+    ? product.discount 
+    : (product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0);
 
   return (
     <div className="min-h-screen bg-white pt-[72px]">
