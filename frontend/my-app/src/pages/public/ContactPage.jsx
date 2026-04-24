@@ -1,0 +1,274 @@
+/**
+ * ContactPage — Liên hệ DealWear.
+ */
+import { useState } from 'react';
+import {
+  Mail, Phone, MapPin, Clock, Send, MessageCircle,
+  Sparkles, CheckCircle, ArrowRight,
+} from 'lucide-react';
+
+// Custom social icons
+function FacebookIcon({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
+    </svg>
+  );
+}
+function ZaloIcon({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15H9v-2h2v2zm4-4H9V7h6v6z" />
+    </svg>
+  );
+}
+
+const CONTACT_INFO = [
+  {
+    icon: Mail,
+    title: 'Email',
+    value: 'support@dealwear.vn',
+    desc: 'Phản hồi trong 24h',
+    href: 'mailto:support@dealwear.vn',
+    gradient: 'from-blue-500 to-cyan-500',
+  },
+  {
+    icon: Phone,
+    title: 'Hotline',
+    value: '1900 xxxx xx',
+    desc: 'Thứ 2 - Thứ 7, 8h - 22h',
+    href: 'tel:1900000000',
+    gradient: 'from-emerald-500 to-teal-500',
+  },
+  {
+    icon: MapPin,
+    title: 'Văn phòng',
+    value: 'TP. Hồ Chí Minh',
+    desc: 'Quận 1, TP.HCM, Việt Nam',
+    href: '#',
+    gradient: 'from-amber-500 to-orange-500',
+  },
+  {
+    icon: Clock,
+    title: 'Giờ làm việc',
+    value: '8:00 - 22:00',
+    desc: 'Thứ 2 - Thứ 7 (CN nghỉ)',
+    href: '#',
+    gradient: 'from-purple-500 to-violet-500',
+  },
+];
+
+const SUPPORT_TOPICS = [
+  'Hỏi về sản phẩm',
+  'Vấn đề đơn hàng',
+  'Yêu cầu đổi trả',
+  'Hợp tác kinh doanh',
+  'Báo lỗi website',
+  'Góp ý / Khác',
+];
+
+export default function ContactPage() {
+  const [formData, setFormData] = useState({ name: '', email: '', topic: '', message: '' });
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 5000);
+    setFormData({ name: '', email: '', topic: '', message: '' });
+  };
+
+  return (
+    <div className="bg-white min-h-screen">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-20 lg:py-28">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
+          <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
+        </div>
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-brand-300 text-sm font-medium mb-6 hero-slide-up">
+            <MessageCircle className="w-4 h-4" />
+            Liên hệ
+          </div>
+          <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
+            Chúng tôi luôn <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">lắng nghe</span>
+          </h1>
+          <p className="text-lg text-gray-400 max-w-2xl mx-auto hero-slide-up" style={{ animationDelay: '0.2s' }}>
+            Có câu hỏi hay cần hỗ trợ? Đội ngũ DealWear sẵn sàng giúp đỡ bạn mọi lúc.
+          </p>
+        </div>
+      </section>
+
+      {/* Contact Info Cards */}
+      <section className="py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            {CONTACT_INFO.map((info, i) => {
+              const Icon = info.icon;
+              return (
+                <a key={i} href={info.href} className="group p-6 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 text-center">
+                  <div className={`w-14 h-14 mx-auto mb-4 bg-gradient-to-br ${info.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                    <Icon className="w-7 h-7 text-white" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-1">{info.title}</h3>
+                  <div className="text-lg font-bold text-gray-900 mb-1">{info.value}</div>
+                  <p className="text-xs text-gray-400">{info.desc}</p>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Form + Map */}
+      <section className="py-16 lg:py-24 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+            {/* Form */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-8 lg:p-10 shadow-lg">
+              <div className="flex items-center gap-3 mb-8">
+                <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center">
+                  <Send className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">Gửi tin nhắn</h2>
+                  <p className="text-sm text-gray-400">Chúng tôi sẽ phản hồi trong 24h</p>
+                </div>
+              </div>
+
+              {submitted ? (
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-8 h-8 text-emerald-500" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">Gửi thành công!</h3>
+                  <p className="text-gray-500">Cảm ơn bạn đã liên hệ. Chúng tôi sẽ phản hồi sớm nhất có thể.</p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Họ và tên *</label>
+                      <input
+                        type="text"
+                        name="name"
+                        required
+                        value={formData.name}
+                        onChange={handleChange}
+                        placeholder="Nguyễn Văn A"
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
+                      <input
+                        type="email"
+                        name="email"
+                        required
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="email@example.com"
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Chủ đề *</label>
+                    <select
+                      name="topic"
+                      required
+                      value={formData.topic}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                    >
+                      <option value="">Chọn chủ đề</option>
+                      {SUPPORT_TOPICS.map((t) => (
+                        <option key={t} value={t}>{t}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Nội dung *</label>
+                    <textarea
+                      name="message"
+                      required
+                      rows={5}
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Mô tả chi tiết vấn đề hoặc câu hỏi của bạn..."
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all resize-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-500/25 transition-all duration-300 hover:-translate-y-0.5"
+                  >
+                    <Send className="w-4 h-4" />
+                    Gửi tin nhắn
+                  </button>
+                </form>
+              )}
+            </div>
+
+            {/* Right Side - Additional Info */}
+            <div className="space-y-6">
+              {/* Map placeholder */}
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-8 h-64 lg:h-80 flex items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 opacity-30">
+                  <div className="absolute top-4 left-4 w-2 h-2 bg-brand-400 rounded-full animate-ping" />
+                  <div className="absolute top-1/3 right-1/4 w-1.5 h-1.5 bg-purple-400 rounded-full animate-ping" style={{ animationDelay: '0.5s' }} />
+                  <div className="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping" style={{ animationDelay: '1s' }} />
+                </div>
+                <div className="text-center relative z-10">
+                  <MapPin className="w-12 h-12 text-brand-400 mx-auto mb-3" />
+                  <h3 className="text-white font-bold text-lg mb-1">DealWear HQ</h3>
+                  <p className="text-gray-400 text-sm">Quận 1, TP. Hồ Chí Minh, Việt Nam</p>
+                </div>
+              </div>
+
+              {/* Social & Quick Links */}
+              <div className="bg-white rounded-3xl border border-gray-100 p-8">
+                <h3 className="text-lg font-bold text-gray-900 mb-4">Kết nối với chúng tôi</h3>
+                <p className="text-sm text-gray-500 mb-6">Theo dõi DealWear trên mạng xã hội để cập nhật deals mới nhất</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <a href="#" className="flex items-center gap-3 p-3 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors">
+                    <FacebookIcon className="w-5 h-5 text-blue-600" />
+                    <span className="text-sm font-semibold text-blue-700">Facebook</span>
+                  </a>
+                  <a href="#" className="flex items-center gap-3 p-3 bg-sky-50 hover:bg-sky-100 rounded-xl transition-colors">
+                    <MessageCircle className="w-5 h-5 text-sky-600" />
+                    <span className="text-sm font-semibold text-sky-700">Zalo OA</span>
+                  </a>
+                  <a href="mailto:support@dealwear.vn" className="flex items-center gap-3 p-3 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors">
+                    <Mail className="w-5 h-5 text-emerald-600" />
+                    <span className="text-sm font-semibold text-emerald-700">Email</span>
+                  </a>
+                  <a href="tel:1900000000" className="flex items-center gap-3 p-3 bg-amber-50 hover:bg-amber-100 rounded-xl transition-colors">
+                    <Phone className="w-5 h-5 text-amber-600" />
+                    <span className="text-sm font-semibold text-amber-700">Hotline</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* FAQ shortcut */}
+              <div className="bg-gradient-to-br from-brand-50 to-purple-50 rounded-3xl border border-brand-100 p-8">
+                <Sparkles className="w-8 h-8 text-brand-500 mb-3" />
+                <h3 className="text-lg font-bold text-gray-900 mb-2">Câu hỏi thường gặp</h3>
+                <p className="text-sm text-gray-500 mb-4">Có thể bạn sẽ tìm thấy câu trả lời nhanh hơn tại trang FAQ</p>
+                <a href="/faq" className="inline-flex items-center gap-2 text-brand-600 font-semibold text-sm hover:text-brand-700 transition-colors group">
+                  Xem FAQ
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
