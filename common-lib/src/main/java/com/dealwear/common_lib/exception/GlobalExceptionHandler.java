@@ -1,0 +1,46 @@
+package com.dealwear.common_lib.exception;
+
+import com.dealwear.common_lib.dto.ApiResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.util.Objects;
+
+/**
+ * Base global exception handler.
+ * Microservices can extend this class or import it to have standardized error responses.
+ */
+@ControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(value = Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handlingRuntimeException(RuntimeException exception) {
+        log.error("Unhandled RuntimeException: ", exception);
+        ApiResponse<Void> apiResponse = ApiResponse.error(
+                CommonErrorCode.UNCATEGORIZED_EXCEPTION.getCode(),
+                CommonErrorCode.UNCATEGORIZED_EXCEPTION.getMessage()
+        );
+
+        return ResponseEntity.status(CommonErrorCode.UNCATEGORIZED_EXCEPTION.getHttpStatus()).body(apiResponse);
+    }
+
+    @ExceptionHandler(value = AppException.class)
+    public ResponseEntity<ApiResponse<Void>> handlingAppException(AppException exception) {
+        ErrorCode errorCode = exception.getErrorCode();
+        ApiResponse<Void> apiResponse = ApiResponse.error(errorCode.getCode(), exception.getMessage());
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(apiResponse);
+    }
+
+    @ExceptionHandler(value = MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handlingValidation(MethodArgumentNotValidException exception) {
+        String message = Objects.requireNonNull(exception.getBindingResult().getFieldError()).getDefaultMessage();
+        ApiResponse<Void> apiResponse = ApiResponse.error(CommonErrorCode.BAD_REQUEST.getCode(), message);
+
+        return ResponseEntity.status(CommonErrorCode.BAD_REQUEST.getHttpStatus()).body(apiResponse);
+    }
+}
