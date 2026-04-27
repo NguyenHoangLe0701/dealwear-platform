@@ -9,6 +9,8 @@ import { Menu, X, Search, ShoppingBag, User, Zap, ChevronDown } from 'lucide-rea
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/' },
   { label: 'Sản phẩm', path: '/products' },
+  { label: 'Brand', path: '/products?type=brand' },
+  { label: 'Secondhand', path: '/products?type=secondhand' },
   { label: 'Thời trang', path: '/products?category=Thời+trang' },
   { label: 'Điện tử', path: '/products?category=Điện+tử' },
   { label: 'Mỹ phẩm', path: '/products?category=Mỹ+phẩm' },
