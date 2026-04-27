@@ -1,8 +1,5 @@
-/**
- * UsersPage — affiliate user management.
- */
 import { useState, useMemo, useEffect } from 'react';
-import { Search, Plus, UserCheck, UserX, Shield } from 'lucide-react';
+import { Search, Plus, UserCheck, UserX, Shield, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card, Badge, Table, Button, Avatar, Modal, Input } from '../../components/ui';
 import api from '../../services/api';
 import { formatCurrency, formatDate } from '../../utils/formatters';
@@ -15,39 +12,101 @@ export default function UsersPage() {
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [usersData, setUsersData] = useState([]);
+  const [totalElements, setTotalElements] = useState(0);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
+  const [loading, setLoading] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  const fetchRealUsers = async () => {
+    setLoading(true);
+    try {
+      // Gọi api /users (user-service) thay vì /auth/users
+      const response = await api.get('/users', {
+        params: { page, size, sortBy: 'createdAt', direction: 'desc' }
+      });
+      
+      const { data, totalElements: total } = response.data;
+      
+      const mappedUsers = data.map(u => ({
+        id: u.id,
+        name: u.fullName || u.email.split('@')[0], 
+        email: u.email,
+        role: u.role === 'ROLE_ADMIN' ? 'admin' : (u.role === 'ROLE_MANAGER' ? 'manager' : 'affiliate'),
+        status: u.status ? u.status.toLowerCase() : 'pending',
+        totalCommission: 0,
+        joinDate: u.createdAt || new Date().toISOString()
+      }));
+      
+      setUsersData(mappedUsers);
+      setTotalElements(total);
+    } catch (err) {
+      console.error('Failed to fetch real users:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchRealUsers = async () => {
-      try {
-        const response = await api.get('/auth/users');
-        const mappedUsers = response.data.map(u => ({
-          id: u.id,
-          name: u.fullName || u.email.split('@')[0], 
-          email: u.email,
-          role: u.role === 'ROLE_ADMIN' ? 'admin' : (u.role === 'ROLE_MANAGER' ? 'manager' : 'affiliate'),
-          status: u.status ? u.status.toLowerCase() : 'pending',
-          totalCommission: 0,
-          joinDate: u.createdAt || new Date().toISOString()
-        }));
-        setUsersData(mappedUsers);
-      } catch (err) {
-        console.error('Failed to fetch real users:', err);
-      }
-    };
     fetchRealUsers();
-  }, []);
+  }, [page, size]);
 
   const filtered = useMemo(() => {
+    if (!search) return usersData;
     return usersData.filter((u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) ||
       u.email.toLowerCase().includes(search.toLowerCase()),
     );
   }, [search, usersData]);
 
-  const activeCount = usersData.filter((u) => u.status === 'active').length;
-  const pendingCount = usersData.filter((u) => u.status === 'pending').length;
+  const toggleSelectAll = () => {
+    if (selectedIds.length === usersData.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(usersData.map(u => u.id));
+    }
+  };
+
+  const toggleSelect = (id) => {
+    setSelectedIds(prev => 
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkDelete = async () => {
+    if (!window.confirm(`Bạn có chắc chắn muốn xóa ${selectedIds.length} người dùng đã chọn?`)) return;
+    
+    try {
+      await api.delete('/users', { data: selectedIds });
+      setSelectedIds([]);
+      fetchRealUsers();
+    } catch (err) {
+      console.error('Failed to bulk delete:', err);
+      alert('Lỗi khi xóa người dùng');
+    }
+  };
 
   const columns = [
+    {
+      key: 'select',
+      label: (
+        <input 
+          type="checkbox" 
+          className="rounded border-surface-700 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
+          checked={usersData.length > 0 && selectedIds.length === usersData.length}
+          onChange={toggleSelectAll}
+        />
+      ),
+      render: (_, row) => (
+        <input 
+          type="checkbox" 
+          className="rounded border-surface-700 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
+          checked={selectedIds.includes(row.id)}
+          onChange={() => toggleSelect(row.id)}
+          onClick={(e) => e.stopPropagation()}
+        />
+      )
+    },
     {
       key: 'name',
       label: 'Người dùng',
@@ -63,55 +122,118 @@ export default function UsersPage() {
     },
     { key: 'role', label: 'Vai trò', render: (v) => <Badge variant={roleBadge[v]}>{roleLabels[v]}</Badge> },
     { key: 'status', label: 'Trạng thái', render: (v) => <Badge status={v} dot>{statusLabels[v]}</Badge> },
-    { key: 'totalCommission', label: 'Tổng hoa hồng', render: (v) => <span className="text-success-400 font-medium">{formatCurrency(v)}</span>, className: 'hidden md:table-cell', cellClassName: 'hidden md:table-cell' },
     { key: 'joinDate', label: 'Ngày tham gia', className: 'hidden lg:table-cell', cellClassName: 'hidden lg:table-cell text-xs text-surface-500', render: (v) => formatDate(v) },
+    {
+      key: 'actions',
+      label: '',
+      className: 'text-right',
+      cellClassName: 'text-right',
+      render: (_, row) => (
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          icon={Trash2} 
+          className="text-error-400 hover:text-error-300 hover:bg-error-500/10"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (window.confirm('Xóa người dùng này?')) {
+              api.delete(`/users/${row.id}`).then(() => fetchRealUsers());
+            }
+          }}
+        />
+      )
+    }
   ];
+
+  const totalPages = Math.ceil(totalElements / size);
 
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-surface-100">Quản lý người dùng</h1>
-          <p className="text-sm text-surface-400 mt-1">{usersData.length} người dùng trong hệ thống (Dữ liệu Live Thực)</p>
+          <p className="text-sm text-surface-400 mt-1">Tổng cộng {totalElements} người dùng trong hệ thống</p>
         </div>
-        <Button icon={Plus} onClick={() => setModalOpen(true)}>Thêm người dùng</Button>
+        <div className="flex items-center gap-2">
+          {selectedIds.length > 0 && (
+            <Button variant="danger" icon={Trash2} onClick={handleBulkDelete}>
+              Xóa {selectedIds.length} mục
+            </Button>
+          )}
+          <Button icon={Plus} onClick={() => setModalOpen(true)}>Thêm người dùng</Button>
+        </div>
       </div>
 
-      {/* Summary */}
+      {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-brand-500/15 flex items-center justify-center"><Shield className="w-5 h-5 text-brand-400" /></div>
-            <div><p className="text-sm text-surface-400">Tổng người dùng</p><p className="text-xl font-bold text-surface-100">{usersData.length}</p></div>
+            <div><p className="text-sm text-surface-400">Hệ thống</p><p className="text-xl font-bold text-surface-100">Scalable</p></div>
           </div>
         </Card>
         <Card>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-success-500/15 flex items-center justify-center"><UserCheck className="w-5 h-5 text-success-400" /></div>
-            <div><p className="text-sm text-surface-400">Đang hoạt động</p><p className="text-xl font-bold text-success-400">{activeCount}</p></div>
+            <div><p className="text-sm text-surface-400">Phân trang</p><p className="text-xl font-bold text-success-400">Đã kích hoạt</p></div>
           </div>
         </Card>
         <Card>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-warning-500/15 flex items-center justify-center"><UserX className="w-5 h-5 text-warning-400" /></div>
-            <div><p className="text-sm text-surface-400">Chờ duyệt</p><p className="text-xl font-bold text-warning-400">{pendingCount}</p></div>
+            <div><p className="text-sm text-surface-400">Xóa hàng loạt</p><p className="text-xl font-bold text-warning-400">Sẵn sàng</p></div>
           </div>
         </Card>
       </div>
 
-      {/* Search */}
       <Card padding="p-4">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm theo tên hoặc email..." className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all" />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm kiếm nhanh trong trang hiện tại..." className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all" />
         </div>
       </Card>
 
       <Card padding="p-0">
-        <Table columns={columns} data={filtered} emptyMessage="Hệ thống cơ sở dữ liệu hiện chưa có người dùng nào đăng ký." />
+        <Table columns={columns} data={filtered} emptyMessage={loading ? "Đang tải dữ liệu..." : "Không tìm thấy người dùng nào."} />
+        
+        {/* Pagination Controls */}
+        <div className="px-4 py-4 border-t border-surface-700/40 flex items-center justify-between bg-surface-800/20">
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-surface-500">
+              Hiển thị 
+              <select 
+                value={size} 
+                onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}
+                className="mx-2 bg-surface-800 border border-surface-700 rounded px-1 text-xs focus:outline-none"
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+              </select>
+              mục mỗi trang
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-surface-400 mr-4">Trang {page + 1} / {totalPages || 1}</span>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              icon={ChevronLeft} 
+              disabled={page === 0} 
+              onClick={() => setPage(p => p - 1)}
+            />
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              icon={ChevronRight} 
+              disabled={page >= totalPages - 1} 
+              onClick={() => setPage(p => p + 1)}
+            />
+          </div>
+        </div>
       </Card>
 
-      {/* Add user modal */}
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Thêm người dùng mới" footer={<><Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button><Button onClick={() => setModalOpen(false)}>Thêm</Button></>}>
         <div className="space-y-4">
           <Input id="user-name" label="Họ và tên" placeholder="Nguyễn Văn A" />
@@ -130,3 +252,4 @@ export default function UsersPage() {
     </div>
   );
 }
+
