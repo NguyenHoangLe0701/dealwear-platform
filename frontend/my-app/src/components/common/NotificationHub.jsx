@@ -1,40 +1,59 @@
 /**
  * NotificationHub — Real-time notification center for Shopee updates and system events.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   Bell, ShoppingBag, Zap, Link as LinkIcon, 
   ChevronRight, Sparkles, Check, Trash2, Info
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Dropdown from '../ui/Dropdown';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
 const INITIAL_NOTIFICATIONS = [
   { id: 1, type: 'shopee', title: 'Sản phẩm mới từ Shopee', message: 'Bộ sưu tập Hoodie Vintage vừa cập nhật 20 sản phẩm mới.', time: '2 phút trước', read: false },
   { id: 2, type: 'system', title: 'Hệ thống', message: 'Tài khoản của bạn đã được xác minh bảo mật.', time: '1 giờ trước', read: true },
-  { id: 3, type: 'campaign', title: 'Chiến dịch', message: 'Chiến dịch "Summer Sale" đã đạt mốc 1,000 clicks.', time: '3 giờ trước', read: true },
 ];
 
 export default function NotificationHub() {
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const unreadCount = notifications.filter(n => !n.read).length;
+  const stompClient = useRef(null);
 
-  // Simulate real-time Shopee feed
+  // Real-time WebSocket connection
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const newNotify = {
-        id: Date.now(),
-        type: 'shopee',
-        title: 'Shopee Affiliate Alert! ⚡',
-        message: 'Giày Nike Jordan 1 đang giảm giá 40% - Cập nhật link ngay!',
-        time: 'Vừa xong',
-        read: false,
-        isNew: true
-      };
-      setNotifications(prev => [newNotify, ...prev]);
-    }, 15000); // 15 seconds
+    const socket = new SockJS('http://localhost:8080/ws-notifications');
+    const client = new Client({
+      webSocketFactory: () => socket,
+      debug: (str) => console.log(str),
+      reconnectDelay: 5000,
+      heartbeatIncoming: 4000,
+      heartbeatOutgoing: 4000,
+    });
 
-    return () => clearTimeout(timer);
+    client.onConnect = () => {
+      console.log('Connected to WebSocket');
+      client.subscribe('/topic/public', (message) => {
+        const payload = JSON.parse(message.body);
+        const newNotify = {
+          id: Date.now(),
+          ...payload,
+          read: false,
+          isNew: true
+        };
+        setNotifications(prev => [newNotify, ...prev]);
+      });
+    };
+
+    client.activate();
+    stompClient.current = client;
+
+    return () => {
+      if (stompClient.current) {
+        stompClient.current.deactivate();
+      }
+    };
   }, []);
 
   const markAllRead = () => {
