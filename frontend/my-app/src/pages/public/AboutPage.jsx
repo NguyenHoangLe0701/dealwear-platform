@@ -7,6 +7,7 @@ import {
   TrendingUp, Award, ArrowRight, Star, Globe,
   Shield, Rocket, Sparkles,
 } from 'lucide-react';
+import avatarHoangLe from '../../assets/avatar_hoangle.jpg';
 
 const STATS = [
   { value: '50,000+', label: 'Khách hàng', icon: Users },
@@ -23,17 +24,17 @@ const VALUES = [
 ];
 
 const TIMELINE = [
-  { year: '2024', title: 'Ý tưởng ra đời', desc: 'DealWear được thai nghén với sứ mệnh mang deals tốt nhất đến mọi người.' },
-  { year: '2024', title: 'Ra mắt MVP', desc: 'Phiên bản đầu tiên ra mắt với 500 sản phẩm từ Shopee Affiliate.' },
-  { year: '2025', title: 'Mở rộng danh mục', desc: 'Mở rộng lên 5,000+ sản phẩm, tích hợp AI gợi ý cá nhân hóa.' },
-  { year: '2026', title: 'Phát triển mạnh mẽ', desc: '50,000+ khách hàng tin tưởng, mở rộng đối tác.' },
+  { year: '04/2026', title: 'Hoàn thiện Web MVP', desc: 'Ra mắt nền tảng web cơ bản, tích hợp hệ thống quản trị và dữ liệu Shopee Affiliate.' },
+  { year: '06/2026', title: 'Thử nghiệm & Tối ưu', desc: 'Vận hành thử nghiệm với nhóm người dùng nhỏ để thu thập phản hồi và tối ưu hóa trải nghiệm.' },
+  { year: '09/2026', title: 'Ra mắt Mobile App', desc: 'Tung ra phiên bản ứng dụng di động trên iOS & Android, chính thức tiếp cận thị trường rộng lớn.' },
+  { year: '2027', title: 'Tăng trưởng & Doanh thu', desc: 'Mở rộng hệ sinh thái đối tác, tối ưu hóa nguồn thu và trở thành ứng dụng săn deals hàng đầu.' },
 ];
 
 const TEAM = [
-  { name: 'Nguyễn Hoàng Lê', role: 'Founder & CEO', gradient: 'from-brand-500 to-purple-500' },
-  { name: 'Trần Minh Tuấn', role: 'CTO', gradient: 'from-cyan-500 to-blue-500' },
-  { name: 'Phạm Thị Mai', role: 'Head of Marketing', gradient: 'from-rose-500 to-pink-500' },
-  { name: 'Lê Văn Hùng', role: 'Lead Developer', gradient: 'from-amber-500 to-orange-500' },
+  { name: 'Nguyễn Hoàng Lê', role: 'Founder & CEO', gradient: 'from-brand-500 to-purple-500', image: avatarHoangLe },
+  { name: 'Lê Nguyễn Duy Cường', role: 'CTO', gradient: 'from-cyan-500 to-blue-500' },
+  { name: 'Trần Ngô Phương Nga', role: 'Head of Marketing', gradient: 'from-rose-500 to-pink-500' },
+  { name: 'Đặng Trương Tuấn Anh', role: 'Lead Developer', gradient: 'from-amber-500 to-orange-500' },
 ];
 
 export default function AboutPage() {
@@ -164,11 +165,26 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             {TEAM.map((member, i) => (
               <div key={i} className="group text-center">
-                <div className={`w-28 h-28 lg:w-32 lg:h-32 mx-auto mb-4 bg-gradient-to-br ${member.gradient} rounded-3xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-all duration-500`}>
-                  <span className="text-3xl lg:text-4xl font-bold text-white">{member.name.split(' ').pop()?.[0]}</span>
+                <div className={`
+                  w-28 h-28 lg:w-32 lg:h-32 mx-auto mb-4 
+                  bg-gradient-to-br ${member.gradient} 
+                  rounded-[2rem] overflow-hidden flex items-center justify-center 
+                  shadow-xl shadow-gray-200/50 relative
+                  group-hover:scale-[1.05] group-hover:shadow-2xl group-hover:shadow-gray-300/50 
+                  transition-all duration-500 ring-4 ring-white
+                `}>
+                  {member.image ? (
+                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-3xl lg:text-4xl font-bold text-white drop-shadow-sm">
+                      {member.name.split(' ').pop()?.[0]}
+                    </span>
+                  )}
+                  {/* Subtle overlay for better consistency */}
+                  <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <h3 className="text-lg font-bold text-gray-900">{member.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">{member.role}</p>
+                <h3 className="text-lg font-bold text-gray-900 group-hover:text-brand-600 transition-colors">{member.name}</h3>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">{member.role}</p>
               </div>
             ))}
           </div>
