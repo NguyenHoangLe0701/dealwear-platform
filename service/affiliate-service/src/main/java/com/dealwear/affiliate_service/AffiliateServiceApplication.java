@@ -9,7 +9,5 @@ public class AffiliateServiceApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(AffiliateServiceApplication.class, args);
 	}
-
-
-	/*HH */
+	/* HH */
 }
