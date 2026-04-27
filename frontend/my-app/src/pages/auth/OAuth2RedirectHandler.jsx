@@ -17,7 +17,6 @@ export default function OAuth2RedirectHandler() {
     const params = new URLSearchParams(location.search);
     const token = params.get('token');
     const refreshToken = params.get('refreshToken');
-    const userParam = params.get('user'); // Expecting backend to send JSON string or base64
     const urlError = params.get('error');
 
     if (urlError) {
@@ -26,18 +25,25 @@ export default function OAuth2RedirectHandler() {
       return;
     }
 
-    if (token && userParam) {
-      try {
-        const userObj = JSON.parse(decodeURIComponent(userParam));
-        // Save to context
-        handleOAuth2Login(token, refreshToken, userObj);
-        // Redirect to dashboard
-        navigate('/admin/dashboard', { replace: true });
-      } catch (e) {
-        console.error('Failed to parse user data from URL', e);
-        setError('Dữ liệu đăng nhập không hợp lệ');
-        setTimeout(() => navigate('/login'), 3000);
-      }
+    if (token) {
+      // Gọi API lấy thông tin user
+      import('../../services/authService').then(({ getCurrentUser }) => {
+        // Tạm gán token vào api headers để call request
+        import('../../services/api').then(({ default: api }) => {
+          api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+          getCurrentUser()
+            .then(res => {
+              const userObj = res.data.data;
+              handleOAuth2Login(token, refreshToken, userObj);
+              navigate('/admin/dashboard', { replace: true });
+            })
+            .catch(e => {
+              console.error('Failed to fetch user data', e);
+              setError('Không thể lấy thông tin người dùng');
+              setTimeout(() => navigate('/login'), 3000);
+            });
+        });
+      });
     } else {
       setError('Không tìm thấy thông tin xác thực');
       setTimeout(() => navigate('/login'), 3000);

@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
 
   const loginAction = useCallback(async (credentials) => {
     const res = await authService.login(credentials);
-    const { token: t, refreshToken: rt, user: u } = res.data; // Adapts to realistic backend resp
+    const { token: t, refreshToken: rt, user: u } = res.data.data; // Adapts to realistic backend resp
     
     setToken(t);
     setUser(u);
@@ -45,7 +45,7 @@ export function AuthProvider({ children }) {
 
   const registerAction = useCallback(async (userData) => {
     const res = await authService.register(userData);
-    const { token: t, refreshToken: rt, user: u } = res.data;
+    const { token: t, refreshToken: rt, user: u } = res.data.data;
     
     setToken(t);
     setUser(u);
@@ -70,6 +70,14 @@ export function AuthProvider({ children }) {
     localStorage.setItem('dealwear_user', JSON.stringify(u));
   }, []);
 
+  const updateProfileAction = useCallback(async (profileData) => {
+    const res = await authService.updateProfile(profileData);
+    const updatedUser = res.data.data;
+    setUser(updatedUser);
+    localStorage.setItem('dealwear_user', JSON.stringify(updatedUser));
+    return updatedUser;
+  }, []);
+
   const value = {
     user,
     token,
@@ -79,6 +87,7 @@ export function AuthProvider({ children }) {
     register: registerAction,
     logout: logoutAction,
     handleOAuth2Login: handleOAuth2LoginAction,
+    updateProfile: updateProfileAction,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

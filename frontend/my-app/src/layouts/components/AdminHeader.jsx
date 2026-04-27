@@ -56,13 +56,13 @@ export default function AdminHeader({ onMenuToggle }) {
         <Dropdown
           trigger={
             <div className="flex items-center gap-3 py-1.5 px-2 rounded-xl hover:bg-surface-700/50 transition-all duration-200 cursor-pointer group">
-              <Avatar name={user?.name || 'Admin'} size="md" status="online" />
+              <Avatar src={user?.avatarUrl} name={user?.fullName || 'Người dùng'} size="md" status="online" />
               <div className="hidden md:block text-left">
                 <p className="text-sm font-semibold text-surface-100 leading-none">
-                  {user?.name || 'Admin DealWear'}
+                  {user?.fullName || 'Người dùng'}
                 </p>
                 <p className="text-xs text-surface-400 mt-1">
-                  {user?.role === 'admin' ? 'Quản trị viên' : 'Affiliate'}
+                  {user?.role === 'ROLE_ADMIN' ? 'Quản trị viên' : 'Affiliate'}
                 </p>
               </div>
               <ChevronDown className="hidden md:block w-4 h-4 text-surface-500 group-hover:text-surface-300 transition-colors" />

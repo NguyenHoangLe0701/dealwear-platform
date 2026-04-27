@@ -7,6 +7,7 @@ import api from './api';
 
 // Configured base backend URL from env or fallback
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const AUTH_SERVICE_BASE_URL = import.meta.env.VITE_AUTH_SERVICE_URL || 'http://localhost:8082/api';
 
 /**
  * Standard Email/Password Login
@@ -44,16 +45,24 @@ export const logout = async () => {
 
 /**
  * Fetch Current User Profile
- * GET /users/me
+ * GET /auth/me
  */
 export const getCurrentUser = async () => {
-  return await api.get('/users/me');
+  return await api.get('/auth/me');
+};
+
+/**
+ * Update Current User Profile
+ * PUT /auth/profile
+ */
+export const updateProfile = async (profileData) => {
+  return await api.put('/auth/profile', profileData);
 };
 
 /**
  * OAuth2 Constants
  * These URLs are used to redirect the user to the Spring Boot OAuth2 Login endpoints
  */
-export const OAUTH2_REDIRECT_URI = import.meta.env.VITE_OAUTH2_REDIRECT_URI || 'http://localhost:3000/oauth2/redirect';
-export const GOOGLE_AUTH_URL = API_BASE_URL.replace('/api', '') + '/oauth2/authorize/google?redirect_uri=' + OAUTH2_REDIRECT_URI;
-export const FACEBOOK_AUTH_URL = API_BASE_URL.replace('/api', '') + '/oauth2/authorize/facebook?redirect_uri=' + OAUTH2_REDIRECT_URI;
+export const OAUTH2_REDIRECT_URI = import.meta.env.VITE_OAUTH2_REDIRECT_URI || 'http://localhost:5173/oauth2/redirect';
+export const GOOGLE_AUTH_URL = AUTH_SERVICE_BASE_URL + '/oauth2/authorization/google?redirect_uri=' + encodeURIComponent(OAUTH2_REDIRECT_URI);
+export const FACEBOOK_AUTH_URL = AUTH_SERVICE_BASE_URL + '/oauth2/authorization/facebook?redirect_uri=' + encodeURIComponent(OAUTH2_REDIRECT_URI);

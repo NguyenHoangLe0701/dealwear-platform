@@ -3,11 +3,13 @@
  * Updated to support dynamic theme and color switching.
  */
 import { useState } from 'react';
-import { Save, Globe, Percent, Bell, Shield, Palette, Check } from 'lucide-react';
+import { Save, Globe, Percent, Bell, Shield, Palette, Check, User } from 'lucide-react';
 import { Card, Button, Input } from '../../components/ui';
 import { useTheme, PRESET_COLORS } from '../../store/ThemeContext';
+import useAuth from '../../hooks/useAuth';
 
 const tabs = [
+  { id: 'profile', label: 'Hồ sơ cá nhân', icon: User },
   { id: 'general', label: 'Chung', icon: Globe },
   { id: 'commission', label: 'Hoa hồng', icon: Percent },
   { id: 'notifications', label: 'Thông báo', icon: Bell },
@@ -16,11 +18,35 @@ const tabs = [
 ];
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState('appearance'); // Default to appearance for demo
+  const [activeTab, setActiveTab] = useState('profile');
   const { themeMode, setThemeMode, brandColor, setBrandColor } = useTheme();
+  const { user, updateProfile } = useAuth();
+
+  const [profileForm, setProfileForm] = useState({
+    fullName: user?.fullName || '',
+    phoneNumber: user?.phoneNumber || '',
+    avatarUrl: user?.avatarUrl || '',
+  });
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const handleProfileChange = (e) => {
+    const { name, value } = e.target;
+    setProfileForm(p => ({ ...p, [name]: value }));
+  };
+
+  const handleSaveProfile = async () => {
+    setSavingProfile(true);
+    try {
+      await updateProfile(profileForm);
+      alert('Đã cập nhật hồ sơ cá nhân thành công!');
+    } catch (err) {
+      alert('Cập nhật thất bại. Vui lòng thử lại sau.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handleSave = () => {
-    // In a real app, this might call an API, but for theme it's already live.
     alert('Cài đặt đã được lưu thành công!');
   };
 
@@ -56,6 +82,63 @@ export default function SettingsPage() {
 
         {/* Content */}
         <div className="flex-1 min-w-0">
+          {activeTab === 'profile' && (
+            <Card className="animate-fade-in">
+              <h2 className="text-lg font-semibold text-surface-100 mb-6">Hồ sơ cá nhân</h2>
+              
+              <div className="flex flex-col sm:flex-row gap-8 mb-8 items-start">
+                {/* Avatar Preview */}
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-surface-700/50 shadow-xl flex items-center justify-center bg-surface-800">
+                    {profileForm.avatarUrl ? (
+                      <img src={profileForm.avatarUrl} alt="Avatar" className="w-full h-full object-cover" onError={(e) => { e.target.style.display = 'none'; }} />
+                    ) : (
+                      <span className="text-3xl font-bold text-surface-500">{(profileForm.fullName || 'U').charAt(0).toUpperCase()}</span>
+                    )}
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xs text-surface-400 font-medium">Ảnh đại diện</p>
+                  </div>
+                </div>
+                
+                {/* Profile Form */}
+                <div className="space-y-5 max-w-xl flex-1">
+                  <Input 
+                    id="set-email" 
+                    label="Email (Không thể thay đổi)" 
+                    defaultValue={user?.email || ''} 
+                    disabled 
+                  />
+                  <Input 
+                    id="set-fullname" 
+                    name="fullName"
+                    label="Họ và tên" 
+                    value={profileForm.fullName} 
+                    onChange={handleProfileChange}
+                  />
+                  <Input 
+                    id="set-phone" 
+                    name="phoneNumber"
+                    label="Số điện thoại" 
+                    value={profileForm.phoneNumber} 
+                    onChange={handleProfileChange}
+                  />
+                  <Input 
+                    id="set-avatar" 
+                    name="avatarUrl"
+                    label="Link ảnh đại diện (URL)" 
+                    value={profileForm.avatarUrl} 
+                    onChange={handleProfileChange}
+                    placeholder="https://..."
+                  />
+                  <Button icon={Save} onClick={handleSaveProfile} loading={savingProfile}>
+                    Cập nhật hồ sơ
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          )}
+
           {activeTab === 'general' && (
             <Card className="animate-fade-in">
               <h2 className="text-lg font-semibold text-surface-100 mb-6">Cài đặt chung</h2>
