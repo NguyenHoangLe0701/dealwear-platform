@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Save, Globe, Percent, Bell, Shield, Palette, Check, User, 
   Mail, Phone, Link, Info, CreditCard, Lock, Monitor, Image as ImageIcon,
@@ -28,6 +28,17 @@ export default function SettingsPage() {
     avatarUrl: user?.avatarUrl || '',
   });
   const [savingProfile, setSavingProfile] = useState(false);
+
+  // Sync form when user data is loaded/updated
+  useEffect(() => {
+    if (user) {
+      setProfileForm({
+        fullName: user.fullName || '',
+        phoneNumber: user.phoneNumber || '',
+        avatarUrl: user.avatarUrl || '',
+      });
+    }
+  }, [user]);
 
   const handleProfileChange = (e) => {
     const { name, value } = e.target;

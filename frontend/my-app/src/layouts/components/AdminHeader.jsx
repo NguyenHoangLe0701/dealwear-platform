@@ -2,16 +2,76 @@
  * Admin Header bar — search, notifications, user dropdown.
  * Redesigned for professional visual weight and clarity.
  */
-import { Search, Menu, LogOut, User, Settings, ChevronDown } from 'lucide-react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { 
+  Search, Menu, LogOut, User, Settings, ChevronDown,
+  Package, Users, Zap, TrendingUp, ShoppingBag
+} from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Dropdown from '../../components/ui/Dropdown';
-import NotificationBell from '../../components/common/NotificationBell';
+import NotificationHub from '../../components/common/NotificationHub';
+import SearchDropdown from '../../components/common/SearchDropdown';
 import useAuth from '../../hooks/useAuth';
+import { useProducts } from '../../store/ProductContext';
 import { useNavigate } from 'react-router-dom';
 
 export default function AdminHeader({ onMenuToggle }) {
   const { user, logout } = useAuth();
+  const { products } = useProducts();
   const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const searchRef = useRef(null);
+
+  // Traditional search items
+  const results = useMemo(() => {
+    if (!query) return [];
+    const q = query.toLowerCase();
+    const items = [
+      ...products.map(p => ({ id: `p-${p.id}`, label: p.name, category: 'Sản phẩm', icon: Package, path: '/admin/products' })),
+      { id: 'n-dash', label: 'Tổng quan', category: 'Điều hướng', icon: Zap, path: '/admin/dashboard' },
+      { id: 'n-users', label: 'Người dùng', category: 'Hệ thống', icon: Users, path: '/admin/users' },
+      { id: 'n-reports', label: 'Báo cáo', category: 'Hệ thống', icon: TrendingUp, path: '/admin/reports' },
+      { id: 'n-2nd', label: 'Hàng Secondhand', category: 'Kho', icon: ShoppingBag, path: '/admin/secondhand' },
+    ];
+    return items.filter(i => i.label.toLowerCase().includes(q)).slice(0, 6);
+  }, [query, products]);
+
+  // Handle outside click to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleKeyDown = (e) => {
+    if (results.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex(i => (i + 1) % results.length);
+      setIsDropdownOpen(true);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex(i => (i - 1 + results.length) % results.length);
+      setIsDropdownOpen(true);
+    } else if (e.key === 'Enter') {
+      handleSelect(results[selectedIndex]);
+    } else if (e.key === 'Escape') {
+      setIsDropdownOpen(false);
+    }
+  };
+
+  const handleSelect = (item) => {
+    if (!item) return;
+    navigate(item.path);
+    setQuery('');
+    setIsDropdownOpen(false);
+  };
 
   const handleLogout = () => {
     logout();
@@ -29,18 +89,29 @@ export default function AdminHeader({ onMenuToggle }) {
         <Menu className="w-5 h-5" />
       </button>
 
-      {/* Search bar — wider and more prominent */}
-      <div className="flex-1 max-w-xl hidden sm:block">
+      {/* Search bar — Traditional Dropdown Style */}
+      <div className="flex-1 max-w-xl hidden sm:block" ref={searchRef}>
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-surface-500 group-focus-within:text-brand-400 transition-colors" />
           <input
             type="text"
-            placeholder="Tìm kiếm sản phẩm, đơn hàng, người dùng..."
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); setIsDropdownOpen(true); setSelectedIndex(0); }}
+            onFocus={() => setIsDropdownOpen(true)}
+            onKeyDown={handleKeyDown}
+            placeholder="Tìm kiếm nhanh..."
             className="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl bg-surface-700/40 border border-surface-600/40 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/60 focus:bg-surface-700/60 transition-all duration-200"
           />
-          <kbd className="hidden xl:flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-0.5 px-2 py-0.5 text-[10px] font-medium text-surface-500 bg-surface-700/60 border border-surface-600/40 rounded-md">
-            ⌘K
-          </kbd>
+          
+          {isDropdownOpen && query && (
+            <SearchDropdown 
+              results={results} 
+              selectedIndex={selectedIndex} 
+              query={query}
+              onSelect={handleSelect}
+              onHover={setSelectedIndex}
+            />
+          )}
         </div>
       </div>
 
@@ -48,7 +119,7 @@ export default function AdminHeader({ onMenuToggle }) {
 
       {/* Right actions — better spacing and visual hierarchy */}
       <div className="flex items-center gap-2">
-        <NotificationBell count={5} />
+        <NotificationHub />
 
         {/* Vertical separator */}
         <div className="hidden md:block w-px h-8 bg-surface-600/40 mx-1" />
