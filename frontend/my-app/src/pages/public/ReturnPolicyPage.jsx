@@ -25,7 +25,7 @@ const NOT_ELIGIBLE = [
 ];
 
 const RETURN_STEPS = [
-  { step: 1, title: 'Liên hệ DealWear', desc: 'Gửi yêu cầu đổi trả qua email hoặc hotline trong vòng 7 ngày kể từ khi nhận hàng.', icon: Phone },
+  { step: 1, title: 'Liên hệ DealWear', desc: 'Gửi yêu cầu đổi trả qua email hoặc liên hệ trực tiếp trong vòng 7 ngày kể từ khi nhận hàng.', icon: Phone },
   { step: 2, title: 'Xác nhận yêu cầu', desc: 'Đội ngũ DealWear sẽ xác nhận và hướng dẫn bạn quy trình đổi trả trong 24h.', icon: FileText },
   { step: 3, title: 'Gửi trả sản phẩm', desc: 'Đóng gói cẩn thận và gửi sản phẩm theo hướng dẫn. DealWear hỗ trợ phí ship đổi trả.', icon: Package },
   { step: 4, title: 'Hoàn tiền / Đổi mới', desc: 'Sau khi kiểm tra, hoàn tiền trong 3-5 ngày làm việc hoặc gửi sản phẩm thay thế.', icon: RotateCcw },
@@ -194,9 +194,9 @@ export default function ReturnPolicyPage() {
               Liên hệ hỗ trợ
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </Link>
-            <a href="tel:1900000000" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-semibold rounded-2xl border border-white/20 transition-all duration-300">
+            <a href="tel:0969581049" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-semibold rounded-2xl border border-white/20 transition-all duration-300">
               <Phone className="w-5 h-5" />
-              1900 xxxx xx
+              0969581049
             </a>
           </div>
         </div>

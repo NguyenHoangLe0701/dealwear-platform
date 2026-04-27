@@ -34,18 +34,18 @@ const CONTACT_INFO = [
   },
   {
     icon: Phone,
-    title: 'Hotline',
-    value: '1900 xxxx xx',
+    title: 'Liên hệ',
+    value: '0969581049',
     desc: 'Thứ 2 - Thứ 7, 8h - 22h',
-    href: 'tel:1900000000',
+    href: 'tel:0969581049',
     gradient: 'from-emerald-500 to-teal-500',
   },
   {
     icon: MapPin,
     title: 'Văn phòng',
-    value: 'TP. Hồ Chí Minh',
-    desc: 'Quận 1, TP.HCM, Việt Nam',
-    href: '#',
+    value: 'UTH Cơ sở 3',
+    desc: 'Quận 12, TP.HCM, Việt Nam',
+    href: 'https://www.google.com/maps/place/Tr%C6%B0%E1%BB%9Dng+%C4%90%E1%BA%A1i+H%E1%BB%8Dc+Giao+Th%C3%B4ng+V%E1%BA%ADn+T%E1%BA%A3i+Th%C3%A0nh+Ph%E1%BB%91+H%E1%BB%93+Ch%C3%AD+Minh+(UTH)+-+C%C6%A1+s%E1%BB%9F+3/@10.8651713,106.6164335,777m/',
     gradient: 'from-amber-500 to-orange-500',
   },
   {
@@ -217,17 +217,26 @@ export default function ContactPage() {
 
             {/* Right Side - Additional Info */}
             <div className="space-y-6">
-              {/* Map placeholder */}
-              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-8 h-64 lg:h-80 flex items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 opacity-30">
-                  <div className="absolute top-4 left-4 w-2 h-2 bg-brand-400 rounded-full animate-ping" />
-                  <div className="absolute top-1/3 right-1/4 w-1.5 h-1.5 bg-purple-400 rounded-full animate-ping" style={{ animationDelay: '0.5s' }} />
-                  <div className="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping" style={{ animationDelay: '1s' }} />
-                </div>
-                <div className="text-center relative z-10">
-                  <MapPin className="w-12 h-12 text-brand-400 mx-auto mb-3" />
-                  <h3 className="text-white font-bold text-lg mb-1">DealWear HQ</h3>
-                  <p className="text-gray-400 text-sm">Quận 1, TP. Hồ Chí Minh, Việt Nam</p>
+              {/* Real Google Map */}
+              <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100 h-64 lg:h-80 relative group">
+                <iframe 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.4749216172674!2d106.61553537583648!3d10.851445757805193!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752b2a11844fb9%3A0xbed3d5f0a6d6e0fe!2zVHLGsOG7nW5nIMSQ4bqhaSBI4buNYyBHaWFvIFRow7RuZyBW4bqtbiBU4bqjaSBUaMOgbmggUGjhu5EgSOG7kyBDaMOtIE1pbmggKFVUSCkgLSBDxqEgc-G7nyAz!5e0!3m2!1svi!2s!4v1714223600000!5m2!1svi!2s" 
+                  className="w-full h-full grayscale-[0.2] contrast-[1.1] opacity-90 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700"
+                  style={{ border: 0 }} 
+                  allowFullScreen="" 
+                  loading="lazy" 
+                  referrerPolicy="no-referrer-when-downgrade"
+                ></iframe>
+                <div className="absolute bottom-4 left-4 right-4 p-4 bg-gray-900/80 backdrop-blur-md rounded-2xl border border-white/10 translate-y-20 group-hover:translate-y-0 transition-transform duration-500">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center">
+                      <MapPin className="w-4 h-4 text-white" />
+                    </div>
+                    <div>
+                      <h4 className="text-white font-bold text-sm">DealWear HQ</h4>
+                      <p className="text-gray-400 text-[10px]">UTH Cơ sở 3, Quận 12, TP.HCM</p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -248,9 +257,9 @@ export default function ContactPage() {
                     <Mail className="w-5 h-5 text-emerald-600" />
                     <span className="text-sm font-semibold text-emerald-700">Email</span>
                   </a>
-                  <a href="tel:1900000000" className="flex items-center gap-3 p-3 bg-amber-50 hover:bg-amber-100 rounded-xl transition-colors">
+                  <a href="tel:0969581049" className="flex items-center gap-3 p-3 bg-amber-50 hover:bg-amber-100 rounded-xl transition-colors">
                     <Phone className="w-5 h-5 text-amber-600" />
-                    <span className="text-sm font-semibold text-amber-700">Hotline</span>
+                    <span className="text-sm font-semibold text-amber-700">Liên hệ</span>
                   </a>
                 </div>
               </div>

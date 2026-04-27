@@ -69,7 +69,7 @@ const SECTIONS = [
     title: '7. Liên hệ',
     content: [
       'Nếu bạn có bất kỳ câu hỏi nào về Điều khoản sử dụng, vui lòng liên hệ chúng tôi qua:',
-      'Email: legal@dealwear.vn | Hotline: 1900 xxxx xx',
+      'Email: legal@dealwear.vn | Liên hệ: 0969581049',
       'Địa chỉ: TP. Hồ Chí Minh, Việt Nam',
     ],
   },

@@ -247,7 +247,7 @@ export default function SettingsPage() {
                   </div>
                   <div className="space-y-4">
                     <Input id="set-email-contact" label="Email hỗ trợ" icon={Mail} defaultValue="support@dealwear.vn" />
-                    <Input id="set-phone-hotline" label="Hotline" icon={Phone} defaultValue="1900 8888" />
+                    <Input id="set-phone-hotline" label="Liên hệ" icon={Phone} defaultValue="0969581049" />
                     <div className="p-4 rounded-xl bg-surface-700/20 border border-surface-700 border-dashed">
                       <p className="text-[11px] text-surface-500 leading-relaxed italic">
                         Thông tin này sẽ xuất hiện trên trang Landing và nội dung Email.

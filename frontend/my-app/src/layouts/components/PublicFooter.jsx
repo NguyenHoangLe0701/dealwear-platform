@@ -124,7 +124,7 @@ export default function PublicFooter() {
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-brand-400" />
-                <span>1900 xxxx xx</span>
+                <span>0969581049</span>
               </div>
               <div className="flex items-center gap-3">
                 <MapPin className="w-4 h-4 text-brand-400" />
