@@ -32,6 +32,7 @@ export default function UsersPage() {
         id: u.id,
         name: u.fullName || u.email.split('@')[0], 
         email: u.email,
+        avatar: u.avatarUrl,
         role: u.role === 'ROLE_ADMIN' ? 'admin' : (u.role === 'ROLE_MANAGER' ? 'manager' : 'affiliate'),
         status: u.status ? u.status.toLowerCase() : 'pending',
         totalCommission: 0,
@@ -112,7 +113,7 @@ export default function UsersPage() {
       label: 'Người dùng',
       render: (v, row) => (
         <div className="flex items-center gap-3">
-          <Avatar name={v} size="sm" />
+          <Avatar name={v} src={row.avatar} size="sm" />
           <div>
             <p className="font-medium text-surface-200">{v}</p>
             <p className="text-xs text-surface-500">{row.email}</p>
