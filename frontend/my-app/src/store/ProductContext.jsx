@@ -46,6 +46,7 @@ export function ProductProvider({ children }) {
     updateProducts((prev) => {
       const maxId = prev.reduce((max, p) => Math.max(max, p.id), 0);
       const newProduct = {
+        type: 'affiliate', // Default
         ...product,
         id: maxId + 1,
         status: product.status || 'active',
@@ -84,8 +85,16 @@ export function ProductProvider({ children }) {
     return Object.entries(categoryMap).map(([name, count]) => ({ name, count }));
   }, [activeProducts]);
 
-  const getFilteredProducts = useCallback(({ category, search, sort } = {}) => {
+  const getFilteredProducts = useCallback(({ category, search, sort, type, condition } = {}) => {
     let result = [...activeProducts];
+
+    if (type) {
+      result = result.filter((p) => p.type === type);
+    }
+
+    if (condition) {
+      result = result.filter((p) => p.condition === condition);
+    }
 
     if (category && category !== 'Tất cả') {
       result = result.filter((p) => p.category === category);

@@ -40,7 +40,7 @@ function XIcon({ className }) {
 const FOOTER_LINKS = {
   'Sản phẩm': [
     { label: 'Brand', path: '/products?type=brand' },
-    { label: 'Secondhand', path: '/products?type=secondhand' },
+    { label: 'Secondhand', path: '/secondhand' },
     { label: 'Thời trang', path: '/products?category=Thời+trang' },
     { label: 'Điện tử', path: '/products?category=Điện+tử' },
     { label: 'Mỹ phẩm', path: '/products?category=Mỹ+phẩm' },

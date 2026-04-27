@@ -24,6 +24,7 @@ import UsersPage from '../pages/admin/UsersPage';
 import CampaignsPage from '../pages/admin/CampaignsPage';
 import ReportsPage from '../pages/admin/ReportsPage';
 import SettingsPage from '../pages/admin/SettingsPage';
+import SecondhandAdminPage from '../pages/admin/SecondhandAdminPage';
 
 // Public pages
 import HomePage from '../pages/public/HomePage';
@@ -37,6 +38,7 @@ import ShoppingGuidePage from '../pages/public/ShoppingGuidePage';
 import ReturnPolicyPage from '../pages/public/ReturnPolicyPage';
 import FAQPage from '../pages/public/FAQPage';
 import ContactPage from '../pages/public/ContactPage';
+import SecondhandPage from '../pages/public/SecondhandPage';
 
 const router = createBrowserRouter([
   // ──── Public routes ────
@@ -54,6 +56,7 @@ const router = createBrowserRouter([
       { path: '/return-policy', element: <ReturnPolicyPage /> },
       { path: '/faq', element: <FAQPage /> },
       { path: '/contact', element: <ContactPage /> },
+      { path: '/secondhand', element: <SecondhandPage /> },
     ],
   },
 
@@ -81,6 +84,7 @@ const router = createBrowserRouter([
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'reports', element: <ReportsPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'secondhand', element: <SecondhandAdminPage /> },
     ],
   },
 ]);

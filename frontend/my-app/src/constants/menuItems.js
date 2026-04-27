@@ -11,6 +11,7 @@ import {
   MousePointerClick,
   TrendingUp,
   Wallet,
+  RefreshCw,
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -28,6 +29,12 @@ const adminMenuGroups = [
     items: [
       { id: 'products', label: 'Kho Sản phẩm & Link', icon: Box, path: '/admin/products' },
       { id: 'campaigns', label: 'Quản lý Chiến dịch', icon: LinkIcon, path: '/admin/campaigns' },
+    ],
+  },
+  {
+    group: 'Hàng Secondhand',
+    items: [
+      { id: 'secondhand', label: 'Danh sách & Thêm mới', icon: RefreshCw, path: '/admin/secondhand' },
     ],
   },
   {
