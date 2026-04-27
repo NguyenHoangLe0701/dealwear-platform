@@ -15,12 +15,25 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class AuthServiceApplication {
 
     public static void main(String[] args) {
+        // Load .env from workspace root or current directory
         Dotenv dotenv = Dotenv.configure()
-                .directory("..") // .env is in the parent directory (service/.env)
+                .directory("../../") // If running from service/auth-service
                 .ignoreIfMissing()
                 .load();
         
-        dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
+        // If not found, try current directory (if running from root)
+        if (dotenv.get("DB_URL") == null) {
+            dotenv = Dotenv.configure()
+                .directory("./")
+                .ignoreIfMissing()
+                .load();
+        }
+
+        dotenv.entries().forEach(entry -> {
+            if (System.getProperty(entry.getKey()) == null) {
+                System.setProperty(entry.getKey(), entry.getValue());
+            }
+        });
         
         SpringApplication.run(AuthServiceApplication.class, args);
     }
