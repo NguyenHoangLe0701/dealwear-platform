@@ -10,11 +10,13 @@ import {
 } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
 import { useProducts } from '../../store/ProductContext';
+import { useSavedProducts } from '../../store/SavedProductsContext';
 import { formatCurrency } from '../../utils/formatters';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const { getProductById, getRelatedProducts } = useProducts();
+  const { isSaved, toggleSaveProduct } = useSavedProducts();
   const [imgLoaded, setImgLoaded] = useState(false);
 
   const product = useMemo(() => getProductById(id), [getProductById, id]);
@@ -47,6 +49,8 @@ export default function ProductDetailPage() {
   const discount = product.discount !== undefined && product.discount > 0 
     ? product.discount 
     : (product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0);
+
+  const saved = isSaved(product.id);
 
   return (
     <div className="min-h-screen bg-white pt-[72px]">
@@ -92,8 +96,11 @@ export default function ProductDetailPage() {
 
             {/* Actions */}
             <div className="absolute top-4 right-4 flex flex-col gap-2">
-              <button className="w-11 h-11 bg-white/90 backdrop-blur-sm rounded-xl flex items-center justify-center text-gray-600 hover:text-rose-500 hover:bg-white shadow-lg transition-all hover:scale-110">
-                <Heart className="w-5 h-5" />
+              <button
+                onClick={() => toggleSaveProduct(product)}
+                className={`w-11 h-11 bg-white/90 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg transition-all hover:scale-110 ${saved ? 'text-rose-500' : 'text-gray-600 hover:text-rose-500 hover:bg-white'}`}
+              >
+                <Heart className={`w-5 h-5 ${saved ? 'fill-rose-500' : ''}`} />
               </button>
               <button className="w-11 h-11 bg-white/90 backdrop-blur-sm rounded-xl flex items-center justify-center text-gray-600 hover:text-brand-500 hover:bg-white shadow-lg transition-all hover:scale-110">
                 <Share2 className="w-5 h-5" />
@@ -195,9 +202,12 @@ export default function ProductDetailPage() {
                 Mua trên Shopee
                 <ExternalLink className="w-4 h-4 opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
-              <button className="px-6 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-2xl transition-all duration-300 flex items-center justify-center gap-2">
-                <Heart className="w-5 h-5" />
-                <span className="sm:hidden lg:inline">Yêu thích</span>
+              <button
+                onClick={() => toggleSaveProduct(product)}
+                className={`px-6 py-4 font-semibold rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 ${saved ? 'bg-rose-50 text-rose-500 hover:bg-rose-100' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+              >
+                <Heart className={`w-5 h-5 ${saved ? 'fill-rose-500' : ''}`} />
+                <span className="sm:hidden lg:inline">{saved ? 'Đã yêu thích' : 'Yêu thích'}</span>
               </button>
             </div>
 

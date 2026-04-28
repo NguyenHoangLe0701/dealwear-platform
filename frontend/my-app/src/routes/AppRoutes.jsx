@@ -40,6 +40,8 @@ import ReturnPolicyPage from '../pages/public/ReturnPolicyPage';
 import FAQPage from '../pages/public/FAQPage';
 import ContactPage from '../pages/public/ContactPage';
 import SecondhandPage from '../pages/public/SecondhandPage';
+import ProfilePage from '../pages/public/ProfilePage';
+import SavedProductsPage from '../pages/public/SavedProductsPage';
 
 const router = createBrowserRouter([
   // ──── Public routes ────
@@ -58,6 +60,8 @@ const router = createBrowserRouter([
       { path: '/faq', element: <FAQPage /> },
       { path: '/contact', element: <ContactPage /> },
       { path: '/secondhand', element: <SecondhandPage /> },
+      { path: '/profile', element: <ProfilePage /> },
+      { path: '/saved', element: <SavedProductsPage /> },
     ],
   },
 

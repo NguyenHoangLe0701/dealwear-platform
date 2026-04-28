@@ -14,16 +14,13 @@ export function AuthProvider({ children }) {
 
   // Hydrate from localStorage on mount
   useEffect(() => {
-    const savedToken = localStorage.getItem('dealwear_token');
     const savedUser = localStorage.getItem('dealwear_user');
-    if (savedToken && savedUser) {
+    // Since tokens are HttpOnly cookies now, we just rely on local user state to hydrate UI.
+    if (savedUser) {
       try {
-        setToken(savedToken);
         setUser(JSON.parse(savedUser));
-        // Ensure Axios interceptor has token if hydration happens fast
-        api.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
+        // We no longer set Authorization header here. api.js handles withCredentials.
       } catch {
-        localStorage.removeItem('dealwear_token');
         localStorage.removeItem('dealwear_user');
       }
     }
@@ -71,9 +68,8 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
-    token,
     loading,
-    isAuthenticated: !!token,
+    isAuthenticated: !!user,
     login: loginAction,
     register: registerAction,
     logout: logoutAction,

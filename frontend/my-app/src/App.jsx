@@ -1,11 +1,12 @@
 /**
- * App root — wraps router with AuthProvider, ThemeProvider, ProductProvider, CampaignProvider.
+ * App root — wraps router with AuthProvider, ThemeProvider, ProductProvider, CampaignProvider, SavedProductsProvider.
  */
 import { RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './store/AuthContext';
 import { ThemeProvider } from './store/ThemeContext';
 import { ProductProvider } from './store/ProductContext';
 import { CampaignProvider } from './store/CampaignContext';
+import { SavedProductsProvider } from './store/SavedProductsContext';
 import router from './routes/AppRoutes';
 
 export default function App() {
@@ -14,7 +15,9 @@ export default function App() {
       <AuthProvider>
         <ProductProvider>
           <CampaignProvider>
-            <RouterProvider router={router} />
+            <SavedProductsProvider>
+              <RouterProvider router={router} />
+            </SavedProductsProvider>
           </CampaignProvider>
         </ProductProvider>
       </AuthProvider>
