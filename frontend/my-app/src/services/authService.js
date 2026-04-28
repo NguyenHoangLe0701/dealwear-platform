@@ -31,14 +31,12 @@ export const register = async (userData) => {
  */
 export const logout = async () => {
   try {
-    // Optionally call backend to invalidate token if your backend requires it
-    // await api.post('/auth/logout');
+    // Call backend to invalidate HttpOnly cookies
+    await api.post('/auth/logout');
   } catch (error) {
     console.error('Logout failed on backend:', error);
   } finally {
     // Clear local storage
-    localStorage.removeItem('dealwear_token');
-    localStorage.removeItem('dealwear_refresh_token');
     localStorage.removeItem('dealwear_user');
   }
 };

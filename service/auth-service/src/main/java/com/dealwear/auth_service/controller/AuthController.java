@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -20,27 +21,54 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserRepository userRepository;
+    
+    @Value("${jwt.expiration}")
+    private int jwtExpiration;
+    
+    @Value("${jwt.refresh.expiration}")
+    private int refreshExpiration;
 
     @PostMapping("/register")
-    public ApiResponse<AuthResponse> register(@RequestBody AuthRequest request) {
-        AuthResponse response = authService.register(request);
-        return ApiResponse.success(response);
+    public ApiResponse<AuthResponse> register(@RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
+        AuthResponse authResponse = authService.register(request);
+        
+        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", authResponse.getToken(), jwtExpiration / 1000);
+        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", authResponse.getRefreshToken(), refreshExpiration / 1000);
+        
+        authResponse.setToken(null);
+        authResponse.setRefreshToken(null);
+        
+        return ApiResponse.success(authResponse);
     }
 
     @PostMapping("/login")
-    public ApiResponse<AuthResponse> login(@RequestBody AuthRequest request) {
-        AuthResponse response = authService.login(request);
-        return ApiResponse.success(response);
+    public ApiResponse<AuthResponse> login(@RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
+        AuthResponse authResponse = authService.login(request);
+        
+        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", authResponse.getToken(), jwtExpiration / 1000);
+        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", authResponse.getRefreshToken(), refreshExpiration / 1000);
+        
+        authResponse.setToken(null);
+        authResponse.setRefreshToken(null);
+        
+        return ApiResponse.success(authResponse);
     }
 
     @PostMapping("/refresh")
-    public ApiResponse<AuthResponse> refreshToken(@RequestBody RefreshTokenRequest request) {
-        String newAccessToken = authService.refreshToken(request.getRefreshToken());
-        // Simple response for refresh token for now
-        AuthResponse response = new AuthResponse();
-        response.setToken(newAccessToken);
-        response.setRefreshToken(request.getRefreshToken()); // return the same valid refresh token
-        return ApiResponse.success(response);
+    public ApiResponse<AuthResponse> refreshToken(@CookieValue(name = "dealwear_refresh_token") String refreshToken, jakarta.servlet.http.HttpServletResponse response) {
+        String newAccessToken = authService.refreshToken(refreshToken);
+        
+        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", newAccessToken, jwtExpiration / 1000);
+        
+        AuthResponse authResponse = new AuthResponse();
+        return ApiResponse.success(authResponse);
+    }
+
+    @PostMapping("/logout")
+    public ApiResponse<String> logout(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) {
+        com.dealwear.auth_service.util.CookieUtils.deleteCookie(request, response, "dealwear_access_token");
+        com.dealwear.auth_service.util.CookieUtils.deleteCookie(request, response, "dealwear_refresh_token");
+        return ApiResponse.success("Logged out successfully");
     }
 
     @GetMapping("/me")

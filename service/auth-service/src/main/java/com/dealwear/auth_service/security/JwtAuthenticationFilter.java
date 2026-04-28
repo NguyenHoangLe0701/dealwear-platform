@@ -29,16 +29,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
-        final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String userEmail;
+        
+        String jwt = null;
+        String userEmail = null;
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        // 1. Try to get token from Cookie first (Secure way)
+        java.util.Optional<jakarta.servlet.http.Cookie> cookieAuth = com.dealwear.auth_service.util.CookieUtils.getCookie(request, "dealwear_access_token");
+        if (cookieAuth.isPresent()) {
+            jwt = cookieAuth.get().getValue();
+        } 
+        // 2. Fallback to Authorization Header (for testing or external clients like Postman)
+        else {
+            final String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                jwt = authHeader.substring(7);
+            }
+        }
+
+        if (jwt == null) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        jwt = authHeader.substring(7);
         try {
             userEmail = jwtService.extractUsername(jwt);
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {

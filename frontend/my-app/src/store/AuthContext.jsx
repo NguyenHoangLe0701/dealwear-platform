@@ -32,12 +32,9 @@ export function AuthProvider({ children }) {
 
   const loginAction = useCallback(async (credentials) => {
     const res = await authService.login(credentials);
-    const { token: t, refreshToken: rt, user: u } = res.data.data; // Adapts to realistic backend resp
+    const { user: u } = res.data.data;
     
-    setToken(t);
     setUser(u);
-    localStorage.setItem('dealwear_token', t);
-    if (rt) localStorage.setItem('dealwear_refresh_token', rt);
     localStorage.setItem('dealwear_user', JSON.stringify(u));
     
     return u;
@@ -45,12 +42,9 @@ export function AuthProvider({ children }) {
 
   const registerAction = useCallback(async (userData) => {
     const res = await authService.register(userData);
-    const { token: t, refreshToken: rt, user: u } = res.data.data;
+    const { user: u } = res.data.data;
     
-    setToken(t);
     setUser(u);
-    localStorage.setItem('dealwear_token', t);
-    if (rt) localStorage.setItem('dealwear_refresh_token', rt);
     localStorage.setItem('dealwear_user', JSON.stringify(u));
     
     return u;
@@ -58,15 +52,12 @@ export function AuthProvider({ children }) {
 
   const logoutAction = useCallback(async () => {
     await authService.logout();
-    setToken(null);
     setUser(null);
+    localStorage.removeItem('dealwear_user');
   }, []);
   
-  const handleOAuth2LoginAction = useCallback((t, rt, u) => {
-    setToken(t);
+  const handleOAuth2LoginAction = useCallback((u) => {
     setUser(u);
-    localStorage.setItem('dealwear_token', t);
-    if (rt) localStorage.setItem('dealwear_refresh_token', rt);
     localStorage.setItem('dealwear_user', JSON.stringify(u));
   }, []);
 

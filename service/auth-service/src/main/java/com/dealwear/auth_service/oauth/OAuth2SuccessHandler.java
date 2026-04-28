@@ -33,9 +33,12 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         String accessToken = jwtService.generateToken(userDetails);
         RefreshToken refreshToken = authService.createRefreshToken(userDetails.getUser().getId());
 
-        // Redirect back to frontend with tokens
-        // Normally, you would use a short-lived auth code or set a cookie, but passing token via URL is a simpler approach for now.
-        String targetUrl = "http://localhost:5173/oauth2/redirect?token=" + accessToken + "&refreshToken=" + refreshToken.getToken();
+        // Set HttpOnly Cookies
+        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", accessToken, 900); // 15 mins
+        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", refreshToken.getToken(), 604800); // 7 days
+
+        // Redirect back to frontend safely
+        String targetUrl = "http://localhost:5173/oauth2/redirect";
         
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
