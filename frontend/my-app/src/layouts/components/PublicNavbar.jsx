@@ -166,12 +166,18 @@ export default function PublicNavbar() {
                       alt="Avatar"
                       className="w-8.5 h-8.5 rounded-full object-cover shadow-sm ring-2 ring-white/10"
                     />
-                    <span className="text-sm font-bold truncate">
+                    <span className={`text-sm font-bold truncate ${
+                      scrolled || !isHome ? 'text-gray-900' : 'text-white'
+                    }`}>
                       {user?.fullName?.split(' ').length > 1 
                         ? user.fullName.split(' ').slice(1).join(' ') 
                         : user?.fullName || 'User'}
                     </span>
-                    <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${dropdownOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-4 h-4 transition-all duration-300 ${
+                      dropdownOpen ? 'rotate-180' : ''
+                    } ${
+                      scrolled || !isHome ? 'text-gray-500' : 'text-white/70'
+                    }`} />
                   </button>
 
                   {/* Dropdown Menu */}
