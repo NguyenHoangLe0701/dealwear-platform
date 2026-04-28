@@ -20,7 +20,9 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
     <>
       {/* Logo & collapse toggle */}
       <div className="flex items-center justify-between px-4 pt-6 pb-5">
-        <Logo collapsed={collapsed} />
+        <NavLink to="/" className="flex-shrink-0 transition-opacity hover:opacity-80">
+          <Logo collapsed={collapsed} />
+        </NavLink>
         {/* Desktop collapse button */}
         <button
           onClick={() => setCollapsed((c) => !c)}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Search, ShoppingBag, User, Zap, ChevronDown, Heart, LogOut } from 'lucide-react';
+import { Menu, X, Search, ShoppingBag, User, Zap, ChevronDown, Heart, LogOut, LayoutDashboard } from 'lucide-react';
 import { AuthContext } from '../../store/AuthContext';
 import { SavedProductsContext } from '../../store/SavedProductsContext';
 
@@ -65,9 +65,12 @@ export default function PublicNavbar() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-[72px]">
+          {/* Top Row: Logo, Search, Actions */}
+          <div className={`flex items-center justify-between transition-all duration-500 gap-8 ${
+            scrolled ? 'h-[64px]' : 'h-[80px]'
+          }`}>
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2.5 group">
+            <Link to="/" className="flex items-center gap-2.5 group flex-shrink-0">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition-all duration-300 ${
                 scrolled || !isHome
                   ? 'bg-gradient-to-br from-brand-500 to-brand-600 shadow-brand-500/25'
@@ -76,12 +79,12 @@ export default function PublicNavbar() {
                 <Zap className="w-5 h-5 text-white" />
               </div>
               <div className="flex flex-col">
-                <span className={`text-[17px] font-bold tracking-tight leading-none transition-colors duration-300 ${
+                <span className={`text-[18px] font-black tracking-tight leading-none transition-colors duration-300 ${
                   scrolled || !isHome ? 'text-gray-900' : 'text-white'
                 }`}>
                   DealWear
                 </span>
-                <span className={`text-[10px] font-semibold uppercase tracking-widest mt-0.5 transition-colors duration-300 ${
+                <span className={`text-[10px] font-bold uppercase tracking-widest mt-1 transition-colors duration-300 ${
                   scrolled || !isHome ? 'text-brand-500' : 'text-brand-300'
                 }`}>
                   Deals tốt nhất
@@ -89,41 +92,39 @@ export default function PublicNavbar() {
               </div>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1">
-              {NAV_LINKS.map((link) => {
-                const isActive =
-                  link.path === '/'
-                    ? location.pathname === '/'
-                    : location.pathname + location.search === link.path ||
-                      (link.path === '/products' && location.pathname === '/products' && !location.search);
-
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    className={`px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300 ${
-                      isActive
-                        ? scrolled || !isHome
-                          ? 'bg-brand-50 text-brand-600'
-                          : 'bg-white/20 text-white'
-                        : scrolled || !isHome
-                          ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                          : 'text-white/80 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
+            {/* Prominent Search Bar (Top Center) */}
+            <div className="hidden lg:flex flex-1 max-w-2xl">
+              <div className="relative w-full group">
+                <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                  <Search className={`w-5 h-5 transition-colors ${
+                    scrolled || !isHome ? 'text-gray-400' : 'text-white/70'
+                  }`} />
+                </div>
+                <input
+                  type="text"
+                  placeholder="Tìm kiếm deal hot, sản phẩm, thương hiệu..."
+                  className={`w-full pl-12 pr-4 py-3.5 text-[15px] font-medium rounded-2xl border transition-all duration-500 outline-none ${
+                    scrolled || !isHome
+                      ? 'bg-gray-100/80 border-transparent text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:shadow-xl'
+                      : 'bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:bg-white/20 focus:border-white/40 focus:shadow-2xl'
+                  }`}
+                />
+                <button className={`absolute right-1.5 top-1.5 bottom-1.5 px-7 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all duration-300 shadow-lg active:scale-95 ${
+                  scrolled || !isHome
+                    ? 'bg-gradient-to-r from-gray-800 to-gray-900 text-white shadow-gray-900/20 hover:from-brand-600 hover:to-brand-700 hover:shadow-brand-500/30'
+                    : 'bg-gradient-to-r from-brand-400 to-brand-600 text-white shadow-brand-600/30 hover:from-white hover:to-white hover:text-brand-600 hover:shadow-white/20'
+                }`}>
+                  Tìm kiếm
+                </button>
+              </div>
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-shrink-0">
               {/* Saved Items Icon */}
               <Link
                 to="/saved"
-                className={`relative p-2.5 rounded-xl transition-all ${
+                className={`relative p-2.5 rounded-xl transition-all duration-300 ${
                   scrolled || !isHome
                     ? 'text-gray-600 hover:bg-gray-100 hover:text-rose-500'
                     : 'text-white hover:bg-white/10 hover:text-rose-300'
@@ -131,7 +132,7 @@ export default function PublicNavbar() {
               >
                 <Heart className="w-5 h-5" />
                 {savedCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white shadow-sm ring-2 ring-white">
+                  <span className="absolute top-1 right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white shadow-lg ring-2 ring-white">
                     {savedCount > 99 ? '99+' : savedCount}
                   </span>
                 )}
@@ -141,10 +142,10 @@ export default function PublicNavbar() {
               {!isAuthenticated ? (
                 <Link
                   to="/login"
-                  className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-300 ${
+                  className={`hidden sm:inline-flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-500 ${
                     scrolled || !isHome
-                      ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20 hover:shadow-lg hover:shadow-brand-500/30 hover:-translate-y-0.5'
-                      : 'bg-white/20 backdrop-blur-sm text-white border border-white/20 hover:bg-white/30'
+                      ? 'bg-gray-900 text-white shadow-lg shadow-gray-900/10 hover:shadow-xl hover:bg-brand-600 hover:-translate-y-0.5'
+                      : 'bg-white/15 backdrop-blur-md text-white border border-white/20 hover:bg-white/25 hover:-translate-y-0.5'
                   }`}
                 >
                   <User className="w-4 h-4" />
@@ -154,61 +155,61 @@ export default function PublicNavbar() {
                 <div className="relative hidden sm:block" ref={dropdownRef}>
                   <button
                     onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all border ${
+                    className={`flex items-center gap-3 px-1.5 py-1.5 pr-4 rounded-full transition-all duration-300 border ${
                       scrolled || !isHome
-                        ? 'border-gray-200 hover:bg-gray-50'
-                        : 'border-white/30 hover:bg-white/10 text-white'
+                        ? 'border-gray-100 bg-gray-50/50 hover:bg-white hover:shadow-md'
+                        : 'border-white/20 bg-white/10 hover:bg-white/20 text-white'
                     }`}
                   >
                     <img
                       src={user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=10b981&color=fff`}
                       alt="Avatar"
-                      className="w-8 h-8 rounded-full object-cover"
+                      className="w-8.5 h-8.5 rounded-full object-cover shadow-sm ring-2 ring-white/10"
                     />
-                    <span className="text-sm font-semibold max-w-[100px] truncate">
+                    <span className="text-sm font-bold truncate">
                       {user?.fullName?.split(' ').length > 1 
                         ? user.fullName.split(' ').slice(1).join(' ') 
                         : user?.fullName || 'User'}
                     </span>
-                    <ChevronDown className="w-4 h-4 opacity-70" />
+                    <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${dropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   {/* Dropdown Menu */}
                   {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
-                      <div className="px-4 py-2 border-b border-gray-100 mb-1">
-                        <p className="text-sm font-semibold text-gray-900 truncate">{user?.fullName}</p>
-                        <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                    <div className="absolute right-0 mt-3 w-64 bg-white rounded-[1.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 py-3 z-50 animate-in fade-in slide-in-from-top-3 duration-300">
+                      <div className="px-5 py-3 border-b border-gray-50 mb-2">
+                        <p className="text-sm font-black text-gray-900 truncate">{user?.fullName}</p>
+                        <p className="text-xs text-gray-400 font-medium truncate mt-0.5">{user?.email}</p>
                       </div>
                       <Link
                         to="/profile"
-                        className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-600 transition-colors"
+                        className="flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition-all"
                       >
-                        <User className="w-4 h-4" />
+                        <User className="w-4.5 h-4.5" />
                         Hồ sơ của tôi
                       </Link>
                       <Link
                         to="/saved"
-                        className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-600 transition-colors"
+                        className="flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition-all"
                       >
-                        <Heart className="w-4 h-4" />
+                        <Heart className="w-4.5 h-4.5" />
                         Sản phẩm đã lưu
                       </Link>
                       {user?.role === 'ROLE_ADMIN' && (
                         <Link
                           to="/admin/dashboard"
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-600 transition-colors"
+                          className="flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-brand-600 bg-brand-50/50 hover:bg-brand-50 transition-all mt-1"
                         >
-                          <Zap className="w-4 h-4" />
-                          Quản lý (Admin)
+                          <LayoutDashboard className="w-4.5 h-4.5" />
+                          Quản lý Admin
                         </Link>
                       )}
-                      <div className="h-px bg-gray-100 my-1" />
+                      <div className="h-px bg-gray-50 my-2 mx-3" />
                       <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 transition-colors"
+                        className="w-full flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-rose-500 hover:bg-rose-50 transition-all"
                       >
-                        <LogOut className="w-4 h-4" />
+                        <LogOut className="w-4.5 h-4.5" />
                         Đăng xuất
                       </button>
                     </div>
@@ -227,6 +228,41 @@ export default function PublicNavbar() {
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
+            </div>
+          </div>
+
+          {/* Bottom Row: Navigation Links */}
+          <div className={`hidden lg:flex items-center justify-center transition-all duration-500 overflow-hidden ${
+            scrolled ? 'h-0 opacity-0 pointer-events-none' : 'h-12 opacity-100 border-t border-white/10'
+          }`}>
+            <div className="flex items-center gap-2">
+              {NAV_LINKS.map((link) => {
+                const isActive =
+                  link.path === '/'
+                    ? location.pathname === '/'
+                    : location.pathname + location.search === link.path ||
+                      (link.path === '/products' && location.pathname === '/products' && !location.search);
+
+                return (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    className={`px-5 py-2 text-sm font-bold transition-all duration-300 relative group ${
+                      isActive
+                        ? scrolled || !isHome ? 'text-brand-600' : 'text-white'
+                        : scrolled || !isHome ? 'text-gray-500 hover:text-brand-600' : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    {link.label}
+                    {/* Animated Underline */}
+                    <span className={`absolute bottom-1.5 left-5 right-5 h-0.5 rounded-full transition-all duration-300 transform scale-x-0 group-hover:scale-x-100 ${
+                      isActive ? 'scale-x-100' : ''
+                    } ${
+                      scrolled || !isHome ? 'bg-brand-500' : 'bg-white'
+                    }`} />
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>

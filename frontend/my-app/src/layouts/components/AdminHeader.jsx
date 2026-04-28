@@ -5,7 +5,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Search, Menu, LogOut, User, Settings, ChevronDown,
-  Package, Users, Zap, TrendingUp, ShoppingBag
+  Package, Users, Zap, TrendingUp, ShoppingBag, Home
 } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Dropdown from '../../components/ui/Dropdown';
@@ -121,6 +121,15 @@ export default function AdminHeader({ onMenuToggle }) {
       <div className="flex items-center gap-2">
         <NotificationHub />
 
+        {/* View Public Site Action */}
+        <button
+          onClick={() => navigate('/')}
+          className="p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group"
+          title="Trang Chủ Website"
+        >
+          <Home className="w-5 h-5 group-hover:scale-110 transition-transform" />
+        </button>
+
         {/* Vertical separator */}
         <div className="hidden md:block w-px h-8 bg-surface-600/40 mx-1" />
 
@@ -147,6 +156,9 @@ export default function AdminHeader({ onMenuToggle }) {
               </Dropdown.Item>
               <Dropdown.Item icon={Settings} onClick={() => { close(); navigate('/admin/settings'); }}>
                 Cài đặt
+              </Dropdown.Item>
+              <Dropdown.Item icon={Home} onClick={() => { close(); navigate('/'); }}>
+                Trang Chủ Website
               </Dropdown.Item>
               <Dropdown.Separator />
               <Dropdown.Item icon={LogOut} danger onClick={() => { close(); handleLogout(); }}>

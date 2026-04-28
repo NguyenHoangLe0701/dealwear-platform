@@ -34,12 +34,12 @@ export default function HeroBanner() {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 lg:pt-40 lg:pb-24">
         <div className="max-w-3xl">
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-brand-300 text-sm font-medium mb-8 hero-slide-up" style={{ animationDelay: '0.1s' }}>
             <Sparkles className="w-4 h-4" />
-            <span>Nền tảng Affiliate #1 Việt Nam</span>
+            <span>Hệ thống săn Deals tốt nhất từ DealWear</span>
             <TrendingUp className="w-4 h-4 text-emerald-400" />
           </div>
 
@@ -78,18 +78,18 @@ export default function HeroBanner() {
           {/* Stats */}
           <div className="flex items-center gap-8 mt-12 pt-8 border-t border-white/10 hero-slide-up" style={{ animationDelay: '0.5s' }}>
             <div>
-              <div className="text-2xl sm:text-3xl font-bold text-white">12K+</div>
+              <div className="text-2xl sm:text-3xl font-bold text-white">1000+</div>
               <div className="text-sm text-gray-500 mt-1">Sản phẩm</div>
             </div>
             <div className="w-px h-12 bg-white/10" />
             <div>
-              <div className="text-2xl sm:text-3xl font-bold text-white">50K+</div>
+              <div className="text-2xl sm:text-3xl font-bold text-white">500+</div>
               <div className="text-sm text-gray-500 mt-1">Khách hàng</div>
             </div>
             <div className="w-px h-12 bg-white/10" />
             <div>
-              <div className="text-2xl sm:text-3xl font-bold text-white">99%</div>
-              <div className="text-sm text-gray-500 mt-1">Hài lòng</div>
+              <div className="text-2xl sm:text-3xl font-bold text-white">100%</div>
+              <div className="text-sm text-gray-500 mt-1">Nỗ lực</div>
             </div>
           </div>
         </div>
