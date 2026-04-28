@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Wallet,
   RefreshCw,
+  ShoppingBag,
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -29,6 +30,7 @@ const adminMenuGroups = [
     items: [
       { id: 'products', label: 'Kho Sản phẩm & Link', icon: Box, path: '/admin/products' },
       { id: 'campaigns', label: 'Quản lý Chiến dịch', icon: LinkIcon, path: '/admin/campaigns' },
+      { id: 'shopee-deals', label: 'Săn Deal Shopee', icon: ShoppingBag, path: '/admin/shopee-deals' },
     ],
   },
   {
