@@ -26,6 +26,6 @@ public class NotificationRequest {
     private String message;
 
     public enum Type {
-        EMAIL, SMS, PUSH
+        EMAIL, SMS, PUSH, SYSTEM
     }
 }
