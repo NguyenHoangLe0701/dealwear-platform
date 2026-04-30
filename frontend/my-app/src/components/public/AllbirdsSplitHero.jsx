@@ -1,0 +1,226 @@
+/**
+ * AllbirdsSplitHero — Full-bleed hero slideshow, ported from Allbirds.com source.
+ * - Fade transition between slides (4 s autoplay)
+ * - Content: bottom-right on desktop, bottom-left on mobile
+ * - Scrollbar progress bar + pause/play circle button
+ * - Rounded card with 10px margin (matches Allbirds m-2.5 rounded)
+ */
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+
+/* ─── Slides config ─────────────────────────────────────────── */
+const SLIDES = [
+  {
+    desktopSrc:
+      'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=2560&q=85',
+    mobileSrc:
+      'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1024&q=85',
+    headline: 'Bộ Sưu Tập Mới\nCanvas Cruiser',
+    ctaLeft:  { label: 'Mua Nam', to: '/products?category=Thời+trang' },
+    ctaRight: { label: 'Mua Nữ', to: '/products' },
+  },
+  {
+    desktopSrc:
+      'https://images.unsplash.com/photo-1445205170230-053b83016050?w=2560&q=85',
+    mobileSrc:
+      'https://images.unsplash.com/photo-1445205170230-053b83016050?w=1024&q=85',
+    headline: 'Deals Hôm Nay\nGiảm Đến 40%',
+    ctaLeft:  { label: 'Xem Nam', to: '/products' },
+    ctaRight: { label: 'Xem Nữ', to: '/products' },
+  },
+  {
+    desktopSrc:
+      'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=2560&q=85',
+    mobileSrc:
+      'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1024&q=85',
+    headline: 'Phong Cách\nTối Giản',
+    ctaLeft:  { label: 'Khám Phá', to: '/products' },
+    ctaRight: { label: 'Sale Now', to: '/products' },
+  },
+];
+
+const AUTOPLAY_DELAY = 4000;
+
+/* ─── Pause icon ─────────────────────────────────────────────── */
+function PauseIcon() {
+  return (
+    <svg className="size-full" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path strokeWidth="1.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"
+        d="M14.25 9v6m-4.5 0V9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+    </svg>
+  );
+}
+
+/* ─── Play icon ──────────────────────────────────────────────── */
+function PlayIcon() {
+  return (
+    <svg className="size-full" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path strokeWidth="1.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"
+        d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+      <path strokeWidth="1.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"
+        d="M15.91 11.672a.375.375 0 0 1 0 .656l-5.603 3.113a.375.375 0 0 1-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112Z" />
+    </svg>
+  );
+}
+
+export default function AllbirdsSplitHero() {
+  const [active, setActive]   = useState(0);
+  const [paused, setPaused]   = useState(false);
+  const [progress, setProgress] = useState(0); // 0–100
+  const intervalRef  = useRef(null);
+  const progressRef  = useRef(null);
+  const startTimeRef = useRef(null);
+
+  const goTo = useCallback((idx) => {
+    setActive(idx);
+    setProgress(0);
+    startTimeRef.current = performance.now();
+  }, []);
+
+  const next = useCallback(() => {
+    setActive((a) => {
+      const n = (a + 1) % SLIDES.length;
+      setProgress(0);
+      startTimeRef.current = performance.now();
+      return n;
+    });
+  }, []);
+
+  /* ── Autoplay timer ── */
+  useEffect(() => {
+    if (paused) {
+      clearInterval(intervalRef.current);
+      cancelAnimationFrame(progressRef.current);
+      return;
+    }
+    startTimeRef.current = performance.now();
+
+    intervalRef.current = setInterval(next, AUTOPLAY_DELAY);
+
+    const tick = (now) => {
+      const elapsed = now - (startTimeRef.current ?? now);
+      setProgress(Math.min((elapsed / AUTOPLAY_DELAY) * 100, 100));
+      progressRef.current = requestAnimationFrame(tick);
+    };
+    progressRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      clearInterval(intervalRef.current);
+      cancelAnimationFrame(progressRef.current);
+    };
+  }, [paused, next]);
+
+  const current = SLIDES[active];
+
+  return (
+    <section
+      className="relative mx-2.5 overflow-hidden rounded text-white"
+      style={{ height: 'calc(100vh - 128px)', minHeight: '420px', maxHeight: '900px' }}
+    >
+      {/* ── Slides ── */}
+      <ul className="relative size-full list-none m-0 p-0">
+        {SLIDES.map((slide, i) => (
+          <li
+            key={i}
+            className="absolute inset-0 transition-opacity duration-700"
+            style={{ opacity: i === active ? 1 : 0, zIndex: i === active ? 1 : 0 }}
+            aria-hidden={i !== active}
+          >
+            {/* Desktop image */}
+            <img
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              alt=""
+              className="hidden md:block w-full h-full object-cover"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              src={slide.desktopSrc}
+            />
+            {/* Mobile image */}
+            <img
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              alt=""
+              className="block md:hidden w-full h-full object-cover"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              src={slide.mobileSrc}
+            />
+
+            {/* ── Slide content overlay ── */}
+            <div
+              className="pointer-events-none absolute inset-0 flex size-full flex-col p-8 pb-16 md:p-20
+                         justify-end items-start text-left
+                         md:items-end md:text-right"
+              style={{ paddingTop: '5rem' }}
+            >
+              {/* Headline */}
+              <h2
+                className="relative z-10 mb-6 font-black uppercase leading-tight tracking-wide drop-shadow-lg"
+                style={{ fontSize: 'clamp(1.5rem, 3vw, 2.5rem)', whiteSpace: 'pre-line' }}
+              >
+                {slide.headline}
+              </h2>
+
+              {/* CTA buttons */}
+              <div className="pointer-events-auto relative z-10 grid grid-cols-2 gap-2">
+                <Link
+                  to={slide.ctaLeft.to}
+                  className="flex items-center justify-center px-5 py-2.5 rounded-full border border-white bg-white/10 backdrop-blur-sm
+                             text-white text-[11px] font-black uppercase tracking-[0.15em]
+                             hover:bg-white hover:text-gray-900 transition-all duration-200 whitespace-nowrap"
+                >
+                  {slide.ctaLeft.label}
+                </Link>
+                <Link
+                  to={slide.ctaRight.to}
+                  className="flex items-center justify-center px-5 py-2.5 rounded-full border border-white bg-white/10 backdrop-blur-sm
+                             text-white text-[11px] font-black uppercase tracking-[0.15em]
+                             hover:bg-white hover:text-gray-900 transition-all duration-200 whitespace-nowrap"
+                >
+                  {slide.ctaRight.label}
+                </Link>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* ── Controls bar (bottom) ── */}
+      <div
+        className="absolute bottom-4 md:bottom-5 left-0 right-0 z-10 flex items-center justify-between gap-5 px-5"
+      >
+        {/* Scrollbar / progress track */}
+        <div className="flex flex-1 h-[3px] gap-2 items-center">
+          {SLIDES.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => goTo(i)}
+              aria-label={`Chuyển slide ${i + 1}`}
+              className="relative flex-1 h-[3px] rounded-full bg-white/30 overflow-hidden cursor-pointer"
+            >
+              {/* Fill bar */}
+              <span
+                className="absolute left-0 top-0 h-full rounded-full bg-white transition-none"
+                style={{
+                  width:
+                    i < active
+                      ? '100%'
+                      : i === active
+                      ? `${progress}%`
+                      : '0%',
+                  transition: i === active ? 'none' : 'width 0.3s ease',
+                }}
+              />
+            </button>
+          ))}
+        </div>
+
+        {/* Pause / Play button */}
+        <button
+          onClick={() => setPaused((p) => !p)}
+          aria-label={paused ? 'Phát' : 'Tạm dừng'}
+          className="w-8 h-8 flex-shrink-0 text-white hover:text-white/70 transition-colors"
+        >
+          {paused ? <PlayIcon /> : <PauseIcon />}
+        </button>
+      </div>
+    </section>
+  );
+}

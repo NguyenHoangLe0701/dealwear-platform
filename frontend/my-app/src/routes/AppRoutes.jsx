@@ -42,6 +42,8 @@ import ContactPage from '../pages/public/ContactPage';
 import SecondhandPage from '../pages/public/SecondhandPage';
 import ProfilePage from '../pages/public/ProfilePage';
 import SavedProductsPage from '../pages/public/SavedProductsPage';
+import BrandsPage from '../pages/public/BrandsPage';
+import BrandDetailPage from '../pages/public/BrandDetailPage';
 
 const router = createBrowserRouter([
   // ──── Public routes ────
@@ -62,6 +64,8 @@ const router = createBrowserRouter([
       { path: '/secondhand', element: <SecondhandPage /> },
       { path: '/profile', element: <ProfilePage /> },
       { path: '/saved', element: <SavedProductsPage /> },
+      { path: '/brands', element: <BrandsPage /> },
+      { path: '/brands/:slug', element: <BrandDetailPage /> },
     ],
   },
 
