@@ -72,6 +72,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <dependency>
+            <groupId>com.dealwear</groupId>
+            <artifactId>common-lib</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- Use Test dependencies -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

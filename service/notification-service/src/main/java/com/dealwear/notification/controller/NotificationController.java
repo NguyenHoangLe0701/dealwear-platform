@@ -1,5 +1,6 @@
 package com.dealwear.notification.controller;
 
+import com.dealwear.common_lib.dto.ApiResponse;
 import com.dealwear.notification.model.Notification;
 import com.dealwear.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
@@ -15,12 +16,13 @@ public class NotificationController {
     private final NotificationService notificationService;
 
     @GetMapping("/{userId}")
-    public List<Notification> getNotifications(@PathVariable String userId) {
-        return notificationService.getNotifications(userId);
+    public ApiResponse<List<Notification>> getNotifications(@PathVariable String userId) {
+        return ApiResponse.success(notificationService.getNotifications(userId));
     }
 
     @PostMapping("/read/{id}")
-    public void markAsRead(@PathVariable Long id) {
+    public ApiResponse<Void> markAsRead(@PathVariable Long id) {
         notificationService.markAsRead(id);
+        return ApiResponse.success(null);
     }
 }
