@@ -39,9 +39,12 @@ public class JwtService {
             Map<String, Object> extraClaims,
             UserDetails userDetails
     ) {
-        // Add roles to token if needed
+        // Add identification info to token
         if(userDetails instanceof CustomUserDetails) {
-            extraClaims.put("role", ((CustomUserDetails) userDetails).getUser().getRole());
+            com.dealwear.auth_service.entity.User user = ((CustomUserDetails) userDetails).getUser();
+            extraClaims.put("role", user.getRole());
+            extraClaims.put("userId", user.getId());
+            extraClaims.put("fullName", user.getFullName());
         }
         
         return Jwts.builder()
