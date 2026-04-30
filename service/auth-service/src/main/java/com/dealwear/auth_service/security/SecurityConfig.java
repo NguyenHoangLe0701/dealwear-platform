@@ -60,7 +60,7 @@ public class SecurityConfig {
                 .ignoringRequestMatchers("/auth/login", "/auth/register", "/oauth2/**", "/swagger-ui/**", "/v3/api-docs/**")
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**", "/oauth2/**", "/swagger-ui/**", "/v3/api-docs/**", "/login/**").permitAll()
+                .requestMatchers("/auth/**", "/oauth2/**", "/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**", "/login/**").permitAll()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -27,7 +27,6 @@
 		<module>common-lib</module>
 		<module>gateway</module>
 		<module>infrastructure/discovery-server</module>
-		<module>service/config-server</module>
 		<module>service/affiliate-service</module>
 		<module>service/auth-service</module>
 		<module>service/user-service</module>
