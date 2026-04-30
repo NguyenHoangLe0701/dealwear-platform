@@ -3,13 +3,17 @@ import { AuthContext } from '../../store/AuthContext';
 import { 
   User, Mail, Phone, Camera, Loader2, Save, 
   ShieldCheck, CheckCircle2, Calendar, Activity, 
-  Settings, CreditCard, Bell, Shield
+  Settings, CreditCard, Bell, Shield, 
+  ChevronRight, Lock, EyeOff, Globe, MessageCircle
 } from 'lucide-react';
+import { formatDate } from '../../utils/formatters';
+import { Button } from '../../components/ui';
 
 export default function ProfilePage() {
   const { user, updateProfile } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [activeTab, setActiveTab] = useState('settings');
   const [formData, setFormData] = useState({
     fullName: user?.fullName || '',
     phoneNumber: user?.phoneNumber || '',
@@ -95,7 +99,7 @@ export default function ProfilePage() {
                   <span className="text-gray-400 font-bold uppercase tracking-tighter flex items-center gap-2">
                     <Calendar className="w-4 h-4" /> Tham gia
                   </span>
-                  <span className="font-bold text-gray-900">2026</span>
+                  <span className="font-bold text-gray-900">{formatDate(user.createdAt)}</span>
                 </div>
               </div>
             </div>
@@ -104,14 +108,25 @@ export default function ProfilePage() {
             <div className="bg-white rounded-[2rem] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100">
               <div className="space-y-1">
                 {[
-                  { icon: Settings, label: 'Cài đặt chung', active: true },
-                  { icon: Shield, label: 'Bảo mật & Quyền riêng tư', active: false },
-                  { icon: Bell, label: 'Thông báo', active: false },
-                  { icon: CreditCard, label: 'Phương thức thanh toán', active: false },
-                ].map((item, i) => (
-                  <button key={i} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-bold text-sm transition-all ${item.active ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}>
-                    <item.icon className="w-5 h-5" />
-                    {item.label}
+                  { id: 'settings', icon: Settings, label: 'Cài đặt chung' },
+                  { id: 'security', icon: Shield, label: 'Bảo mật & Quyền riêng tư' },
+                  { id: 'notifications', icon: Bell, label: 'Thông báo' },
+                  { id: 'payments', icon: CreditCard, label: 'Thông tin giao dịch' },
+                ].map((item) => (
+                  <button 
+                    key={item.id} 
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center justify-between p-4 rounded-2xl font-bold text-sm transition-all ${
+                      activeTab === item.id 
+                        ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/20' 
+                        : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <item.icon className="w-5 h-5" />
+                      {item.label}
+                    </div>
+                    {activeTab !== item.id && <ChevronRight className="w-4 h-4 opacity-30" />}
                   </button>
                 ))}
               </div>
@@ -132,79 +147,165 @@ export default function ProfilePage() {
                 )}
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-3 md:col-span-2">
-                    <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Email tài khoản</label>
-                    <div className="relative group">
-                      <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
-                      <input
-                        type="email"
-                        value={user.email}
-                        disabled
-                        className="w-full pl-14 pr-6 py-5 bg-gray-50 border border-gray-100 rounded-2xl text-gray-400 font-bold cursor-not-allowed shadow-inner"
-                      />
+              {activeTab === 'settings' && (
+                <form onSubmit={handleSubmit} className="space-y-8 animate-fade-in">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-3 md:col-span-2">
+                      <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Email tài khoản</label>
+                      <div className="relative group">
+                        <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
+                        <input
+                          type="email"
+                          value={user.email}
+                          disabled
+                          className="w-full pl-14 pr-6 py-5 bg-gray-50 border border-gray-100 rounded-2xl text-gray-400 font-bold cursor-not-allowed shadow-inner"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Họ tên đầy đủ</label>
+                      <div className="relative group">
+                        <User className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
+                        <input
+                          type="text"
+                          name="fullName"
+                          value={formData.fullName}
+                          onChange={handleChange}
+                          className="w-full pl-14 pr-6 py-5 bg-white border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900"
+                          placeholder="Nhập họ tên..."
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Số điện thoại</label>
+                      <div className="relative group">
+                        <Phone className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
+                        <input
+                          type="tel"
+                          name="phoneNumber"
+                          value={formData.phoneNumber}
+                          onChange={handleChange}
+                          className="w-full pl-14 pr-6 py-5 bg-white border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900"
+                          placeholder="Nhập SĐT..."
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 md:col-span-2">
+                      <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Đường dẫn ảnh đại diện</label>
+                      <div className="relative group">
+                        <Camera className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
+                        <input
+                          type="text"
+                          name="avatarUrl"
+                          value={formData.avatarUrl}
+                          onChange={handleChange}
+                          className="w-full pl-14 pr-6 py-5 bg-white border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900"
+                          placeholder="https://..."
+                        />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Họ tên đầy đủ</label>
-                    <div className="relative group">
-                      <User className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
-                      <input
-                        type="text"
-                        name="fullName"
-                        value={formData.fullName}
-                        onChange={handleChange}
-                        className="w-full pl-14 pr-6 py-5 bg-white border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900"
-                        placeholder="Nhập họ tên..."
-                        required
-                      />
+                  <div className="pt-8 flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="flex items-center gap-3 px-12 py-5 bg-gray-900 text-white font-black rounded-2xl hover:bg-brand-600 transition-all shadow-2xl shadow-gray-900/20 active:scale-95 disabled:opacity-50 uppercase tracking-widest text-sm"
+                    >
+                      {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+                      Cập nhật hồ sơ
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {activeTab === 'security' && (
+                <div className="space-y-8 animate-fade-in">
+                  <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100">
+                    <div className="flex items-center gap-4 mb-6">
+                      <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm">
+                        <Lock className="w-6 h-6 text-brand-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-900">Thay đổi mật khẩu</h4>
+                        <p className="text-xs text-gray-500">Nên sử dụng mật khẩu mạnh để bảo vệ tài khoản.</p>
+                      </div>
                     </div>
+                    <Button variant="outline" className="w-full md:w-auto">Đổi mật khẩu</Button>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Số điện thoại</label>
-                    <div className="relative group">
-                      <Phone className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
-                      <input
-                        type="tel"
-                        name="phoneNumber"
-                        value={formData.phoneNumber}
-                        onChange={handleChange}
-                        className="w-full pl-14 pr-6 py-5 bg-white border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900"
-                        placeholder="Nhập SĐT..."
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 md:col-span-2">
-                    <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Đường dẫn ảnh đại diện</label>
-                    <div className="relative group">
-                      <Camera className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
-                      <input
-                        type="text"
-                        name="avatarUrl"
-                        value={formData.avatarUrl}
-                        onChange={handleChange}
-                        className="w-full pl-14 pr-6 py-5 bg-white border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900"
-                        placeholder="https://..."
-                      />
-                    </div>
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest ml-1">Cài đặt quyền riêng tư</h4>
+                    {[
+                      { icon: EyeOff, label: 'Ẩn hoạt động cá nhân', desc: 'Người khác sẽ không thấy bạn đang xem sản phẩm gì.' },
+                      { icon: Globe, label: 'Hồ sơ công khai', desc: 'Cho phép người khác tìm thấy hồ sơ Affiliate của bạn.' },
+                    ].map((opt, i) => (
+                      <div key={i} className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-2xl">
+                        <div className="flex items-center gap-3">
+                          <opt.icon className="w-5 h-5 text-gray-400" />
+                          <div>
+                            <p className="text-sm font-bold text-gray-900">{opt.label}</p>
+                            <p className="text-xs text-gray-500">{opt.desc}</p>
+                          </div>
+                        </div>
+                        <input type="checkbox" className="w-5 h-5 rounded border-gray-200 text-brand-600 focus:ring-brand-500/20" />
+                      </div>
+                    ))}
                   </div>
                 </div>
+              )}
 
-                <div className="pt-8 flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex items-center gap-3 px-12 py-5 bg-gray-900 text-white font-black rounded-2xl hover:bg-brand-600 transition-all shadow-2xl shadow-gray-900/20 active:scale-95 disabled:opacity-50 uppercase tracking-widest text-sm"
-                  >
-                    {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-                    Cập nhật hồ sơ
-                  </button>
+              {activeTab === 'notifications' && (
+                <div className="space-y-6 animate-fade-in">
+                   <div className="space-y-4">
+                    {[
+                      { label: 'Thông báo Deal mới', desc: 'Nhận tin nhắn khi có sản phẩm hot vừa được đăng.' },
+                      { label: 'Cập nhật hệ thống', desc: 'Thông báo về các tính năng mới và bảo trì.' },
+                      { label: 'Tin nhắn từ Shop', desc: 'Thông báo khi có shop liên hệ trao đổi hàng Secondhand.' },
+                    ].map((opt, i) => (
+                      <div key={i} className="flex items-center justify-between p-5 bg-gray-50/50 border border-gray-100 rounded-2xl hover:bg-white transition-all group">
+                        <div>
+                          <p className="text-sm font-bold text-gray-900">{opt.label}</p>
+                          <p className="text-xs text-gray-500">{opt.desc}</p>
+                        </div>
+                        <div className="w-12 h-6 bg-gray-200 rounded-full relative cursor-pointer group-hover:bg-brand-200 transition-colors">
+                          <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </form>
+              )}
+
+              {activeTab === 'payments' && (
+                <div className="space-y-8 animate-fade-in">
+                  <div className="p-8 bg-gradient-to-br from-brand-600 to-brand-700 rounded-[2rem] text-white shadow-xl shadow-brand-500/20">
+                    <div className="flex items-center gap-4 mb-6">
+                      <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                        <MessageCircle className="w-6 h-6 text-white" />
+                      </div>
+                      <div>
+                        <h4 className="text-lg font-bold">Liên hệ mua bán (Zalo)</h4>
+                        <p className="text-sm text-white/70">Dùng để chốt đơn và trao đổi chi tiết về đồ Secondhand.</p>
+                      </div>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                      <p className="text-xs font-bold text-white/60 uppercase mb-1">Số Zalo hiện tại</p>
+                      <p className="text-xl font-black">{user.phoneNumber || 'Chưa cập nhật'}</p>
+                    </div>
+                  </div>
+
+                  <div className="p-6 bg-amber-50 rounded-3xl border border-amber-100">
+                    <p className="text-sm text-amber-800 font-medium leading-relaxed">
+                      <strong>Lưu ý:</strong> Để đảm bảo an toàn và tránh rủi ro "bom hàng", DealWear khuyến khích bạn liên hệ trực tiếp qua Zalo để kiểm tra video/hình ảnh thật của đồ cũ trước khi giao dịch. Shop sẽ tự chịu trách nhiệm vận chuyển và thanh toán ngoài hệ thống.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
