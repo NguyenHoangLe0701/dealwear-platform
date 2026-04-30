@@ -9,6 +9,24 @@ import {
 import { formatDate } from '../../utils/formatters';
 import { Button } from '../../components/ui';
 
+const ToggleItem = ({ label, desc }) => {
+  const [isEnabled, setIsEnabled] = useState(false);
+  return (
+    <div 
+      onClick={() => setIsEnabled(!isEnabled)}
+      className="flex items-center justify-between p-5 bg-white border border-gray-100 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group"
+    >
+      <div>
+        <p className="text-sm font-bold text-gray-900">{label}</p>
+        <p className="text-xs text-gray-500 font-medium">{desc}</p>
+      </div>
+      <div className={`w-11 h-6 rounded-full p-1 transition-all duration-300 ${isEnabled ? 'bg-brand-600' : 'bg-gray-200'}`}>
+        <div className={`w-4 h-4 bg-white rounded-full shadow-sm transition-all duration-300 transform ${isEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+      </div>
+    </div>
+  );
+};
+
 export default function ProfilePage() {
   const { user, updateProfile } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
@@ -263,45 +281,110 @@ export default function ProfilePage() {
                 <div className="space-y-6 animate-fade-in">
                    <div className="space-y-4">
                     {[
-                      { label: 'Thông báo Deal mới', desc: 'Nhận tin nhắn khi có sản phẩm hot vừa được đăng.' },
-                      { label: 'Cập nhật hệ thống', desc: 'Thông báo về các tính năng mới và bảo trì.' },
-                      { label: 'Tin nhắn từ Shop', desc: 'Thông báo khi có shop liên hệ trao đổi hàng Secondhand.' },
-                    ].map((opt, i) => (
-                      <div key={i} className="flex items-center justify-between p-5 bg-gray-50/50 border border-gray-100 rounded-2xl hover:bg-white transition-all group">
-                        <div>
-                          <p className="text-sm font-bold text-gray-900">{opt.label}</p>
-                          <p className="text-xs text-gray-500">{opt.desc}</p>
-                        </div>
-                        <div className="w-12 h-6 bg-gray-200 rounded-full relative cursor-pointer group-hover:bg-brand-200 transition-colors">
-                          <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all" />
-                        </div>
-                      </div>
+                      { id: 'deals', label: 'Thông báo Deal mới', desc: 'Nhận tin nhắn khi có sản phẩm hot vừa được đăng.' },
+                      { id: 'system', label: 'Cập nhật hệ thống', desc: 'Thông báo về các tính năng mới và bảo trì.' },
+                      { id: 'shop', label: 'Tin nhắn từ Shop', desc: 'Thông báo khi có shop liên hệ trao đổi hàng Secondhand.' },
+                    ].map((opt) => (
+                      <ToggleItem key={opt.id} label={opt.label} desc={opt.desc} />
                     ))}
                   </div>
                 </div>
               )}
 
               {activeTab === 'payments' && (
-                <div className="space-y-8 animate-fade-in">
-                  <div className="p-8 bg-gradient-to-br from-brand-600 to-brand-700 rounded-[2rem] text-white shadow-xl shadow-brand-500/20">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                        <MessageCircle className="w-6 h-6 text-white" />
+                <div className="space-y-10 animate-fade-in max-w-3xl">
+                  {/* Header info */}
+                  <div className="space-y-1">
+                    <h4 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                      <MessageCircle className="w-5 h-5 text-brand-600" />
+                      Thông tin liên hệ giao dịch
+                    </h4>
+                    <p className="text-sm text-gray-500">Thông tin này sẽ được hiển thị cho đối tác khi bạn thực hiện mua bán đồ Secondhand.</p>
+                  </div>
+
+                  {/* Contact Card - Professional Style */}
+                  <div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden shadow-sm hover:border-brand-300 transition-all">
+                    <div className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 bg-brand-50 text-brand-700 text-[10px] font-bold rounded border border-brand-100/50 uppercase tracking-wider">Zalo Account</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          <span className="text-[11px] font-medium text-emerald-600">Đang hoạt động</span>
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <p className="text-3xl font-mono font-medium tracking-tight text-gray-900">
+                            {user.phoneNumber || '09xx xxx xxx'}
+                          </p>
+                          <p className="text-xs text-gray-400 font-medium">Sử dụng số này để Shop liên hệ trao đổi chi tiết sản phẩm.</p>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="text-lg font-bold">Liên hệ mua bán (Zalo)</h4>
-                        <p className="text-sm text-white/70">Dùng để chốt đơn và trao đổi chi tiết về đồ Secondhand.</p>
+
+                      <div className="flex flex-row md:flex-col gap-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="font-bold border-gray-200 hover:border-brand-500 hover:text-brand-600"
+                          onClick={() => {
+                            navigator.clipboard.writeText(user.phoneNumber);
+                            alert('Đã sao chép số điện thoại!');
+                          }}
+                        >
+                          Sao chép số
+                        </Button>
+                        <Button variant="ghost" size="sm" className="font-bold text-gray-500 hover:text-gray-900">
+                          Chỉnh sửa
+                        </Button>
                       </div>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
-                      <p className="text-xs font-bold text-white/60 uppercase mb-1">Số Zalo hiện tại</p>
-                      <p className="text-xl font-black">{user.phoneNumber || 'Chưa cập nhật'}</p>
+                    
+                    {/* Inner footer of the card */}
+                    <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex items-center justify-between">
+                      <p className="text-[11px] text-gray-400 font-medium italic">Thông tin được bảo mật bởi chính sách DealWear.</p>
+                      <div className="flex -space-x-2">
+                        {[1,2,3].map(i => (
+                          <div key={i} className="w-5 h-5 rounded-full border-2 border-white bg-gray-200"></div>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="p-6 bg-amber-50 rounded-3xl border border-amber-100">
-                    <p className="text-sm text-amber-800 font-medium leading-relaxed">
-                      <strong>Lưu ý:</strong> Để đảm bảo an toàn và tránh rủi ro "bom hàng", DealWear khuyến khích bạn liên hệ trực tiếp qua Zalo để kiểm tra video/hình ảnh thật của đồ cũ trước khi giao dịch. Shop sẽ tự chịu trách nhiệm vận chuyển và thanh toán ngoài hệ thống.
+                  {/* Professional Alert Section */}
+                  <div className="space-y-4">
+                    <p className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Quy trình giao dịch an toàn</p>
+                    
+                    <div className="grid grid-cols-1 gap-3">
+                      {[
+                        { 
+                          title: 'Kiểm tra hàng qua Video Call', 
+                          desc: 'Đồ Secondhand có tính đặc thù cao, hãy yêu cầu Shop quay video trực tiếp tình trạng sản phẩm qua Zalo.',
+                          icon: Shield,
+                          color: 'brand'
+                        },
+                        { 
+                          title: 'Thỏa thuận phí vận chuyển', 
+                          desc: 'Để tránh rủi ro "bom hàng", bạn nên thỏa thuận đặt cọc phí ship trước khi Shop gửi hàng.',
+                          icon: Activity,
+                          color: 'amber'
+                        }
+                      ].map((item, idx) => (
+                        <div key={idx} className="flex gap-4 p-5 rounded-2xl bg-white border border-gray-100 hover:shadow-md hover:shadow-gray-200/20 transition-all group">
+                          <div className={`w-10 h-10 rounded-xl bg-${item.color}-50 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
+                            <item.icon className={`w-5 h-5 text-${item.color}-600`} />
+                          </div>
+                          <div className="space-y-1">
+                            <h5 className="text-sm font-bold text-gray-900">{item.title}</h5>
+                            <p className="text-xs text-gray-500 leading-relaxed">{item.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Help link */}
+                  <div className="pt-4 border-t border-gray-100">
+                    <p className="text-sm text-gray-500 font-medium">
+                      Bạn gặp khó khăn khi giao dịch? <a href="#" className="text-brand-600 hover:underline font-bold">Liên hệ trung tâm trợ giúp</a>
                     </p>
                   </div>
                 </div>

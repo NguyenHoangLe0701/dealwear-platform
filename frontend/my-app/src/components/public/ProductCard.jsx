@@ -1,11 +1,11 @@
 import { useState, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Heart, ImageOff, ShoppingBag } from 'lucide-react';
+import { Heart, ImageOff, ShoppingBag, Trash2 } from 'lucide-react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { formatCurrency } from '../../utils/formatters';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 
-export default function ProductCard({ product, index = 0 }) {
+export default function ProductCard({ product, index = 0, isSavedPage = false, onRemoveClick }) {
   const navigate = useNavigate();
   const [imgError, setImgError] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -14,13 +14,17 @@ export default function ProductCard({ product, index = 0 }) {
 
   const handleHeartClick = useCallback((e) => {
     e.stopPropagation();
+    if (isSavedPage && onRemoveClick) {
+      onRemoveClick(product);
+      return;
+    }
     toggleSaveProduct(product);
     // Only show animation when ADDING to favorites (not removing)
     if (!isSaved(product.id)) {
       setShowHeartAnim(true);
       setTimeout(() => setShowHeartAnim(false), 1500);
     }
-  }, [isSaved, product, toggleSaveProduct]);
+  }, [isSaved, product, toggleSaveProduct, isSavedPage, onRemoveClick]);
 
   const { id, name, price, originalPrice, category, imageUrl, affiliateLink } = product;
 
@@ -90,14 +94,20 @@ export default function ProductCard({ product, index = 0 }) {
         <div className="absolute top-3 right-3 z-10">
           <button
             className={`w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${
-              saved
+              isSavedPage
+                ? 'bg-white text-rose-500 hover:bg-rose-500 hover:text-white scale-100 hover:shadow-xl'
+                : saved
                 ? 'bg-white/90 backdrop-blur-sm text-rose-500 scale-100 opacity-100 translate-y-0'
                 : 'bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
             }`}
             onClick={handleHeartClick}
-            title={saved ? 'Bỏ yêu thích' : 'Yêu thích'}
+            title={isSavedPage ? 'Xóa khỏi danh sách' : saved ? 'Bỏ yêu thích' : 'Yêu thích'}
           >
-            <Heart className={`w-4 h-4 transition-transform ${saved ? 'fill-rose-500 scale-110' : ''}`} />
+            {isSavedPage ? (
+              <Trash2 className="w-4 h-4" />
+            ) : (
+              <Heart className={`w-4 h-4 transition-transform ${saved ? 'fill-rose-500 scale-110' : ''}`} />
+            )}
           </button>
 
           {/* Heart Lottie — floats above button when favorited */}

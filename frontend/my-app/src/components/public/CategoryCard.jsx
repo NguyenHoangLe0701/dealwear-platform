@@ -62,8 +62,8 @@ export default function CategoryCard({ name, count }) {
         />
       )}
 
-      {/* Gradient Overlay */}
-      <div className={`absolute inset-0 bg-gradient-to-t ${config.gradient} opacity-75 group-hover:opacity-85 transition-opacity duration-500`} />
+      {/* Gradient Overlay (Reduced to show images clearly) */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
 
       {/* Content */}
       <div className="relative z-10">

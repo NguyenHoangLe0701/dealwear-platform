@@ -3,7 +3,7 @@
  */
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Shield, Truck, RotateCcw, Headphones, Star, TrendingUp, Zap, Award } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Shield, Truck, RotateCcw, Headphones, Star, TrendingUp, Zap, Award } from 'lucide-react';
 import HeroBanner from '../../components/public/HeroBanner';
 import ProductCard from '../../components/public/ProductCard';
 import CategoryCard from '../../components/public/CategoryCard';
@@ -122,35 +122,82 @@ export default function HomePage() {
         </svg>
       </div>
 
-      {/* Value Props */}
+      {/* Value Props — Refined Card Design */}
       <section className="pt-8 lg:pt-10 pb-16 lg:pb-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-100 text-gray-400 text-[10px] font-black tracking-widest uppercase mb-4">
               <Award className="w-3.5 h-3.5" />
-              CAM KẾT CỦA CHÚNG TÔI
+              Our Commitment
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-              Tại sao chọn DealWear?
+            <h2 className="text-3xl lg:text-5xl font-black text-gray-900 mb-4 tracking-tighter uppercase">
+              TẠI SAO CHỌN <span className="text-emerald-600 italic">DEALWEAR?</span>
             </h2>
-            <p className="text-gray-500 max-w-2xl mx-auto">
-              Chúng tôi cam kết mang đến trải nghiệm mua sắm tốt nhất cho bạn
+            <p className="text-gray-500 max-w-2xl mx-auto font-medium">
+              Trải nghiệm mua sắm thông minh, an toàn và đẳng cấp hàng đầu.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {VALUE_PROPS.map((prop, i) => {
+            {[
+              {
+                icon: Shield,
+                title: 'CHÍNH HÃNG 100%',
+                desc: 'Cam kết nguồn gốc minh bạch từ Shopee Mall và shop uy tín.',
+                img: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop'
+              },
+              {
+                icon: Truck,
+                title: 'GIAO HÀNG NHANH',
+                desc: 'Hệ thống logistics tối ưu, nhận hàng chỉ trong 2-5 ngày.',
+                img: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400&h=300&fit=crop'
+              },
+              {
+                icon: RotateCcw,
+                title: 'ĐỔI TRẢ DỄ DÀNG',
+                desc: 'Chính sách bảo vệ người mua, đổi trả miễn phí trong 7 ngày.',
+                img: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=400&h=300&fit=crop'
+              },
+              {
+                icon: Headphones,
+                title: 'HỖ TRỢ TẬN TÂM',
+                desc: 'Đội ngũ CSKH chuyên nghiệp luôn sẵn sàng phục vụ 24/7.',
+                img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=300&fit=crop'
+              },
+            ].map((prop, i) => {
               const Icon = prop.icon;
               return (
                 <div
                   key={i}
-                  className="group relative p-6 lg:p-8 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2 text-center"
+                  className="group relative h-[300px] flex flex-col justify-end p-8 bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all duration-500"
                 >
-                  <div className={`w-14 h-14 mx-auto mb-5 bg-gradient-to-br ${prop.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                    <Icon className="w-7 h-7 text-white" />
+                  {/* Real Photo Background — Now much clearer */}
+                  <img 
+                    src={prop.img} 
+                    alt={prop.title} 
+                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-700"
+                  />
+                  
+                  {/* Bottom-heavy gradient for text readability without washing out the image */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-500" />
+                  
+                  <div className="relative z-10 space-y-4">
+                    <div className="w-14 h-14 bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-500">
+                      <Icon className="w-6 h-6 text-white" />
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-black text-white tracking-widest uppercase">{prop.title}</h3>
+                      <p className="text-[10px] text-gray-200 font-bold leading-relaxed uppercase tracking-tighter">
+                        {prop.desc}
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{prop.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">{prop.desc}</p>
+
+                  {/* Corner Accent */}
+                  <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                     <ArrowUpRight className="w-4 h-4 text-gray-300" />
+                  </div>
                 </div>
               );
             })}
