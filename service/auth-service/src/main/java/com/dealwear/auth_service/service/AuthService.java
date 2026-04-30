@@ -9,6 +9,7 @@ import com.dealwear.auth_service.repository.RefreshTokenRepository;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.security.CustomUserDetails;
 import com.dealwear.auth_service.security.JwtService;
+import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.common_lib.exception.AppException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +32,7 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AuthMapper authMapper;
 
     @Value("${jwt.refresh.expiration}")
     private Long refreshTokenDurationMs;
@@ -70,21 +72,11 @@ public class AuthService {
         String accessToken = jwtService.generateToken(userDetails);
         RefreshToken refreshToken = createRefreshToken(user.getId());
         
-        String createdAt = user.getCreatedAt() != null ? user.getCreatedAt().toString() : null;
-        
-        AuthResponse response = new AuthResponse(
-                accessToken,
-                refreshToken.getToken(),
-                user.getId(),
-                user.getEmail(),
-                user.getRole(),
-                user.getFullName(),
-                user.getStatus(),
-                user.getAvatarUrl(),
-                user.getPhoneNumber(),
-                createdAt
-        );
-        return response;
+        return AuthResponse.builder()
+                .token(accessToken)
+                .refreshToken(refreshToken.getToken())
+                .user(authMapper.toUserDto(user))
+                .build();
     }
 
     @Transactional
@@ -130,15 +122,6 @@ public class AuthService {
         
         userRepository.save(user);
         
-        return new AuthResponse.UserDto(
-                user.getId(), 
-                user.getEmail(), 
-                user.getRole(), 
-                user.getFullName(), 
-                user.getStatus(), 
-                user.getAvatarUrl(), 
-                user.getPhoneNumber(), 
-                user.getCreatedAt() != null ? user.getCreatedAt().toString() : null
-        );
+        return authMapper.toUserDto(user);
     }
 }
