@@ -26,6 +26,9 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     }
 
 
+    @org.springframework.beans.factory.annotation.Value("${frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -37,8 +40,8 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", accessToken, 900); // 15 mins
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", refreshToken.getToken(), 604800); // 7 days
 
-        // Redirect back to frontend safely
-        String targetUrl = "http://localhost:5173/oauth2/redirect";
+        // Redirect back to frontend safely using property value
+        String targetUrl = frontendUrl + "/oauth2/redirect";
         
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }

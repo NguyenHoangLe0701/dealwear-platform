@@ -22,12 +22,18 @@ public class CookieUtils {
     }
 
     public static void addCookie(HttpServletResponse response, String name, String value, int maxAge) {
-        Cookie cookie = new Cookie(name, value);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        // cookie.setSecure(true); // Enable this in production with HTTPS
-        cookie.setMaxAge(maxAge);
-        response.addCookie(cookie);
+        // Production-ready cookie configuration using Spring's ResponseCookie
+        // Note: For SameSite=None, Secure must be true.
+        // For localhost testing, browsers allow SameSite=Lax without Secure.
+        // We use Lax to allow cross-origin requests from localhost frontend to Gateway.
+        org.springframework.http.ResponseCookie cookie = org.springframework.http.ResponseCookie.from(name, value)
+                .path("/")
+                .httpOnly(true)
+                .secure(false) // Set to true in production with HTTPS
+                .sameSite("Lax") // 'None' for cross-domain prod, 'Lax' for localhost
+                .maxAge(maxAge)
+                .build();
+        response.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     public static void deleteCookie(HttpServletRequest request, HttpServletResponse response, String name) {
@@ -37,10 +43,14 @@ public class CookieUtils {
                     .filter(c -> c.getName().equals(name))
                     .findFirst()
                     .ifPresent(cookie -> {
-                        cookie.setValue("");
-                        cookie.setPath("/");
-                        cookie.setMaxAge(0);
-                        response.addCookie(cookie);
+                        org.springframework.http.ResponseCookie responseCookie = org.springframework.http.ResponseCookie.from(name, "")
+                                .path("/")
+                                .httpOnly(true)
+                                .secure(false) // Set to true in prod
+                                .sameSite("Lax") // Set to 'None' in prod if cross-domain
+                                .maxAge(0)
+                                .build();
+                        response.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, responseCookie.toString());
                     });
         }
     }

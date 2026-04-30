@@ -7,8 +7,10 @@ import { NavLink } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Logo from '../../components/common/Logo';
 import adminMenuGroups from '../../constants/menuItems';
+import useAuth from '../../hooks/useAuth';
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
+  const { user } = useAuth();
   const linkBase =
     'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200';
   const linkInactive =
@@ -21,7 +23,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Logo & collapse toggle */}
       <div className="flex items-center justify-between px-4 pt-6 pb-5">
         <NavLink to="/" className="flex-shrink-0 transition-opacity hover:opacity-80">
-          <Logo collapsed={collapsed} />
+          <Logo collapsed={collapsed} role={user?.role} />
         </NavLink>
         {/* Desktop collapse button */}
         <button

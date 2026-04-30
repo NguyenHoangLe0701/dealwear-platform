@@ -1,53 +1,57 @@
 /**
  * OAuth2RedirectHandler — Captures token from URL after successful OAuth2 login on backend.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
-import { Loader2 } from 'lucide-react'; // Make sure lucide-react is installed, assume it is based on LoginPage
+import { Loader2 } from 'lucide-react';
+import { getCurrentUser } from '../../services/authService';
 
 export default function OAuth2RedirectHandler() {
   const navigate = useNavigate();
   const location = useLocation();
   const { handleOAuth2Login } = useAuth();
   const [error, setError] = useState('');
+  const isFetching = useRef(false);
 
   useEffect(() => {
     // Parse URL query parameters
     const params = new URLSearchParams(location.search);
-    const token = params.get('token');
-    const refreshToken = params.get('refreshToken');
     const urlError = params.get('error');
+
+    let timeoutId;
 
     if (urlError) {
       setError(urlError);
-      setTimeout(() => navigate('/login'), 3000);
-      return;
+      timeoutId = setTimeout(() => navigate('/login'), 3000);
+      return () => clearTimeout(timeoutId);
     }
 
-    if (token) {
-      // Gọi API lấy thông tin user
-      import('../../services/authService').then(({ getCurrentUser }) => {
-        // Tạm gán token vào api headers để call request
-        import('../../services/api').then(({ default: api }) => {
-          api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-          getCurrentUser()
-            .then(res => {
-              const userObj = res.data.data;
-              handleOAuth2Login(token, refreshToken, userObj);
-              navigate('/admin/dashboard', { replace: true });
-            })
-            .catch(e => {
-              console.error('Failed to fetch user data', e);
-              setError('Không thể lấy thông tin người dùng');
-              setTimeout(() => navigate('/login'), 3000);
-            });
-        });
+    // Prevent duplicate calls in React 18 Strict Mode
+    if (isFetching.current) return;
+    isFetching.current = true;
+
+    // Since we are using HttpOnly cookies, the token is automatically sent.
+    // We just need to call getCurrentUser() to verify if the login was successful.
+    getCurrentUser()
+      .then(res => {
+        const userObj = res.data.data.user;
+        handleOAuth2Login(userObj);
+        if (userObj.role === 'ROLE_ADMIN') {
+          navigate('/admin/dashboard', { replace: true });
+        } else {
+          navigate('/', { replace: true });
+        }
+      })
+      .catch(e => {
+        console.error('Failed to fetch user data after OAuth2 login:', e);
+        setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
+        timeoutId = setTimeout(() => navigate('/login'), 3000);
       });
-    } else {
-      setError('Không tìm thấy thông tin xác thực');
-      setTimeout(() => navigate('/login'), 3000);
-    }
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, [location.search, navigate, handleOAuth2Login]);
 
   return (

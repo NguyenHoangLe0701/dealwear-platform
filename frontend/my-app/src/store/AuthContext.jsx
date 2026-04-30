@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
 
   const loginAction = useCallback(async (credentials) => {
     const res = await authService.login(credentials);
-    const { user: u } = res.data.data;
+    const u = res.data.data.user;
     
     setUser(u);
     localStorage.setItem('dealwear_user', JSON.stringify(u));
@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
 
   const registerAction = useCallback(async (userData) => {
     const res = await authService.register(userData);
-    const { user: u } = res.data.data;
+    const u = res.data.data.user;
     
     setUser(u);
     localStorage.setItem('dealwear_user', JSON.stringify(u));

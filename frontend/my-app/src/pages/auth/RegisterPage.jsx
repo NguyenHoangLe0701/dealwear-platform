@@ -1,7 +1,7 @@
 /**
  * RegisterPage — name, email, phone, password, confirm password.
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, Mail, Lock, Phone } from 'lucide-react';
 import { Button, Input } from '../../components/ui';
@@ -16,7 +16,7 @@ import {
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, isAuthenticated, user } = useAuth();
 
   const [form, setForm] = useState({
     name: '',
@@ -29,6 +29,17 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [serverError, setServerError] = useState('');
+
+  // Auto-redirect if already logged in
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      if (user.role === 'ROLE_ADMIN') {
+        navigate('/admin/dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -57,8 +68,12 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await register(form);
-      navigate('/admin/users');
+      const u = await register(form);
+      if (u.role === 'ROLE_ADMIN') {
+        navigate('/admin/users');
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       const serverMsg = typeof err.response?.data === 'string' 
         ? err.response.data 
