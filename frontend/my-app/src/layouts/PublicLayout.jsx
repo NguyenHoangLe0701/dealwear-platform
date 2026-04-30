@@ -8,9 +8,9 @@ import PublicFooter from './components/PublicFooter';
 
 export default function PublicLayout() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col overflow-x-hidden public-site-root">
       <PublicNavbar />
-      <main className="flex-1">
+      <main className="flex-1 bg-white">
         <Outlet />
       </main>
       <PublicFooter />

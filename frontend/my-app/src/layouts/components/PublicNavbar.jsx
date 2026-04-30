@@ -7,7 +7,7 @@ import { SavedProductsContext } from '../../store/SavedProductsContext';
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/' },
   { label: 'Sản phẩm', path: '/products' },
-  { label: 'Brand', path: '/products?type=brand' },
+  { label: 'Brand', path: '/brands' },
   { label: 'Secondhand', path: '/secondhand' },
   { label: 'Thời trang', path: '/products?category=Thời+trang' },
   { label: 'Điện tử', path: '/products?category=Điện+tử' },

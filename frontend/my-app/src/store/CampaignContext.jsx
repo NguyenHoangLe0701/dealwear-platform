@@ -31,12 +31,25 @@ const enrichedInitial = initialCampaigns.map((c, i) => ({
   createdAt: '2026-04-01T08:00:00Z',
 }));
 
+function isSlugName(name = '') {
+  // Detect raw slugs like 'tiktok_review_1', 'facebook_ads_summer'
+  return /^[a-z][a-z0-9_]*$/.test(name);
+}
+
 function loadCampaigns() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // If any stored campaign has a raw slug name, reset to fresh data
+        const hasStaleData = parsed.some((c) => isSlugName(c.name));
+        if (hasStaleData) {
+          localStorage.removeItem(STORAGE_KEY);
+          return [...enrichedInitial];
+        }
+        return parsed;
+      }
     }
   } catch { /* ignore */ }
   return [...enrichedInitial];

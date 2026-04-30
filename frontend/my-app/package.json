@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@lottiefiles/dotlottie-react": "^0.19.0",
     "@stomp/stompjs": "^7.3.0",
     "@supabase/supabase-js": "^2.104.0",
     "axios": "^1.15.0",

@@ -14,7 +14,7 @@ export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-surface-900">
+    <div className="flex min-h-screen bg-surface-900 admin-layout">
       {/* Sidebar */}
       <Sidebar
         collapsed={sidebarCollapsed}

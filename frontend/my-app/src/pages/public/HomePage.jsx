@@ -3,7 +3,7 @@
  */
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Shield, Truck, RotateCcw, Headphones, Star, TrendingUp, Zap } from 'lucide-react';
+import { ArrowRight, Shield, Truck, RotateCcw, Headphones, Star, TrendingUp, Zap, Award } from 'lucide-react';
 import HeroBanner from '../../components/public/HeroBanner';
 import ProductCard from '../../components/public/ProductCard';
 import CategoryCard from '../../components/public/CategoryCard';
@@ -84,8 +84,15 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Wave: white → gray-50 (Categories) */}
+      <div className="bg-white leading-[0] -mb-px">
+        <svg viewBox="0 0 1440 48" fill="none" className="w-full block" preserveAspectRatio="none" height="48">
+          <path d="M0 0L48 8C96 16 192 32 288 38C384 44 480 44 576 40C672 36 768 28 864 26C960 24 1056 28 1152 30C1248 32 1344 26 1392 22L1440 18V48H0Z" fill="#f9fafb" />
+        </svg>
+      </div>
+
       {/* Categories */}
-      <section className="py-16 lg:py-24 bg-gray-50">
+      <section className="pt-8 lg:pt-10 pb-16 lg:pb-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
@@ -108,10 +115,21 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Wave: gray-50 → white (Value Props) */}
+      <div className="bg-gray-50 leading-[0] -mb-px">
+        <svg viewBox="0 0 1440 48" fill="none" className="w-full block" preserveAspectRatio="none" height="48">
+          <path d="M0 48L60 40C120 32 240 16 360 10C480 4 600 8 720 14C840 20 960 24 1080 22C1200 20 1320 12 1380 8L1440 4V48H0Z" fill="#ffffff" />
+        </svg>
+      </div>
+
       {/* Value Props */}
-      <section className="py-16 lg:py-24 bg-white">
+      <section className="pt-8 lg:pt-10 pb-16 lg:pb-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
+              <Award className="w-3.5 h-3.5" />
+              CAM KẾT CỦA CHÚNG TÔI
+            </div>
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
               Tại sao chọn DealWear?
             </h2>
@@ -140,8 +158,15 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Wave: white → dark (CTA Banner) */}
+      <div className="bg-white leading-[0]">
+        <svg viewBox="0 0 1440 56" fill="none" className="w-full block" preserveAspectRatio="none" height="56">
+          <path d="M0 0L60 8C120 16 240 30 360 36C480 42 600 44 720 40C840 36 960 24 1080 16C1200 8 1320 4 1380 2L1440 0V56H0Z" fill="#111827" />
+        </svg>
+      </div>
+
       {/* CTA Banner */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+      <section className="py-16 lg:py-20 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
         {/* Decorative */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-brand-500/15 rounded-full blur-3xl" />

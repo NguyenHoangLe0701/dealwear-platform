@@ -13,12 +13,27 @@ const STORAGE_KEY = 'dealwear_products';
 /**
  * Load products from localStorage, fall back to mock data on first run.
  */
+// URL migrations: map old broken URLs → new working URLs
+const IMAGE_MIGRATIONS = {
+  'https://images.unsplash.com/photo-1590658268037-6bf12f032f55': 'https://images.unsplash.com/photo-1572536147248-ac59a8abfa4b',
+  'https://images.unsplash.com/photo-1558618666-fcd25c85f82e': 'https://images.unsplash.com/photo-1565814329452-e1efa11c5b89',
+};
+
+function migrateImageUrl(url = '') {
+  const base = url.split('?')[0];
+  const newBase = IMAGE_MIGRATIONS[base];
+  return newBase ? `${newBase}?w=600&h=600&fit=crop` : url;
+}
+
 function loadProducts() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Apply image URL migrations to fix any broken URLs from old data
+        return parsed.map((p) => ({ ...p, imageUrl: migrateImageUrl(p.imageUrl) }));
+      }
     }
   } catch { /* ignore parse errors */ }
   return [...initialProducts];
