@@ -7,6 +7,7 @@ import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.service.AuthService;
 import com.dealwear.common_lib.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +30,7 @@ public class AuthController {
     private int refreshExpiration;
 
     @PostMapping("/register")
-    public ApiResponse<AuthResponse> register(@RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
+    public ApiResponse<AuthResponse> register(@Valid @RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
         AuthResponse authResponse = authService.register(request);
         
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", authResponse.getToken(), jwtExpiration / 1000);
@@ -42,7 +43,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<AuthResponse> login(@RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
+    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
         AuthResponse authResponse = authService.login(request);
         
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", authResponse.getToken(), jwtExpiration / 1000);
@@ -88,7 +89,7 @@ public class AuthController {
     }
 
     @PutMapping("/profile")
-    public ApiResponse<AuthResponse.UserDto> updateProfile(@RequestBody com.dealwear.auth_service.dto.UpdateProfileRequest request) {
+    public ApiResponse<AuthResponse.UserDto> updateProfile(@Valid @RequestBody com.dealwear.auth_service.dto.UpdateProfileRequest request) {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         String email;
         if (principal instanceof UserDetails) {

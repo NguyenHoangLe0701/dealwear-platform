@@ -17,12 +17,17 @@ import lombok.experimental.SuperBuilder;
 public class User extends BaseEntity {
 
     @Column(unique = true, nullable = false)
+    @jakarta.validation.constraints.Email(message = "EMAIL_INVALID")
+    @jakarta.validation.constraints.NotBlank(message = "EMAIL_NOT_BLANK")
     private String email;
 
     @Column(nullable = false)
+    @jakarta.validation.constraints.NotBlank(message = "PASSWORD_NOT_BLANK")
+    @jakarta.validation.constraints.Size(min = 8, message = "PASSWORD_TOO_SHORT")
     private String password;
 
     @Column(nullable = false)
+    @jakarta.validation.constraints.NotBlank(message = "ROLE_NOT_BLANK")
     private String role; 
 
     @Column(name = "full_name")
