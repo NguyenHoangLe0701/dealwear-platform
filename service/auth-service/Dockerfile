@@ -1,10 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY pom.xml .
-COPY common-lib ./common-lib
-COPY service/auth-service ./service/auth-service
-RUN mvn install -DskipTests -pl common-lib
-RUN mvn package -DskipTests -pl service/auth-service
+COPY . .
+RUN mvn package -DskipTests -pl service/auth-service -am
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

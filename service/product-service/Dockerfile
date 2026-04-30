@@ -1,10 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY pom.xml .
-COPY common-lib ./common-lib
-COPY service/product-service ./service/product-service
-RUN mvn install -DskipTests -pl common-lib
-RUN mvn package -DskipTests -pl service/product-service
+COPY . .
+RUN mvn package -DskipTests -pl service/product-service -am
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

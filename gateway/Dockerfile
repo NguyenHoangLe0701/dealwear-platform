@@ -1,8 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY pom.xml .
-COPY gateway ./gateway
-RUN mvn package -DskipTests -pl gateway
+COPY . .
+RUN mvn package -DskipTests -pl gateway -am
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

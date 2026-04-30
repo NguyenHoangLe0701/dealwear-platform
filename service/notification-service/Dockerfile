@@ -1,10 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY pom.xml .
-COPY common-lib ./common-lib
-COPY service/notification-service ./service/notification-service
-RUN mvn install -DskipTests -pl common-lib
-RUN mvn package -DskipTests -pl service/notification-service
+COPY . .
+RUN mvn package -DskipTests -pl service/notification-service -am
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

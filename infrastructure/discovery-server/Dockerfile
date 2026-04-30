@@ -1,8 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY pom.xml .
-COPY infrastructure/discovery-server ./infrastructure/discovery-server
-RUN mvn package -DskipTests -pl infrastructure/discovery-server
+COPY . .
+RUN mvn package -DskipTests -pl infrastructure/discovery-server -am
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
