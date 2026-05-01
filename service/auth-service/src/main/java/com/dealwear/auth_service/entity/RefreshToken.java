@@ -1,5 +1,8 @@
 package com.dealwear.auth_service.entity;
 
+import com.dealwear.common_lib.entity.generator.TsidGenerated;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,7 +20,8 @@ import java.time.Instant;
 public class RefreshToken {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @TsidGenerated
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @OneToOne

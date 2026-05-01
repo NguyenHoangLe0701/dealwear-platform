@@ -16,4 +16,13 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @org.springframework.transaction.annotation.Transactional
     @Modifying
     int deleteByUser(User user);
+
+    /**
+     * Task P3 — Batch DELETE expired tokens.
+     * 1 câu query thay vì loop từng dòng → tối ưu I/O và lock time.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    @Modifying
+    @org.springframework.data.jpa.repository.Query("DELETE FROM RefreshToken t WHERE t.expiryDate < :now")
+    int deleteAllExpired(@org.springframework.data.repository.query.Param("now") java.time.Instant now);
 }
