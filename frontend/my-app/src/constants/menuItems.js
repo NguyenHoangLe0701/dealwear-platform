@@ -13,6 +13,7 @@ import {
   Wallet,
   RefreshCw,
   ShoppingBag,
+  Database,
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -43,6 +44,7 @@ const adminMenuGroups = [
     group: 'Hệ thống Quản trị',
     items: [
       { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
+      { id: 'webhook-logs', label: 'Log Webhook & Đồng bộ', icon: Database, path: '/admin/webhook-logs' },
       { id: 'settings', label: 'Cài đặt hệ thống', icon: Settings, path: '/admin/settings' },
     ],
   },

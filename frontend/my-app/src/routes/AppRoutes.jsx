@@ -26,6 +26,7 @@ import ReportsPage from '../pages/admin/ReportsPage';
 import SettingsPage from '../pages/admin/SettingsPage';
 import SecondhandAdminPage from '../pages/admin/SecondhandAdminPage';
 import ShopeeDealsPage from '../pages/admin/ShopeeDealsPage';
+import WebhookLogsPage from '../pages/admin/WebhookLogsPage';
 
 // Public pages
 import HomePage from '../pages/public/HomePage';
@@ -95,6 +96,7 @@ const router = createBrowserRouter([
       { path: 'settings', element: <SettingsPage /> },
       { path: 'secondhand', element: <SecondhandAdminPage /> },
       { path: 'shopee-deals', element: <ShopeeDealsPage /> },
+      { path: 'webhook-logs', element: <WebhookLogsPage /> },
     ],
   },
 ]);

@@ -1,0 +1,45 @@
+package com.dealwear.affiliate_service.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "shopee_webhook_logs")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class ShopeeWebhookLog {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @Column(name = "order_sn", nullable = false)
+    String orderSn;
+
+    @Column(name = "event_type", nullable = false)
+    String eventType;
+
+    @Column(name = "process_status", nullable = false)
+    String processStatus;
+
+    @Column(name = "raw_payload", columnDefinition = "TEXT")
+    String rawPayload;
+
+    @Column(name = "error_message", columnDefinition = "TEXT")
+    String errorMessage;
+
+    @Column(name = "received_at")
+    LocalDateTime receivedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        receivedAt = LocalDateTime.now();
+    }
+}

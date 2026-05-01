@@ -1,338 +1,349 @@
-/**
- * SecondhandAdminPage — Specialized management for direct-managed secondhand products.
- */
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import {
-  Plus, Search, Edit2, Trash2, Filter, Image as ImageIcon,
-  Package, AlertTriangle, X, Check, Recycle, Award, Info
+  Search, Filter, Image as ImageIcon, Recycle,
+  Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle
 } from 'lucide-react';
-import { Card, Button, Badge, Modal, Input } from '../../components/ui';
-import { useProducts } from '../../store/ProductContext';
+import { Card, Button, Badge, Modal, Table } from '../../components/ui';
 import { formatCurrency } from '../../utils/formatters';
 
-const statusLabels = { active: 'Đang bán', pending: 'Chờ duyệt', inactive: 'Ngưng bán' };
-const conditionOptions = [
-  { value: '99', label: 'Like New (99%)' },
-  { value: '95', label: 'Rất mới (95%)' },
-  { value: '90', label: 'Tốt (90%)' },
-  { value: '85', label: 'Khá (85%)' },
+// Mock Data cho Hệ thống kiểm duyệt
+const MOCK_SECONDHAND_ITEMS = [
+  {
+    id: 'SH-1001',
+    name: 'Áo Hoodie Essentials Fear of God Cũ',
+    seller: { name: 'Trần Văn A', email: 'vana@gmail.com', trustScore: 85 },
+    category: 'Thời trang',
+    condition: '95',
+    price: 850000,
+    originalPrice: 2500000,
+    imageUrl: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80',
+    description: 'Áo mình mặc được 3 lần, còn tag cổ. Cần pass lại do chật. Đảm bảo real bao check auth.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 10:15',
+  },
+  {
+    id: 'SH-1002',
+    name: 'Giày Nike Air Force 1 Trắng Size 42',
+    seller: { name: 'Bùi Thị B', email: 'thib@gmail.com', trustScore: 92 },
+    category: 'Giày dép',
+    condition: '90',
+    price: 600000,
+    originalPrice: 2200000,
+    imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=400&q=80',
+    description: 'Giày đi hơi mòn gót nhẹ, đã vệ sinh sạch sẽ ở Extrim. Fix nhẹ cho ai lấy nhanh.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 09:30',
+  },
+  {
+    id: 'SH-1003',
+    name: 'Túi xách Gucci Marmont Auth 100%',
+    seller: { name: 'Lê Hoàng C', email: 'hoangc@gmail.com', trustScore: 40 },
+    category: 'Túi xách',
+    condition: '99',
+    price: 1500000,
+    originalPrice: 45000000,
+    imageUrl: 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=400&q=80',
+    description: 'Túi như mới, hàng like auth 1:1 siêu cấp.',
+    status: 'PENDING', // Fraud risk
+    submittedAt: '02/05/2026 08:45',
+  },
+  {
+    id: 'SH-0999',
+    name: 'Áo khoác The North Face',
+    seller: { name: 'Đặng D', email: 'dangd@gmail.com', trustScore: 98 },
+    category: 'Thời trang',
+    condition: '85',
+    price: 450000,
+    originalPrice: 1200000,
+    imageUrl: 'https://images.unsplash.com/photo-1551028719-0c122811a528?auto=format&fit=crop&w=400&q=80',
+    description: 'Áo chống nước tốt, hơi sờn tay áo trái.',
+    status: 'APPROVED',
+    submittedAt: '01/05/2026 14:20',
+  },
 ];
 
-const categoryOptions = ['Thời trang', 'Phụ kiện', 'Gia dụng', 'Khác'];
-
-const EMPTY_FORM = {
-  name: '', sku: '', category: 'Thời trang', price: '', originalPrice: '',
-  stock: '1', imageUrl: '', description: '', status: 'active',
-  condition: '99', source: '', type: 'secondhand', contactInfo: '0969581049'
-};
-
 export default function SecondhandAdminPage() {
-  const { products, addProduct, updateProduct, deleteProduct } = useProducts();
-
+  const [items, setItems] = useState(MOCK_SECONDHAND_ITEMS);
+  const [activeTab, setActiveTab] = useState('PENDING');
   const [search, setSearch] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [deletingProduct, setDeletingProduct] = useState(null);
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [imagePreviewError, setImagePreviewError] = useState(false);
+  
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [currentItem, setCurrentItem] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [actionType, setActionType] = useState('NONE'); // NONE, APPROVE, REJECT
 
-  // ──── Filter only secondhand products ────
-  const secondhandProducts = useMemo(() => {
-    return products.filter((p) => p.type === 'secondhand');
-  }, [products]);
+  const filteredItems = useMemo(() => {
+    return items.filter(item => 
+      item.status === activeTab &&
+      (item.name.toLowerCase().includes(search.toLowerCase()) || 
+       item.id.toLowerCase().includes(search.toLowerCase()))
+    );
+  }, [items, activeTab, search]);
 
-  const filtered = useMemo(() => {
-    return secondhandProducts.filter((p) => {
-      const matchSearch =
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.sku.toLowerCase().includes(search.toLowerCase());
-      return matchSearch;
-    });
-  }, [secondhandProducts, search]);
-
-  const stats = useMemo(() => ({
-    total: secondhandProducts.length,
-    active: secondhandProducts.filter((p) => p.status === 'active').length,
-    stockValue: secondhandProducts.reduce((sum, p) => sum + (Number(p.price) || 0), 0)
-  }), [secondhandProducts]);
-
-  const setField = useCallback((field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-  }, []);
-
-  const openAdd = () => {
-    setEditingProduct(null);
-    setForm(EMPTY_FORM);
-    setImagePreviewError(false);
-    setModalOpen(true);
+  const handleReview = (item) => {
+    setCurrentItem(item);
+    setActionType('NONE');
+    setRejectReason('');
+    setReviewModalOpen(true);
   };
 
-  const openEdit = (p) => {
-    setEditingProduct(p);
-    setForm({
-      ...p,
-      price: p.price || '',
-      originalPrice: p.originalPrice || '',
-      stock: p.stock || '1',
-    });
-    setImagePreviewError(false);
-    setModalOpen(true);
-  };
-
-  const handleSave = () => {
-    const data = {
-      ...form,
-      price: Number(form.price) || 0,
-      originalPrice: Number(form.originalPrice) || 0,
-      stock: Number(form.stock) || 0,
-      type: 'secondhand'
-    };
-
-    if (editingProduct) {
-      updateProduct(editingProduct.id, data);
-    } else {
-      addProduct(data);
+  const submitAction = () => {
+    if (actionType === 'REJECT' && !rejectReason.trim()) {
+      alert('Vui lòng nhập lý do từ chối để thông báo cho người dùng.');
+      return;
     }
-    setModalOpen(false);
+    
+    // Update state
+    setItems(prev => prev.map(p => 
+      p.id === currentItem.id ? { ...p, status: actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED' } : p
+    ));
+    
+    setReviewModalOpen(false);
+    alert(`Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng: ${currentItem.name}`);
   };
 
-  const confirmDelete = () => {
-    if (deletingProduct) {
-      deleteProduct(deletingProduct.id);
+  const columns = [
+    {
+      key: 'product',
+      label: 'Tin Đăng (Sản phẩm)',
+      render: (_, row) => (
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-lg bg-surface-800 border border-surface-700/50 overflow-hidden flex-shrink-0">
+            {row.imageUrl ? (
+              <img src={row.imageUrl} alt={row.name} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <ImageIcon className="w-5 h-5 text-surface-600" />
+              </div>
+            )}
+          </div>
+          <div>
+            <p className="font-semibold text-surface-100 max-w-[250px] truncate">{row.name}</p>
+            <p className="text-xs text-surface-500 mt-1">{row.id} • {row.category}</p>
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'seller',
+      label: 'Người Đăng (Seller)',
+      render: (_, row) => (
+        <div>
+          <p className="text-sm font-medium text-surface-200">{row.seller.name}</p>
+          <div className="flex items-center gap-1.5 mt-1">
+            <ShieldCheck className={`w-3.5 h-3.5 ${row.seller.trustScore > 80 ? 'text-success-400' : 'text-warning-400'}`} />
+            <span className="text-xs text-surface-500">Uy tín: {row.seller.trustScore}/100</span>
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'pricing',
+      label: 'Giá & Độ mới',
+      render: (_, row) => (
+        <div>
+          <p className="font-bold text-emerald-400">{formatCurrency(row.price)}</p>
+          <Badge variant="warning" className="mt-1">{row.condition}% New</Badge>
+        </div>
+      )
+    },
+    { key: 'submittedAt', label: 'Thời gian gửi' },
+    {
+      key: 'actions',
+      label: '',
+      className: 'text-right',
+      render: (_, row) => (
+        <Button size="sm" variant={row.status === 'PENDING' ? 'primary' : 'ghost'} icon={Eye} onClick={() => handleReview(row)}>
+          {row.status === 'PENDING' ? 'Kiểm duyệt' : 'Xem chi tiết'}
+        </Button>
+      )
     }
-    setDeleteModalOpen(false);
-    setDeletingProduct(null);
-  };
-
-  const isFormValid = form.name && form.sku && form.price && form.imageUrl;
-
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setField('imageUrl', reader.result);
-        setImagePreviewError(false);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  ];
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
-            <Recycle className="w-6 h-6 text-emerald-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-surface-100">Quản lý Hàng Secondhand</h1>
-            <p className="text-sm text-surface-400 mt-1">
-              Sản phẩm trực tiếp từ đối tác shop — Quản lý thủ công & không dùng link affiliate
-            </p>
-          </div>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
+            <Recycle className="w-6 h-6 text-brand-500" />
+            Hàng Đợi Kiểm Duyệt
+          </h1>
+          <p className="text-sm text-surface-400 mt-1">
+            Kiểm duyệt các mặt hàng Secondhand do người dùng ký gửi trước khi hiển thị lên nền tảng.
+          </p>
         </div>
-        <Button 
-          icon={Plus} 
-          onClick={openAdd}
-          className="bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20"
-        >
-          Thêm hàng Secondhand
-        </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Tabs */}
+      <div className="flex items-center gap-4 border-b border-surface-700/50">
         {[
-          { label: 'Tổng sản phẩm', value: stats.total, icon: Package, color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' },
-          { label: 'Đang hiển thị', value: stats.active, icon: Check, color: 'text-success-400', bg: 'bg-success-500/10 border-success-500/20' },
-          { label: 'Tổng giá trị kho', value: formatCurrency(stats.stockValue), icon: Award, color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20' },
-        ].map((s) => (
-          <div key={s.label} className={`p-5 rounded-2xl border ${s.bg} flex items-center gap-4`}>
-            <div className={`p-3 rounded-xl bg-surface-900/50 ${s.color}`}>
-              <s.icon className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-xs text-surface-400 font-medium">{s.label}</p>
-              <p className={`text-xl font-bold mt-0.5 ${s.color}`}>{s.value}</p>
-            </div>
-          </div>
+          { id: 'PENDING', label: 'Chờ duyệt', icon: Clock, count: items.filter(i => i.status === 'PENDING').length, color: 'text-warning-500' },
+          { id: 'APPROVED', label: 'Đang hoạt động', icon: CheckCircle2, count: items.filter(i => i.status === 'APPROVED').length, color: 'text-success-500' },
+          { id: 'REJECTED', label: 'Đã từ chối', icon: XCircle, count: items.filter(i => i.status === 'REJECTED').length, color: 'text-error-500' }
+        ].map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`
+              flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all
+              ${activeTab === tab.id 
+                ? `border-brand-500 text-surface-100` 
+                : `border-transparent text-surface-400 hover:text-surface-200 hover:border-surface-600`}
+            `}
+          >
+            <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? tab.color : ''}`} />
+            {tab.label}
+            <span className={`
+              px-2 py-0.5 rounded-full text-xs
+              ${activeTab === tab.id ? 'bg-surface-700 text-white' : 'bg-surface-800 text-surface-500'}
+            `}>
+              {tab.count}
+            </span>
+          </button>
         ))}
       </div>
 
-      {/* Table */}
-      <Card padding="p-0" className="overflow-hidden border-surface-700/50">
-        <div className="p-4 border-b border-surface-700/50 bg-surface-800/20">
-          <div className="relative max-w-md">
+      <Card padding="p-0" className="overflow-hidden border-surface-700/40">
+        <div className="p-4 flex items-center justify-between border-b border-surface-700/40 bg-surface-800/30">
+          <div className="relative w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
-            <input
-              type="text"
+            <input 
+              type="text" 
+              placeholder="Tìm theo tên hoặc mã đăng..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm kiếm sản phẩm secondhand..."
-              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-surface-800 border border-surface-700 text-surface-200 focus:ring-2 focus:ring-emerald-500/50 transition-all"
+              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg bg-surface-900 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:border-brand-500" 
             />
           </div>
+          <Button variant="ghost" icon={Filter}>Bộ lọc</Button>
         </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-surface-800/40">
-                <th className="text-left px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-widest">Sản phẩm</th>
-                <th className="text-center px-4 py-4 text-xs font-bold text-surface-400 uppercase tracking-widest">Độ mới</th>
-                <th className="text-left px-4 py-4 text-xs font-bold text-surface-400 uppercase tracking-widest">Giá bán</th>
-                <th className="text-left px-4 py-4 text-xs font-bold text-surface-400 uppercase tracking-widest">Nguồn hàng</th>
-                <th className="text-center px-4 py-4 text-xs font-bold text-surface-400 uppercase tracking-widest">Trạng thái</th>
-                <th className="text-right px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-widest">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-surface-700/30">
-              {filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-emerald-500/5 transition-colors group">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 rounded-xl overflow-hidden bg-surface-800 border border-surface-700">
-                        <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-surface-100">{p.name}</p>
-                        <p className="text-xs text-surface-500 mt-1">SKU: {p.sku} | {p.category}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    <Badge variant="warning">{p.condition}% New</Badge>
-                  </td>
-                  <td className="px-4 py-4 font-bold text-emerald-400">
-                    {formatCurrency(p.price)}
-                  </td>
-                  <td className="px-4 py-4 text-surface-400 italic">
-                    {p.source || 'N/A'}
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    <Badge status={p.status}>{statusLabels[p.status]}</Badge>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button onClick={() => openEdit(p)} className="p-2.5 rounded-xl bg-surface-800 text-surface-400 hover:text-emerald-400 transition-all border border-surface-700">
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button onClick={() => { setDeletingProduct(p); setDeleteModalOpen(true); }} className="p-2.5 rounded-xl bg-surface-800 text-surface-400 hover:text-danger-400 transition-all border border-surface-700">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        
+        <Table 
+          columns={columns} 
+          data={filteredItems} 
+          emptyMessage={`Không có tin đăng nào ở trạng thái ${activeTab === 'PENDING' ? 'chờ duyệt' : (activeTab === 'APPROVED' ? 'hoạt động' : 'bị từ chối')}.`}
+        />
       </Card>
 
-      {/* Modals ... */}
-      <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editingProduct ? 'Sửa thông tin Secondhand' : 'Đăng bán Secondhand mới'}
-        size="xl"
-        footer={
-          <div className="flex items-center justify-between w-full">
-            <p className="text-[11px] text-surface-500 flex items-center gap-1.5">
-              <Info className="w-3.5 h-3.5" />
-              Sản phẩm sẽ hiện ngay tại mục Secondhand trên web
-            </p>
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button>
-              <Button onClick={handleSave} disabled={!isFormValid} className="bg-emerald-600 hover:bg-emerald-700">
-                {editingProduct ? 'Cập nhật' : 'Đăng bán ngay'}
-              </Button>
+      {/* MODAL KIỂM DUYỆT */}
+      {currentItem && (
+        <Modal
+          isOpen={reviewModalOpen}
+          onClose={() => setReviewModalOpen(false)}
+          title="Chi tiết Tin Đăng Secondhand"
+          size="4xl"
+          footer={
+            <div className="flex items-center justify-between w-full">
+              <p className="text-[12px] text-surface-500 flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-warning-400" />
+                Vui lòng kiểm tra kỹ hình ảnh và mô tả để tránh hàng giả, lừa đảo.
+              </p>
+              
+              {currentItem.status === 'PENDING' && (
+                <div className="flex gap-3">
+                  {actionType === 'NONE' ? (
+                    <>
+                      <Button variant="danger" icon={X} onClick={() => setActionType('REJECT')}>Từ chối</Button>
+                      <Button variant="primary" icon={Check} className="bg-success-600 hover:bg-success-700 text-white" onClick={() => setActionType('APPROVE')}>Duyệt ngay</Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button variant="ghost" onClick={() => { setActionType('NONE'); setRejectReason(''); }}>Quay lại</Button>
+                      <Button 
+                        variant={actionType === 'REJECT' ? 'danger' : 'primary'}
+                        className={actionType === 'APPROVE' ? 'bg-success-600 hover:bg-success-700 text-white' : ''}
+                        onClick={submitAction}
+                      >
+                        Xác nhận {actionType === 'APPROVE' ? 'Duyệt' : 'Từ chối'}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Cột trái: Ảnh */}
+            <div className="space-y-4">
+              <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface-900 border border-surface-700">
+                <img src={currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
+              </div>
+              <div className="flex gap-2">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="w-16 h-16 rounded-lg bg-surface-800 border border-surface-700 flex items-center justify-center opacity-50 cursor-not-allowed">
+                    <ImageIcon className="w-4 h-4 text-surface-500" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Cột phải: Thông tin */}
+            <div className="space-y-6">
+              <div>
+                <div className="flex justify-between items-start gap-4">
+                  <h2 className="text-xl font-bold text-surface-100">{currentItem.name}</h2>
+                  <Badge variant="warning" className="flex-shrink-0">{currentItem.condition}% New</Badge>
+                </div>
+                <div className="flex items-center gap-4 mt-2">
+                  <p className="text-2xl font-bold text-emerald-400">{formatCurrency(currentItem.price)}</p>
+                  <p className="text-sm text-surface-500 line-through">Gốc: {formatCurrency(currentItem.originalPrice)}</p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-surface-800/50 border border-surface-700 space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-sm text-surface-400">Danh mục:</span>
+                  <span className="text-sm font-medium text-surface-200">{currentItem.category}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-surface-400">Người đăng:</span>
+                  <span className="text-sm font-medium text-surface-200">{currentItem.seller.name} ({currentItem.seller.email})</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-surface-400">Độ uy tín (Trust Score):</span>
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className={`w-4 h-4 ${currentItem.seller.trustScore > 80 ? 'text-success-400' : 'text-warning-400'}`} />
+                    <span className="text-sm font-bold text-surface-200">{currentItem.seller.trustScore}/100</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold text-surface-300">Mô tả từ người bán:</h3>
+                <div className="p-4 rounded-xl bg-surface-900 border border-surface-700">
+                  <p className="text-sm text-surface-300 leading-relaxed whitespace-pre-wrap">
+                    {currentItem.description}
+                  </p>
+                </div>
+              </div>
+
+              {/* Vùng nhập lý do từ chối (Chỉ hiện khi chọn Từ chối) */}
+              {actionType === 'REJECT' && (
+                <div className="p-4 rounded-xl border border-error-500/30 bg-error-500/5 space-y-3 animate-fade-in">
+                  <label className="text-sm font-bold text-error-400">Lý do từ chối (Gửi cho người bán)</label>
+                  <textarea 
+                    value={rejectReason}
+                    onChange={(e) => setRejectReason(e.target.value)}
+                    placeholder="VD: Hình ảnh không rõ nét, nghi ngờ hàng giả, giá quá cao..."
+                    className="w-full h-24 p-3 rounded-lg bg-surface-900 border border-error-500/50 text-sm text-surface-200 placeholder:text-surface-600 focus:outline-none focus:ring-1 focus:ring-error-500"
+                  />
+                </div>
+              )}
+
+              {/* Thông báo rủi ro */}
+              {currentItem.price < currentItem.originalPrice * 0.1 && (
+                <div className="p-3 rounded-lg border border-warning-500/30 bg-warning-500/10 flex items-start gap-3">
+                  <AlertTriangle className="w-5 h-5 text-warning-500 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-warning-200 leading-relaxed">
+                    <strong className="text-warning-400">Cảnh báo rủi ro:</strong> Giá bán ra ({formatCurrency(currentItem.price)}) thấp hơn 90% so với giá gốc. Vui lòng kiểm tra kỹ tính chính hãng của sản phẩm.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
-        }
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
-             {/* Image Upload/URL Section */}
-             <div className="space-y-1.5">
-                <label className="text-sm font-medium text-surface-300">Ảnh sản phẩm *</label>
-                <div className="grid grid-cols-3 gap-4">
-                   <div className="col-span-1 relative group aspect-square rounded-2xl bg-surface-800 border-2 border-dashed border-surface-700 overflow-hidden flex items-center justify-center hover:border-emerald-500/50 transition-all cursor-pointer">
-                      {form.imageUrl && !imagePreviewError ? (
-                        <>
-                          <img src={form.imageUrl} alt="Preview" className="w-full h-full object-cover" onError={() => setImagePreviewError(true)} />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                             <ImageIcon className="w-6 h-6 text-white" />
-                          </div>
-                        </>
-                      ) : (
-                        <div className="text-center p-2">
-                           <ImageIcon className="w-6 h-6 text-surface-600 mx-auto mb-1" />
-                           <span className="text-[10px] text-surface-500">Tải ảnh</span>
-                        </div>
-                      )}
-                      <input 
-                        type="file" 
-                        accept="image/*" 
-                        onChange={handleImageUpload}
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                      />
-                   </div>
-                   <div className="col-span-2 space-y-3 flex flex-col justify-center">
-                      <p className="text-[11px] text-surface-500 italic leading-relaxed">
-                        Mẹo: Tải ảnh trực tiếp từ máy tính để có chất lượng tốt nhất, hoặc dán link ảnh vào ô bên dưới.
-                      </p>
-                      <input 
-                        type="text" 
-                        value={form.imageUrl} 
-                        onChange={(e) => { setField('imageUrl', e.target.value); setImagePreviewError(false); }}
-                        placeholder="Dán link ảnh tại đây (nếu có)..."
-                        className="w-full rounded-xl bg-surface-800 border-surface-700 text-xs py-2.5 px-3 focus:ring-1 focus:ring-emerald-500/50"
-                      />
-                   </div>
-                </div>
-             </div>
-
-             <Input label="Tên sản phẩm *" value={form.name} onChange={(e) => setField('name', e.target.value)} />
-             <div className="grid grid-cols-2 gap-4">
-                <Input label="SKU *" value={form.sku} onChange={(e) => setField('sku', e.target.value)} />
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-surface-300">Danh mục</label>
-                  <select value={form.category} onChange={(e) => setField('category', e.target.value)} className="w-full rounded-xl bg-surface-800 border-surface-700 text-sm py-2.5 px-3">
-                    {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-             </div>
-          </div>
-          <div className="space-y-4">
-             <div className="grid grid-cols-2 gap-4">
-                <Input label="Giá bán (₫) *" type="number" value={form.price} onChange={(e) => setField('price', e.target.value)} />
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-surface-300">Độ mới (%)</label>
-                  <select value={form.condition} onChange={(e) => setField('condition', e.target.value)} className="w-full rounded-xl bg-surface-800 border-surface-700 text-sm py-2.5 px-3">
-                    {conditionOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                  </select>
-                </div>
-             </div>
-             <Input label="Nguồn hàng / Tên Shop" value={form.source} onChange={(e) => setField('source', e.target.value)} placeholder="VD: Vintage Store Q1" />
-             <Input label="Hotline/Zalo liên hệ" value={form.contactInfo} onChange={(e) => setField('contactInfo', e.target.value)} />
-             <div className="space-y-1.5">
-                <label className="text-sm font-medium text-surface-300">Mô tả tình trạng</label>
-                <textarea 
-                  value={form.description} 
-                  onChange={(e) => setField('description', e.target.value)} 
-                  rows={4}
-                  className="w-full rounded-xl bg-surface-800 border-surface-700 text-sm py-2.5 px-3 resize-none"
-                  placeholder="Mô tả chi tiết các vết trầy xước (nếu có), chất liệu..."
-                />
-             </div>
-          </div>
-        </div>
-      </Modal>
-
-      {/* Delete Modal omitted for brevity, same as ProductsPage but styled with emerald */}
+        </Modal>
+      )}
     </div>
   );
 }

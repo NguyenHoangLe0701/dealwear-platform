@@ -5,7 +5,8 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Search, Menu, LogOut, User, Settings, ChevronDown,
-  Package, Users, Zap, TrendingUp, ShoppingBag, Home
+  Package, Users, Zap, TrendingUp, ShoppingBag, Home,
+  Plus, MessageSquare, Maximize
 } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Dropdown from '../../components/ui/Dropdown';
@@ -119,6 +120,30 @@ export default function AdminHeader({ onMenuToggle }) {
 
       {/* Right actions — better spacing and visual hierarchy */}
       <div className="flex items-center gap-2">
+        {/* Nút Thêm Nhanh (Quick Add) */}
+        <Dropdown
+          trigger={
+            <button className="hidden sm:flex items-center gap-2 px-3 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl transition-all duration-200">
+              <Plus className="w-4 h-4" />
+              <span className="text-sm font-semibold">Tạo mới</span>
+            </button>
+          }
+        >
+          {(close) => (
+            <>
+              <Dropdown.Item icon={Package} onClick={() => { close(); navigate('/admin/products'); }}>Thêm Sản phẩm</Dropdown.Item>
+              <Dropdown.Item icon={Zap} onClick={() => { close(); navigate('/admin/campaigns'); }}>Tạo Chiến dịch Affiliate</Dropdown.Item>
+              <Dropdown.Item icon={User} onClick={() => { close(); navigate('/admin/users'); }}>Thêm Người dùng</Dropdown.Item>
+            </>
+          )}
+        </Dropdown>
+
+        {/* Hộp thư Hỗ trợ / Khiếu nại */}
+        <button className="p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 relative group" title="Tin nhắn / Khiếu nại">
+          <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error-500 animate-pulse" />
+        </button>
+
         <NotificationHub />
 
         {/* View Public Site Action */}
@@ -128,6 +153,21 @@ export default function AdminHeader({ onMenuToggle }) {
           title="Trang Chủ Website"
         >
           <Home className="w-5 h-5 group-hover:scale-110 transition-transform" />
+        </button>
+
+        {/* Nút Toàn màn hình (Fullscreen) */}
+        <button 
+          onClick={() => {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen();
+            } else {
+              document.exitFullscreen();
+            }
+          }}
+          className="hidden md:block p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/60 transition-all duration-200" 
+          title="Toàn màn hình"
+        >
+          <Maximize className="w-5 h-5" />
         </button>
 
         {/* Vertical separator */}
