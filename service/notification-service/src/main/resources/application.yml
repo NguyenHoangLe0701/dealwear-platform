@@ -9,18 +9,31 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: NotificationServicePool
+      maximum-pool-size: 5
+      minimum-idle: 2
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      connection-timeout: 20000
+      leak-detection-threshold: 60000
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      # 'none' - Flyway quản lý 100% schema
+      ddl-auto: none
+    show-sql: false
+    open-in-view: false
     properties:
       hibernate:
-        format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    table: flyway_schema_history_notification
 
 logging:
   level:
-    "com.dealwear": DEBUG
+    "com.dealwear": INFO
     "org.springframework.web": INFO
 
 gemini:
