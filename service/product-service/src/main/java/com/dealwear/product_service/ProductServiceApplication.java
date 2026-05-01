@@ -1,5 +1,6 @@
 package com.dealwear.product_service;
 
+import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -7,7 +8,25 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class ProductServiceApplication {
 
 	public static void main(String[] args) {
+		// Load .env from workspace root
+		Dotenv dotenv = Dotenv.configure()
+				.directory("../../")
+				.ignoreIfMissing()
+				.load();
+
+		if (dotenv.get("DB_URL") == null) {
+			dotenv = Dotenv.configure()
+				.directory("./")
+				.ignoreIfMissing()
+				.load();
+		}
+
+		dotenv.entries().forEach(entry -> {
+			if (System.getProperty(entry.getKey()) == null) {
+				System.setProperty(entry.getKey(), entry.getValue());
+			}
+		});
+
 		SpringApplication.run(ProductServiceApplication.class, args);
 	}
-
 }

@@ -36,6 +36,25 @@ spring:
       port: ${SPRING_DATA_REDIS_PORT:6379}
 
 server:
-  port: 8082
+  port: 8086
   servlet:
     context-path: /api
+
+# Task 4.2: Spring Boot Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: affiliate-service
+    description: DealWear Affiliate & Commission Service
+    version: 1.0.0
