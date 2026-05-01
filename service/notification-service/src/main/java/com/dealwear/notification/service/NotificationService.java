@@ -1,10 +1,15 @@
 package com.dealwear.notification.service;
 
 import com.dealwear.notification.dto.NotificationRequest;
+import com.dealwear.notification.model.Notification;
+import com.dealwear.notification.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 
@@ -14,19 +19,19 @@ import java.util.Map;
 public class NotificationService {
 
     private final SimpMessagingTemplate messagingTemplate;
-    private final com.dealwear.notification.repository.NotificationRepository notificationRepository;
+    private final NotificationRepository notificationRepository;
 
+    @Transactional
     public void processNotification(NotificationRequest request) {
         log.info("Processing notification request of type: {} for recipient: {}", request.getType(), request.getRecipient());
 
-        // Save to Database
-        com.dealwear.notification.model.Notification notification = com.dealwear.notification.model.Notification.builder()
+        Notification notification = Notification.builder()
                 .recipient(request.getRecipient())
                 .title(request.getSubject())
                 .message(request.getMessage())
-                .type(com.dealwear.notification.model.Notification.NotificationType.valueOf(request.getType().name()))
+                .type(Notification.NotificationType.valueOf(request.getType().name()))
                 .build();
-        
+
         notificationRepository.save(notification);
 
         switch (request.getType()) {
@@ -45,19 +50,28 @@ public class NotificationService {
         }
     }
 
-    public java.util.List<com.dealwear.notification.model.Notification> getNotifications(String userId) {
-        // Fetch notifications for the specific user AND public announcements (recipient = 'ALL_USERS')
-        java.util.List<com.dealwear.notification.model.Notification> allNotifications = new java.util.ArrayList<>();
-        allNotifications.addAll(notificationRepository.findByRecipientOrderByCreatedAtDesc(userId));
-        
-        if (!"ALL_USERS".equals(userId)) {
-             allNotifications.addAll(notificationRepository.findByRecipientOrderByCreatedAtDesc("ALL_USERS"));
-        }
-        
-        allNotifications.sort((n1, n2) -> n2.getCreatedAt().compareTo(n1.getCreatedAt()));
-        return allNotifications;
+    /**
+     * Task 2.2: 1 query thay vì 2, có pagination thay vì load toàn bộ.
+     * Dùng Composite B+Tree index idx_notifications_recipient_created.
+     *
+     * @param userId  user ID
+     * @param page    trang (bắt đầu từ 0)
+     * @param size    số item mỗi trang (mặc định 20)
+     */
+    public Page<Notification> getNotifications(String userId, int page, int size) {
+        return notificationRepository.findUserNotifications(
+                userId, PageRequest.of(page, size)
+        );
     }
 
+    /**
+     * Lấy số notifications chưa đọc — dùng Partial Index, cực nhanh.
+     */
+    public long countUnread(String userId) {
+        return notificationRepository.countUnreadByRecipient(userId);
+    }
+
+    @Transactional
     public void markAsRead(Long id) {
         notificationRepository.findById(id).ifPresent(n -> {
             n.setRead(true);
@@ -66,9 +80,9 @@ public class NotificationService {
     }
 
     private void sendPushNotification(String recipient, String title, String body, String type) {
-        log.info(">>> PUSHING REAL-TIME NOTIFICATION to [{}]: Title: {}, Body: {}", recipient, title, body);
-        
-        java.util.Map<String, Object> payload = java.util.Map.of(
+        log.info(">>> PUSHING REAL-TIME NOTIFICATION to [{}]: Title: {}", recipient, title);
+
+        Map<String, Object> payload = Map.of(
             "title", title,
             "message", body,
             "time", "Vừa xong",
@@ -80,24 +94,15 @@ public class NotificationService {
         } else {
             messagingTemplate.convertAndSendToUser(recipient, "/queue/notifications", payload);
         }
-        
+
         log.info(">>> Status: PUSHED TO WEBSOCKET SUCCESSFULLY");
     }
 
     private void sendEmail(String recipient, String subject, String message) {
-        // Here you would integrate with JavaMailSender or an API like SendGrid
         log.info(">>> MOCK SENDING EMAIL to: [{}]", recipient);
-        log.info(">>> Subject: {}", subject);
-        log.info(">>> Body: {}", message);
-        log.info(">>> Status: SENT SUCCESSFULLY");
     }
 
     private void sendSms(String phoneNumber, String message) {
-        // Here you would integrate with Twilio or AWS SNS
         log.info(">>> MOCK SENDING SMS to: [{}]", phoneNumber);
-        log.info(">>> Message: {}", message);
-        log.info(">>> Status: SENT SUCCESSFULLY");
     }
-
-
 }
