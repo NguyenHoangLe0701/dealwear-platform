@@ -8,8 +8,6 @@ const api = axios.create({
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true, // Send HttpOnly cookies
-  xsrfCookieName: 'XSRF-TOKEN', // CSRF token cookie name
-  xsrfHeaderName: 'X-XSRF-TOKEN' // CSRF token header name
 });
 
 let isRefreshing = false;

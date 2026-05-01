@@ -1,29 +1,16 @@
 package com.dealwear.gateway.config;
 
-import java.util.Arrays;
-
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.reactive.CorsWebFilter;
-import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
-
-@Configuration
+/**
+ * CORS is configured via application.properties (spring.cloud.gateway.globalcors).
+ * 
+ * IMPORTANT: DO NOT add a CorsWebFilter bean here.
+ * Having both CorsWebFilter AND globalcors in properties causes
+ * duplicate Access-Control-Allow-Origin headers → browser rejects the response.
+ * 
+ * Single source of truth: application.properties
+ */
+// @Configuration — intentionally removed to prevent duplicate CORS headers
 public class CorsConfig {
-
-    @Bean
-    public CorsWebFilter corsWebFilter() {
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(Arrays.asList(
-                "http://localhost:5173",
-                "http://localhost:5174"
-        ));
-        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.addAllowedHeader("*");
-        config.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return new CorsWebFilter(source);
-    }
+    // Kept as placeholder to document the decision.
+    // See gateway application.properties for CORS configuration.
 }

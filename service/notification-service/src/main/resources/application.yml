@@ -58,3 +58,10 @@ info:
     name: notification-service
     description: DealWear Notification Service (WebSocket, Push, Email, SMS)
     version: 1.0.0
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
