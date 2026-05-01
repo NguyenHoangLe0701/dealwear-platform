@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.dealwear.auth_service.exception.AuthErrorCode;
 import com.dealwear.common_lib.exception.AppException;
@@ -90,6 +91,7 @@ public class AuthController {
         return ApiResponse.success(updatedUser);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/users")
     public ApiResponse<List<AuthResponse.UserDto>> getAllUsers() {
         List<AuthResponse.UserDto> users = userRepository.findAll().stream()

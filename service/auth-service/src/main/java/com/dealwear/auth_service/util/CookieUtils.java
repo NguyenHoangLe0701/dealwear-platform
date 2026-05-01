@@ -11,6 +11,19 @@ import java.util.Optional;
 @Component
 public class CookieUtils {
 
+    private static boolean secureCookie;
+    private static String sameSiteConfig;
+
+    @org.springframework.beans.factory.annotation.Value("${app.cookie.secure:false}")
+    public void setSecureCookie(boolean secureCookie) {
+        CookieUtils.secureCookie = secureCookie;
+    }
+
+    @org.springframework.beans.factory.annotation.Value("${app.cookie.samesite:Lax}")
+    public void setSameSiteConfig(String sameSiteConfig) {
+        CookieUtils.sameSiteConfig = sameSiteConfig;
+    }
+
     public static Optional<Cookie> getCookie(HttpServletRequest request, String name) {
         Cookie[] cookies = request.getCookies();
         if (cookies != null && cookies.length > 0) {
@@ -22,15 +35,11 @@ public class CookieUtils {
     }
 
     public static void addCookie(HttpServletResponse response, String name, String value, long maxAge) {
-        // Production-ready cookie configuration using Spring's ResponseCookie
-        // Note: For SameSite=None, Secure must be true.
-        // For localhost testing, browsers allow SameSite=Lax without Secure.
-        // We use Lax to allow cross-origin requests from localhost frontend to Gateway.
         org.springframework.http.ResponseCookie cookie = org.springframework.http.ResponseCookie.from(name, value)
                 .path("/")
                 .httpOnly(true)
-                .secure(false) // Set to true in production with HTTPS
-                .sameSite("Lax") // 'None' for cross-domain prod, 'Lax' for localhost
+                .secure(secureCookie)
+                .sameSite(sameSiteConfig)
                 .maxAge(maxAge)
                 .build();
         response.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
@@ -46,8 +55,8 @@ public class CookieUtils {
                         org.springframework.http.ResponseCookie responseCookie = org.springframework.http.ResponseCookie.from(name, "")
                                 .path("/")
                                 .httpOnly(true)
-                                .secure(false) // Set to true in prod
-                                .sameSite("Lax") // Set to 'None' in prod if cross-domain
+                                .secure(secureCookie)
+                                .sameSite(sameSiteConfig)
                                 .maxAge(0)
                                 .build();
                         response.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, responseCookie.toString());
