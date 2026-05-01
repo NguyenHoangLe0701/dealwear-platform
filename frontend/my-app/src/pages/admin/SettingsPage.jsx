@@ -7,6 +7,9 @@ import {
 import { Card, Button, Input } from '../../components/ui';
 import { useTheme, PRESET_COLORS } from '../../store/ThemeContext';
 import useAuth from '../../hooks/useAuth';
+import CommissionSettings from './settings/CommissionSettings';
+import NotificationSettings from './settings/NotificationSettings';
+import SecuritySettings from './settings/SecuritySettings';
 
 const tabs = [
   { id: 'profile', label: 'Hồ sơ', icon: User, description: 'Thông tin cá nhân & Ảnh đại diện' },
@@ -351,20 +354,9 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {['commission', 'notifications', 'security'].includes(activeTab) && (
-            <Card className="flex flex-col items-center justify-center py-20 animate-fade-in bg-surface-800/40 border-dashed border-2 border-surface-700/50">
-              <div className="w-16 h-16 bg-surface-700/50 rounded-2xl flex items-center justify-center text-surface-500 mb-5 border border-surface-600/30 shadow-inner">
-                {(() => {
-                  const Icon = tabs.find(t => t.id === activeTab).icon;
-                  return <Icon className="w-8 h-8" />;
-                })()}
-              </div>
-              <h3 className="text-base font-bold text-surface-200">Tính năng đang xây dựng</h3>
-              <p className="text-[11px] text-surface-500 mt-1 max-w-[200px] text-center">
-                Chúng tôi đang hoàn thiện phần này. Vui lòng quay lại sau!
-              </p>
-            </Card>
-          )}
+          {activeTab === 'commission' && <CommissionSettings />}
+          {activeTab === 'notifications' && <NotificationSettings />}
+          {activeTab === 'security' && <SecuritySettings />}
         </main>
       </div>
     </div>
