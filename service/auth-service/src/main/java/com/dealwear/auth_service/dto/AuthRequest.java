@@ -10,16 +10,16 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AuthRequest {
-    @NotBlank(message = "EMAIL_NOT_BLANK")
-    @Email(message = "EMAIL_INVALID")
+    @NotBlank(message = "Email không được để trống")
+    @Email(message = "Email không đúng định dạng hợp lệ")
     String email;
 
-    @NotBlank(message = "PASSWORD_NOT_BLANK")
-    @Size(min = 8, message = "PASSWORD_TOO_SHORT")
+    @NotBlank(message = "Mật khẩu không được để trống")
+    @Size(min = 8, message = "Mật khẩu phải có độ dài ít nhất 8 ký tự")
     String password;
 
     String name;
 
-    @Pattern(regexp = "^\\d{10,11}$", message = "PHONE_INVALID")
+    @Pattern(regexp = "^\\d{10,11}$", message = "Số điện thoại không hợp lệ (phải từ 10-11 số)")
     String phone;
 }

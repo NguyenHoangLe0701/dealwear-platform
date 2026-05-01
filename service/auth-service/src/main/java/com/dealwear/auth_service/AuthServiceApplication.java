@@ -45,7 +45,7 @@ public class AuthServiceApplication {
     CommandLineRunner init(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
             String adminEmail = "admin@dealwear.vn";
-            String adminPass = "123456";
+            String adminPass = "admin@12345";
             
             userRepository.findByEmail(adminEmail).ifPresentOrElse(
                 admin -> {
