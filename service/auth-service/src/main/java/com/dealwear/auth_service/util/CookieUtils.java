@@ -21,7 +21,7 @@ public class CookieUtils {
         return Optional.empty();
     }
 
-    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge) {
+    public static void addCookie(HttpServletResponse response, String name, String value, long maxAge) {
         // Production-ready cookie configuration using Spring's ResponseCookie
         // Note: For SameSite=None, Secure must be true.
         // For localhost testing, browsers allow SameSite=Lax without Secure.

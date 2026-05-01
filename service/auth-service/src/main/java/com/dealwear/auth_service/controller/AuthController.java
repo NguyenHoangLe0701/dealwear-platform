@@ -2,7 +2,6 @@ package com.dealwear.auth_service.controller;
 
 import com.dealwear.auth_service.dto.AuthRequest;
 import com.dealwear.auth_service.dto.AuthResponse;
-import com.dealwear.auth_service.dto.RefreshTokenRequest;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.service.AuthService;
 import com.dealwear.common_lib.dto.ApiResponse;
@@ -13,6 +12,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Value;
 
+import com.dealwear.auth_service.exception.AuthErrorCode;
+import com.dealwear.common_lib.exception.AppException;
 import java.util.List;
 
 @RestController
@@ -24,10 +25,10 @@ public class AuthController {
     private final UserRepository userRepository;
     
     @Value("${jwt.expiration}")
-    private int jwtExpiration;
+    private long jwtExpiration;
     
     @Value("${jwt.refresh.expiration}")
-    private int refreshExpiration;
+    private long refreshExpiration;
 
     @PostMapping("/register")
     public ApiResponse<AuthResponse> register(@Valid @RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
@@ -74,29 +75,17 @@ public class AuthController {
 
     @GetMapping("/me")
     public ApiResponse<AuthResponse.UserDto> getCurrentUser() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String email;
-        if (principal instanceof UserDetails) {
-            email = ((UserDetails) principal).getUsername();
-        } else {
-            email = principal.toString();
-        }
+        String email = getCurrentUserEmail();
 
         return userRepository.findByEmail(email)
                 .map(u -> new AuthResponse.UserDto(u.getId(), u.getEmail(), u.getRole(), u.getFullName(), u.getStatus(), u.getAvatarUrl(), u.getPhoneNumber(), u.getCreatedAt() != null ? u.getCreatedAt().toString() : null))
                 .map(ApiResponse::success)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
     }
 
     @PutMapping("/profile")
     public ApiResponse<AuthResponse.UserDto> updateProfile(@Valid @RequestBody com.dealwear.auth_service.dto.UpdateProfileRequest request) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String email;
-        if (principal instanceof UserDetails) {
-            email = ((UserDetails) principal).getUsername();
-        } else {
-            email = principal.toString();
-        }
+        String email = getCurrentUserEmail();
         AuthResponse.UserDto updatedUser = authService.updateProfile(request, email);
         return ApiResponse.success(updatedUser);
     }
@@ -107,5 +96,16 @@ public class AuthController {
                 .map(u -> new AuthResponse.UserDto(u.getId(), u.getEmail(), u.getRole(), u.getFullName(), u.getStatus(), u.getAvatarUrl(), u.getPhoneNumber(), u.getCreatedAt() != null ? u.getCreatedAt().toString() : null))
                 .toList();
         return ApiResponse.success(users);
+    }
+
+    /**
+     * Helper: lấy email từ SecurityContext, tránh code lặp.
+     */
+    private String getCurrentUserEmail() {
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (principal instanceof UserDetails) {
+            return ((UserDetails) principal).getUsername();
+        }
+        return principal.toString();
     }
 }

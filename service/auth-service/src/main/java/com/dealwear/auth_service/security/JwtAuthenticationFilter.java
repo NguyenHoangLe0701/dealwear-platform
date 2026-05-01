@@ -16,9 +16,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
@@ -69,7 +74,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception e) {
-            // Can handle invalid token logic here if needed
+            // Log JWT lỗi để debug, không throw để request vẫn tiếp tục (chỉ không xác thực)
+            logger.warn("JWT validation failed: {}", e.getMessage());
         }
         
         filterChain.doFilter(request, response);

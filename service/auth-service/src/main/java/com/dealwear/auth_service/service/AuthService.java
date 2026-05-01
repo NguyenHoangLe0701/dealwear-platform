@@ -94,7 +94,7 @@ public class AuthService {
     public RefreshToken verifyExpiration(RefreshToken token) {
         if (token.getExpiryDate().compareTo(Instant.now()) < 0) {
             refreshTokenRepository.delete(token);
-            throw new RuntimeException("Refresh token was expired. Please make a new signin request");
+            throw new AppException(AuthErrorCode.INVALID_TOKEN);
         }
         return token;
     }
@@ -108,13 +108,13 @@ public class AuthService {
                     CustomUserDetails userDetails = new CustomUserDetails(user);
                     return jwtService.generateToken(userDetails);
                 })
-                .orElseThrow(() -> new RuntimeException("Refresh token is not in database!"));
+                .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
     }
 
     @Transactional
     public AuthResponse.UserDto updateProfile(com.dealwear.auth_service.dto.UpdateProfileRequest request, String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
         
         if (request.getFullName() != null) user.setFullName(request.getFullName());
         if (request.getPhoneNumber() != null) user.setPhoneNumber(request.getPhoneNumber());
