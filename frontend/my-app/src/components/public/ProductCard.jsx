@@ -98,7 +98,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
                 ? 'bg-white text-rose-500 hover:bg-rose-500 hover:text-white scale-100 hover:shadow-xl'
                 : saved
                 ? 'bg-white/90 backdrop-blur-sm text-rose-500 scale-100 opacity-100 translate-y-0'
-                : 'bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
+                : 'bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500 translate-y-0 opacity-100 sm:translate-y-1 sm:opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
             }`}
             onClick={handleHeartClick}
             title={isSavedPage ? 'Xóa khỏi danh sách' : saved ? 'Bỏ yêu thích' : 'Yêu thích'}
@@ -136,8 +136,8 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
         <div
           className="absolute bottom-0 left-0 right-0 z-10 transition-all duration-400"
           style={{
-            opacity: hovered ? 1 : 0,
-            transform: hovered ? 'translateY(0)' : 'translateY(8px)',
+            opacity: hovered ? 1 : (typeof window !== 'undefined' && 'ontouchstart' in window ? 1 : 0),
+            transform: hovered ? 'translateY(0)' : (typeof window !== 'undefined' && 'ontouchstart' in window ? 'translateY(0)' : 'translateY(8px)'),
           }}
         >
           <a

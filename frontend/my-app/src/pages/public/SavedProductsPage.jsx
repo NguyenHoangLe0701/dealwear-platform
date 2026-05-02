@@ -77,7 +77,7 @@ export default function SavedProductsPage() {
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
-              <h1 className="text-4xl font-black text-gray-900 tracking-tighter flex items-center gap-4">
+              <h1 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tighter flex items-center gap-4">
                 {isViewingShared ? 'Danh sách được chia sẻ' : 'Sản phẩm đã lưu'}
                 <span className="text-lg font-medium text-gray-400 tracking-normal">({displayProducts.length})</span>
               </h1>

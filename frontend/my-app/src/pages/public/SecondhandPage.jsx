@@ -37,7 +37,7 @@ export default function SecondhandPage() {
             className="w-full h-full object-cover opacity-95"
           />
           {/* Gradient starts from top to cover header area smoothly */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-transparent lg:w-[65%] w-full" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/60 lg:via-white/85 lg:to-transparent lg:w-[65%] w-full" />
         </div>
 
         {/* Floating Product Tags for depth */}
@@ -71,7 +71,7 @@ export default function SecondhandPage() {
            </motion.div>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-[160px] pb-24">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-[120px] lg:pt-[160px] pb-16 lg:pb-24">
           <div className="max-w-3xl">
             <motion.div 
               initial={{ opacity: 0, x: -20 }}
@@ -82,7 +82,7 @@ export default function SecondhandPage() {
               Circular Fashion Economy
             </motion.div>
             
-            <h1 className="text-5xl lg:text-7xl font-black text-gray-900 mb-6 tracking-tighter leading-[1.05]">
+            <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-gray-900 mb-6 tracking-tighter leading-[1.05]">
               DI SẢN <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-emerald-400 uppercase italic">Thời trang</span><br/>
               TRONG TẦM TAY.
             </h1>
@@ -239,7 +239,7 @@ export default function SecondhandPage() {
                { name: 'Phụ kiện', count: '80+ sản phẩm', img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=800&fit=crop', icon: Clock },
                { name: 'Giày dép', count: '150+ sản phẩm', img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=800&fit=crop', icon: Award },
              ].map((cat, i) => (
-               <Link key={i} to={`/category/${cat.name.toLowerCase()}`} className="group relative h-[400px] overflow-hidden rounded-[2rem] bg-gray-900">
+               <Link key={i} to={`/category/${cat.name.toLowerCase()}`} className="group relative h-[280px] lg:h-[400px] overflow-hidden rounded-[2rem] bg-gray-900">
                   <img 
                     src={cat.img} 
                     alt={cat.name} 

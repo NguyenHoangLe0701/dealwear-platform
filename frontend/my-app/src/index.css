@@ -173,7 +173,6 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
-  overflow-x: hidden;
   background-color: #ffffff;
 }
 
@@ -183,6 +182,8 @@ body {
   background-color: #ffffff;
   color: #111827;
   line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 

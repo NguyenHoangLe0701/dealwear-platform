@@ -76,7 +76,7 @@ export default function HeroBanner() {
             </div>
 
             {/* Stats */}
-            <div className="flex items-center gap-8 mt-12 pt-8 border-t border-white/10 hero-slide-up" style={{ animationDelay: '0.5s' }}>
+            <div className="flex items-center gap-4 sm:gap-8 mt-8 sm:mt-12 pt-8 border-t border-white/10 hero-slide-up" style={{ animationDelay: '0.5s' }}>
               <div>
                 <div className="text-2xl sm:text-3xl font-bold text-white">10,000+</div>
                 <div className="text-sm text-gray-500 mt-1">Sản phẩm</div>

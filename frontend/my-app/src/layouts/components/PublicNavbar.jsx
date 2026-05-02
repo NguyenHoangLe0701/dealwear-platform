@@ -37,6 +37,16 @@ export default function PublicNavbar() {
     setDropdownOpen(false);
   }, [location]);
 
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileOpen]);
+
   // Click outside to close dropdown
   useEffect(() => {
     function handleClickOutside(event) {
@@ -273,13 +283,21 @@ export default function PublicNavbar() {
           </div>
         </div>
 
+        {/* Mobile Backdrop Overlay */}
+        {mobileOpen && (
+          <div
+            className="lg:hidden fixed inset-0 top-[64px] z-40 bg-black/40 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
+
         {/* Mobile Menu */}
         <div
-          className={`lg:hidden overflow-hidden transition-all duration-500 ease-in-out ${
-            mobileOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
+          className={`lg:hidden overflow-hidden transition-all duration-500 ease-in-out relative z-50 ${
+            mobileOpen ? 'max-h-[80vh] opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
-          <div className="bg-white border-t border-gray-100 px-4 py-4 space-y-1 shadow-xl">
+          <div className="bg-white border-t border-gray-100 px-4 py-4 space-y-1 shadow-xl max-h-[calc(80vh-64px)] overflow-y-auto">
             {isAuthenticated && (
               <div className="flex items-center gap-3 px-4 py-3 mb-2 bg-gray-50 rounded-xl">
                 <img
@@ -322,6 +340,23 @@ export default function PublicNavbar() {
                     <User className="w-5 h-5 text-gray-400" />
                     Hồ sơ của tôi
                   </Link>
+                  <Link
+                    to="/saved"
+                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"
+                  >
+                    <Heart className="w-5 h-5 text-gray-400" />
+                    Sản phẩm đã lưu
+                    {savedCount > 0 && <span className="ml-auto text-xs font-bold text-rose-500">{savedCount}</span>}
+                  </Link>
+                  {user?.role === 'ROLE_ADMIN' && (
+                    <Link
+                      to="/admin/dashboard"
+                      className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-xl transition-all"
+                    >
+                      <LayoutDashboard className="w-5 h-5" />
+                      Quản lý Admin
+                    </Link>
+                  )}
                   <button
                     onClick={handleLogout}
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-all"

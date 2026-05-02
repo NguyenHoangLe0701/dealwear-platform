@@ -130,8 +130,8 @@ export default function PublicProductsPage() {
               ))}
             </div>
 
-            {/* ── Right: Sort pill ── */}
-            <div className="relative flex-shrink-0">
+            {/* ── Right: Sort pill (hidden xs, visible sm+) ── */}
+            <div className="relative flex-shrink-0 hidden sm:block">
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}

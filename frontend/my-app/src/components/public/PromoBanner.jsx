@@ -91,7 +91,7 @@ function PromoProductCard({ product }) {
         {/* Quick buy on hover */}
         <div
           className="absolute bottom-0 left-0 right-0 transition-all duration-300"
-          style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'translateY(0)' : 'translateY(6px)' }}
+          style={{ opacity: hovered ? 1 : (typeof window !== 'undefined' && 'ontouchstart' in window ? 1 : 0), transform: hovered ? 'translateY(0)' : (typeof window !== 'undefined' && 'ontouchstart' in window ? 'translateY(0)' : 'translateY(6px)') }}
         >
           <span className="flex items-center justify-center w-full py-2.5 bg-gray-900/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.12em]">
             Xem ngay

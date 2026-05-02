@@ -104,7 +104,7 @@ export default function ProductDetailPage() {
       {/* ══ Breadcrumb ══ */}
       <div className="border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 overflow-x-auto scrollbar-hide">
             <Link to="/" className="hover:text-gray-700 transition-colors">Trang chủ</Link>
             <ChevronRight className="w-3 h-3 text-gray-300" />
             <Link to="/products" className="hover:text-gray-700 transition-colors">Sản phẩm</Link>
@@ -246,7 +246,7 @@ export default function ProductDetailPage() {
             {/* Price block */}
             <div className="py-5 border-y border-gray-100">
               <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="text-[2.2rem] font-black text-gray-900 leading-none">
+                <span className="text-2xl sm:text-[2.2rem] font-black text-gray-900 leading-none">
                   {formatCurrency(product.price)}
                 </span>
                 {product.originalPrice && product.originalPrice > product.price && (
