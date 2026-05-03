@@ -70,10 +70,12 @@ docker-compose.override.yml
 # ======================
 # Database
 # ======================
-*.sql
+# Ignore database dumps, NOT Flyway migrations
 *.dump
 *.db
 *.sqlite
+# Allow Flyway migration SQL files (tracked in git)
+!**/db/migration/**/*.sql
 
 # ======================
 # OS files

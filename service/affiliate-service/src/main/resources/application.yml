@@ -40,15 +40,18 @@ server:
   servlet:
     context-path: /api
 
-# Task 4.2: Spring Boot Actuator
+# Actuator — Health & Metrics (Production)
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus,metrics
   endpoint:
     health:
       show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
   info:
     env:
       enabled: true
