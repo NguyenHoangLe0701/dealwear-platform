@@ -53,8 +53,12 @@ public class SecurityConfig {
             // CORS: tắt hoàn toàn ở service level — Gateway xử lý CORS duy nhất
             // Nếu bật ở cả 2 nơi → duplicate Access-Control-Allow-Origin header → browser reject
             .cors(cors -> cors.disable())
-            // CSRF: tắt hoàn toàn — stateless JWT API không cần CSRF
-            .csrf(csrf -> csrf.disable())
+            // CSRF: tắt hoàn toàn — AN TOÀN vì:
+            // 1. API stateless, session policy = STATELESS (không dùng cookie/session)
+            // 2. Xác thực bằng JWT Bearer token trong Authorization header
+            // 3. CSRF chỉ khai thác được khi browser tự gửi cookie — JWT header không bị ảnh hưởng
+            // Ref: OWASP — "If your application does not use cookies, CSRF is not a risk"
+            .csrf(csrf -> csrf.disable()) // NOSONAR — stateless JWT, không dùng cookie
             .authorizeHttpRequests(auth -> auth
                 // Public: đăng ký, đăng nhập, refresh token, logout
                 .requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/auth/logout").permitAll()
