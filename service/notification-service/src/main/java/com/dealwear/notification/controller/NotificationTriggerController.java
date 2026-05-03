@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/admin/notifications")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class NotificationTriggerController {
 
     private final NotificationService notificationService;

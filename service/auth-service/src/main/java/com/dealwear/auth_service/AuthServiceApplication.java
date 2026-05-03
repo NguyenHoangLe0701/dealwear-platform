@@ -44,29 +44,38 @@ public class AuthServiceApplication {
     @Bean
     CommandLineRunner init(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
-            String adminEmail = "admin@dealwear.vn";
-            String adminPass = "admin@12345";
+            String adminEmail = System.getenv().getOrDefault("ADMIN_EMAIL", "admin@dealwear.vn");
+            String adminPass = System.getenv("ADMIN_PASSWORD");
+            
+            if (adminPass == null || adminPass.isBlank()) {
+                adminPass = java.util.UUID.randomUUID().toString();
+                System.out.println(">>> CẢNH BÁO: Không tìm thấy ADMIN_PASSWORD trong biến môi trường.");
+                System.out.println(">>> Đã tạo mật khẩu Admin ngẫu nhiên: " + adminPass);
+                System.out.println(">>> Hãy lưu lại mật khẩu này hoặc cấu hình ADMIN_PASSWORD trong file .env!");
+            }
+            
+            final String finalAdminPass = adminPass;
             
             userRepository.findByEmail(adminEmail).ifPresentOrElse(
                 admin -> {
                     // Cập nhật lại mật khẩu mới nhất từ code cho chắc chắn
-                    admin.setPassword(passwordEncoder.encode(adminPass));
+                    admin.setPassword(passwordEncoder.encode(finalAdminPass));
                     admin.setStatus("ACTIVE");
                     admin.setRole("ROLE_ADMIN");
                     userRepository.save(admin);
-                    System.out.println(">>> Đã cập nhật mật khẩu Admin: " + adminEmail + " / " + adminPass);
+                    System.out.println(">>> Đã cập nhật mật khẩu Admin: " + adminEmail);
                 },
                 () -> {
                     User admin = User.builder()
                         .email(adminEmail)
-                        .password(passwordEncoder.encode(adminPass))
+                        .password(passwordEncoder.encode(finalAdminPass))
                         .role("ROLE_ADMIN")
                         .fullName("System Admin")
                         .phoneNumber("0900000000")
                         .status("ACTIVE")
                         .build();
                     userRepository.save(admin);
-                    System.out.println(">>> Đã khởi tạo mới tài khoản Admin: " + adminEmail + " / " + adminPass);
+                    System.out.println(">>> Đã khởi tạo mới tài khoản Admin: " + adminEmail);
                 }
             );
         };
