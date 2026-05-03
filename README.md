@@ -68,6 +68,13 @@ kubectl apply -f infrastructure/k8s/affiliate-service/
 
 ---
 
+## 📖 Tài liệu triển khai (Deployment Docs)
+
+- [Hướng dẫn triển khai chi tiết (Vercel & Render)](docs/Tiến%20độ%20công%20việc/DETAILED_DEPLOYMENT_GUIDE.md)
+- [Hướng dẫn cơ bản](docs/Tiến%20độ%20công%20việc/DEPLOYMENT_GUIDE.md)
+
+---
+
 ## ✨ Tại sao chọn Microservices?
 
 1. **Khả năng mở rộng (Scalability)**: Bạn có thể nâng cấp riêng rẽ service nào đang bị quá tải mà không cần động vào toàn bộ hệ thống.
