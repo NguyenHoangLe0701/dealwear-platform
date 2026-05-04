@@ -145,14 +145,17 @@ public class AuthService {
             if (request.getPhone() != null && !request.getPhone().isBlank()) {
                 existingUser.setPhoneNumber(request.getPhone());
             }
+            if (request.getPassword() != null && !request.getPassword().isBlank()) {
+                existingUser.setPassword(passwordEncoder.encode(request.getPassword()));
+            }
             userRepository.save(existingUser);
             return authMapper.toUserDto(existingUser);
         }
 
-        // Secure random password when none is supplied
+        // Default password for new users is 12345678 if not specified
         String rawPassword = (request.getPassword() != null && !request.getPassword().isBlank())
                 ? request.getPassword()
-                : UUID.randomUUID().toString();
+                : "12345678";
 
         User user = User.builder()
                 .email(request.getEmail())

@@ -18,7 +18,7 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   
-  const [newUser, setNewUser] = useState({ name: '', email: '', phone: '', role: 'affiliate' });
+  const [newUser, setNewUser] = useState({ name: '', email: '', password: '', phone: '', role: 'affiliate' });
   const [creating, setCreating] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -102,7 +102,7 @@ export default function UsersPage() {
     try {
       await api.post('/auth/admin/users', newUser);
       setModalOpen(false);
-      setNewUser({ name: '', email: '', phone: '', role: 'affiliate' });
+      setNewUser({ name: '', email: '', password: '', phone: '', role: 'affiliate' });
       showToast(newUser.id ? 'Cập nhật thành công' : 'Đã thêm người dùng mới');
       fetchRealUsers();
     } catch (err) {
@@ -119,6 +119,7 @@ export default function UsersPage() {
       id: user.id,
       name: user.name,
       email: user.email,
+      password: '',
       phone: user.phone || '',
       role: user.role
     });
@@ -382,6 +383,14 @@ export default function UsersPage() {
             value={newUser.email} 
             onChange={(e) => setNewUser({...newUser, email: e.target.value})} 
             disabled={!!newUser.id}
+          />
+          <Input 
+            id="user-password" 
+            label={newUser.id ? "Mật khẩu mới (để trống nếu không đổi)" : "Mật khẩu"} 
+            type="password" 
+            placeholder={newUser.id ? "********" : "Mật khẩu cho người dùng mới"} 
+            value={newUser.password} 
+            onChange={(e) => setNewUser({...newUser, password: e.target.value})} 
           />
           <Input 
             id="user-phone" 
