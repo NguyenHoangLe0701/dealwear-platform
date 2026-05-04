@@ -66,8 +66,8 @@ public class SecurityConfig {
                 .requestMatchers("/oauth2/**", "/login/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()
                 .requestMatchers("/health", "/actuator/**").permitAll()
-                // ADMIN only: xem danh sách tất cả users
-                .requestMatchers("/auth/users").hasRole("ADMIN")
+                // ADMIN only: quản lý người dùng
+                .requestMatchers("/auth/users", "/auth/admin/**").hasRole("ADMIN")
                 // Tất cả endpoint còn lại: phải đăng nhập (auth/me, auth/profile, ...)
                 .anyRequest().authenticated()
             )

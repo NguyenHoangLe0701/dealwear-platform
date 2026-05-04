@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect } from 'react';
-import { Search, Plus, UserCheck, UserX, Shield, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import { Search, Plus, UserCheck, UserX, Shield, Trash2, Edit2, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 import { Card, Badge, Table, Button, Avatar, Modal, Input } from '../../components/ui';
 import api from '../../services/api';
-import { formatCurrency, formatDate } from '../../utils/formatters';
+import { formatDate } from '../../utils/formatters';
 
 const roleLabels = { admin: 'Admin', manager: 'Manager', affiliate: 'Affiliate' };
 const roleBadge = { admin: 'danger', manager: 'warning', affiliate: 'info' };
@@ -17,6 +17,19 @@ export default function UsersPage() {
   const [size, setSize] = useState(10);
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  
+  const [newUser, setNewUser] = useState({ name: '', email: '', phone: '', role: 'affiliate' });
+  const [creating, setCreating] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [bulkDeleteModalOpen, setBulkDeleteModalOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 4000);
+  }, []);
 
   const fetchRealUsers = async () => {
     setLoading(true);
@@ -28,16 +41,22 @@ export default function UsersPage() {
       
       const { data, totalElements: total } = response.data;
       
-      const mappedUsers = data.map(u => ({
-        id: u.id,
-        name: u.fullName || u.email.split('@')[0], 
-        email: u.email,
-        avatar: u.avatarUrl,
-        role: u.role === 'ROLE_ADMIN' ? 'admin' : (u.role === 'ROLE_MANAGER' ? 'manager' : 'affiliate'),
-        status: u.status ? u.status.toLowerCase() : 'pending',
-        totalCommission: 0,
-        joinDate: u.createdAt || new Date().toISOString()
-      }));
+      const mappedUsers = data.map(u => {
+        let mappedRole = 'affiliate';
+        if (u.role === 'ROLE_ADMIN') mappedRole = 'admin';
+        else if (u.role === 'ROLE_MANAGER') mappedRole = 'manager';
+
+        return {
+          id: u.id,
+          name: u.fullName || u.email.split('@')[0], 
+          email: u.email,
+          avatar: u.avatarUrl,
+          role: mappedRole,
+          status: u.status ? u.status.toLowerCase() : 'pending',
+          totalCommission: 0,
+          joinDate: u.createdAt || new Date().toISOString()
+        };
+      });
       
       setUsersData(mappedUsers);
       setTotalElements(total);
@@ -74,16 +93,91 @@ export default function UsersPage() {
     );
   };
 
-  const handleBulkDelete = async () => {
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa ${selectedIds.length} người dùng đã chọn?`)) return;
-    
+  const handleCreateUser = async () => {
+    if (!newUser.email) {
+      showToast('Vui lòng nhập email', 'error');
+      return;
+    }
+    setCreating(true);
     try {
-      await api.delete('/users', { data: selectedIds });
-      setSelectedIds([]);
+      await api.post('/auth/admin/users', newUser);
+      setModalOpen(false);
+      setNewUser({ name: '', email: '', phone: '', role: 'affiliate' });
+      showToast(newUser.id ? 'Cập nhật thành công' : 'Đã thêm người dùng mới');
       fetchRealUsers();
     } catch (err) {
+      console.error('Failed to save user:', err);
+      const errorMsg = err.response?.data?.message || err.response?.data?.error || err.message;
+      showToast(errorMsg, 'error');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleEdit = (user) => {
+    setNewUser({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone || '',
+      role: user.role
+    });
+    setModalOpen(true);
+  };
+
+  const openDeleteConfirm = (user) => {
+    setUserToDelete(user);
+    setDeleteModalOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!userToDelete) return;
+    const deletedId = userToDelete.id;
+    setDeleting(true);
+    try {
+      await api.delete(`/users/${deletedId}`);
+      
+      // Optimistic UI: Xóa khỏi state ngay lập tức để người dùng biến mất khỏi bảng
+      setUsersData(prev => prev.filter(u => u.id !== deletedId));
+      setTotalElements(prev => prev - 1);
+      
+      setDeleteModalOpen(false);
+      setUserToDelete(null);
+      showToast('Đã xóa người dùng thành công');
+      
+      // Vẫn gọi fetch để đồng bộ lại các thông số phân trang chính xác nhất
+      await fetchRealUsers();
+    } catch (err) {
+      console.error('Failed to delete user:', err);
+      const errorMsg = err.response?.data?.message || 'Không thể xóa người dùng';
+      showToast(errorMsg, 'error');
+      setDeleteModalOpen(false);
+      setUserToDelete(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    setDeleting(true);
+    const idsToDelete = [...selectedIds];
+    try {
+      await api.delete('/users', { data: idsToDelete });
+      
+      // Optimistic UI for bulk delete
+      setUsersData(prev => prev.filter(u => !idsToDelete.includes(u.id)));
+      setTotalElements(prev => prev - idsToDelete.length);
+      
+      setBulkDeleteModalOpen(false);
+      setSelectedIds([]);
+      showToast(`Đã xóa ${idsToDelete.length} người dùng thành công`);
+      await fetchRealUsers();
+    } catch (err) {
       console.error('Failed to bulk delete:', err);
-      alert('Lỗi khi xóa người dùng');
+      showToast('Lỗi khi xóa hàng loạt', 'error');
+      setBulkDeleteModalOpen(false);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -130,18 +224,28 @@ export default function UsersPage() {
       className: 'text-right',
       cellClassName: 'text-right',
       render: (_, row) => (
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          icon={Trash2} 
-          className="text-error-400 hover:text-error-300 hover:bg-error-500/10"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (window.confirm('Xóa người dùng này?')) {
-              api.delete(`/users/${row.id}`).then(() => fetchRealUsers());
-            }
-          }}
-        />
+        <div className="flex items-center justify-end gap-1">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            icon={Edit2} 
+            className="text-surface-400 hover:text-brand-400 hover:bg-brand-500/10"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(row);
+            }}
+          />
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            icon={Trash2} 
+            className="text-surface-500 hover:text-error-400 hover:bg-error-500/10"
+            onClick={(e) => {
+              e.stopPropagation();
+              openDeleteConfirm(row);
+            }}
+          />
+        </div>
       )
     }
   ];
@@ -157,7 +261,7 @@ export default function UsersPage() {
         </div>
         <div className="flex items-center gap-2">
           {selectedIds.length > 0 && (
-            <Button variant="danger" icon={Trash2} onClick={handleBulkDelete}>
+            <Button variant="danger" icon={Trash2} onClick={() => setBulkDeleteModalOpen(true)}>
               Xóa {selectedIds.length} mục
             </Button>
           )}
@@ -201,7 +305,7 @@ export default function UsersPage() {
         <div className="px-4 py-4 border-t border-surface-700/40 flex items-center justify-between bg-surface-800/20">
           <div className="flex items-center gap-4">
             <span className="text-sm text-surface-500">
-              Hiển thị 
+              <span>Hiển thị </span>
               <select 
                 value={size} 
                 onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}
@@ -211,7 +315,7 @@ export default function UsersPage() {
                 <option value={20}>20</option>
                 <option value={50}>50</option>
               </select>
-              mục mỗi trang
+              <span> mục mỗi trang</span>
             </span>
           </div>
 
@@ -235,19 +339,119 @@ export default function UsersPage() {
         </div>
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Thêm người dùng mới" footer={<><Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button><Button onClick={() => setModalOpen(false)}>Thêm</Button></>}>
+      {/* Toast notification */}
+      {toast && (
+        <div className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium transition-all animate-fade-in ${
+          toast.type === 'error'
+            ? 'bg-error-500/90 text-white border border-error-400/30'
+            : 'bg-brand-500/90 text-white border border-brand-400/30'
+        }`}>
+          {toast.message}
+        </div>
+      )}
+
+      <Modal 
+        isOpen={modalOpen} 
+        onClose={() => {
+          setModalOpen(false);
+          setNewUser({ name: '', email: '', phone: '', role: 'affiliate' });
+        }} 
+        title={newUser.id ? "Chỉnh sửa người dùng" : "Thêm người dùng mới"}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={creating}>Hủy</Button>
+            <Button onClick={handleCreateUser} disabled={creating}>
+              {creating ? 'Đang lưu...' : (newUser.id ? 'Lưu thay đổi' : 'Thêm mới')}
+            </Button>
+          </>
+        }
+      >
         <div className="space-y-4">
-          <Input id="user-name" label="Họ và tên" placeholder="Nguyễn Văn A" />
-          <Input id="user-email" label="Email" type="email" placeholder="email@example.com" />
-          <Input id="user-phone" label="Số điện thoại" placeholder="0901234567" />
+          <Input 
+            id="user-name" 
+            label="Họ và tên" 
+            placeholder="Nguyễn Văn A" 
+            value={newUser.name} 
+            onChange={(e) => setNewUser({...newUser, name: e.target.value})} 
+          />
+          <Input 
+            id="user-email" 
+            label="Email" 
+            type="email" 
+            placeholder="email@example.com" 
+            value={newUser.email} 
+            onChange={(e) => setNewUser({...newUser, email: e.target.value})} 
+            disabled={!!newUser.id}
+          />
+          <Input 
+            id="user-phone" 
+            label="Số điện thoại" 
+            placeholder="0901234567" 
+            value={newUser.phone} 
+            onChange={(e) => setNewUser({...newUser, phone: e.target.value})} 
+          />
           <div>
-            <label className="text-sm font-medium text-surface-300 mb-1.5 block">Vai trò</label>
-            <select className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500">
+            <label htmlFor="user-role" className="text-sm font-medium text-surface-300 mb-1.5 block">Vai trò</label>
+            <select 
+              id="user-role" 
+              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500" 
+              value={newUser.role} 
+              onChange={(e) => setNewUser({...newUser, role: e.target.value})}
+            >
               <option value="affiliate">Affiliate</option>
               <option value="manager">Manager</option>
               <option value="admin">Admin</option>
             </select>
           </div>
+        </div>
+      </Modal>
+
+      {/* Professional Deletion Confirmation Modal */}
+      <Modal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        title="Xác nhận xóa"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteModalOpen(false)} disabled={deleting}>Hủy bỏ</Button>
+            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+              {deleting ? 'Đang xóa...' : 'Xác nhận xóa'}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col items-center text-center py-4">
+          <div className="w-16 h-16 rounded-full bg-error-500/10 flex items-center justify-center mb-4">
+            <AlertTriangle className="w-8 h-8 text-error-500" />
+          </div>
+          <h3 className="text-lg font-semibold text-surface-100 mb-2">Bạn chắc chắn muốn xóa?</h3>
+          <p className="text-surface-400 text-sm max-w-[300px]">
+            Hành động này sẽ xóa vĩnh viễn tài khoản <span className="text-surface-200 font-medium">{userToDelete?.email}</span>. Thao tác này không thể hoàn tác.
+          </p>
+        </div>
+      </Modal>
+      {/* Bulk Deletion Confirmation Modal */}
+      <Modal
+        isOpen={bulkDeleteModalOpen}
+        onClose={() => setBulkDeleteModalOpen(false)}
+        title="Xác nhận xóa hàng loạt"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setBulkDeleteModalOpen(false)} disabled={deleting}>Hủy bỏ</Button>
+            <Button variant="danger" onClick={handleBulkDelete} disabled={deleting}>
+              {deleting ? 'Đang xóa...' : 'Xác nhận xóa tất cả'}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col items-center text-center py-4">
+          <div className="w-16 h-16 rounded-full bg-error-500/10 flex items-center justify-center mb-4">
+            <AlertTriangle className="w-8 h-8 text-error-500" />
+          </div>
+          <h3 className="text-lg font-semibold text-surface-100 mb-2">Xóa hàng loạt?</h3>
+          <p className="text-surface-400 text-sm max-w-[300px]">
+            Bạn đang chuẩn bị xóa <span className="text-error-400 font-bold">{selectedIds.length}</span> người dùng đã chọn. Hành động này không thể hoàn tác.
+          </p>
         </div>
       </Modal>
     </div>

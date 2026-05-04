@@ -2,8 +2,12 @@ package com.dealwear.auth_service.controller;
 
 import com.dealwear.auth_service.dto.AuthRequest;
 import com.dealwear.auth_service.dto.AuthResponse;
+import com.dealwear.auth_service.dto.CreateUserRequest;
+import com.dealwear.auth_service.dto.UpdateProfileRequest;
+import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.service.AuthService;
+import com.dealwear.auth_service.util.CookieUtils;
 import com.dealwear.common_lib.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
@@ -15,6 +19,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.dealwear.auth_service.exception.AuthErrorCode;
 import com.dealwear.common_lib.exception.AppException;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import java.util.List;
 
 @RestController
@@ -22,8 +30,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AuthController {
 
+    private static final String ACCESS_TOKEN_COOKIE = "dealwear_access_token";
+    private static final String REFRESH_TOKEN_COOKIE = "dealwear_refresh_token";
+
     private final AuthService authService;
     private final UserRepository userRepository;
+    private final AuthMapper authMapper;
     
     @Value("${jwt.expiration}")
     private long jwtExpiration;
@@ -32,11 +44,11 @@ public class AuthController {
     private long refreshExpiration;
 
     @PostMapping("/register")
-    public ApiResponse<AuthResponse> register(@Valid @RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
+    public ApiResponse<AuthResponse> register(@Valid @RequestBody AuthRequest request, HttpServletResponse response) {
         AuthResponse authResponse = authService.register(request);
         
-        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", authResponse.getToken(), jwtExpiration / 1000);
-        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", authResponse.getRefreshToken(), refreshExpiration / 1000);
+        CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
+        CookieUtils.addCookie(response, REFRESH_TOKEN_COOKIE, authResponse.getRefreshToken(), refreshExpiration / 1000);
         
         authResponse.setToken(null);
         authResponse.setRefreshToken(null);
@@ -45,11 +57,11 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest request, jakarta.servlet.http.HttpServletResponse response) {
+    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest request, HttpServletResponse response) {
         AuthResponse authResponse = authService.login(request);
         
-        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", authResponse.getToken(), jwtExpiration / 1000);
-        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", authResponse.getRefreshToken(), refreshExpiration / 1000);
+        CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
+        CookieUtils.addCookie(response, REFRESH_TOKEN_COOKIE, authResponse.getRefreshToken(), refreshExpiration / 1000);
         
         authResponse.setToken(null);
         authResponse.setRefreshToken(null);
@@ -58,19 +70,19 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ApiResponse<AuthResponse> refreshToken(@CookieValue(name = "dealwear_refresh_token") String refreshToken, jakarta.servlet.http.HttpServletResponse response) {
+    public ApiResponse<AuthResponse> refreshToken(@CookieValue(name = REFRESH_TOKEN_COOKIE) String refreshToken, HttpServletResponse response) {
         String newAccessToken = authService.refreshToken(refreshToken);
         
-        com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", newAccessToken, jwtExpiration / 1000);
+        CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, newAccessToken, jwtExpiration / 1000);
         
         AuthResponse authResponse = new AuthResponse();
         return ApiResponse.success(authResponse);
     }
 
     @PostMapping("/logout")
-    public ApiResponse<String> logout(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) {
-        com.dealwear.auth_service.util.CookieUtils.deleteCookie(request, response, "dealwear_access_token");
-        com.dealwear.auth_service.util.CookieUtils.deleteCookie(request, response, "dealwear_refresh_token");
+    public ApiResponse<String> logout(HttpServletRequest request, HttpServletResponse response) {
+        CookieUtils.deleteCookie(request, response, ACCESS_TOKEN_COOKIE);
+        CookieUtils.deleteCookie(request, response, REFRESH_TOKEN_COOKIE);
         return ApiResponse.success("Logged out successfully");
     }
 
@@ -79,13 +91,13 @@ public class AuthController {
         String email = getCurrentUserEmail();
 
         return userRepository.findByEmail(email)
-                .map(u -> new AuthResponse.UserDto(u.getId(), u.getEmail(), u.getRole(), u.getFullName(), u.getStatus(), u.getAvatarUrl(), u.getPhoneNumber(), u.getCreatedAt() != null ? u.getCreatedAt().toString() : null))
+                .map(authMapper::toUserDto)
                 .map(ApiResponse::success)
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
     }
 
     @PutMapping("/profile")
-    public ApiResponse<AuthResponse.UserDto> updateProfile(@Valid @RequestBody com.dealwear.auth_service.dto.UpdateProfileRequest request) {
+    public ApiResponse<AuthResponse.UserDto> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
         String email = getCurrentUserEmail();
         AuthResponse.UserDto updatedUser = authService.updateProfile(request, email);
         return ApiResponse.success(updatedUser);
@@ -95,18 +107,30 @@ public class AuthController {
     @GetMapping("/users")
     public ApiResponse<List<AuthResponse.UserDto>> getAllUsers() {
         List<AuthResponse.UserDto> users = userRepository.findAll().stream()
-                .map(u -> new AuthResponse.UserDto(u.getId(), u.getEmail(), u.getRole(), u.getFullName(), u.getStatus(), u.getAvatarUrl(), u.getPhoneNumber(), u.getCreatedAt() != null ? u.getCreatedAt().toString() : null))
+                .map(authMapper::toUserDto)
                 .toList();
         return ApiResponse.success(users);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/admin/users")
+    public ApiResponse<AuthResponse.UserDto> createUser(@Valid @RequestBody CreateUserRequest request) {
+        AuthResponse.UserDto createdUser = authService.createUser(request);
+        return ApiResponse.success(createdUser);
     }
 
     /**
      * Helper: lấy email từ SecurityContext, tránh code lặp.
      */
     private String getCurrentUserEmail() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if (principal instanceof UserDetails) {
-            return ((UserDetails) principal).getUsername();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getPrincipal() == null) {
+            throw new AppException(AuthErrorCode.UNAUTHORIZED);
+        }
+        
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof UserDetails userDetails) {
+            return userDetails.getUsername();
         }
         return principal.toString();
     }

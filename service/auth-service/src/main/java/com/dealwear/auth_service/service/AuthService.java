@@ -2,6 +2,8 @@ package com.dealwear.auth_service.service;
 
 import com.dealwear.auth_service.dto.AuthRequest;
 import com.dealwear.auth_service.dto.AuthResponse;
+import com.dealwear.auth_service.dto.CreateUserRequest;
+import com.dealwear.auth_service.dto.UpdateProfileRequest;
 import com.dealwear.auth_service.entity.RefreshToken;
 import com.dealwear.auth_service.entity.User;
 import com.dealwear.auth_service.exception.AuthErrorCode;
@@ -13,9 +15,6 @@ import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.common_lib.exception.AppException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,9 +78,9 @@ public class AuthService {
                 .build();
     }
 
-    @Transactional
     public RefreshToken createRefreshToken(Long userId) {
-        User user = userRepository.findByIdWithLock(userId).orElseThrow();
+        User user = userRepository.findByIdWithLock(userId)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
         
         RefreshToken refreshToken = refreshTokenRepository.findByUser(user).orElse(new RefreshToken());
         refreshToken.setUser(user);
@@ -112,7 +111,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse.UserDto updateProfile(com.dealwear.auth_service.dto.UpdateProfileRequest request, String email) {
+    public AuthResponse.UserDto updateProfile(UpdateProfileRequest request, String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
         
@@ -122,6 +121,49 @@ public class AuthService {
         
         userRepository.save(user);
         
+        return authMapper.toUserDto(user);
+    }
+
+    /**
+     * Admin-only: create a new user or update the role of an existing user.
+     * <p>
+     * When the email already exists the user's role (and optionally name/phone)
+     * is updated — this lets admins promote/demote existing accounts without
+     * the front-end needing a separate "edit role" endpoint.
+     */
+    @Transactional
+    public AuthResponse.UserDto createUser(CreateUserRequest request) {
+        String role = "ROLE_" + request.getRole().toUpperCase();
+
+        Optional<User> existingUserOpt = userRepository.findByEmail(request.getEmail());
+        if (existingUserOpt.isPresent()) {
+            User existingUser = existingUserOpt.get();
+            existingUser.setRole(role);
+            if (request.getName() != null && !request.getName().isBlank()) {
+                existingUser.setFullName(request.getName());
+            }
+            if (request.getPhone() != null && !request.getPhone().isBlank()) {
+                existingUser.setPhoneNumber(request.getPhone());
+            }
+            userRepository.save(existingUser);
+            return authMapper.toUserDto(existingUser);
+        }
+
+        // Secure random password when none is supplied
+        String rawPassword = (request.getPassword() != null && !request.getPassword().isBlank())
+                ? request.getPassword()
+                : UUID.randomUUID().toString();
+
+        User user = User.builder()
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(rawPassword))
+                .role(role)
+                .fullName(request.getName())
+                .phoneNumber(request.getPhone())
+                .status("ACTIVE")
+                .build();
+        userRepository.save(user);
+
         return authMapper.toUserDto(user);
     }
 }
