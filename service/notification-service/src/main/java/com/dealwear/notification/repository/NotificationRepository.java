@@ -11,6 +11,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
+
+    boolean existsByEventId(String eventId);
+
     /**
      * Task 2.2 — Tối ưu từ 2 queries → 1 query có pagination.
      *

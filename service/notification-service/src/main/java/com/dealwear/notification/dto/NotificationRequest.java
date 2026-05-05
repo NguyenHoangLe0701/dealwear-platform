@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NotificationRequest {
+    
+    private String eventId;
 
     @NotBlank(message = "Recipient userId or email cannot be blank")
     private String recipient;

@@ -28,6 +28,9 @@ public class Notification {
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
+    @Column(unique = true)
+    private String eventId;
+
     private boolean isRead;
     private LocalDateTime createdAt;
 

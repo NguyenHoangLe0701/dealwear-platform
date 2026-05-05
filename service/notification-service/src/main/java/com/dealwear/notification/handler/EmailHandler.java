@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import com.dealwear.notification.util.MaskingUtils;
+
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -20,7 +22,7 @@ public class EmailHandler implements NotificationHandler {
 
     @Override
     public void handle(NotificationRequest request) {
-        log.info(">>> SENDING HTML EMAIL to: [{}]", request.getRecipient());
+        log.info(">>> SENDING HTML EMAIL to: [{}]", MaskingUtils.maskEmail(request.getRecipient()));
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
@@ -38,9 +40,9 @@ public class EmailHandler implements NotificationHandler {
             helper.setText(htmlContent, true); // true = isHtml
 
             mailSender.send(mimeMessage);
-            log.info(">>> HTML Email sent successfully to {}", request.getRecipient());
+            log.info(">>> HTML Email sent successfully to {}", MaskingUtils.maskEmail(request.getRecipient()));
         } catch (Exception e) {
-            log.error(">>> Failed to send HTML email to {}: {}", request.getRecipient(), e.getMessage());
+            log.error(">>> Failed to send HTML email to {}: {}", MaskingUtils.maskEmail(request.getRecipient()), e.getMessage());
             throw new RuntimeException("Email delivery failed", e);
         }
     }

@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
-import org.springframework.util.backoff.FixedBackOff;
+import org.springframework.util.backoff.ExponentialBackOff;
 
 @Configuration
 @Slf4j
@@ -14,13 +14,17 @@ public class KafkaConsumerConfig {
 
     /**
      * Production Standard: Retry & Dead Letter Queue (DLQ)
-     * Thử lại 3 lần, mỗi lần cách nhau 5 giây. Nếu vẫn lỗi thì đẩy vào DLQ.
+     * Thử lại với Exponential Backoff: 1s, 2s, 4s... max 30s.
+     * Nếu vẫn lỗi thì đẩy vào DLQ.
      */
     @Bean
     public DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
+        ExponentialBackOff backOff = new ExponentialBackOff(1000L, 2.0);
+        backOff.setMaxInterval(30000L);
+
         return new DefaultErrorHandler(
                 new DeadLetterPublishingRecoverer(template),
-                new FixedBackOff(5000L, 3) // 5s interval, 3 retries
+                backOff
         );
     }
 }

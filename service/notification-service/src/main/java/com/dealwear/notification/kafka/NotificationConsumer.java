@@ -22,6 +22,7 @@ public class NotificationConsumer {
         try {
             // Map event to request
             NotificationRequest request = NotificationRequest.builder()
+                    .eventId(event.getEventId())
                     .recipient(event.getRecipient())
                     .type(NotificationRequest.Type.valueOf(event.getType()))
                     .subject(event.getSubject())

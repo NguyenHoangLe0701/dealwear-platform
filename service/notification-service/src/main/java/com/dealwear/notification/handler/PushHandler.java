@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
+import com.dealwear.notification.util.MaskingUtils;
+
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -17,7 +19,8 @@ public class PushHandler implements NotificationHandler {
 
     @Override
     public void handle(NotificationRequest request) {
-        log.info(">>> PUSHING REAL-TIME NOTIFICATION to [{}]: Title: {}", request.getRecipient(), request.getSubject());
+        log.info(">>> PUSHING REAL-TIME NOTIFICATION to [{}]: Title: {}", 
+                MaskingUtils.maskRecipient(request.getRecipient()), request.getSubject());
 
         Map<String, Object> payload = Map.of(
             "title", request.getSubject(),

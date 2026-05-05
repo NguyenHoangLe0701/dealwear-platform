@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import com.dealwear.notification.util.MaskingUtils;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -23,10 +25,18 @@ public class NotificationService {
 
     @Transactional
     public void processNotification(NotificationRequest request) {
-        log.info("Processing notification request of type: {} for recipient: {}", request.getType(), request.getRecipient());
+        log.info("Processing notification request of type: {} for recipient: {}", 
+                request.getType(), MaskingUtils.maskRecipient(request.getRecipient()));
 
-        // 1. Persist notification to DB (Audit Log)
+        // 1. Idempotency Check
+        if (request.getEventId() != null && notificationRepository.existsByEventId(request.getEventId())) {
+            log.warn(">>> Skipping duplicate notification event: {}", request.getEventId());
+            return;
+        }
+
+        // 2. Persist notification to DB (Audit Log)
         Notification notification = Notification.builder()
+                .eventId(request.getEventId())
                 .recipient(request.getRecipient())
                 .title(request.getSubject())
                 .message(request.getMessage())
