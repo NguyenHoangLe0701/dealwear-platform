@@ -19,7 +19,6 @@ spring:
       leak-detection-threshold: 60000
   jpa:
     hibernate:
-      # 'none' - Flyway quản lý 100% schema
       ddl-auto: none
     show-sql: false
     open-in-view: false
@@ -30,6 +29,32 @@ spring:
     enabled: true
     baseline-on-migrate: true
     table: flyway_schema_history_notification
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.dealwear.common_lib.event"
+    template:
+      default-topic: notification-topic
+
+  # Mail Configuration
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 logging:
   level:
@@ -40,7 +65,6 @@ gemini:
   api:
     key: ${GEMINI_API_KEY:your_gemini_api_key_here}
 
-# Actuator — Health & Metrics (Production)
 management:
   endpoints:
     web:
@@ -52,9 +76,6 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
-  info:
-    env:
-      enabled: true
 
 info:
   app:
