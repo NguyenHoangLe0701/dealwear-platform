@@ -2,6 +2,7 @@
  * PublicFooter — Professional footer for the public site.
  * Features: site info, links, social icons, newsletter.
  */
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { Zap, Mail, Phone, MapPin, Send } from 'lucide-react';
 
@@ -13,6 +14,9 @@ function FacebookIcon({ className }) {
     </svg>
   );
 }
+FacebookIcon.propTypes = {
+  className: PropTypes.string,
+};
 function InstagramIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -22,6 +26,9 @@ function InstagramIcon({ className }) {
     </svg>
   );
 }
+InstagramIcon.propTypes = {
+  className: PropTypes.string,
+};
 function YoutubeIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -29,6 +36,9 @@ function YoutubeIcon({ className }) {
     </svg>
   );
 }
+YoutubeIcon.propTypes = {
+  className: PropTypes.string,
+};
 function XIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -36,6 +46,9 @@ function XIcon({ className }) {
     </svg>
   );
 }
+XIcon.propTypes = {
+  className: PropTypes.string,
+};
 
 const FOOTER_LINKS = {
   'Sản phẩm': [

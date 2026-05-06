@@ -3,6 +3,7 @@
  * Collapsible, responsive (drawer on mobile).
  * Professional styling with clear visual hierarchy.
  */
+import PropTypes from 'prop-types';
 import { NavLink } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Logo from '../../components/common/Logo';
@@ -43,8 +44,8 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-2 space-y-6 overflow-y-auto custom-scrollbar">
-        {adminMenuGroups.map((group, idx) => (
-          <div key={idx} className="space-y-1">
+        {adminMenuGroups.map((group) => (
+          <div key={group.group} className="space-y-1">
             {!collapsed && (
               <h3 className="px-3 text-xs font-bold uppercase tracking-wider text-surface-500 mb-2">
                 {group.group}
@@ -89,9 +90,10 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
     <>
       {/* Mobile backdrop */}
       {mobileOpen && (
-        <div
+        <button
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          aria-label="Đóng menu"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden border-none"
         />
       )}
 
@@ -114,3 +116,10 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
     </>
   );
 }
+
+Sidebar.propTypes = {
+  collapsed: PropTypes.bool.isRequired,
+  setCollapsed: PropTypes.func.isRequired,
+  mobileOpen: PropTypes.bool.isRequired,
+  setMobileOpen: PropTypes.func.isRequired,
+};

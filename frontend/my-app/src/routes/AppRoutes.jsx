@@ -13,6 +13,8 @@ import PublicLayout from '../layouts/PublicLayout';
 // Auth pages
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
 import OAuth2RedirectHandler from '../pages/auth/OAuth2RedirectHandler';
 
 // Admin pages
@@ -76,6 +78,8 @@ const router = createBrowserRouter([
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/oauth2/redirect', element: <OAuth2RedirectHandler /> },
     ],
   },

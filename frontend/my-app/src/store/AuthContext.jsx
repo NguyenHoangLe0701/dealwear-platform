@@ -66,6 +66,14 @@ export function AuthProvider({ children }) {
     return updatedUser;
   }, []);
 
+  const forgotPasswordAction = useCallback(async (data) => {
+    return await authService.forgotPassword(data);
+  }, []);
+
+  const resetPasswordAction = useCallback(async (data) => {
+    return await authService.resetPassword(data);
+  }, []);
+
   const value = {
     user,
     loading,
@@ -75,6 +83,8 @@ export function AuthProvider({ children }) {
     logout: logoutAction,
     handleOAuth2Login: handleOAuth2LoginAction,
     updateProfile: updateProfileAction,
+    forgotPassword: forgotPasswordAction,
+    resetPassword: resetPasswordAction,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

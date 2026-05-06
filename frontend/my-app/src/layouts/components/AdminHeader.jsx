@@ -3,6 +3,7 @@
  * Redesigned for professional visual weight and clarity.
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { 
   Search, Menu, LogOut, User, Settings, ChevronDown,
   Package, Users, Zap, TrendingUp, ShoppingBag, Home,
@@ -68,10 +69,11 @@ export default function AdminHeader({ onMenuToggle }) {
   };
 
   const handleSelect = (item) => {
-    if (!item) return;
-    navigate(item.path);
-    setQuery('');
-    setIsDropdownOpen(false);
+    if (item) {
+      navigate(item.path);
+      setQuery('');
+      setIsDropdownOpen(false);
+    }
   };
 
   const handleLogout = () => {
@@ -158,10 +160,10 @@ export default function AdminHeader({ onMenuToggle }) {
         {/* Nút Toàn màn hình (Fullscreen) */}
         <button 
           onClick={() => {
-            if (!document.fullscreenElement) {
-              document.documentElement.requestFullscreen();
-            } else {
+            if (document.fullscreenElement) {
               document.exitFullscreen();
+            } else {
+              document.documentElement.requestFullscreen();
             }
           }}
           className="hidden md:block p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/60 transition-all duration-200" 
@@ -211,3 +213,7 @@ export default function AdminHeader({ onMenuToggle }) {
     </header>
   );
 }
+
+AdminHeader.propTypes = {
+  onMenuToggle: PropTypes.func.isRequired,
+};
