@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, useRef } from 'react';
+import { useState, useEffect, useContext, useRef, startTransition } from 'react';
 import PropTypes from 'prop-types';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Search, User, Zap, ChevronDown, Heart, LogOut, LayoutDashboard } from 'lucide-react';
@@ -27,11 +27,29 @@ export default function PublicNavbar() {
   const { savedCount } = useContext(SavedProductsContext);
 
   const isHome = location.pathname === '/';
+  const isBrands = location.pathname.startsWith('/brands');
   const isGlassMode = isHome && !scrolled;
+  const isDarkTheme = isGlassMode || isBrands;
   
-  const displayName = user?.fullName?.split(' ').length > 1 
-    ? user.fullName.split(' ').slice(1).join(' ') 
-    : user?.fullName || 'User';
+  const getDisplayName = () => {
+    if (!user?.fullName) return 'User';
+    const names = user.fullName.split(' ');
+    return names.length > 1 ? names.slice(1).join(' ') : user.fullName;
+  };
+  const displayName = getDisplayName();
+
+  const getNavbarBgClass = () => {
+    if (isBrands) {
+      return scrolled 
+        ? 'bg-black/95 backdrop-blur-xl shadow-lg border-b border-white/10' 
+        : 'bg-[#0a0a0c]';
+    }
+    if (isGlassMode) {
+      return 'bg-transparent';
+    }
+    return 'bg-white/95 backdrop-blur-xl shadow-lg shadow-black/5 border-b border-gray-100';
+  };
+  const navbarBgClass = getNavbarBgClass();
 
   const avatarUrl = user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=10b981&color=fff`;
 
@@ -43,8 +61,10 @@ export default function PublicNavbar() {
 
   // Close mobile menu on route change
   useEffect(() => {
-    setMobileOpen(false);
-    setDropdownOpen(false);
+    startTransition(() => {
+      setMobileOpen(false);
+      setDropdownOpen(false);
+    });
   }, [location]);
 
   // Lock body scroll when mobile menu is open
@@ -76,11 +96,7 @@ export default function PublicNavbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isGlassMode
-          ? 'bg-transparent'
-          : 'bg-white/95 backdrop-blur-xl shadow-lg shadow-black/5 border-b border-gray-100'
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${navbarBgClass}`}
     >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Top Row: Logo, Search, Actions */}
@@ -88,10 +104,10 @@ export default function PublicNavbar() {
             scrolled ? 'h-[64px]' : 'h-[80px]'
           }`}>
             {/* Logo */}
-            <Logo isGlassMode={isGlassMode} />
+            <Logo isGlassMode={isDarkTheme} />
 
             {/* Prominent Search Bar (Top Center) */}
-            <SearchBar isGlassMode={isGlassMode} />
+            <SearchBar isGlassMode={isDarkTheme} />
 
 
             {/* Right Actions */}
@@ -100,7 +116,7 @@ export default function PublicNavbar() {
               <Link
                 to="/saved"
                 className={`relative p-2.5 rounded-xl transition-all duration-300 ${
-                  isGlassMode
+                  isDarkTheme
                     ? 'text-white hover:bg-white/10 hover:text-rose-300'
                     : 'text-gray-600 hover:bg-gray-100 hover:text-rose-500'
                 }`}
@@ -117,7 +133,7 @@ export default function PublicNavbar() {
               {isAuthenticated ? (
                 <UserDropdown 
                   user={user} 
-                  isGlassMode={isGlassMode} 
+                  isGlassMode={isDarkTheme} 
                   dropdownOpen={dropdownOpen}
                   setDropdownOpen={setDropdownOpen}
                   dropdownRef={dropdownRef}
@@ -129,7 +145,7 @@ export default function PublicNavbar() {
                 <Link
                   to="/login"
                   className={`hidden sm:inline-flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-500 ${
-                    isGlassMode
+                    isDarkTheme
                       ? 'bg-white/15 backdrop-blur-md text-white border border-white/20 hover:bg-white/25 hover:-translate-y-0.5'
                       : 'bg-gray-900 text-white shadow-lg shadow-gray-900/10 hover:shadow-xl hover:bg-brand-600 hover:-translate-y-0.5'
                   }`}
@@ -144,7 +160,7 @@ export default function PublicNavbar() {
                 onClick={() => setMobileOpen(!mobileOpen)}
                 aria-label={mobileOpen ? "Close menu" : "Open menu"}
                 className={`lg:hidden p-2.5 rounded-xl transition-all ${
-                  isGlassMode
+                  isDarkTheme
                     ? 'text-white hover:bg-white/10'
                     : 'text-gray-600 hover:bg-gray-100'
                 }`}
@@ -159,33 +175,14 @@ export default function PublicNavbar() {
             scrolled ? 'h-0 opacity-0 pointer-events-none' : 'h-12 opacity-100 border-t border-white/10'
           }`}>
             <div className="flex items-center gap-2">
-              {NAV_LINKS.map((link) => {
-                const isExactPath = location.pathname === link.path;
-                const isProductCategory = link.path === '/products' && location.pathname === '/products' && !location.search;
-                const isPathAndQuery = location.pathname + location.search === link.path;
-                
-                const isActive = link.path === '/' ? isExactPath : (isPathAndQuery || isProductCategory);
-
-                const activeClass = isGlassMode ? 'text-white' : 'text-brand-600';
-                const inactiveClass = isGlassMode ? 'text-white/60 hover:text-white' : 'text-gray-500 hover:text-brand-600';
-                const underlineClass = isGlassMode ? 'bg-white' : 'bg-brand-500';
-
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    className={`px-5 py-2 text-sm font-bold transition-all duration-300 relative group ${
-                      isActive ? activeClass : inactiveClass
-                    }`}
-                  >
-                    {link.label}
-                    {/* Animated Underline */}
-                    <span className={`absolute bottom-1.5 left-5 right-5 h-0.5 rounded-full transition-all duration-300 transform scale-x-0 group-hover:scale-x-100 ${
-                      isActive ? 'scale-x-100' : ''
-                    } ${underlineClass}`} />
-                  </Link>
-                );
-              })}
+              {NAV_LINKS.map((link) => (
+                <DesktopNavLink 
+                  key={link.path}
+                  link={link}
+                  location={location}
+                  isDarkTheme={isDarkTheme}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -465,4 +462,39 @@ MobileMenu.propTypes = {
   })).isRequired,
   savedCount: PropTypes.number.isRequired,
   handleLogout: PropTypes.func.isRequired,
+};
+
+function DesktopNavLink({ link, location, isDarkTheme }) {
+  const isExactPath = location.pathname === link.path;
+  const isProductCategory = link.path === '/products' && location.pathname === '/products' && !location.search;
+  const isPathAndQuery = location.pathname + location.search === link.path;
+  
+  const isActive = link.path === '/' ? isExactPath : (isPathAndQuery || isProductCategory);
+
+  const activeClass = isDarkTheme ? 'text-white' : 'text-brand-600';
+  const inactiveClass = isDarkTheme ? 'text-white/60 hover:text-white' : 'text-gray-500 hover:text-brand-600';
+  const underlineClass = isDarkTheme ? 'bg-white' : 'bg-brand-500';
+
+  return (
+    <Link
+      to={link.path}
+      className={`px-5 py-2 text-sm font-bold transition-all duration-300 relative group ${
+        isActive ? activeClass : inactiveClass
+      }`}
+    >
+      {link.label}
+      <span className={`absolute bottom-1.5 left-5 right-5 h-0.5 rounded-full transition-all duration-300 transform scale-x-0 group-hover:scale-x-100 ${
+        isActive ? 'scale-x-100' : ''
+      } ${underlineClass}`} />
+    </Link>
+  );
+}
+
+DesktopNavLink.propTypes = {
+  link: PropTypes.shape({
+    label: PropTypes.string.isRequired,
+    path: PropTypes.string.isRequired,
+  }).isRequired,
+  location: PropTypes.object.isRequired,
+  isDarkTheme: PropTypes.bool.isRequired,
 };

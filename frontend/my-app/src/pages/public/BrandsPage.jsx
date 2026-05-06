@@ -4,8 +4,11 @@
  */
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import PropTypes from 'prop-types';
 import { ArrowRight, Search, ExternalLink } from 'lucide-react';
 import { brands, brandCategories } from '../../constants/brands';
+import AristideGallery from '../../components/public/AristideGallery';
+import PageIntro from '../../components/public/PageIntro';
 
 /* ── Single Brand Card (Kith-style) ── */
 function BrandCard({ brand, index }) {
@@ -22,7 +25,11 @@ function BrandCard({ brand, index }) {
     >
       {/* Cover image */}
       <div className="relative overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '16/9' }}>
-        {!imgError ? (
+        {imgError ? (
+          <div className="w-full h-full flex items-center justify-center text-gray-300 text-5xl font-black tracking-wider">
+            {brand.name[0]}
+          </div>
+        ) : (
           <img
             src={brand.coverImage}
             alt={brand.name}
@@ -31,10 +38,6 @@ function BrandCard({ brand, index }) {
             className="w-full h-full object-cover transition-transform duration-700 ease-out"
             style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)' }}
           />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-300 text-5xl font-black tracking-wider">
-            {brand.name[0]}
-          </div>
         )}
 
         {/* Overlay on hover */}
@@ -83,20 +86,34 @@ function BrandCard({ brand, index }) {
   );
 }
 
+BrandCard.propTypes = {
+  brand: PropTypes.shape({
+    slug: PropTypes.string.isRequired,
+    coverImage: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    accentColor: PropTypes.string.isRequired,
+    featured: PropTypes.bool,
+    category: PropTypes.string.isRequired,
+    origin: PropTypes.string.isRequired,
+    tagline: PropTypes.string.isRequired,
+  }).isRequired,
+  index: PropTypes.number.isRequired,
+};
+
 /* ── Featured Brand Hero ── */
 function FeaturedBrandHero({ brand }) {
   const [imgError, setImgError] = useState(false);
   return (
     <Link to={`/brands/${brand.slug}`} className="group relative block overflow-hidden rounded-none" style={{ height: 480 }}>
-      {!imgError ? (
+      {imgError ? (
+        <div className="absolute inset-0 bg-gray-900" />
+      ) : (
         <img
           src={brand.coverImage}
           alt={brand.name}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           onError={() => setImgError(true)}
         />
-      ) : (
-        <div className="absolute inset-0 bg-gray-900" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
       <div className="absolute bottom-0 left-0 right-0 p-10 lg:p-14">
@@ -116,12 +133,20 @@ function FeaturedBrandHero({ brand }) {
   );
 }
 
+FeaturedBrandHero.propTypes = {
+  brand: PropTypes.shape({
+    slug: PropTypes.string.isRequired,
+    coverImage: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    tagline: PropTypes.string.isRequired,
+  }).isRequired,
+};
+
 /* ── Main Page ── */
 export default function BrandsPage() {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('Tất cả');
-
-  const spotlightBrand = useMemo(() => brands.find((b) => b.featured), []);
+  const [introVisible, setIntroVisible] = useState(true);
 
   const filtered = useMemo(() => {
     return brands.filter((b) => {
@@ -133,17 +158,18 @@ export default function BrandsPage() {
   }, [search, activeCategory]);
 
   return (
-    <div className="min-h-screen bg-white pt-[72px]">
+    <div className="min-h-screen bg-white">
 
-      {/* ══ Hero Spotlight ══ */}
-      {spotlightBrand && (
-        <div className="mb-0">
-          <FeaturedBrandHero brand={spotlightBrand} />
-        </div>
-      )}
+      {/* ══ Page intro animation (Aristide style) ══ */}
+      {introVisible && <PageIntro onComplete={() => setIntroVisible(false)} />}
+
+      {/* ══ Interactive Brand Showcase (Aristide Style) ══ */}
+      <div className="w-full bg-[#0a0a0c] h-screen flex flex-col pt-[80px]">
+        <AristideGallery />
+      </div>
 
       {/* ══ Header + Filter Bar ══ */}
-      <div className="border-b border-gray-100 bg-white sticky top-[72px] z-20">
+      <div className="border-b border-gray-100 bg-white sticky top-[64px] z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Title row */}
