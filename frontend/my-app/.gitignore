@@ -9,8 +9,6 @@ lerna-debug.log*
 
 # Dependencies
 node_modules/
-
-# Build outputs
 dist/
 dist-ssr/
 build/
@@ -19,6 +17,7 @@ out/
 
 # Testing & Coverage
 coverage/
+*.lcov
 
 # Caches
 .npm
@@ -45,10 +44,16 @@ coverage/
 secrets/
 credentials/
 
-# Editor directories and files
+# Editor/IDE directories and files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/tasks.json
 .idea/
+*.iws
+*.iml
+*.ipr
 .DS_Store
 *.suo
 *.ntvs*
@@ -59,9 +64,8 @@ credentials/
 
 # OS metadata
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Environment variables (QUAN TRỌNG)
-.env
-.env.*
-!.env.example
-*.local
+# Optional: TypeScript
+*.tsbuildinfo
