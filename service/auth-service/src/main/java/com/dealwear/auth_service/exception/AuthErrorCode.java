@@ -10,13 +10,14 @@ import org.springframework.http.HttpStatusCode;
  */
 @Getter
 public enum AuthErrorCode implements ErrorCode {
-    INVALID_TOKEN(401, "Invalid or expired token", HttpStatus.UNAUTHORIZED),
+    INVALID_TOKEN(401, "Mã xác thực không hợp lệ hoặc đã hết hạn", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1006, "Unauthorized access", HttpStatus.UNAUTHORIZED),
     FORBIDDEN(1007, "Forbidden access", HttpStatus.FORBIDDEN),
     NOT_FOUND(1005, "Resource not found", HttpStatus.NOT_FOUND),
     BAD_REQUEST(1008, "Bad request", HttpStatus.BAD_REQUEST),
     EMAIL_TAKEN(1002, "Email is already taken!", HttpStatus.BAD_REQUEST),
-    INVALID_CREDENTIALS(1003, "Tài khoản hoặc mật khẩu không chính xác", HttpStatus.UNAUTHORIZED);
+    INVALID_CREDENTIALS(1003, "Tài khoản hoặc mật khẩu không chính xác", HttpStatus.UNAUTHORIZED),
+    INVALID_CAPTCHA(1009, "Xác thực Captcha không hợp lệ", HttpStatus.BAD_REQUEST);
 
     private final int code;
     private final String message;

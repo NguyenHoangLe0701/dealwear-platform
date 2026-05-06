@@ -60,8 +60,8 @@ public class SecurityConfig {
             // Ref: OWASP — "If your application does not use cookies, CSRF is not a risk"
             .csrf(csrf -> csrf.disable()) // NOSONAR — stateless JWT, không dùng cookie
             .authorizeHttpRequests(auth -> auth
-                // Public: đăng ký, đăng nhập, refresh token, logout
-                .requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/auth/logout").permitAll()
+                // Public: đăng ký, đăng nhập, refresh token, logout, forgot/reset password
+                .requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/auth/logout", "/auth/forgot-password", "/auth/reset-password").permitAll()
                 // Public: OAuth2, Swagger, Health check, Actuator
                 .requestMatchers("/oauth2/**", "/login/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()

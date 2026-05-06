@@ -4,6 +4,8 @@ import com.dealwear.auth_service.dto.AuthRequest;
 import com.dealwear.auth_service.dto.AuthResponse;
 import com.dealwear.auth_service.dto.CreateUserRequest;
 import com.dealwear.auth_service.dto.UpdateProfileRequest;
+import com.dealwear.auth_service.dto.ForgotPasswordRequest;
+import com.dealwear.auth_service.dto.ResetPasswordRequest;
 import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.service.AuthService;
@@ -84,6 +86,18 @@ public class AuthController {
         CookieUtils.deleteCookie(request, response, ACCESS_TOKEN_COOKIE);
         CookieUtils.deleteCookie(request, response, REFRESH_TOKEN_COOKIE);
         return ApiResponse.success("Logged out successfully");
+    }
+
+    @PostMapping("/forgot-password")
+    public ApiResponse<String> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.forgotPassword(request);
+        return ApiResponse.success("Nếu email tồn tại trong hệ thống, thư khôi phục mật khẩu sẽ được gửi đến bạn.");
+    }
+
+    @PostMapping("/reset-password")
+    public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ApiResponse.success("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
     }
 
     @GetMapping("/me")

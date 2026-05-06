@@ -1,0 +1,82 @@
+package com.dealwear.auth_service.service;
+
+import com.dealwear.auth_service.exception.AuthErrorCode;
+import com.dealwear.common_lib.exception.AppException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Map;
+
+@Service
+@Slf4j
+public class CaptchaService {
+
+    @Value("${recaptcha.secret}")
+    private String recaptchaSecret;
+
+    @Value("${recaptcha.enabled:true}")
+    private boolean recaptchaEnabled;
+
+    private static final String RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
+    private final RestTemplate restTemplate;
+
+    public CaptchaService() {
+        this.restTemplate = new RestTemplate();
+    }
+
+    public void verifyCaptcha(String token) {
+        if (!recaptchaEnabled) {
+            log.info("Captcha validation is globally disabled by configuration.");
+            return;
+        }
+
+        if (token == null || token.isEmpty()) {
+            log.warn("Captcha token is empty");
+            throw new AppException(AuthErrorCode.INVALID_CAPTCHA);
+        }
+
+        log.info("Verifying captcha. Secret key length: {}", recaptchaSecret != null ? recaptchaSecret.length() : "null");
+
+        // Cho phép dùng mã đặc biệt để test trên Postman
+        if ("BYPASS_CAPTCHA_FOR_POSTMAN".equals(token)) {
+            log.info("Bypassing Captcha for testing purposes");
+            return;
+        }
+
+        try {
+            org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+            headers.setContentType(org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED);
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add("secret", recaptchaSecret);
+            body.add("response", token);
+
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    RECAPTCHA_VERIFY_URL,
+                    HttpMethod.POST,
+                    new HttpEntity<>(body, headers),
+                    new ParameterizedTypeReference<Map<String, Object>>() {}
+            );
+            Map<String, Object> responseBody = response.getBody();
+
+            if (responseBody == null || !Boolean.TRUE.equals(responseBody.get("success"))) {
+                log.warn("Captcha verification failed: {}", responseBody);
+                throw new AppException(AuthErrorCode.INVALID_CAPTCHA);
+            }
+            log.info("Captcha verified successfully");
+        } catch (AppException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Error communicating with reCAPTCHA server", e);
+            throw new AppException(AuthErrorCode.INVALID_CAPTCHA);
+        }
+    }
+}

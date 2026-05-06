@@ -4,9 +4,13 @@ import com.dealwear.auth_service.dto.AuthRequest;
 import com.dealwear.auth_service.dto.AuthResponse;
 import com.dealwear.auth_service.dto.CreateUserRequest;
 import com.dealwear.auth_service.dto.UpdateProfileRequest;
+import com.dealwear.auth_service.dto.ForgotPasswordRequest;
+import com.dealwear.auth_service.dto.ResetPasswordRequest;
+import com.dealwear.auth_service.entity.PasswordResetToken;
 import com.dealwear.auth_service.entity.RefreshToken;
 import com.dealwear.auth_service.entity.User;
 import com.dealwear.auth_service.exception.AuthErrorCode;
+import com.dealwear.auth_service.repository.PasswordResetTokenRepository;
 import com.dealwear.auth_service.repository.RefreshTokenRepository;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.security.CustomUserDetails;
@@ -32,12 +36,20 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthMapper authMapper;
+    private final CaptchaService captchaService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
 
     @Value("${jwt.refresh.expiration}")
     private Long refreshTokenDurationMs;
 
+    @Value("${jwt.reset.expiration:900000}")
+    private Long resetTokenDurationMs;
+
     @Transactional
     public AuthResponse register(AuthRequest request) {
+        captchaService.verifyCaptcha(request.getCaptchaToken());
+
         if(userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new AppException(AuthErrorCode.EMAIL_TAKEN);
         }
@@ -56,6 +68,8 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(AuthRequest request) {
+        captchaService.verifyCaptcha(request.getCaptchaToken());
+
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_CREDENTIALS));
 
@@ -108,6 +122,51 @@ public class AuthService {
                     return jwtService.generateToken(userDetails);
                 })
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
+    }
+
+    @Transactional
+    public void forgotPassword(ForgotPasswordRequest request) {
+        captchaService.verifyCaptcha(request.getCaptchaToken());
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+
+        PasswordResetToken tokenEntity = passwordResetTokenRepository.findByUser(user)
+                .orElse(new PasswordResetToken());
+        
+        tokenEntity.setUser(user);
+        String otp;
+        boolean isDuplicate;
+        java.security.SecureRandom secureRandom = new java.security.SecureRandom();
+        do {
+            otp = String.format("%06d", secureRandom.nextInt(1000000));
+            Optional<PasswordResetToken> existingToken = passwordResetTokenRepository.findByToken(otp);
+            isDuplicate = existingToken.isPresent() && !existingToken.get().getUser().getId().equals(user.getId());
+        } while (isDuplicate);
+        
+        tokenEntity.setToken(otp);
+        tokenEntity.setExpiryDate(Instant.now().plusMillis(resetTokenDurationMs));
+        
+        passwordResetTokenRepository.save(tokenEntity);
+
+        emailService.sendPasswordResetEmail(user.getEmail(), tokenEntity.getToken());
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        PasswordResetToken tokenEntity = passwordResetTokenRepository.findByToken(request.getToken())
+                .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
+
+        if (tokenEntity.getExpiryDate().isBefore(Instant.now())) {
+            passwordResetTokenRepository.delete(tokenEntity);
+            throw new AppException(AuthErrorCode.INVALID_TOKEN);
+        }
+
+        User user = tokenEntity.getUser();
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+
+        passwordResetTokenRepository.delete(tokenEntity);
     }
 
     @Transactional

@@ -11,10 +11,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.scheduling.annotation.EnableScheduling;
+import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.scheduling.annotation.EnableAsync;
+
+@Slf4j
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableScheduling
+@EnableAsync
 public class AuthServiceApplication {
 
     public static void main(String[] args) {
@@ -44,30 +49,34 @@ public class AuthServiceApplication {
     @Bean
     CommandLineRunner init(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
-            String adminEmail = System.getenv().getOrDefault("ADMIN_EMAIL", "admin@dealwear.vn");
-            String adminPass = System.getenv("ADMIN_PASSWORD");
+            String tempEmail = System.getProperty("ADMIN_EMAIL");
+            if (tempEmail == null) tempEmail = System.getenv().getOrDefault("ADMIN_EMAIL", "admin@dealwear.vn");
             
-            if (adminPass == null || adminPass.isBlank()) {
-                adminPass = java.util.UUID.randomUUID().toString();
-                System.out.println(">>> CẢNH BÁO: Không tìm thấy ADMIN_PASSWORD trong biến môi trường.");
-                System.out.println(">>> Đã tạo mật khẩu Admin ngẫu nhiên: " + adminPass);
-                System.out.println(">>> Hãy lưu lại mật khẩu này hoặc cấu hình ADMIN_PASSWORD trong file .env!");
+            String tempPass = System.getProperty("ADMIN_PASSWORD");
+            if (tempPass == null) tempPass = System.getenv("ADMIN_PASSWORD");
+            
+            if (tempPass == null || tempPass.isBlank()) {
+                tempPass = java.util.UUID.randomUUID().toString().toUpperCase() + "@1";
+                log.warn("CẢNH BÁO: Không tìm thấy ADMIN_PASSWORD trong biến môi trường.");
+                log.warn("Đã tạo mật khẩu Admin ngẫu nhiên: {}", tempPass);
+                log.warn("Hãy lưu lại mật khẩu này hoặc cấu hình ADMIN_PASSWORD trong file .env!");
             }
             
-            final String finalAdminPass = adminPass;
+            final String finalAdminPass = tempPass;
+            final String finalAdminEmail = tempEmail;
             
-            userRepository.findByEmail(adminEmail).ifPresentOrElse(
+            userRepository.findByEmail(finalAdminEmail).ifPresentOrElse(
                 admin -> {
                     // Cập nhật lại mật khẩu mới nhất từ code cho chắc chắn
                     admin.setPassword(passwordEncoder.encode(finalAdminPass));
                     admin.setStatus("ACTIVE");
                     admin.setRole("ROLE_ADMIN");
                     userRepository.save(admin);
-                    System.out.println(">>> Đã cập nhật mật khẩu Admin: " + adminEmail);
+                    log.info("Đã cập nhật mật khẩu Admin: {}", finalAdminEmail);
                 },
                 () -> {
                     User admin = User.builder()
-                        .email(adminEmail)
+                        .email(finalAdminEmail)
                         .password(passwordEncoder.encode(finalAdminPass))
                         .role("ROLE_ADMIN")
                         .fullName("System Admin")
@@ -75,7 +84,7 @@ public class AuthServiceApplication {
                         .status("ACTIVE")
                         .build();
                     userRepository.save(admin);
-                    System.out.println(">>> Đã khởi tạo mới tài khoản Admin: " + adminEmail);
+                    log.info("Đã khởi tạo mới tài khoản Admin: {}", finalAdminEmail);
                 }
             );
         };
