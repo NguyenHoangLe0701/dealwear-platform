@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/admin/notifications")
+@RequestMapping("/v1/admin/notifications")
 @RequiredArgsConstructor
 public class NotificationTriggerController {
 

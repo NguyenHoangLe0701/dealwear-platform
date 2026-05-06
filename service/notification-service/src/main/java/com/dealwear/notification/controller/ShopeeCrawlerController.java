@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/shopee")
+@RequestMapping("/v1/shopee")
 @RequiredArgsConstructor
 public class ShopeeCrawlerController {
 

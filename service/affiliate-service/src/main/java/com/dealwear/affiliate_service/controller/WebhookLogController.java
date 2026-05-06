@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/webhook-logs")
+@RequestMapping("/webhook-logs")
 @RequiredArgsConstructor
 public class WebhookLogController {
 
