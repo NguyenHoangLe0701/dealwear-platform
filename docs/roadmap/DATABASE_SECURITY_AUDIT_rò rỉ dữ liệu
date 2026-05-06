@@ -1,0 +1,107 @@
+# 🛡️ Database Security Audit & Hardening Report
+
+**Project:** DealWear Platform
+**Platform:** Supabase PostgreSQL
+**Auditor:** AI Security Specialist
+**Status:** 🚩 HIGH RISK (Due to Public Exposure)
+
+---
+
+## 1. 🔍 Vulnerability Analysis
+
+### 🚨 Risk 1: Unauthorized Data Leakage (PostgREST Exposure)
+Supabase automatically exposes every table in the `public` schema via a REST API. 
+- **Threat:** If RLS (Row Level Security) is disabled, a malicious actor can use the `anon` key (visible in frontend) to download your entire `users` table, including **hashed passwords**, email addresses, and phone numbers.
+- **Severity:** Critical
+
+### 🚨 Risk 2: RLS Bypass via Service Role
+Your Java backend uses a connection string. In Supabase, if the backend uses the `postgres` or `service_role` user, it bypasses RLS by default.
+- **Threat:** While this is intended for the backend, if those credentials leak into your Frontend `.env` or GitHub Actions logs, your database is fully compromised.
+- **Severity:** High
+
+### 🚨 Risk 3: Lack of "Audit Logging"
+Currently, Flyway migrations create tables but do not track *who* changed *what* at the database level.
+- **Severity:** Medium
+
+---
+
+## 2. 🛡️ Hardening Strategy (SQL)
+
+You should apply these policies via a new Flyway migration or directly in the Supabase SQL Editor.
+
+### Step 1: Enable RLS for all tables
+```sql
+-- Enable RLS for sensitive tables
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+-- ... add for all tables
+```
+
+### Step 2: Deny All Public Access (Standard Backend Pattern)
+Since DealWear uses a **Java Backend**, the Frontend should **NEVER** talk directly to Supabase. All requests must go through the **Gateway**.
+- **Hardened Policy:** Only the `postgres` user (used by your Java apps) can access data.
+
+```sql
+-- Remove all permissions from anon and authenticated roles (PostgREST roles)
+REVOKE ALL ON TABLE users FROM anon, authenticated;
+REVOKE ALL ON TABLE products FROM anon, authenticated;
+
+-- If you want to be extra safe, create a "Nuke" policy
+DROP POLICY IF EXISTS "Deny all public access" ON users;
+CREATE POLICY "Deny all public access" 
+ON users FOR ALL 
+TO public 
+USING (false);
+```
+
+### Step 3: Handle Passwords
+**NEVER** select the `password` column by default if you ever use the Data API.
+```sql
+-- Create a view for public profile info, excluding passwords
+CREATE VIEW user_profiles AS
+SELECT id, email, full_name, avatar_url, role, status
+FROM users;
+
+-- Grant access to the view only if needed
+```
+
+---
+
+## 3. 🏗️ Architectural Improvements
+
+### 🧱 Frontend/Backend Separation
+1.  **Frontend:** Must only communicate with `http://localhost:8080` (Gateway).
+2.  **Environment Variables:**
+    *   **NEVER** put `SUPABASE_SERVICE_ROLE_KEY` or `DB_PASSWORD` in the frontend `.env`.
+    *   The frontend should only have `GATEWAY_URL`.
+3.  **Authentication:**
+    *   Auth-Service handles JWT generation.
+    *   Gateway validates JWT.
+    *   Database only sees the Backend's authenticated connection.
+
+---
+
+## 4. 📈 Logging & Monitoring
+
+1.  **Supabase Logs:** Enable "Database Webhooks" to alert a Slack/Discord channel when a `DELETE` or `UPDATE` occurs on the `users` table.
+2.  **Audit Trigger:** Implement a generic audit trigger to log changes into an `audit_logs` table.
+
+```sql
+CREATE TABLE audit_logs (
+    id SERIAL PRIMARY KEY,
+    table_name TEXT,
+    action TEXT, -- INSERT, UPDATE, DELETE
+    old_data JSONB,
+    new_data JSONB,
+    changed_by TEXT,
+    changed_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+---
+
+## 🚀 Immediate Next Steps
+1. [ ] **Apply RLS Enablement:** Run `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` on all tables.
+2. [ ] **Backend-Only Access:** Ensure only the JDBC connection has access; revoke `anon` and `authenticated` roles.
+3. [ ] **Password Hashing:** Verify `auth-service` is using BCrypt (checked: it is).
+4. [ ] **Secrets Management:** Move sensitive DB URLs to a Secure Vault or encrypted environment variables in production.
