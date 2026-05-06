@@ -59,3 +59,9 @@ credentials/
 
 # OS metadata
 Thumbs.db
+
+# Environment variables (QUAN TRỌNG)
+.env
+.env.*
+!.env.example
+*.local
