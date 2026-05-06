@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.example
+.vscode
+.sonarlint
+.github
+*.md
+target/
+*.log
+Dockerfile
+docker-compose.yml
+docker-compose.override.yml
+node_modules/
+tests/
+Postman/
+lenhchay.txt

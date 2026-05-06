@@ -101,7 +101,7 @@ services:
     container_name: config-server
     restart: unless-stopped
     environment:
-      SPRING_PROFILES_ACTIVE: docker
+      SPRING_PROFILES_ACTIVE: native,docker
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
     depends_on:
