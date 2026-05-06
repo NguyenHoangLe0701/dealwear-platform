@@ -1,6 +1,4 @@
-/**
- * DealWear Logo component — reusable across Admin and Public site.
- */
+import PropTypes from 'prop-types';
 import { Zap } from 'lucide-react';
 
 export default function Logo({ collapsed = false, className = '', role = 'Affiliate' }) {
@@ -26,3 +24,9 @@ export default function Logo({ collapsed = false, className = '', role = 'Affili
     </div>
   );
 }
+
+Logo.propTypes = {
+  collapsed: PropTypes.bool,
+  className: PropTypes.string,
+  role: PropTypes.string,
+};

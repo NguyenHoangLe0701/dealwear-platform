@@ -17,7 +17,7 @@ export default function AuthLayout() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* ──── Left Branding Panel ──── */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-surface-950">
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-surface-950 sticky top-0 h-screen">
         {/* Animated gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-brand-900/80 via-surface-950 to-brand-950" />
         <div className="absolute top-0 left-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
@@ -39,9 +39,9 @@ export default function AuthLayout() {
           </p>
 
           <div className="space-y-4">
-            {features.map((f, i) => (
+            {features.map((f) => (
               <div
-                key={i}
+                key={f.text}
                 className="flex items-center gap-4 px-5 py-3.5 rounded-xl bg-surface-800/40 border border-surface-700/30 backdrop-blur-sm"
               >
                 <div className="w-10 h-10 rounded-lg bg-brand-500/15 flex items-center justify-center flex-shrink-0">

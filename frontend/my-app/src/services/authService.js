@@ -58,6 +58,22 @@ export const updateProfile = async (profileData) => {
 };
 
 /**
+ * Forgot Password
+ * POST /auth/forgot-password
+ */
+export const forgotPassword = async (data) => {
+  return await api.post('/auth/forgot-password', data);
+};
+
+/**
+ * Reset Password
+ * POST /auth/reset-password
+ */
+export const resetPassword = async (data) => {
+  return await api.post('/auth/reset-password', data);
+};
+
+/**
  * OAuth2 Constants
  * These URLs are used to redirect the user to the Spring Boot OAuth2 Login endpoints
  */

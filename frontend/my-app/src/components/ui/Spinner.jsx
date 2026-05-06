@@ -1,6 +1,7 @@
 /**
  * Loading Spinner.
  */
+import PropTypes from 'prop-types';
 import { Loader2 } from 'lucide-react';
 
 const sizes = {
@@ -16,3 +17,8 @@ export default function Spinner({ size = 'md', className = '' }) {
     </div>
   );
 }
+
+Spinner.propTypes = {
+  size: PropTypes.oneOf(['sm', 'md', 'lg']),
+  className: PropTypes.string,
+};

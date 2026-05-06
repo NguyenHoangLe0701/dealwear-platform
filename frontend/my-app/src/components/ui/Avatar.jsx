@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 /**
  * User Avatar component with fallback initials + optional status dot.
  */
@@ -58,3 +59,11 @@ export default function Avatar({
     </div>
   );
 }
+
+Avatar.propTypes = {
+  src: PropTypes.string,
+  name: PropTypes.string,
+  size: PropTypes.oneOf(['sm', 'md', 'lg']),
+  status: PropTypes.oneOf(['online', 'offline', 'busy']),
+  className: PropTypes.string,
+};

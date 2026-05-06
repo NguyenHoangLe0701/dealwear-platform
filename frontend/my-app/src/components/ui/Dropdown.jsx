@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 /**
  * Dropdown menu component.
  */
@@ -17,9 +18,13 @@ export default function Dropdown({ trigger, children, align = 'right', className
 
   return (
     <div ref={ref} className={`relative inline-flex ${className}`}>
-      <div onClick={() => setOpen((v) => !v)} className="cursor-pointer">
+      <button 
+        type="button"
+        onClick={() => setOpen((v) => !v)} 
+        className={`inline-flex w-full bg-transparent border-none p-0 cursor-pointer focus:outline-none`}
+      >
         {trigger}
-      </div>
+      </button>
       {open && (
         <div
           className={`
@@ -59,4 +64,18 @@ Dropdown.Item = function DropdownItem({ children, icon: Icon, danger = false, on
 /** Dropdown.Separator */
 Dropdown.Separator = function DropdownSeparator() {
   return <div className="my-1.5 border-t border-surface-700" />;
+};
+
+Dropdown.propTypes = {
+  trigger: PropTypes.node.isRequired,
+  children: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,
+  align: PropTypes.oneOf(['left', 'right']),
+  className: PropTypes.string,
+};
+
+Dropdown.Item.propTypes = {
+  children: PropTypes.node.isRequired,
+  icon: PropTypes.elementType,
+  danger: PropTypes.bool,
+  onClick: PropTypes.func,
 };

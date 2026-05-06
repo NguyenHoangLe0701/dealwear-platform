@@ -1,7 +1,8 @@
 /**
  * SearchDropdown — Traditional search results dropdown attached to the search bar.
  */
-import { Package, Users, Settings, TrendingUp, ShoppingBag, ArrowRight } from 'lucide-react';
+import PropTypes from 'prop-types';
+import { ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SearchDropdown({ results, selectedIndex, onSelect, onHover, query }) {
@@ -57,3 +58,17 @@ export default function SearchDropdown({ results, selectedIndex, onSelect, onHov
     </AnimatePresence>
   );
 }
+
+SearchDropdown.propTypes = {
+  results: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
+    category: PropTypes.string.isRequired,
+    icon: PropTypes.elementType.isRequired,
+    path: PropTypes.string.isRequired,
+  })).isRequired,
+  selectedIndex: PropTypes.number.isRequired,
+  onSelect: PropTypes.func.isRequired,
+  onHover: PropTypes.func.isRequired,
+  query: PropTypes.string,
+};

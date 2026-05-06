@@ -32,10 +32,15 @@ api.interceptors.response.use(
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       
-      if (originalRequest.url.includes('/auth/refresh') || originalRequest.url.includes('/auth/login')) {
+      // If the 401 is from login or reset-password, just reject immediately without refreshing
+      if (originalRequest.url.includes('/auth/login') || originalRequest.url.includes('/auth/reset-password')) {
+         throw error;
+      }
+
+      if (originalRequest.url.includes('/auth/refresh')) {
          localStorage.removeItem('dealwear_user');
-         window.location.href = '/login';
-         return Promise.reject(error);
+         globalThis.location.href = '/login';
+         throw error;
       }
 
       if (isRefreshing) {
@@ -46,7 +51,7 @@ api.interceptors.response.use(
             return api(originalRequest);
           })
           .catch((err) => {
-            return Promise.reject(err);
+            throw err;
           });
       }
 
@@ -63,14 +68,14 @@ api.interceptors.response.use(
       } catch (err) {
         processQueue(err);
         localStorage.removeItem('dealwear_user');
-        window.location.href = '/login';
-        return Promise.reject(err);
+        globalThis.location.href = '/login';
+        throw err;
       } finally {
         isRefreshing = false;
       }
     }
 
-    return Promise.reject(error);
+    throw error;
   },
 );
 
