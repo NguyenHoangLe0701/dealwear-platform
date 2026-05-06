@@ -23,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,6 +40,7 @@ public class AuthService {
     private final CaptchaService captchaService;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     @Value("${jwt.refresh.expiration}")
     private Long refreshTokenDurationMs;
@@ -137,9 +139,8 @@ public class AuthService {
         tokenEntity.setUser(user);
         String otp;
         boolean isDuplicate;
-        java.security.SecureRandom secureRandom = new java.security.SecureRandom();
         do {
-            otp = String.format("%06d", secureRandom.nextInt(1000000));
+            otp = String.format("%06d", SECURE_RANDOM.nextInt(1000000));
             Optional<PasswordResetToken> existingToken = passwordResetTokenRepository.findByToken(otp);
             isDuplicate = existingToken.isPresent() && !existingToken.get().getUser().getId().equals(user.getId());
         } while (isDuplicate);
