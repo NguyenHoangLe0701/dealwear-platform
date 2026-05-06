@@ -1,5 +1,7 @@
 server:
   port: 8084
+  servlet:
+    context-path: /api
 
 spring:
   application:
@@ -55,6 +57,12 @@ spring:
           auth: true
           starttls:
             enable: true
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
 
 logging:
   level:
