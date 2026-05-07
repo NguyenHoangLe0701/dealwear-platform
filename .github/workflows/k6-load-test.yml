@@ -21,7 +21,7 @@ jobs:
           sleep 30 # Đợi các service khởi động (có thể tối ưu bằng healthcheck)
 
       - name: 🏎️ Run k6 test
-        uses: grafana/k6-action@ab05295861ba0529367919996f082e66696b991b # v0.3.1
+        uses: grafana/k6-action@v0.3.1
         with:
           filename: infrastructure/testing/k6/load-test.js
           flags: --summary-export=report.json
