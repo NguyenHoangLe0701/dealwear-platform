@@ -16,7 +16,7 @@ jobs:
 
       - name: 🐳 Set up Docker Compose
         run: |
-          docker-compose up -d discovery-server config-server auth-service product-service
+          docker compose up -d discovery-server config-server auth-service product-service
           echo "Waiting for services to be healthy..."
           sleep 30 # Đợi các service khởi động (có thể tối ưu bằng healthcheck)
 
@@ -46,4 +46,4 @@ jobs:
 
       - name: 🧹 Cleanup Docker
         if: always()
-        run: docker-compose down
+        run: docker compose down
