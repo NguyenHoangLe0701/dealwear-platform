@@ -1,7 +1,3 @@
-# 🔍 Kiến trúc Tìm kiếm Hiệu năng cao (Search Engine Architecture)
-
-Tài liệu này giải thích cách DealWear xử lý tìm kiếm sản phẩm và dữ liệu người dùng với tốc độ cực nhanh, sẵn sàng cho quy mô 1 triệu user.
-
 ---
 
 ## 1. 🔄 Luồng đồng bộ dữ liệu Real-time (Data Sync Flow)

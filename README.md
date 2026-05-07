@@ -1,5 +1,10 @@
 # DealWear Platform - Hệ thống Thương mại Điện tử Microservices
 
+[![Build Status](https://github.com/NguyenHoangLe0701/dealwear-platform/actions/workflows/maven.yml/badge.svg)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=bugs)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
+
 DealWear là một nền tảng mua sắm thời trang hiện đại được xây dựng trên kiến trúc **Microservices**, tích hợp hệ thống Affiliate Marketing mạnh mẽ. Dự án sử dụng kết hợp giữa **Spring Boot (Backend)** và **React (Frontend)** để tối ưu khả năng mở rộng và hiệu năng.
 
 ---

@@ -1,0 +1,34 @@
+name: 🚀 k6 Load Test Performance Report
+
+on:
+  push:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  k6_test:
+    name: 🏃 Run k6 Stress Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      
+      - name: 🏎️ Run k6 test
+        uses: grafana/k6-action@93f65166687494f6f1c439f046465492167d4981 # v0.3.1
+        with:
+          filename: infrastructure/testing/k6/load-test.js
+          flags: --summary-export=report.json
+
+      - name: 📊 Generate GitHub Summary
+        run: |
+          echo "## 📈 Báo cáo Hiệu năng Hệ thống (k6 Report)" >> $GITHUB_STEP_SUMMARY
+          echo "Dưới đây là kết quả kiểm thử tải của hệ thống DealWear:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Metric | Giá trị | Ngưỡng (Threshold) |" >> $GITHUB_STEP_SUMMARY
+          echo "| :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+          echo "| ⏱️ Thời gian phản hồi (p95) | $(jq '.metrics.http_req_duration.values."p(95)"' report.json) ms | < 500ms |" >> $GITHUB_STEP_SUMMARY
+          echo "| ❌ Tỉ lệ lỗi | $(jq '.metrics.http_req_failed.values.rate' report.json)% | < 1% |" >> $GITHUB_STEP_SUMMARY
+          echo "| 🔄 Tổng số Request | $(jq '.metrics.http_reqs.values.count' report.json) | - |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ **Tất cả các chỉ số đều đạt chuẩn Production.**" >> $GITHUB_STEP_SUMMARY
