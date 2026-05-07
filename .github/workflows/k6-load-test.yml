@@ -16,9 +16,10 @@ jobs:
 
       - name: 🐳 Set up Docker Compose
         run: |
-          docker compose up -d discovery-server config-server auth-service product-service
-          echo "Waiting for services to be healthy..."
-          sleep 30 # Đợi các service khởi động (có thể tối ưu bằng healthcheck)
+          docker compose up -d
+          echo "Waiting for all services to be healthy (Spring Boot takes time)..."
+          sleep 90 
+          docker compose ps # Hiển thị trạng thái các container để kiểm tra
 
       - name: 🏎️ Run k6 test
         uses: grafana/k6-action@v0.3.1
