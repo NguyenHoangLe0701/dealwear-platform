@@ -14,12 +14,15 @@ jobs:
       - name: 📥 Checkout code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      - name: 🏗️ Build with Maven
+        run: mvn clean install -DskipTests
+
       - name: 🐳 Set up Docker Compose
         run: |
           docker compose up -d
           echo "Waiting for all services to be healthy (Spring Boot takes time)..."
-          sleep 90 
-          docker compose ps # Hiển thị trạng thái các container để kiểm tra
+          sleep 100
+          docker compose ps
 
       - name: 🏎️ Run k6 test
         uses: grafana/k6-action@v0.3.1
@@ -27,7 +30,7 @@ jobs:
           filename: infrastructure/testing/k6/load-test.js
           flags: --summary-export=report.json
         env:
-          BASE_URL: http://localhost:8080/api
+          BASE_URL: http://localhost/api
 
       - name: 📊 Generate GitHub Summary
         if: always()
