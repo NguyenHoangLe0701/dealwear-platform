@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       
       - name: 🏎️ Run k6 test
-        uses: grafana/k6-action@93f65166687494f6f1c439f046465492167d4981 # v0.3.1
+        uses: grafana/k6-action@v0.3.1
         with:
           filename: infrastructure/testing/k6/load-test.js
           flags: --summary-export=report.json
