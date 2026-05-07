@@ -13,22 +13,37 @@ jobs:
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      
+
+      - name: 🐳 Set up Docker Compose
+        run: |
+          docker-compose up -d discovery-server config-server auth-service product-service
+          echo "Waiting for services to be healthy..."
+          sleep 30 # Đợi các service khởi động (có thể tối ưu bằng healthcheck)
+
       - name: 🏎️ Run k6 test
-        uses: grafana/k6-action@v0.3.1
+        uses: grafana/k6-action@ab05295861ba0529367919996f082e66696b991b # v0.3.1
         with:
           filename: infrastructure/testing/k6/load-test.js
           flags: --summary-export=report.json
+        env:
+          BASE_URL: http://localhost:8080/api
 
       - name: 📊 Generate GitHub Summary
+        if: always()
         run: |
-          echo "## 📈 Báo cáo Hiệu năng Hệ thống (k6 Report)" >> $GITHUB_STEP_SUMMARY
-          echo "Dưới đây là kết quả kiểm thử tải của hệ thống DealWear:" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Metric | Giá trị | Ngưỡng (Threshold) |" >> $GITHUB_STEP_SUMMARY
-          echo "| :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
-          echo "| ⏱️ Thời gian phản hồi (p95) | $(jq '.metrics.http_req_duration.values."p(95)"' report.json) ms | < 500ms |" >> $GITHUB_STEP_SUMMARY
-          echo "| ❌ Tỉ lệ lỗi | $(jq '.metrics.http_req_failed.values.rate' report.json)% | < 1% |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🔄 Tổng số Request | $(jq '.metrics.http_reqs.values.count' report.json) | - |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "✅ **Tất cả các chỉ số đều đạt chuẩn Production.**" >> $GITHUB_STEP_SUMMARY
+          if [ -f report.json ]; then
+            echo "## 📈 Báo cáo Hiệu năng Hệ thống (k6 Report)" >> $GITHUB_STEP_SUMMARY
+            echo "Dưới đây là kết quả kiểm thử tải được thực hiện tự động trong môi trường Docker:" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Metric | Giá trị | Ngưỡng (Threshold) |" >> $GITHUB_STEP_SUMMARY
+            echo "| :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+            echo "| ⏱️ Thời gian phản hồi (p95) | $(jq '.metrics.http_req_duration.values."p(95)"' report.json) ms | < 500ms |" >> $GITHUB_STEP_SUMMARY
+            echo "| ❌ Tỉ lệ lỗi | $(jq '.metrics.http_req_failed.values.rate' report.json)% | < 1% |" >> $GITHUB_STEP_SUMMARY
+            echo "| 🔄 Tổng số Request | $(jq '.metrics.http_reqs.values.count' report.json) | - |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Không tìm thấy file report.json. Kiểm thử thất bại." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: 🧹 Cleanup Docker
+        if: always()
+        run: docker-compose down

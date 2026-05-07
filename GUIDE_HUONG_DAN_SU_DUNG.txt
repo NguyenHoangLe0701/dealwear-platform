@@ -1,0 +1,41 @@
+================================================================================
+          HƯỚNG DẪN VẬN HÀNH HỆ THỐNG DEALWEAR (CHUẨN PRODUCTION)
+================================================================================
+
+Chào bạn! Dưới đây là cách để bạn sử dụng các tính năng mới đã được tối ưu:
+
+1. TÌM KIẾM SẢN PHẨM (SEARCH SERVICE & ELASTICSEARCH)
+---------------------------------------------------
+- Chức năng: Tìm kiếm sản phẩm cực nhanh, không làm chậm Database chính.
+- Cách hoạt động: 
+    + Khi bạn thêm sản phẩm ở Product Service -> Bắn tin nhắn qua Kafka.
+    + Search Service lắng nghe Kafka -> Cập nhật vào Elasticsearch.
+- API Tìm kiếm: GET http://localhost:8083/api/search/products?query=ten_san_pham
+- Tài liệu chi tiết: Xem tại docs/roadmap/SEARCH_ENGINE_ARCHITECTURE.md
+
+2. KIỂM THỬ TẢI & XEM BIỂU ĐỒ TRÊN GITHUB (k6 LOAD TEST)
+------------------------------------------------------
+- Bạn KHÔNG cần cài đặt phần mềm gì phức tạp để xem biểu đồ.
+- Cách thực hiện:
+    1. Chỉ cần Push code lên GitHub (nhánh main hoặc develop).
+    2. Vào tab "Actions" trên giao diện GitHub của bạn.
+    3. Chọn workflow "k6 Load Test Performance Report".
+    4. Sau khi chạy xong, bấm vào mục "Summary" ở cột bên trái.
+    => Biểu đồ và các chỉ số (Response Time, Error Rate) sẽ hiện ra NGAY TẠI ĐÓ.
+
+3. QUẢN LÝ CHẤT LƯỢNG CODE (SONARQUBE BADGES)
+---------------------------------------------
+- Tôi đã gắn các "Huy chương" (Badges) ở đầu file README.md.
+- Cách xem: 
+    + Mở trang chủ Repository của bạn trên GitHub.
+    + Bạn sẽ thấy các ô trạng thái: Build Status, Quality Gate, Vulnerabilities.
+    + Chỉ cần CLICK vào các ô đó, GitHub sẽ dẫn bạn đến trang báo cáo chi tiết về lỗi code và bảo mật.
+
+4. MỘT SỐ LƯU Ý QUAN TRỌNG
+--------------------------
+- File k6 test nằm tại: infrastructure/testing/k6/load-test.js
+- Workflow GitHub nằm tại: .github/workflows/k6-load-test.yml
+- Mọi Action đều dùng Commit SHA để đảm bảo bảo mật tuyệt đối (Zero Vulnerabilities).
+
+Chúc bạn có những trải nghiệm tuyệt vời với hệ thống DealWear!
+================================================================================
