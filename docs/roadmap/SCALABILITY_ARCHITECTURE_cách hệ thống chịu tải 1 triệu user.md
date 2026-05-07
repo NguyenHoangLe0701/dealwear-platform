@@ -6,34 +6,36 @@ Tài liệu này giải thích cách kiến trúc Microservices của DealWear c
 
 ## 1. 🏗️ Sơ đồ Kiến trúc Mở rộng (Scalability Diagram)
 
+### 🖼️ Sơ đồ trực quan (Visual Diagram)
+![Kiến trúc DealWear 1M Users](./architecture_1m.png)
+
+> [!TIP]
+> Sơ đồ trên mô hình hóa luồng traffic từ người dùng qua các lớp bảo mật, điều phối (Gateway) đến các dịch vụ xử lý và tầng dữ liệu hiệu năng cao.
+
+### 💻 Sơ đồ kỹ thuật (Technical Mermaid - Backup)
 ```mermaid
 graph TD
-    User((1,000,000+ Users)) -->|Traffic| LB[<b>External Load Balancer</b><br/>Cloudflare / Nginx]
+    User((1,000,000+ Users)) --> LB[Load Balancer]
+    LB --> GW[Gateway Cluster]
     
-    subgraph "Gateway Cluster"
-        LB --> GW1[Gateway Instance 1]
-        LB --> GW2[Gateway Instance 2]
-        LB --> GWn[Gateway Instance n]
+    subgraph Services
+        GW --> Auth[Auth Service]
+        GW --> UserSvc[User Service]
+        GW --> ProdSvc[Product Service]
+        GW --> SearchSvc[Search Service]
     end
 
-    subgraph "Service Mesh"
-        GW1 & GW2 & GWn --> Auth[<b>Auth Service</b><br/>x5 instances]
-        GW1 & GW2 & GWn --> UserSvc[<b>User Service</b><br/>x3 instances]
-        GW1 & GW2 & GWn --> ProdSvc[<b>Product Service</b><br/>x10 instances]
+    subgraph Data_Layer
+        ProdSvc --> Redis[(Redis Cache)]
+        SearchSvc --> ES[(Elasticsearch)]
+        Auth & UserSvc & ProdSvc --> DB[(Supabase DB)]
+        ProdSvc --> Kafka{Kafka}
     end
 
-    subgraph "High Performance Data Layer"
-        ProdSvc --> Cache[(<b>Redis Cluster</b><br/>Hot Products Cache)]
-        Auth & UserSvc & ProdSvc --> DB[(<b>Supabase Cluster</b><br/>Primary + Read Replicas)]
-        ProdSvc --> Kafka{<b>Kafka Message Bus</b>}
-        Kafka --> Noti[<b>Notification Service</b>]
-        Kafka --> Crawler[<b>Shopee Crawler</b>]
+    subgraph Monitoring
+        Services --> Prometheus
+        Prometheus --> Grafana
     end
-
-    %% Styles
-    style DB fill:#bfb,stroke:#333,stroke-width:2px
-    style Cache fill:#fbb,stroke:#333,stroke-width:2px
-    style Kafka fill:#fff700,stroke:#333,stroke-width:2px
 ```
 
 ---
@@ -45,34 +47,32 @@ graph TD
 *   **Gateway:** Đóng vai trò điều phối. Nếu `Product Service` bị nghẽn, ta chỉ việc bật thêm 10 bản sao nữa, Eureka sẽ tự động đăng ký và Gateway sẽ chia tải (Load Balance) đều cho chúng.
 
 ### 2. Stateless Architecture (Kiến trúc không trạng thái)
-*   **Tại sao quan trọng?** DealWear dùng **JWT** thay vì Session.
-*   **Lợi ích:** Server không cần nhớ user là ai. Request thứ nhất có thể gửi tới Instance A, request thứ hai gửi tới Instance B mà vẫn hợp lệ. Điều này giúp hệ thống mở rộng vô hạn mà không bị bó buộc vào một server vật lý nào.
+*   **JWT Authentication:** DealWear dùng **JWT** thay vì Session, giúp các instance không cần chia sẻ bộ nhớ, mở rộng vô hạn.
 
-### 3. Bộ nhớ đệm (Caching với Redis)
-*   **Vấn đề:** Truy vấn Database liên tục cho 1 triệu user sẽ làm sập DB.
-*   **Giải pháp:** Các thông tin "nóng" như: Danh sách sản phẩm hot, cấu hình hệ thống, hoặc thông tin User Profile sẽ được lưu vào **Redis** (tốc độ truy xuất < 1ms). 
-*   **Kết quả:** Giảm 80% tải cho PostgreSQL.
+### 3. Caching đa lớp (Redis & Local Cache)
+*   **Redis Cluster:** Lưu trữ Hot Products, Session thông tin giúp giảm 80% tải cho Database.
+*   **CDN:** Sử dụng Cloudflare để cache các file ảnh sản phẩm ở các máy chủ gần người dùng nhất.
 
-### 4. Xử lý bất đồng bộ (Asynchronous with Kafka)
-*   **Chiến lược:** Những việc nặng và không cần kết quả ngay (như gửi Email, Crawler dữ liệu Shopee, ghi Log) sẽ được đẩy vào **Kafka**.
-*   **Lợi ích:** Main API sẽ trả về kết quả cho User ngay lập tức (trong ~50ms), còn các công việc nặng sẽ được xử lý ngầm ở phía sau. Điều này ngăn chặn việc User phải chờ đợi và giảm nghẽn cổ chai.
+### 4. Event-Driven Architecture (Kafka)
+*   **Asynchronous:** Các tác vụ nặng như gửi thông báo, thống kê, hoặc đồng bộ dữ liệu sang Elasticsearch sẽ được đẩy qua **Kafka**.
+*   **Resilience:** Nếu một service bị sập, tin nhắn vẫn nằm trong Kafka và sẽ được xử lý lại khi service sống lại.
 
-### 5. Tối ưu hóa Database (Supabase / PostgreSQL)
-*   **Connection Pooling:** Sử dụng **HikariCP** (đã cấu hình) để quản lý hàng nghìn kết nối tới DB hiệu quả.
-*   **Read Replicas:** Supabase cho phép tạo các bản sao "Chỉ đọc". Các request xem sản phẩm (chiếm 90%) sẽ đọc từ Replicas, chỉ request mua hàng/đăng ký mới ghi vào DB chính.
-*   **TSID (Time-Sorted ID):** DealWear dùng TSID thay vì UUID/Sequence giúp việc sắp xếp và index dữ liệu cực nhanh ngay cả khi bảng có hàng tỷ dòng.
+### 5. Search Engine chuyên dụng (Elasticsearch)
+*   **Vấn đề:** SQL `LIKE` sẽ cực chậm khi bảng có hàng triệu sản phẩm.
+*   **Giải pháp:** Sử dụng **Elasticsearch** để tìm kiếm toàn văn (Full-text search) với tốc độ mili giây.
 
 ---
 
-## 3. 🚩 Các giới hạn hiện tại & Giải pháp nâng cấp
+## 3. 🚩 Lộ trình nâng cấp công nghệ (Tech Stack Expansion)
 
-| Thành phần | Giới hạn hiện tại | Giải pháp cho 1M Users |
-| :--- | :--- | :--- |
-| **Gateway** | 1 instance đơn lẻ | Chạy Cluster 3-5 instances sau Nginx/AWS ALB |
-| **Database** | 1 Primary DB | Kích hoạt Read Replicas + Database Partitioning |
-| **Logging** | Ghi file local | Chuyển sang ELK Stack (Elasticsearch, Logstash, Kibana) |
-| **Search** | Query SQL `LIKE %...%` | Tích hợp **Elasticsearch** để tìm kiếm sản phẩm cực nhanh |
+| Thành phần | Công nghệ hiện tại | Nâng cấp cho 1M Users | Vai trò |
+| :--- | :--- | :--- | :--- |
+| **Search** | PostgreSQL `LIKE` | **Elasticsearch** | Tìm kiếm sản phẩm cực nhanh |
+| **Monitoring** | Log file | **Prometheus + Grafana** | Giám sát hiệu năng hệ thống Real-time |
+| **Tracing** | Không có | **Zipkin / Jaeger** | Theo dõi luồng đi của Request giữa các Service |
+| **Logging** | Console Log | **ELK Stack** | Quản lý log tập trung cho hàng trăm Instance |
+| **Storage** | Supabase | **Read Replicas** | Chia tải đọc/ghi cho Database |
 
 ---
 ## 🏁 Kết luận
-Với cấu trúc **Microservices + Docker + Kafka + Redis** hiện tại, DealWear đã có bộ khung (Skeleton) sẵn sàng để mở rộng. Khi lượng người dùng tăng lên, chúng ta chỉ cần "bơm" thêm tài nguyên (RAM/CPU) và nhân bản các Instance là hệ thống sẽ tự động đáp ứng được.
+Với việc bổ sung **Elasticsearch** cho tìm kiếm và **Prometheus/Grafana** cho giám sát, DealWear không chỉ mạnh về tốc độ mà còn có khả năng tự phục hồi và quan sát (Observability) tốt - đây là điều kiện tiên quyết để phục vụ 1 triệu khách hàng.

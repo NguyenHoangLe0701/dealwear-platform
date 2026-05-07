@@ -1,0 +1,49 @@
+================================================================
+          HƯỚNG DẪN CHẠY KIỂM THỬ TẢI (K6 LOAD TEST)
+================================================================
+
+1. YÊU CẦU TRƯỚC KHI CHẠY:
+-------------------------
+- Đã cài đặt k6 trên máy (https://k6.io/docs/getting-started/installation/)
+- Hệ thống Microservices đã được khởi chạy đầy đủ:
+  + Gateway (Cổng 8080)
+  + Auth Service
+  + Product Service
+  + User Service
+
+2. CÁCH CHẠY TEST:
+------------------
+Mở Terminal tại thư mục: infrastructure/testing/k6/
+Và chạy lệnh sau:
+
+   k6 run load-test.js
+
+*Lưu ý: Không cần thêm flag xuất CSV vì script đã tự động tạo báo cáo HTML.
+
+3. KỊCH BẢN TEST (SCENARIO):
+----------------------------
+- Giai đoạn 1 (1 phút): Tăng dần từ 0 lên 50 users (Ramp-up).
+- Giai đoạn 2 (3 phút): Duy trì ổn định ở 50 users (Steady state).
+- Giai đoạn 3 (1 phút): Đẩy tải lên 100 users để kiểm tra giới hạn (Stress test).
+- Giai đoạn 4 (1 phút): Giảm dần về 0 (Ramp-down).
+
+4. ĐỌC KẾT QUẢ:
+---------------
+Sau khi chạy xong, bạn sẽ có 2 loại kết quả:
+
+A. TRÊN TERMINAL (Kết quả nhanh):
+   - Xem bảng thống kê cho từng nhóm: GetProducts, Login, GetProfile.
+   - Kiểm tra xem các "Thresholds" (Ngưỡng) có đạt không (Dấu tích xanh).
+
+B. BÁO CÁO HTML (Kết quả trực quan):
+   - Một file tên 'summary.html' sẽ được tạo ra trong thư mục này.
+   - Click chuột phải vào file 'summary.html' -> Chọn 'Open with Browser' (Chrome/Edge).
+   - Báo cáo này có biểu đồ, phân tích p95, p99 cực kỳ trực quan và chuyên nghiệp.
+
+5. CÁC LỖI THƯỜNG GẶP:
+----------------------
+- Lỗi "Connection Refused": Kiểm tra xem Gateway (port 8080) đã bật chưa.
+- Lỗi "401 Unauthorized": Kiểm tra tài khoản testuser@example.com đã tồn tại trong DB chưa.
+- Lỗi "429 Too Many Requests": Hệ thống đang giới hạn số lượng request, xem lại cấu hình Rate Limiting trên Gateway.
+
+================================================================
