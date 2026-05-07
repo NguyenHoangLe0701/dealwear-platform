@@ -29,6 +29,7 @@ jobs:
           docker compose up -d --build
           echo "Waiting for all services to be healthy (Spring Boot takes time)..."
           sleep 100
+          docker compose up -d # Chạy lại lần nữa để bật các service bị crash do chờ Config Server quá lâu
           docker compose ps
 
       - name: 🏎️ Run k6 test
