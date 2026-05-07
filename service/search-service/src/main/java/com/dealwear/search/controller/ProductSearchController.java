@@ -31,7 +31,15 @@ public class ProductSearchController {
 
     // Standard CRUD for indexing (will be used by Kafka Consumer later)
     @PostMapping("/index")
-    public ProductIndex indexProduct(@RequestBody ProductIndex product) {
+    public com.dealwear.search.model.ProductIndex indexProduct(@RequestBody com.dealwear.search.dto.ProductIndexDTO dto) {
+        com.dealwear.search.model.ProductIndex product = com.dealwear.search.model.ProductIndex.builder()
+                .id(dto.getId())
+                .name(dto.getName())
+                .description(dto.getDescription())
+                .price(dto.getPrice())
+                .category(dto.getCategory())
+                .imageUrl(dto.getImageUrl())
+                .build();
         return repository.save(product);
     }
 
