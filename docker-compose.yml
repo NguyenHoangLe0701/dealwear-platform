@@ -1,5 +1,4 @@
 name: dw
-version: '3.8'
 
 services:
   # ═══ Infrastructure (Data & Messaging) ═══
