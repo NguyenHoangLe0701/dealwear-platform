@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
         return JSON.parse(savedUser);
       } catch {
         localStorage.removeItem('dealwear_user');
+        return null;
       }
     }
     return null;

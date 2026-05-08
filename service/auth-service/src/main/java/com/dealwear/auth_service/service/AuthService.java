@@ -170,13 +170,35 @@ public class AuthService {
 
     @Transactional
     public AuthResponse.UserDto createUser(CreateUserRequest request) {
-        validateEmailNotTaken(request.getEmail());
+        String role = request.getRole() != null ? "ROLE_" + request.getRole().toUpperCase() : "ROLE_USER";
+
+        Optional<User> existingUserOpt = userRepository.findByEmail(request.getEmail());
+        if (existingUserOpt.isPresent()) {
+            User existingUser = existingUserOpt.get();
+            existingUser.setRole(role);
+            if (request.getName() != null && !request.getName().isBlank()) {
+                existingUser.setFullName(request.getName());
+            }
+            if (request.getPhone() != null && !request.getPhone().isBlank()) {
+                existingUser.setPhoneNumber(request.getPhone());
+            }
+            if (request.getPassword() != null && !request.getPassword().isBlank()) {
+                existingUser.setPassword(passwordEncoder.encode(request.getPassword()));
+            }
+            return authMapper.toUserDto(userRepository.save(existingUser));
+        }
+
+        // Create new user
+        String rawPassword = (request.getPassword() != null && !request.getPassword().isBlank())
+                ? request.getPassword()
+                : UUID.randomUUID().toString().substring(0, 12);
 
         User user = User.builder()
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
+                .password(passwordEncoder.encode(rawPassword))
                 .fullName(request.getName())
-                .role(request.getRole() != null ? request.getRole() : "USER")
+                .phoneNumber(request.getPhone())
+                .role(role)
                 .build();
 
         return authMapper.toUserDto(userRepository.save(user));

@@ -18,13 +18,15 @@ export default function Dropdown({ trigger, children, align = 'right', className
 
   return (
     <div ref={ref} className={`relative inline-flex ${className}`}>
-      <button 
-        type="button"
+      <div 
+        role="button"
+        tabIndex={0}
         onClick={() => setOpen((v) => !v)} 
-        className={`inline-flex w-full bg-transparent border-none p-0 cursor-pointer focus:outline-none`}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((v) => !v); } }}
+        className={`inline-flex w-full bg-transparent border-none p-0 cursor-pointer focus:outline-none ${className}`}
       >
         {trigger}
-      </button>
+      </div>
       {open && (
         <div
           className={`

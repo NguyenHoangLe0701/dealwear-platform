@@ -21,8 +21,10 @@ export default function NotificationHub() {
         return JSON.parse(userDataStr);
       } catch (e) {
         console.error("Lỗi parse user data", e);
+        return null;
       }
     }
+    // Fallback for testing if not logged in
     return { id: 'guest' };
   });
   const unreadCount = notifications.filter(n => !n.read && !n.isRead).length;
@@ -49,7 +51,8 @@ export default function NotificationHub() {
     const fetchNotifications = async () => {
       try {
         const response = await axios.get(`${API_BASE}/${user.id}`);
-        setNotifications(response.data.map(n => ({
+        const notificationList = response.data?.data?.content || [];
+        setNotifications(notificationList.map(n => ({
           ...n,
           time: formatTime(n.createdAt),
           read: n.isRead // mapping

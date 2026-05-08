@@ -29,7 +29,7 @@ export default function Avatar({
   };
 
   return (
-    <div className={`relative inline-flex ${className}`}>
+    <div className={`relative inline-flex flex-shrink-0 ${className}`}>
       {src ? (
         <img
           src={src}

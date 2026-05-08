@@ -36,7 +36,7 @@ export default function Badge({
     <span
       className={`
         inline-flex items-center gap-1.5 px-2.5 py-0.5
-        text-xs font-medium rounded-full border
+        text-xs font-medium rounded-full border whitespace-nowrap flex-shrink-0
         ${variants[resolvedVariant]}
         ${className}
       `}

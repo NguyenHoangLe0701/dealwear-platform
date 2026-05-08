@@ -19,7 +19,7 @@ services:
         reservations:
           memory: 128M
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -71,6 +71,8 @@ services:
     restart: unless-stopped
     depends_on:
       - zookeeper
+    ports:
+      - "9092:9092"
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
@@ -110,7 +112,7 @@ services:
         limits:
           memory: 384M
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "8761"]
+      test: [ "CMD", "nc", "-z", "localhost", "8761" ]
       interval: 20s
       timeout: 5s
       retries: 10
@@ -136,7 +138,7 @@ services:
       discovery-server:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:8888/actuator/health" ]
       interval: 15s
       timeout: 10s
       retries: 5
@@ -169,7 +171,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      test: [ "CMD", "nc", "-z", "localhost", "8080" ]
       interval: 20s
       timeout: 5s
       retries: 5

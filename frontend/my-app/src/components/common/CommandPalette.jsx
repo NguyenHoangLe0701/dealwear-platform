@@ -75,7 +75,6 @@ export default function CommandPalette({ isOpen, onClose }) {
     return () => globalThis.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, results, selectedIndex, onClose, handleSelect]);
 
-
   if (!isOpen) return null;
 
   return (

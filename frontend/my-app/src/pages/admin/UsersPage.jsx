@@ -25,6 +25,21 @@ export default function UsersPage() {
   const [deleting, setDeleting] = useState(false);
   const [bulkDeleteModalOpen, setBulkDeleteModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
+  const [roleFilter, setRoleFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const currentUser = useMemo(() => {
+    try {
+      const stored = localStorage.getItem('dealwear_user');
+      // Trong AuthContext.jsx, dealwear_user được lưu trực tiếp là object user (u)
+      // chứ không phải object bọc { user: u }
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
@@ -36,8 +51,16 @@ export default function UsersPage() {
     try {
       // Gọi api /users (user-service) thay vì /auth/users
       const response = await api.get('/users', {
-        params: { page, size, sortBy: 'createdAt', direction: 'desc' }
+        params: { 
+          page, 
+          size, 
+          sortBy: 'createdAt', 
+          direction: 'desc',
+          role: roleFilter || undefined,
+          status: statusFilter || undefined
+        }
       });
+
       
       const { data, totalElements: total } = response.data;
       
@@ -50,6 +73,7 @@ export default function UsersPage() {
           id: u.id,
           name: u.fullName || u.email.split('@')[0], 
           email: u.email,
+          phone: u.phoneNumber || '',
           avatar: u.avatarUrl,
           role: mappedRole,
           status: u.status ? u.status.toLowerCase() : 'pending',
@@ -65,7 +89,7 @@ export default function UsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, size]);
+  }, [page, size, roleFilter, statusFilter]);
 
   useEffect(() => {
     fetchRealUsers();
@@ -80,11 +104,12 @@ export default function UsersPage() {
   }, [search, usersData]);
 
   const toggleSelectAll = () => {
-    if (selectedIds.length === usersData.length) {
+    if (selectedIds.length >= usersData.filter(u => String(u.id) !== String(currentUser?.id)).length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(usersData.map(u => u.id));
+      setSelectedIds(usersData.filter(u => String(u.id) !== String(currentUser?.id)).map(u => u.id));
     }
+
   };
 
   const toggleSelect = (id) => {
@@ -196,11 +221,13 @@ export default function UsersPage() {
       render: (_, row) => (
         <input 
           type="checkbox" 
-          className="rounded border-surface-700 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
+          className={`rounded border-surface-700 bg-surface-800 text-brand-500 focus:ring-brand-500/50 ${String(row.id) === String(currentUser?.id) ? 'opacity-20 cursor-not-allowed' : ''}`}
           checked={selectedIds.includes(row.id)}
+          disabled={String(row.id) === String(currentUser?.id)}
           onChange={() => toggleSelect(row.id)}
           onClick={(e) => e.stopPropagation()}
         />
+
       )
     },
     {
@@ -236,20 +263,27 @@ export default function UsersPage() {
               handleEdit(row);
             }}
           />
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            icon={Trash2} 
-            className="text-surface-500 hover:text-error-400 hover:bg-error-500/10"
-            onClick={(e) => {
-              e.stopPropagation();
-              openDeleteConfirm(row);
-            }}
-          />
+          {currentUser && String(row.id) !== String(currentUser?.id) && row.email !== currentUser?.email && (
+
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              icon={Trash2} 
+              className="text-surface-500 hover:text-error-400 hover:bg-error-500/10"
+              onClick={(e) => {
+                e.stopPropagation();
+                openDeleteConfirm(row);
+              }}
+              title="Xóa người dùng"
+            />
+          )}
+
         </div>
       )
     }
   ];
+
+
 
   const totalPages = Math.ceil(totalElements / size);
 
@@ -300,11 +334,42 @@ export default function UsersPage() {
       </div>
 
       <Card padding="p-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm kiếm nhanh trong trang hiện tại..." className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all" />
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
+            <input 
+              type="text" 
+              value={search} 
+              onChange={(e) => setSearch(e.target.value)} 
+              placeholder="Tìm kiếm nhanh trong danh sách..." 
+              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all" 
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <select 
+              value={roleFilter} 
+              onChange={(e) => { setRoleFilter(e.target.value); setPage(0); }}
+              className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+            >
+              <option value="">Tất cả vai trò</option>
+              <option value="ROLE_ADMIN">Admin</option>
+              <option value="ROLE_MANAGER">Manager</option>
+              <option value="ROLE_AFFILIATE">Affiliate</option>
+            </select>
+            <select 
+              value={statusFilter} 
+              onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
+              className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+            >
+              <option value="">Tất cả trạng thái</option>
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="PENDING">Chờ duyệt</option>
+              <option value="SUSPENDED">Bị khóa</option>
+            </select>
+          </div>
         </div>
       </Card>
+
 
       <Card padding="p-0">
         <Table columns={columns} data={filtered} emptyMessage={loading ? "Đang tải dữ liệu..." : "Không tìm thấy người dùng nào."} />
@@ -362,7 +427,7 @@ export default function UsersPage() {
         isOpen={modalOpen} 
         onClose={() => {
           setModalOpen(false);
-          setNewUser({ name: '', email: '', phone: '', role: 'affiliate' });
+          setNewUser({ name: '', email: '', password: '', phone: '', role: 'affiliate' });
         }} 
         title={newUser.id ? "Chỉnh sửa người dùng" : "Thêm người dùng mới"}
         footer={
