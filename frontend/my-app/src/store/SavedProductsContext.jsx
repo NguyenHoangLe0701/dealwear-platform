@@ -1,28 +1,26 @@
-import { createContext, useState, useEffect, useContext } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useState, useEffect, useContext, useMemo, useCallback } from 'react';
+import PropTypes from 'prop-types';
 
 export const SavedProductsContext = createContext(null);
 
 export function SavedProductsProvider({ children }) {
-  const [savedProducts, setSavedProducts] = useState([]);
-
-  // Load from LocalStorage on mount
-  useEffect(() => {
+  const [savedProducts, setSavedProducts] = useState(() => {
     try {
       const stored = localStorage.getItem('dealwear_saved_products');
-      if (stored) {
-        setSavedProducts(JSON.parse(stored));
-      }
+      return stored ? JSON.parse(stored) : [];
     } catch (error) {
       console.error('Failed to parse saved products', error);
+      return [];
     }
-  }, []);
+  });
 
   // Save to LocalStorage whenever state changes
   useEffect(() => {
     localStorage.setItem('dealwear_saved_products', JSON.stringify(savedProducts));
   }, [savedProducts]);
 
-  const toggleSaveProduct = (product) => {
+  const toggleSaveProduct = useCallback((product) => {
     setSavedProducts((prev) => {
       const isSaved = prev.some((p) => p.id === product.id);
       if (isSaved) {
@@ -31,23 +29,23 @@ export function SavedProductsProvider({ children }) {
         return [...prev, product];
       }
     });
-  };
+  }, []);
 
-  const isSaved = (productId) => {
+  const isSaved = useCallback((productId) => {
     return savedProducts.some((p) => p.id === productId);
-  };
+  }, [savedProducts]);
 
-  const clearSavedProducts = () => {
+  const clearSavedProducts = useCallback(() => {
     setSavedProducts([]);
-  };
+  }, []);
 
-  const value = {
+  const value = useMemo(() => ({
     savedProducts,
     savedCount: savedProducts.length,
     toggleSaveProduct,
     isSaved,
     clearSavedProducts,
-  };
+  }), [savedProducts, toggleSaveProduct, isSaved, clearSavedProducts]);
 
   return (
     <SavedProductsContext.Provider value={value}>
@@ -55,6 +53,10 @@ export function SavedProductsProvider({ children }) {
     </SavedProductsContext.Provider>
   );
 }
+
+SavedProductsProvider.propTypes = {
+  children: PropTypes.node.isRequired,
+};
 
 export function useSavedProducts() {
   const context = useContext(SavedProductsContext);

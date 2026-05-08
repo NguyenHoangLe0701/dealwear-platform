@@ -1,7 +1,7 @@
 /**
  * PublicProductsPage — Allbirds-inspired product listing.
  */
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SlidersHorizontal, Search, ChevronDown, Package, X } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
@@ -24,10 +24,10 @@ export default function PublicProductsPage() {
   const [sort, setSort]           = useState('popular');
   const [filterOpen, setFilterOpen] = useState(false);
 
-  useEffect(() => {
-    const cat = searchParams.get('category') || 'Tất cả';
-    setCategory(cat);
-  }, [searchParams]);
+  const currentUrlCat = searchParams.get('category') || 'Tất cả';
+  if (category !== currentUrlCat && !search) {
+     setCategory(currentUrlCat);
+  }
 
   const categories  = useMemo(() => getCategories(), [getCategories]);
   const products    = useMemo(
@@ -44,7 +44,7 @@ export default function PublicProductsPage() {
   };
 
   const allCategories    = ['Tất cả', ...categories.map((c) => c.name)];
-  const activeFilters    = (category !== 'Tất cả' ? 1 : 0) + (search ? 1 : 0);
+  const activeFilters    = (category === 'Tất cả' ? 0 : 1) + (search ? 1 : 0);
 
   return (
     <div className="min-h-screen bg-[#F5F1EC] pt-[128px]">

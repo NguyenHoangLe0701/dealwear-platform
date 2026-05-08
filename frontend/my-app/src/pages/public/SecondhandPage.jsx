@@ -6,9 +6,9 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
-  Recycle, ShieldCheck, Sparkles, ShoppingBag, 
+  Recycle, ShieldCheck, ShoppingBag, 
   MessageCircle, Gem, Clock, Award,
-  CheckCircle2, ArrowUpRight, ArrowRight
+  ArrowUpRight, ArrowRight
 } from 'lucide-react';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
@@ -125,8 +125,8 @@ export default function SecondhandPage() {
                { icon: Gem, title: 'Selected Quality', desc: 'Độ mới tuyển chọn từ 95%', val: '95%+' },
                { icon: Clock, title: 'Express Ship', desc: 'Nhận hàng hỏa tốc trong 2h', val: '2-Hour' },
                { icon: Award, title: 'Eco Partner', desc: 'Nguồn hàng bền vững, uy tín', val: 'Certified' },
-             ].map((item, i) => (
-               <div key={i} className="flex items-start gap-5 group">
+             ].map((item) => (
+               <div key={item.val} className="flex items-start gap-5 group">
                   <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center group-hover:bg-emerald-50 group-hover:border-emerald-200 transition-all duration-300">
                      <item.icon className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
                   </div>
@@ -164,7 +164,7 @@ export default function SecondhandPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16 lg:gap-20">
-              {products.map((p, i) => (
+              {products.map((p) => (
                 <motion.div 
                   key={p.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -238,8 +238,8 @@ export default function SecondhandPage() {
                { name: 'Túi xách', count: '120+ sản phẩm', img: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&h=800&fit=crop', icon: Gem },
                { name: 'Phụ kiện', count: '80+ sản phẩm', img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=800&fit=crop', icon: Clock },
                { name: 'Giày dép', count: '150+ sản phẩm', img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=800&fit=crop', icon: Award },
-             ].map((cat, i) => (
-               <Link key={i} to={`/category/${cat.name.toLowerCase()}`} className="group relative h-[280px] lg:h-[400px] overflow-hidden rounded-[2rem] bg-gray-900">
+             ].map((cat) => (
+               <Link key={cat.name} to={`/category/${cat.name.toLowerCase()}`} className="group relative h-[280px] lg:h-[400px] overflow-hidden rounded-[2rem] bg-gray-900">
                   <img 
                     src={cat.img} 
                     alt={cat.name} 

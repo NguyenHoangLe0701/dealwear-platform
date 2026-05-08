@@ -14,25 +14,19 @@ const API_BASE = 'http://localhost:8080/api/v1/notifications';
 
 export default function NotificationHub() {
   const [notifications, setNotifications] = useState([]);
-  const [user, setUser] = useState(null);
-  const unreadCount = notifications.filter(n => !n.read && !n.isRead).length;
-  const stompClient = useRef(null);
-
-  // Lấy thông tin user hiện tại
-  useEffect(() => {
+  const [user] = useState(() => {
     const userDataStr = localStorage.getItem('dealwear_user');
     if (userDataStr) {
       try {
-        const userData = JSON.parse(userDataStr);
-        setUser(userData);
+        return JSON.parse(userDataStr);
       } catch (e) {
         console.error("Lỗi parse user data", e);
       }
-    } else {
-        // Fallback for testing if not logged in
-        setUser({ id: 'guest' });
     }
-  }, []);
+    return { id: 'guest' };
+  });
+  const unreadCount = notifications.filter(n => !n.read && !n.isRead).length;
+  const stompClient = useRef(null);
 
   const formatTime = (dateString) => {
     if (!dateString) return 'Vừa xong';

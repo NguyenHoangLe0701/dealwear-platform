@@ -27,6 +27,14 @@ export default function ProductDetailPage() {
   const [pendingLink, setPendingLink]       = useState(null);
   const [showHeartAnim, setShowHeartAnim]   = useState(false);
 
+  // Reset state when ID changes (React 18 pattern to avoid useEffect cascading)
+  const [prevId, setPrevId] = useState(id);
+  if (id !== prevId) {
+    setPrevId(id);
+    setImgLoaded(false);
+    setImgError(false);
+  }
+
   const product = useMemo(() => getProductById(id), [getProductById, id]);
   const related = useMemo(() => getRelatedProducts(id, 4), [getRelatedProducts, id]);
 
@@ -39,13 +47,11 @@ export default function ProductDetailPage() {
   }, [isSaved, product, toggleSaveProduct]);
 
   useEffect(() => {
-    setImgLoaded(false);
-    setImgError(false);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    globalThis.scrollTo({ top: 0, behavior: 'instant' });
   }, [id]);
 
   const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href).then(() => {
+    navigator.clipboard.writeText(globalThis.location.href).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
@@ -59,7 +65,7 @@ export default function ProductDetailPage() {
   const handleTransitionDone = useCallback(() => {
     setShowTransition(false);
     if (pendingLink) {
-      window.open(pendingLink, '_blank', 'noopener,noreferrer');
+      globalThis.open(pendingLink, '_blank', 'noopener,noreferrer');
       setPendingLink(null);
     }
   }, [pendingLink]);
@@ -90,11 +96,14 @@ export default function ProductDetailPage() {
     );
   }
 
-  const discount = product.discount > 0
-    ? product.discount
-    : product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
+  const getDiscount = () => {
+    if (product.discount > 0) return product.discount;
+    if (product.originalPrice) {
+      return Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+    }
+    return 0;
+  };
+  const discount = getDiscount();
 
   const saved = isSaved(product.id);
 
@@ -129,7 +138,12 @@ export default function ProductDetailPage() {
           <div className="relative">
             {/* Main image */}
             <div className="relative rounded-3xl overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '1/1' }}>
-              {!imgError ? (
+              {imgError ? (
+                <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
+                  <Package className="w-16 h-16 mb-3" />
+                  <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
+                </div>
+              ) : (
                 <img
                   src={product.imageUrl}
                   alt={product.name}
@@ -141,11 +155,6 @@ export default function ProductDetailPage() {
                     transform: imgLoaded ? 'scale(1)' : 'scale(1.02)',
                   }}
                 />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
-                  <Package className="w-16 h-16 mb-3" />
-                  <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
-                </div>
               )}
 
               {/* skeleton shimmer while loading */}
@@ -231,9 +240,9 @@ export default function ProductDetailPage() {
             {/* Rating + sold */}
             <div className="flex items-center gap-3 -mt-2">
               <div className="flex items-center gap-0.5">
-                {[...Array(5)].map((_, i) => (
+                {Array.from({ length: 5 }).map((_, i) => (
                   <Star
-                    key={i}
+                    key={`${product.id}-star-${i}`}
                     className={`w-3.5 h-3.5 ${i < 4 ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'}`}
                   />
                 ))}
@@ -275,13 +284,13 @@ export default function ProductDetailPage() {
                 { icon: Check,      label: 'Chính hãng', sub: '100% authentic',  color: 'text-green-500',  bg: 'bg-green-50' },
                 { icon: Truck,      label: 'Free Ship',   sub: 'Toàn quốc',       color: 'text-blue-500',   bg: 'bg-blue-50'  },
                 { icon: RotateCcw,  label: 'Đổi trả',    sub: '7 ngày',          color: 'text-amber-500',  bg: 'bg-amber-50' },
-              ].map(({ icon: Icon, label, sub, color, bg }) => (
+              ].map(({ icon: FeatureIcon, label, sub, color, bg }) => (
                 <div
                   key={label}
                   className={`flex flex-col items-center gap-2 py-4 rounded-2xl ${bg} text-center`}
                 >
                   <div className={`w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm`}>
-                    <Icon className={`w-4 h-4 ${color}`} />
+                    <FeatureIcon className={`w-4 h-4 ${color}`} />
                   </div>
                   <div>
                     <p className="text-[10px] font-black text-gray-700 uppercase tracking-wide">{label}</p>

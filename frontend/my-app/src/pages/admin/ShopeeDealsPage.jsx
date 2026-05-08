@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { 
   ShoppingBag, 
   RefreshCw, 
@@ -17,20 +17,11 @@ import shopeeService from '../../services/shopeeService';
 
 export default function ShopeeDealsPage() {
   const [isScanning, setIsScanning] = useState(false);
-  const [logs, setLogs] = useState([{ time: new Date().toLocaleTimeString(), msg: 'Hệ thống đã sẵn sàng.' }]);
+  const [logs, setLogs] = useState([{ id: 'init', time: new Date().toLocaleTimeString(), msg: 'Hệ thống đã sẵn sàng.' }]);
   const [deals, setDeals] = useState([]);
   const [lastScan, setLastScan] = useState('Chưa có dữ liệu');
 
-  // Load deals on component mount
-  useEffect(() => {
-    fetchDeals();
-    
-    // Tự động làm mới bảng mỗi 30s để đồng bộ với Scheduler ở Backend
-    const interval = setInterval(fetchDeals, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const fetchDeals = async () => {
+  const fetchDeals = useCallback(async () => {
     try {
       const data = await shopeeService.getLatestDeals();
       if (data && data.length > 0) {
@@ -40,10 +31,20 @@ export default function ShopeeDealsPage() {
     } catch (error) {
       console.error('Failed to fetch deals:', error);
     }
-  };
+  }, []);
+
+  // Load deals on component mount
+  useEffect(() => {
+    fetchDeals();
+    
+    // Tự động làm mới bảng mỗi 30s để đồng bộ với Scheduler ở Backend
+    const interval = setInterval(fetchDeals, 30000);
+    return () => clearInterval(interval);
+  }, [fetchDeals]);
 
   const addLog = (msg) => {
-    setLogs(prev => [{ time: new Date().toLocaleTimeString(), msg }, ...prev].slice(0, 10));
+    const id = crypto.randomUUID();
+    setLogs(prev => [{ id, time: new Date().toLocaleTimeString(), msg }, ...prev].slice(0, 10));
   };
 
   const handleManualScan = async () => {
@@ -62,6 +63,7 @@ export default function ShopeeDealsPage() {
       }, 3000);
 
     } catch (error) {
+      console.error('Crawler API connection error:', error);
       addLog('Lỗi kết nối API Crawler.');
       setIsScanning(false);
     }
@@ -202,7 +204,7 @@ export default function ShopeeDealsPage() {
                 </div>
                 <div className="p-4 font-mono text-[11px] space-y-2 h-[220px] overflow-y-auto custom-scrollbar">
                     {logs.map((log, idx) => (
-                        <div key={idx} className="flex gap-2">
+                        <div key={log.id} className="flex gap-2">
                             <span className="text-surface-600">[{log.time}]</span>
                             <span className={idx === 0 ? 'text-brand-400' : 'text-surface-400'}>
                                 {idx === 0 ? '> ' : ''}{log.msg}

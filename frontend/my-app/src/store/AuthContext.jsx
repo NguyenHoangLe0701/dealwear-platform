@@ -1,31 +1,26 @@
 /**
  * AuthContext — global auth state via React Context.
  */
-import { createContext, useState, useEffect, useCallback } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useState, useCallback, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import * as authService from '../services/authService';
-import api from '../services/api';
 
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  // Hydrate from localStorage on mount
-  useEffect(() => {
+  const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('dealwear_user');
-    // Since tokens are HttpOnly cookies now, we just rely on local user state to hydrate UI.
     if (savedUser) {
       try {
-        setUser(JSON.parse(savedUser));
-        // We no longer set Authorization header here. api.js handles withCredentials.
+        return JSON.parse(savedUser);
       } catch {
         localStorage.removeItem('dealwear_user');
       }
     }
-    setLoading(false);
-  }, []);
+    return null;
+  });
+  const [loading] = useState(false); // No longer loading since we hydrate synchronously
 
   const loginAction = useCallback(async (credentials) => {
     const res = await authService.login(credentials);
@@ -74,7 +69,7 @@ export function AuthProvider({ children }) {
     return await authService.resetPassword(data);
   }, []);
 
-  const value = {
+  const value = useMemo(() => ({
     user,
     loading,
     isAuthenticated: !!user,
@@ -85,7 +80,11 @@ export function AuthProvider({ children }) {
     updateProfile: updateProfileAction,
     forgotPassword: forgotPasswordAction,
     resetPassword: resetPasswordAction,
-  };
+  }), [user, loading, loginAction, registerAction, logoutAction, handleOAuth2LoginAction, updateProfileAction, forgotPasswordAction, resetPasswordAction]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
+
+AuthProvider.propTypes = {
+  children: PropTypes.node.isRequired,
+};

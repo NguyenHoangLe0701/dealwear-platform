@@ -11,18 +11,19 @@ export default function OAuth2RedirectHandler() {
   const navigate = useNavigate();
   const location = useLocation();
   const { handleOAuth2Login } = useAuth();
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => {
+    return new URLSearchParams(location.search).get('error') || '';
+  });
   const isFetching = useRef(false);
 
   useEffect(() => {
     // Parse URL query parameters
-    const params = new URLSearchParams(location.search);
-    const urlError = params.get('error');
+
+
 
     let timeoutId;
 
-    if (urlError) {
-      setError(urlError);
+    if (error) {
       timeoutId = setTimeout(() => navigate('/login'), 3000);
       return () => clearTimeout(timeoutId);
     }

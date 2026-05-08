@@ -177,14 +177,14 @@ export default function PublicFooter() {
               © 2026 DealWear. All rights reserved. Powered by Shopee Affiliate.
             </p>
             <div className="flex items-center gap-3">
-              {SOCIAL_LINKS.map(({ icon: SocialIcon, href, label }) => (
+              {SOCIAL_LINKS.map(({ icon: IconComponent, href, label }) => (
                 <a
                   key={label}
                   href={href}
                   aria-label={label}
                   className="w-9 h-9 bg-gray-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-gray-400 hover:text-white transition-all duration-300 hover:-translate-y-1"
                 >
-                  <SocialIcon className="w-4 h-4" />
+                  <IconComponent className="w-4 h-4" />
                 </a>
               ))}
             </div>

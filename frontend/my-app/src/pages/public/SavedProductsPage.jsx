@@ -1,40 +1,50 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, PackageSearch, Trash2, ChevronRight, Home, ShoppingBag, Share2, Sparkles, TrendingUp } from 'lucide-react';
+import { useLocation, Link } from 'react-router-dom';
+import { Heart, PackageSearch, Trash2, ChevronRight, Home, ShoppingBag, Share2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 import ProductCard from '../../components/public/ProductCard';
 import { Modal, Button } from '../../components/ui';
 
 export default function SavedProductsPage() {
+  const location = useLocation();
   const { savedProducts, toggleSaveProduct, clearSavedProducts } = useSavedProducts();
   const [showClearModal, setShowClearModal] = useState(false);
   const [productToRemove, setProductToRemove] = useState(null);
   const [copySuccess, setCopySuccess] = useState(false);
-  const [isViewingShared, setIsViewingShared] = useState(false);
-  const [displayProducts, setDisplayProducts] = useState([]);
+
+  const getInitialData = () => {
+    const params = new URLSearchParams(location.search);
+    const sharedIds = params.get('shared');
+    if (sharedIds) {
+      const idSet = new Set(sharedIds.split(','));
+      const filtered = savedProducts.filter(p => idSet.has(p.id.toString()));
+      return { isShared: true, products: filtered };
+    }
+    return { isShared: false, products: savedProducts };
+  };
+
+  const initialData = getInitialData();
+  const [isViewingShared, setIsViewingShared] = useState(initialData.isShared);
+  const [displayProducts, setDisplayProducts] = useState(initialData.products);
 
   // Detect shared link on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(location.search);
     const sharedIds = params.get('shared');
 
     if (sharedIds) {
       setIsViewingShared(true);
-      const idArray = sharedIds.split(',');
-      // In a real app, we would fetch these by IDs. 
-      // For now, we filter from current saved or just simulate.
-      // We'll show a message if we can't find them.
-      setDisplayProducts(savedProducts.filter(p => idArray.includes(p.id.toString())));
+      const idSet = new Set(sharedIds.split(','));
+      setDisplayProducts(savedProducts.filter(p => idSet.has(p.id.toString())));
     } else {
       setIsViewingShared(false);
       setDisplayProducts(savedProducts);
     }
-  }, [savedProducts, window.location.search]);
+  }, [savedProducts, location.search]);
 
   const handleShare = () => {
     const ids = savedProducts.map(p => p.id).join(',');
-    const shareUrl = `${window.location.origin}${window.location.pathname}?shared=${ids}`;
+    const shareUrl = `${globalThis.location.origin}${globalThis.location.pathname}?shared=${ids}`;
     navigator.clipboard.writeText(shareUrl);
     setCopySuccess(true);
     setTimeout(() => setCopySuccess(false), 2000);

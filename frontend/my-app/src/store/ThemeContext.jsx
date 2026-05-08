@@ -2,7 +2,9 @@
  * ThemeContext — Manages global theme mode (Light/Dark) and Brand Primary Color.
  * Persists settings to localStorage and applies changes via CSS variables.
  */
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import PropTypes from 'prop-types';
 
 const ThemeContext = createContext();
 
@@ -26,9 +28,9 @@ export const PRESET_COLORS = [
  * Utility to convert Hex to HSL for easier shade generation
  */
 function hexToHsl(hex) {
-  let r = parseInt(hex.slice(1, 3), 16) / 255;
-  let g = parseInt(hex.slice(3, 5), 16) / 255;
-  let b = parseInt(hex.slice(5, 7), 16) / 255;
+  let r = Number.parseInt(hex.slice(1, 3), 16) / 255;
+  let g = Number.parseInt(hex.slice(3, 5), 16) / 255;
+  let b = Number.parseInt(hex.slice(5, 7), 16) / 255;
 
   let max = Math.max(r, g, b), min = Math.min(r, g, b);
   let h, s, l = (max + min) / 2;
@@ -64,7 +66,7 @@ function hslToHex(h, s, l) {
  * Generates a Tailwind-like palette (50-950) from a base hex color
  */
 function generatePalette(baseHex) {
-  const [h, s, l] = hexToHsl(baseHex);
+  const [h, s] = hexToHsl(baseHex);
   
   return {
     50:  hslToHex(h, s, 97),
@@ -129,6 +131,10 @@ export function ThemeProvider({ children }) {
     </ThemeContext.Provider>
   );
 }
+
+ThemeProvider.propTypes = {
+  children: PropTypes.node.isRequired,
+};
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);
