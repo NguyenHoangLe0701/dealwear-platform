@@ -2,7 +2,8 @@
  * SearchBar — Animated search input for the public site.
  * Features: expanding animation, clear button, search icon.
  */
-import { useState, useRef, useEffect } from 'react';
+import PropTypes from 'prop-types';
+import { useState, useRef } from 'react';
 import { Search, X } from 'lucide-react';
 
 export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm sản phẩm...', className = '' }) {
@@ -11,9 +12,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm 
 
   return (
     <div
-      className={`relative flex items-center transition-all duration-300 ${
-        focused ? 'w-full' : 'w-full'
-      } ${className}`}
+      className={`relative flex items-center transition-all duration-300 w-full ${className}`}
     >
       <Search className={`absolute left-4 w-5 h-5 transition-colors duration-300 ${focused ? 'text-brand-500' : 'text-gray-400'}`} />
       <input
@@ -44,3 +43,10 @@ export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm 
     </div>
   );
 }
+
+SearchBar.propTypes = {
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  placeholder: PropTypes.string,
+  className: PropTypes.string,
+};

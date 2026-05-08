@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { 
-  Bell, ShoppingBag, Zap, Link as LinkIcon, 
+  Bell, ShoppingBag, Link as LinkIcon, 
   ChevronRight, Sparkles, Trash2, ShieldCheck, Megaphone
 } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import Dropdown from '../ui/Dropdown';
 import { Client } from '@stomp/stompjs';
@@ -77,21 +78,21 @@ export default function NotificationHub() {
       reconnectDelay: 5000,
     });
 
-    client.onConnect = () => {
-      const onMessageReceived = (message) => {
-        const payload = JSON.parse(message.body);
-        const newNotify = {
-          id: Date.now(),
-          title: payload.title,
-          message: payload.message,
-          type: payload.type || 'SYSTEM',
-          time: 'Vừa xong',
-          read: false,
-          isNew: true
-        };
-        setNotifications(prev => [newNotify, ...prev]);
+    const onMessageReceived = (message) => {
+      const payload = JSON.parse(message.body);
+      const newNotify = {
+        id: Date.now(),
+        title: payload.title,
+        message: payload.message,
+        type: payload.type || 'SYSTEM',
+        time: 'Vừa xong',
+        read: false,
+        isNew: true
       };
+      setNotifications(prev => [newNotify, ...prev]);
+    };
 
+    client.onConnect = () => {
       // Đăng ký kênh Public (tin tức hệ thống)
       client.subscribe('/topic/announcements', onMessageReceived);
       
@@ -118,6 +119,20 @@ export default function NotificationHub() {
 
   const deleteNotify = (id) => {
     setNotifications(prev => prev.filter(n => n.id !== id));
+  };
+
+  const getNotificationIcon = (title) => {
+    if (title.includes('Shopee') || title.includes('SALE')) return <ShoppingBag className="w-5 h-5" />;
+    if (title.includes('Mật khẩu') || title.includes('bảo mật')) return <ShieldCheck className="w-5 h-5" />;
+    if (title.includes('Chiến dịch')) return <LinkIcon className="w-5 h-5" />;
+    return <Megaphone className="w-5 h-5" />;
+  };
+
+  const getNotificationColor = (title) => {
+    if (title.includes('Shopee') || title.includes('SALE')) return 'bg-orange-500/10 text-orange-500';
+    if (title.includes('Mật khẩu') || title.includes('bảo mật')) return 'bg-red-500/10 text-red-500';
+    if (title.includes('Chiến dịch')) return 'bg-green-500/10 text-green-500';
+    return 'bg-blue-500/10 text-blue-500';
   };
 
   return (
@@ -162,27 +177,19 @@ export default function NotificationHub() {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     onClick={() => !n.read && handleMarkAsRead(n.id)}
-                    className={`group relative flex gap-4 px-4 py-3 hover:bg-surface-700/30 transition-all cursor-pointer ${!n.read ? 'bg-brand-500/5' : ''}`}
+                    className={`group relative flex gap-4 px-4 py-3 hover:bg-surface-700/30 transition-all cursor-pointer ${n.read ? '' : 'bg-brand-500/5'}`}
                   >
-                    <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      n.title.includes('Shopee') || n.title.includes('SALE') ? 'bg-orange-500/10 text-orange-500' :
-                      n.title.includes('Mật khẩu') || n.title.includes('bảo mật') ? 'bg-red-500/10 text-red-500' :
-                      n.title.includes('Chiến dịch') ? 'bg-green-500/10 text-green-500' :
-                      'bg-blue-500/10 text-blue-500'
-                    }`}>
-                      {n.title.includes('Shopee') || n.title.includes('SALE') ? <ShoppingBag className="w-5 h-5" /> : 
-                       n.title.includes('Mật khẩu') || n.title.includes('bảo mật') ? <ShieldCheck className="w-5 h-5" /> : 
-                       n.title.includes('Chiến dịch') ? <LinkIcon className="w-5 h-5" /> :
-                       <Megaphone className="w-5 h-5" />}
+                    <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getNotificationColor(n.title)}`}>
+                      {getNotificationIcon(n.title)}
                     </div>
                     <div className="flex-1 min-w-0">
                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <p className={`text-sm font-bold truncate ${!n.read ? 'text-surface-100' : 'text-surface-300'}`}>
+                          <p className={`text-sm font-bold truncate ${n.read ? 'text-surface-300' : 'text-surface-100'}`}>
                             {n.title}
                           </p>
                           <span className="text-[10px] text-surface-500 whitespace-nowrap">{n.time}</span>
                        </div>
-                       <p className={`text-xs leading-relaxed line-clamp-2 ${!n.read ? 'text-surface-300' : 'text-surface-500'}`}>
+                       <p className={`text-xs leading-relaxed line-clamp-2 ${n.read ? 'text-surface-500' : 'text-surface-300'}`}>
                           {n.message}
                        </p>
                     </div>

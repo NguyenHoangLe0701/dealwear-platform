@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { 
   Save, Globe, Percent, Bell, Shield, Palette, Check, User, 
-  Mail, Phone, Link, Info, CreditCard, Lock, Monitor, Image as ImageIcon,
-  ChevronRight, Camera, Sparkles, Settings
+  Mail, Phone, Link, Lock, 
+  ChevronRight, Camera, Settings
 } from 'lucide-react';
 import { Card, Button, Input } from '../../components/ui';
 import { useTheme, PRESET_COLORS } from '../../store/ThemeContext';
@@ -54,6 +54,7 @@ export default function SettingsPage() {
       await updateProfile(profileForm);
       alert('Đã cập nhật hồ sơ cá nhân thành công!');
     } catch (err) {
+      console.error('Failed to update profile:', err);
       alert('Cập nhật thất bại. Vui lòng thử lại sau.');
     } finally {
       setSavingProfile(false);
@@ -78,7 +79,7 @@ export default function SettingsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2 text-[10px] text-surface-500 bg-surface-800/50 px-3 py-1.5 rounded-full border border-surface-700/50">
-          <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+          <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />{' '}
           Hệ thống đang hoạt động ổn định
         </div>
       </div>
@@ -165,7 +166,7 @@ export default function SettingsPage() {
                     {/* Information Groups */}
                     <div className="space-y-4">
                       <h4 className="text-xs font-bold uppercase tracking-widest text-surface-500 flex items-center gap-2">
-                        <span className="w-1 h-3 bg-brand-500 rounded-full" />
+                        <span className="w-1 h-3 bg-brand-500 rounded-full" />{' '}
                         Thông tin cá nhân
                       </h4>
                       <div className="space-y-4">
@@ -191,7 +192,7 @@ export default function SettingsPage() {
 
                     <div className="space-y-4">
                       <h4 className="text-xs font-bold uppercase tracking-widest text-surface-500 flex items-center gap-2">
-                        <span className="w-1 h-3 bg-brand-500 rounded-full" />
+                        <span className="w-1 h-3 bg-brand-500 rounded-full" />{' '}
                         Tài khoản & Hình ảnh
                       </h4>
                       <div className="space-y-4">
@@ -246,8 +247,8 @@ export default function SettingsPage() {
                     <Input id="set-sitename" label="Tên nền tảng" defaultValue="DealWear" />
                     <Input id="set-url" label="Website URL" icon={Link} defaultValue="https://dealwear.vn" />
                     <div>
-                      <label className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">Giới thiệu ngắn</label>
-                      <textarea rows={3} className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 focus:ring-2 focus:ring-brand-500/40 transition-all outline-none resize-none" defaultValue="DealWear - Nền tảng Affiliate Marketing chuyên nghiệp." />
+                      <label htmlFor="set-bio" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">Giới thiệu ngắn</label>
+                      <textarea id="set-bio" rows={3} className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 focus:ring-2 focus:ring-brand-500/40 transition-all outline-none resize-none" defaultValue="DealWear - Nền tảng Affiliate Marketing chuyên nghiệp." />
                     </div>
                   </div>
                 </div>

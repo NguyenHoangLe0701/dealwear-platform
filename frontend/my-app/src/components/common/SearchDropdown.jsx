@@ -3,7 +3,8 @@
  */
 import PropTypes from 'prop-types';
 import { ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+// eslint-disable-next-line no-unused-vars
+import { AnimatePresence, motion } from 'framer-motion';
 
 export default function SearchDropdown({ results, selectedIndex, onSelect, onHover, query }) {
   if (!query) return null;

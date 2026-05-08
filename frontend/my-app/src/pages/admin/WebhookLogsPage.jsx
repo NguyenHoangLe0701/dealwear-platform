@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Search, RefreshCw, AlertCircle, CheckCircle, Database } from 'lucide-react';
-import { Card, Table, Button, Badge, Input } from '../../components/ui';
+import { Card, Table, Button, Badge } from '../../components/ui';
 import api from '../../services/api';
 
 export default function WebhookLogsPage() {
@@ -8,28 +8,26 @@ export default function WebhookLogsPage() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [logsData, setLogsData] = useState([]);
-  const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
-  const [totalElements, setTotalElements] = useState(0);
+  const page = 0;
+  const size = 10;
 
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
       const response = await api.get('/webhook-logs', { params: { page, size } });
       if (response.data?.code === 1000) {
         setLogsData(response.data.data.data);
-        setTotalElements(response.data.data.totalElements);
       }
     } catch (error) {
       console.error('Error fetching logs:', error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, size]);
 
   useEffect(() => {
     fetchLogs();
-  }, [page, size]);
+  }, [fetchLogs]);
 
   const handleManualSync = async () => {
     if (!syncOrderSn) return alert('Vui lòng nhập mã đơn hàng');
@@ -106,10 +104,11 @@ export default function WebhookLogsPage() {
       <Card className="bg-gradient-to-r from-brand-900/20 to-surface-800/50 border-brand-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]">
         <div className="flex flex-col sm:flex-row items-end gap-4 p-2">
           <div className="flex-1 w-full">
-            <label className="text-sm font-medium text-surface-300 mb-2 block">Đồng bộ đơn hàng thủ công (Manual Sync)</label>
+            <label htmlFor="manual-sync-input" className="text-sm font-medium text-surface-300 mb-2 block">Đồng bộ đơn hàng thủ công (Manual Sync)</label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
               <input 
+                id="manual-sync-input"
                 type="text" 
                 value={syncOrderSn} 
                 onChange={(e) => setSyncOrderSn(e.target.value)} 

@@ -110,7 +110,11 @@ export default function AllbirdsSplitHero() {
     };
   }, [paused, next]);
 
-  const current = SLIDES[active];
+  const getProgressBarWidth = (i) => {
+    if (i < active) return '100%';
+    if (i === active) return `${progress}%`;
+    return '0%';
+  };
 
   return (
     <section
@@ -121,7 +125,7 @@ export default function AllbirdsSplitHero() {
       <ul className="relative size-full list-none m-0 p-0">
         {SLIDES.map((slide, i) => (
           <li
-            key={i}
+            key={slide.desktopSrc}
             className="absolute inset-0 transition-opacity duration-700"
             style={{ opacity: i === active ? 1 : 0, zIndex: i === active ? 1 : 0 }}
             aria-hidden={i !== active}
@@ -188,9 +192,9 @@ export default function AllbirdsSplitHero() {
       >
         {/* Scrollbar / progress track */}
         <div className="flex flex-1 h-[3px] gap-2 items-center">
-          {SLIDES.map((_, i) => (
+          {SLIDES.map((slide, i) => (
             <button
-              key={i}
+              key={`nav-${slide.desktopSrc}`}
               onClick={() => goTo(i)}
               aria-label={`Chuyển slide ${i + 1}`}
               className="relative flex-1 h-[3px] rounded-full bg-white/30 overflow-hidden cursor-pointer"
@@ -199,12 +203,7 @@ export default function AllbirdsSplitHero() {
               <span
                 className="absolute left-0 top-0 h-full rounded-full bg-white transition-none"
                 style={{
-                  width:
-                    i < active
-                      ? '100%'
-                      : i === active
-                      ? `${progress}%`
-                      : '0%',
+                  width: getProgressBarWidth(i),
                   transition: i === active ? 'none' : 'width 0.3s ease',
                 }}
               />

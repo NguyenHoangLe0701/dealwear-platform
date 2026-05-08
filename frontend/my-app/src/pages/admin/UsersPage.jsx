@@ -31,7 +31,7 @@ export default function UsersPage() {
     setTimeout(() => setToast(null), 4000);
   }, []);
 
-  const fetchRealUsers = async () => {
+  const fetchRealUsers = useCallback(async () => {
     setLoading(true);
     try {
       // Gọi api /users (user-service) thay vì /auth/users
@@ -65,11 +65,11 @@ export default function UsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, size]);
 
   useEffect(() => {
     fetchRealUsers();
-  }, [page, size]);
+  }, [fetchRealUsers]);
 
   const filtered = useMemo(() => {
     if (!search) return usersData;
@@ -253,6 +253,13 @@ export default function UsersPage() {
 
   const totalPages = Math.ceil(totalElements / size);
 
+  let submitButtonLabel = 'Thêm mới';
+  if (creating) {
+    submitButtonLabel = 'Đang lưu...';
+  } else if (newUser.id) {
+    submitButtonLabel = 'Lưu thay đổi';
+  }
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -362,7 +369,7 @@ export default function UsersPage() {
           <>
             <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={creating}>Hủy</Button>
             <Button onClick={handleCreateUser} disabled={creating}>
-              {creating ? 'Đang lưu...' : (newUser.id ? 'Lưu thay đổi' : 'Thêm mới')}
+              {submitButtonLabel}
             </Button>
           </>
         }
