@@ -1,61 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
-  Shield, Lock, Key, Smartphone, Monitor, Globe,
+  Lock, Key, Smartphone, Monitor, Globe,
   LogOut, AlertTriangle, Check,
   AppWindow, Wifi, MapPin, Clock, ShieldCheck, ShieldAlert,
   QrCode, Copy, CheckCircle2
 } from 'lucide-react';
 import { Card, Button, Badge, Input } from '../../../components/ui';
-
-/* ── Mock Device Data ────────────────────────────────────── */
-const mockDevices = [
-  {
-    id: 1,
-    browser: 'Chrome',
-    os: 'Windows 11',
-    ip: '103.xxx.xxx.45',
-    location: 'Hồ Chí Minh, VN',
-    time: '01/05/2026, 10:30',
-    current: true,
-    icon: AppWindow,
-  },
-  {
-    id: 2,
-    browser: 'Safari',
-    os: 'iPhone 15 Pro',
-    ip: '113.xxx.xxx.78',
-    location: 'Hồ Chí Minh, VN',
-    time: '30/04/2026, 22:15',
-    current: false,
-    icon: Smartphone,
-  },
-  {
-    id: 3,
-    browser: 'Firefox',
-    os: 'MacOS Sonoma',
-    ip: '42.xxx.xxx.12',
-    location: 'Hà Nội, VN',
-    time: '28/04/2026, 09:00',
-    current: false,
-    icon: Monitor,
-  },
-  {
-    id: 4,
-    browser: 'Edge',
-    os: 'Windows 10',
-    ip: '171.xxx.xxx.33',
-    location: 'Đà Nẵng, VN',
-    time: '25/04/2026, 14:22',
-    current: false,
-    icon: Globe,
-  },
-];
+import * as authService from '../../../services/authService';
 
 /* ── Toggle Switch ───────────────────────────────────────── */
 function ToggleSwitch({ checked, onChange, id }) {
   return (
     <button
       id={id}
+      type="button"
       role="switch"
       aria-checked={checked}
       onClick={onChange}
@@ -77,52 +36,100 @@ function ToggleSwitch({ checked, onChange, id }) {
   );
 }
 
+ToggleSwitch.propTypes = {
+  checked: PropTypes.bool.isRequired,
+  onChange: PropTypes.func.isRequired,
+  id: PropTypes.string.isRequired,
+};
+
 /* ── Password Strength Indicator ─────────────────────────── */
 function PasswordStrength({ password }) {
   if (!password) return null;
 
   let strength = 0;
-  if (password.length >= 8) strength++;
-  if (/[A-Z]/.test(password)) strength++;
-  if (/[0-9]/.test(password)) strength++;
-  if (/[^A-Za-z0-9]/.test(password)) strength++;
+  if (password.length >= 8) strength += 1;
+  if (/[A-Z]/.test(password)) strength += 1;
+  if (/\d/.test(password)) strength += 1;
+  if (/[^A-Za-z0-9]/.test(password)) strength += 1;
 
   const labels = ['Yếu', 'Trung bình', 'Khá', 'Mạnh'];
   const colors = ['bg-danger-500', 'bg-warning-500', 'bg-info-500', 'bg-success-500'];
+  
+  const strengthColor = strength > 0 ? colors[strength - 1] : '';
+  const strengthLabel = strength > 0 ? labels[strength - 1] : '';
 
   return (
     <div className="mt-2">
       <div className="flex gap-1">
         {[0, 1, 2, 3].map((i) => (
           <div
-            key={i}
+            key={`strength-bar-${i}`}
             className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-              i < strength ? colors[strength - 1] : 'bg-surface-700'
+              i < strength ? strengthColor : 'bg-surface-700'
             }`}
           />
         ))}
       </div>
       {strength > 0 && (
-        <p className={`text-[10px] mt-1 ${
-          strength <= 1 ? 'text-danger-400' :
-          strength === 2 ? 'text-warning-400' :
-          strength === 3 ? 'text-info-400' :
-          'text-success-400'
-        }`}>
-          Độ mạnh: {labels[strength - 1]}
+        <p className={`text-[10px] mt-1 ${strengthColor.replace('bg-', 'text-')}`}>
+          Độ mạnh: {strengthLabel}
         </p>
       )}
     </div>
   );
 }
 
+PasswordStrength.propTypes = {
+  password: PropTypes.string,
+};
+
 /* ── Main Component ──────────────────────────────────────── */
 export default function SecuritySettings() {
-  const [devices, setDevices] = useState(mockDevices);
+  const [devices, setDevices] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [twoFA, setTwoFA] = useState(false);
   const [showSetup2FA, setShowSetup2FA] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchSessions = async () => {
+      setLoading(true);
+      try {
+        const res = await authService.getSessions();
+        if (isMounted) {
+          const sessions = res.data.data;
+          const formattedSessions = sessions.map(s => ({
+            id: s.id,
+            browser: s.deviceName.split(' — ')[0],
+            os: s.deviceName.split(' — ')[1] || s.osName,
+            ip: s.ipAddress,
+            location: s.location,
+            time: new Date(s.loginTime).toLocaleString('vi-VN'),
+            current: s.isCurrent,
+            icon: getDeviceIcon(s.deviceName)
+          }));
+          setDevices(formattedSessions);
+        }
+      } catch (err) {
+        console.error('Failed to fetch sessions:', err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchSessions();
+    return () => { isMounted = false; };
+  }, []);
+
+  const getDeviceIcon = (name) => {
+    const n = name.toLowerCase();
+    if (n.includes('chrome') || n.includes('firefox') || n.includes('edge')) return AppWindow;
+    if (n.includes('iphone') || n.includes('android')) return Smartphone;
+    if (n.includes('mac') || n.includes('windows')) return Monitor;
+    return Globe;
+  };
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -135,7 +142,6 @@ export default function SecuritySettings() {
   const handlePasswordChange = (e) => {
     const { name, value } = e.target;
     setPasswordForm((prev) => ({ ...prev, [name]: value }));
-    // Clear error when typing
     if (passwordErrors[name]) {
       setPasswordErrors((prev) => ({ ...prev, [name]: '' }));
     }
@@ -278,10 +284,10 @@ export default function SecuritySettings() {
                 id="toggle-2fa"
                 checked={twoFA}
                 onChange={() => {
-                  if (!twoFA) {
-                    setShowSetup2FA(true);
-                  } else {
+                  if (twoFA) {
                     setShowSetup2FA(false);
+                  } else {
+                    setShowSetup2FA(true);
                   }
                   setTwoFA(!twoFA);
                 }}
@@ -297,7 +303,7 @@ export default function SecuritySettings() {
               {/* QR Code area */}
               <div className="flex flex-col items-center gap-4 p-6 bg-surface-700/20 rounded-xl border border-surface-700/30">
                 <div className="w-40 h-40 bg-white rounded-2xl flex items-center justify-center shadow-lg">
-                  <QrCode className="w-28 h-28 text-surface-900" />
+                  <QrCode className="w-28 h-28 text-surface-900" aria-label="QR Code setup" />
                 </div>
                 <p className="text-xs text-surface-400 text-center">
                   Quét mã QR bằng ứng dụng <span className="font-bold text-surface-200">Google Authenticator</span> hoặc <span className="font-bold text-surface-200">Authy</span>
@@ -314,7 +320,7 @@ export default function SecuritySettings() {
                     'Quét mã QR bên cạnh hoặc nhập mã khóa bí mật bên dưới',
                     'Nhập mã 6 chữ số từ ứng dụng để xác nhận',
                   ].map((step, i) => (
-                    <li key={i} className="flex items-start gap-3">
+                    <li key={`step-${step}`} className="flex items-start gap-3">
                       <span className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                         {i + 1}
                       </span>
@@ -325,15 +331,17 @@ export default function SecuritySettings() {
 
                 {/* Secret key */}
                 <div className="p-3 bg-surface-800 rounded-lg border border-surface-700">
-                  <label className="text-[10px] font-bold text-surface-500 uppercase tracking-wider block mb-1.5">
+                  <p className="text-[10px] font-bold text-surface-500 uppercase tracking-wider block mb-1.5">
                     Mã khóa bí mật
-                  </label>
+                  </p>
                   <div className="flex items-center gap-2">
                     <code className="text-xs font-mono text-brand-400 bg-brand-500/10 px-2.5 py-1.5 rounded-md flex-1">
                       DEALWEAR-2FA-XYZABC123
                     </code>
                     <button
+                      type="button"
                       onClick={handleCopyCode}
+                      aria-label="Copy secret key"
                       className="p-1.5 rounded-md bg-surface-700 hover:bg-surface-600 text-surface-400 hover:text-surface-200 transition-colors cursor-pointer"
                     >
                       {copied
@@ -387,7 +395,7 @@ export default function SecuritySettings() {
               <p className="text-[10px] text-surface-500 mt-0.5">{devices.length} thiết bị đang hoạt động</p>
             </div>
           </div>
-          {devices.filter((d) => !d.current).length > 0 && (
+          {devices.some((d) => !d.current) && (
             <Button
               variant="danger"
               size="sm"
@@ -400,7 +408,12 @@ export default function SecuritySettings() {
         </div>
 
         <div className="divide-y divide-surface-700/25">
-          {devices.map((device) => {
+          {loading ? (
+            <div className="px-6 py-12 text-center">
+              <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+              <p className="text-sm text-surface-400">Đang tải danh sách thiết bị...</p>
+            </div>
+          ) : devices.map((device) => {
             const DeviceIcon = device.icon;
             return (
               <div
@@ -461,7 +474,7 @@ export default function SecuritySettings() {
             );
           })}
 
-          {devices.length === 1 && (
+          {!loading && devices.length === 1 && (
             <div className="px-6 py-8 text-center">
               <CheckCircle2 className="w-8 h-8 text-success-400 mx-auto mb-2" />
               <p className="text-sm text-surface-400">Chỉ có thiết bị hiện tại đang đăng nhập</p>

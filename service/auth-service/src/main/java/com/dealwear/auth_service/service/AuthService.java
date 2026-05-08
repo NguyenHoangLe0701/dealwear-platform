@@ -9,15 +9,18 @@ import com.dealwear.auth_service.dto.ResetPasswordRequest;
 import com.dealwear.auth_service.entity.PasswordResetToken;
 import com.dealwear.auth_service.entity.RefreshToken;
 import com.dealwear.auth_service.entity.User;
+import com.dealwear.auth_service.entity.UserSession;
 import com.dealwear.auth_service.exception.AuthErrorCode;
 import com.dealwear.auth_service.repository.PasswordResetTokenRepository;
 import com.dealwear.auth_service.repository.RefreshTokenRepository;
 import com.dealwear.auth_service.repository.UserRepository;
+import com.dealwear.auth_service.repository.UserSessionRepository;
 import com.dealwear.auth_service.security.CustomUserDetails;
 import com.dealwear.auth_service.security.JwtService;
 import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.common_lib.exception.AppException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,9 +30,11 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuthService {
 
     private final UserRepository userRepository;
@@ -40,6 +45,8 @@ public class AuthService {
     private final CaptchaService captchaService;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
+    private final UserSessionRepository userSessionRepository;
+    private final DeviceService deviceService;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     @Value("${jwt.refresh.expiration}")
@@ -69,7 +76,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse login(AuthRequest request) {
+    public AuthResponse login(AuthRequest request, String ipAddress, String userAgent) {
         captchaService.verifyCaptcha(request.getCaptchaToken());
 
         User user = userRepository.findByEmail(request.getEmail())
@@ -79,7 +86,33 @@ public class AuthService {
             throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
         }
 
-        return buildAuthResponse(user);
+        AuthResponse response = buildAuthResponse(user);
+        
+        // Lưu thông tin phiên đăng nhập thực tế
+        saveUserSession(user, response.getToken(), ipAddress, userAgent);
+        
+        return response;
+    }
+
+    private void saveUserSession(User user, String token, String ip, String ua) {
+        try {
+            com.dealwear.auth_service.entity.UserSession session = com.dealwear.auth_service.entity.UserSession.builder()
+                    .userId(user.getId())
+                    .token(token)
+                    .ipAddress(ip)
+                    .deviceName(deviceService.getDeviceName(ua))
+                    .osName(deviceService.getOsName(ua))
+                    .location(deviceService.getLocation(ip))
+                    .isCurrent(true)
+                    .build();
+            userSessionRepository.save(session);
+        } catch (Exception e) {
+            log.error("Failed to save user session", e);
+        }
+    }
+
+    public java.util.List<com.dealwear.auth_service.entity.UserSession> getUserSessions(Long userId) {
+        return userSessionRepository.findByUserIdOrderByLoginTimeDesc(userId);
     }
 
     private AuthResponse buildAuthResponse(User user) {

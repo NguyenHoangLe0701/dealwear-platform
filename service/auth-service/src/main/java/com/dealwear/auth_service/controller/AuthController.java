@@ -11,6 +11,7 @@ import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.service.AuthService;
 import com.dealwear.auth_service.service.TokenBlacklistService;
 import com.dealwear.auth_service.security.JwtService;
+import com.dealwear.auth_service.entity.User;
 import com.dealwear.auth_service.util.CookieUtils;
 import com.dealwear.common_lib.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -63,8 +64,10 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest request, HttpServletResponse response) {
-        AuthResponse authResponse = authService.login(request);
+    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest request, HttpServletRequest servletRequest, HttpServletResponse response) {
+        String ipAddress = servletRequest.getRemoteAddr();
+        String userAgent = servletRequest.getHeader("User-Agent");
+        AuthResponse authResponse = authService.login(request, ipAddress, userAgent);
         
         CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
         CookieUtils.addCookie(response, REFRESH_TOKEN_COOKIE, authResponse.getRefreshToken(), refreshExpiration / 1000);
@@ -149,6 +152,15 @@ public class AuthController {
                 .map(authMapper::toUserDto)
                 .toList();
         return ApiResponse.success(users);
+    }
+
+    @GetMapping("/sessions")
+    public ApiResponse<List<com.dealwear.auth_service.entity.UserSession>> getMySessions() {
+        String email = getCurrentUserEmail();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+        
+        return ApiResponse.success(authService.getUserSessions(user.getId()));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
