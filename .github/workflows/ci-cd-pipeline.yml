@@ -65,7 +65,7 @@ jobs:
         run: cd frontend/my-app && npm ci --ignore-scripts
 
       - name: Lint check
-        run: cd frontend/my-app && ./node_modules/.bin/eslint src/ --max-warnings=0 || true
+        run: cd frontend/my-app && ./node_modules/.bin/eslint src/ --max-warnings=0
 
       - name: Build Frontend
         run: cd frontend/my-app && npm run build
@@ -98,6 +98,8 @@ jobs:
           - { name: product-service, dockerfile: service/product-service/Dockerfile }
           - { name: affiliate-service, dockerfile: service/affiliate-service/Dockerfile }
           - { name: notification-service, dockerfile: service/notification-service/Dockerfile }
+          - { name: search-service, dockerfile: service/search-service/Dockerfile }
+          - { name: ai-service, dockerfile: service/ai-service/Dockerfile }
           - { name: discovery-server, dockerfile: infrastructure/discovery-server/Dockerfile }
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
