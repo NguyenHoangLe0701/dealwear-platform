@@ -5,6 +5,8 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+const MotionImg = motion.img;
+const MotionDiv = motion.div;
 import { 
   Recycle, ShieldCheck, ShoppingBag, 
   MessageCircle, Gem, Clock, Award,
@@ -28,7 +30,7 @@ export default function SecondhandPage() {
       <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-white">
         {/* Background covers EVERYTHING from top to bottom */}
         <div className="absolute inset-0 z-0 overflow-hidden">
-          <motion.img 
+          <MotionImg 
             initial={{ scale: 1.05 }}
             animate={{ scale: 1 }}
             transition={{ duration: 10, ease: "easeOut" }}
@@ -42,7 +44,7 @@ export default function SecondhandPage() {
 
         {/* Floating Product Tags for depth */}
         <div className="absolute inset-0 z-1 pointer-events-none hidden lg:block">
-           <motion.div 
+           <MotionDiv 
              animate={{ y: [0, -20, 0] }} 
              transition={{ duration: 4, repeat: Infinity }}
              className="absolute top-[25%] right-[20%] p-4 bg-white/40 backdrop-blur-md border border-white/40 rounded-2xl shadow-xl flex items-center gap-3"
@@ -54,9 +56,9 @@ export default function SecondhandPage() {
                 <p className="text-[9px] font-black text-emerald-600 uppercase">Vintage Collection</p>
                 <p className="text-xs font-bold text-gray-900">Gucci Jackie Bag</p>
               </div>
-           </motion.div>
+           </MotionDiv>
 
-           <motion.div 
+           <MotionDiv 
              animate={{ y: [0, 15, 0] }} 
              transition={{ duration: 5, repeat: Infinity, delay: 1 }}
              className="absolute bottom-[30%] right-[10%] p-4 bg-white/40 backdrop-blur-md border border-white/40 rounded-2xl shadow-xl flex items-center gap-3"
@@ -68,19 +70,19 @@ export default function SecondhandPage() {
                 <p className="text-[9px] font-black text-amber-600 uppercase">Mint Condition</p>
                 <p className="text-xs font-bold text-gray-900">Rolex Datejust</p>
               </div>
-           </motion.div>
+           </MotionDiv>
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-[120px] lg:pt-[160px] pb-16 lg:pb-24">
           <div className="max-w-3xl">
-            <motion.div 
+            <MotionDiv 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-black tracking-widest uppercase mb-6"
             >
               <Recycle className="w-3.5 h-3.5" />
               Circular Fashion Economy
-            </motion.div>
+            </MotionDiv>
             
             <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-gray-900 mb-6 tracking-tighter leading-[1.05]">
               DI SẢN <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-emerald-400 uppercase italic">Thời trang</span><br/>
@@ -165,7 +167,7 @@ export default function SecondhandPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16 lg:gap-20">
               {products.map((p) => (
-                <motion.div 
+                <MotionDiv 
                   key={p.id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -216,7 +218,7 @@ export default function SecondhandPage() {
                       </a>
                     </div>
                   </div>
-                </motion.div>
+                </MotionDiv>
               ))}
             </div>
           )}

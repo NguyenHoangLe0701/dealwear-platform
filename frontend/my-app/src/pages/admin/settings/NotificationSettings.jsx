@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PropTypes from 'prop-types';
 import {
   Bell, Save, Send, ShoppingCart, CreditCard, Shield,
   Mail, Smartphone, AlertTriangle, RefreshCw, CheckCircle2,
@@ -31,9 +32,15 @@ function ToggleSwitch({ checked, onChange, id }) {
     </button>
   );
 }
+ToggleSwitch.propTypes = {
+  checked: PropTypes.bool.isRequired,
+  onChange: PropTypes.func.isRequired,
+  id: PropTypes.string,
+};
 
 /* ── Notification Row ────────────────────────────────────── */
-function NotificationRow({ icon: Icon, label, description, checked, onChange, id }) {
+function NotificationRow({ icon, label, description, checked, onChange, id }) {
+  const Icon = icon;
   return (
     <div className="flex items-center justify-between gap-4 py-3.5 px-1 group">
       <div className="flex items-center gap-3 min-w-0">
@@ -51,9 +58,18 @@ function NotificationRow({ icon: Icon, label, description, checked, onChange, id
     </div>
   );
 }
+NotificationRow.propTypes = {
+  icon: PropTypes.elementType.isRequired,
+  label: PropTypes.string.isRequired,
+  description: PropTypes.string,
+  checked: PropTypes.bool.isRequired,
+  onChange: PropTypes.func.isRequired,
+  id: PropTypes.string,
+};
 
 /* ── Section Header ──────────────────────────────────────── */
-function SectionHeader({ icon: Icon, title, count }) {
+function SectionHeader({ icon, title, count }) {
+  const Icon = icon;
   return (
     <div className="flex items-center gap-2.5 mb-1">
       <div className="p-1.5 bg-brand-500/10 rounded-lg">
@@ -66,6 +82,11 @@ function SectionHeader({ icon: Icon, title, count }) {
     </div>
   );
 }
+SectionHeader.propTypes = {
+  icon: PropTypes.elementType.isRequired,
+  title: PropTypes.string.isRequired,
+  count: PropTypes.number,
+};
 
 /* ── Main Component ──────────────────────────────────────── */
 export default function NotificationSettings() {
@@ -271,10 +292,10 @@ export default function NotificationSettings() {
         <div className="space-y-4">
           {/* Channel select */}
           <div>
-            <label className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">
+            <label htmlFor="bulk-channel-select" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">
               Kênh gửi
             </label>
-            <div className="flex gap-2">
+            <div id="bulk-channel-select" className="flex gap-2">
               {Object.entries(channelLabel).map(([key, label]) => (
                 <button
                   key={key}
@@ -294,10 +315,11 @@ export default function NotificationSettings() {
 
           {/* Message */}
           <div>
-            <label className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">
+            <label htmlFor="bulk-message-input" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">
               Nội dung thông báo
             </label>
             <textarea
+              id="bulk-message-input"
               rows={4}
               value={bulkMessage}
               onChange={(e) => setBulkMessage(e.target.value)}

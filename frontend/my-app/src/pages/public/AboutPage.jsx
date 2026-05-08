@@ -3,7 +3,7 @@
  */
 import { Link } from 'react-router-dom';
 import {
-  Zap, Target, Eye, Heart, Users, ShoppingBag,
+  Target, Eye, Heart, Users, ShoppingBag,
   TrendingUp, Award, ArrowRight, Star, Globe,
   Shield, Rocket, Sparkles,
 } from 'lucide-react';
@@ -59,13 +59,16 @@ export default function AboutPage() {
             DealWear là nền tảng tổng hợp ưu đãi hàng đầu Việt Nam, giúp bạn tìm kiếm và mua sắm sản phẩm chất lượng với giá tốt nhất.
           </p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 max-w-3xl mx-auto hero-slide-up" style={{ animationDelay: '0.3s' }}>
-            {STATS.map(({ value, label, icon: Icon }) => (
-              <div key={label} className="p-4 lg:p-5 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
-                <Icon className="w-6 h-6 text-brand-400 mx-auto mb-2" />
-                <div className="text-2xl lg:text-3xl font-bold text-white">{value}</div>
-                <div className="text-sm text-gray-400 mt-1">{label}</div>
-              </div>
-            ))}
+            {STATS.map(({ value, label, icon }) => {
+              const Icon = icon;
+              return (
+                <div key={label} className="p-4 lg:p-5 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+                  <Icon className="w-6 h-6 text-brand-400 mx-auto mb-2" />
+                  <div className="text-2xl lg:text-3xl font-bold text-white">{value}</div>
+                  <div className="text-sm text-gray-400 mt-1">{label}</div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -108,10 +111,10 @@ export default function AboutPage() {
             <p className="text-gray-500 max-w-2xl mx-auto">Mỗi giá trị cốt lõi đều định hình cách chúng tôi xây dựng sản phẩm</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {VALUES.map((val, i) => {
+            {VALUES.map((val) => {
               const Icon = val.icon;
               return (
-                <div key={i} className="group p-6 lg:p-8 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2 text-center">
+                <div key={val.title} className="group p-6 lg:p-8 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2 text-center">
                   <div className={`w-14 h-14 mx-auto mb-5 bg-gradient-to-br ${val.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
@@ -138,7 +141,7 @@ export default function AboutPage() {
             <div className="absolute left-6 lg:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-500 via-purple-500 to-pink-500 -translate-x-1/2" />
             <div className="space-y-12">
               {TIMELINE.map((item, i) => (
-                <div key={i} className={`relative flex items-start gap-6 lg:gap-12 ${i % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
+                <div key={item.year} className={`relative flex items-start gap-6 lg:gap-12 ${i % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
                   <div className="absolute left-6 lg:left-1/2 w-4 h-4 bg-brand-500 rounded-full border-4 border-white shadow-lg shadow-brand-500/30 -translate-x-1/2 z-10" />
                   <div className={`ml-14 lg:ml-0 lg:w-[calc(50%-2rem)] ${i % 2 === 0 ? 'lg:text-right lg:pr-8' : 'lg:text-left lg:pl-8'}`}>
                     <span className="inline-block px-3 py-1 bg-brand-50 text-brand-600 text-sm font-bold rounded-full mb-2">{item.year}</span>
@@ -163,8 +166,8 @@ export default function AboutPage() {
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Đội ngũ của chúng tôi</h2>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {TEAM.map((member, i) => (
-              <div key={i} className="group text-center">
+            {TEAM.map((member) => (
+              <div key={member.name} className="group text-center">
                 <div className={`
                   w-28 h-28 lg:w-32 lg:h-32 mx-auto mb-4 
                   bg-gradient-to-br ${member.gradient} 

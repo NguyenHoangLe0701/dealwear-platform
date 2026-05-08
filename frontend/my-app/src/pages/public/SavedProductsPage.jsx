@@ -1,9 +1,12 @@
+import { useState, useMemo } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Heart, PackageSearch, Trash2, ChevronRight, Home, ShoppingBag, Share2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 import ProductCard from '../../components/public/ProductCard';
 import { Modal, Button } from '../../components/ui';
+
+const MotionDiv = motion.div;
 
 export default function SavedProductsPage() {
   const location = useLocation();
@@ -12,35 +15,24 @@ export default function SavedProductsPage() {
   const [productToRemove, setProductToRemove] = useState(null);
   const [copySuccess, setCopySuccess] = useState(false);
 
-  const getInitialData = () => {
+  // Derived state from URL and savedProducts
+  const { isViewingShared, displayProducts } = useMemo(() => {
     const params = new URLSearchParams(location.search);
     const sharedIds = params.get('shared');
+    
     if (sharedIds) {
       const idSet = new Set(sharedIds.split(','));
-      const filtered = savedProducts.filter(p => idSet.has(p.id.toString()));
-      return { isShared: true, products: filtered };
+      return { 
+        isViewingShared: true, 
+        displayProducts: savedProducts.filter(p => idSet.has(p.id.toString())) 
+      };
     }
-    return { isShared: false, products: savedProducts };
-  };
-
-  const initialData = getInitialData();
-  const [isViewingShared, setIsViewingShared] = useState(initialData.isShared);
-  const [displayProducts, setDisplayProducts] = useState(initialData.products);
-
-  // Detect shared link on mount
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const sharedIds = params.get('shared');
-
-    if (sharedIds) {
-      setIsViewingShared(true);
-      const idSet = new Set(sharedIds.split(','));
-      setDisplayProducts(savedProducts.filter(p => idSet.has(p.id.toString())));
-    } else {
-      setIsViewingShared(false);
-      setDisplayProducts(savedProducts);
-    }
-  }, [savedProducts, location.search]);
+    
+    return { 
+      isViewingShared: false, 
+      displayProducts: savedProducts 
+    };
+  }, [location.search, savedProducts]);
 
   const handleShare = () => {
     const ids = savedProducts.map(p => p.id).join(',');
@@ -124,7 +116,7 @@ export default function SavedProductsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <AnimatePresence mode="popLayout">
           {displayProducts.length === 0 ? (
-            <motion.div 
+            <MotionDiv 
               key="empty"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -156,9 +148,9 @@ export default function SavedProductsPage() {
                 <ShoppingBag className="w-5 h-5" />
                 Khám phá ngay
               </Link>
-            </motion.div>
+            </MotionDiv>
           ) : (
-            <motion.div 
+            <MotionDiv 
               key="grid"
               variants={containerVariants}
               initial="hidden"
@@ -166,7 +158,7 @@ export default function SavedProductsPage() {
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-10"
             >
               {displayProducts.map((product, i) => (
-                <motion.div 
+                <MotionDiv 
                   key={product.id} 
                   variants={itemVariants}
                   layout
@@ -178,9 +170,9 @@ export default function SavedProductsPage() {
                     isSavedPage={true} 
                     onRemoveClick={(p) => setProductToRemove(p)}
                   />
-                </motion.div>
+                </MotionDiv>
               ))}
-            </motion.div>
+            </MotionDiv>
           )}
         </AnimatePresence>
 

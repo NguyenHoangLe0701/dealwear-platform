@@ -35,7 +35,10 @@ export default function ShopeeDealsPage() {
 
   // Load deals on component mount
   useEffect(() => {
-    fetchDeals();
+    const loadData = async () => {
+      await fetchDeals();
+    };
+    loadData();
     
     // Tự động làm mới bảng mỗi 30s để đồng bộ với Scheduler ở Backend
     const interval = setInterval(fetchDeals, 30000);

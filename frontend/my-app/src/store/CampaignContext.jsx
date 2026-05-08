@@ -4,6 +4,7 @@
  * Persists to localStorage. Ready to swap to REST API.
  */
 import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { mockCampaigns as initialCampaigns } from '../constants/dashboardData';
 
 const CampaignContext = createContext(null);
@@ -32,7 +33,6 @@ const enrichedInitial = initialCampaigns.map((c, i) => ({
 }));
 
 function isSlugName(name = '') {
-  // Detect raw slugs like 'tiktok_review_1', 'facebook_ads_summer'
   return /^[a-z][a-z0-9_]*$/.test(name);
 }
 
@@ -42,7 +42,6 @@ function loadCampaigns() {
     if (stored) {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        // If any stored campaign has a raw slug name, reset to fresh data
         const hasStaleData = parsed.some((c) => isSlugName(c.name));
         if (hasStaleData) {
           localStorage.removeItem(STORAGE_KEY);
@@ -69,8 +68,6 @@ export function CampaignProvider({ children }) {
       return next;
     });
   }, []);
-
-  // ──── CRUD ────
 
   const addCampaign = useCallback((campaign) => {
     updateCampaigns((prev) => {
@@ -103,13 +100,13 @@ export function CampaignProvider({ children }) {
     updateCampaigns((prev) =>
       prev.map((c) => {
         if (c.id !== id) return c;
-        const newStatus = c.status === 'active' ? 'paused' : c.status === 'paused' ? 'active' : c.status;
+        let newStatus = c.status;
+        if (c.status === 'active') newStatus = 'paused';
+        else if (c.status === 'paused') newStatus = 'active';
         return { ...c, status: newStatus };
       })
     );
   }, [updateCampaigns]);
-
-  // ──── Stats ────
 
   const stats = useMemo(() => {
     const active = campaigns.filter((c) => c.status === 'active').length;
@@ -139,6 +136,11 @@ export function CampaignProvider({ children }) {
   );
 }
 
+CampaignProvider.propTypes = {
+  children: PropTypes.node.isRequired,
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCampaigns() {
   const ctx = useContext(CampaignContext);
   if (!ctx) throw new Error('useCampaigns must be used within CampaignProvider');

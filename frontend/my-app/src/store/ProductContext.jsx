@@ -4,6 +4,7 @@
  * Data persists to localStorage so it survives page refreshes.
  */
 import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { mockProducts as initialProducts } from '../constants/dashboardData';
 
 const ProductContext = createContext(null);
@@ -174,6 +175,11 @@ export function ProductProvider({ children }) {
   );
 }
 
+ProductProvider.propTypes = {
+  children: PropTypes.node.isRequired,
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
 export function useProducts() {
   const context = useContext(ProductContext);
   if (!context) throw new Error('useProducts must be used within a ProductProvider');

@@ -53,7 +53,7 @@ export default function OAuth2RedirectHandler() {
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [location.search, navigate, handleOAuth2Login]);
+  }, [location.search, navigate, handleOAuth2Login, error]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] animate-fade-in">

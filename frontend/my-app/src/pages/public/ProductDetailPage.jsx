@@ -284,20 +284,23 @@ export default function ProductDetailPage() {
                 { icon: Check,      label: 'Chính hãng', sub: '100% authentic',  color: 'text-green-500',  bg: 'bg-green-50' },
                 { icon: Truck,      label: 'Free Ship',   sub: 'Toàn quốc',       color: 'text-blue-500',   bg: 'bg-blue-50'  },
                 { icon: RotateCcw,  label: 'Đổi trả',    sub: '7 ngày',          color: 'text-amber-500',  bg: 'bg-amber-50' },
-              ].map(({ icon: FeatureIcon, label, sub, color, bg }) => (
-                <div
-                  key={label}
-                  className={`flex flex-col items-center gap-2 py-4 rounded-2xl ${bg} text-center`}
-                >
-                  <div className={`w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm`}>
-                    <FeatureIcon className={`w-4 h-4 ${color}`} />
+              ].map(({ icon, label, sub, color, bg }) => {
+                const FeatureIcon = icon;
+                return (
+                  <div
+                    key={label}
+                    className={`flex flex-col items-center gap-2 py-4 rounded-2xl ${bg} text-center`}
+                  >
+                    <div className={`w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm`}>
+                      <FeatureIcon className={`w-4 h-4 ${color}`} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-black text-gray-700 uppercase tracking-wide">{label}</p>
+                      <p className="text-[9px] text-gray-400 mt-0.5">{sub}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-black text-gray-700 uppercase tracking-wide">{label}</p>
-                    <p className="text-[9px] text-gray-400 mt-0.5">{sub}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* CTA */}
