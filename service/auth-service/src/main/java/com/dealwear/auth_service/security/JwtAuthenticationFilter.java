@@ -27,6 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final com.dealwear.auth_service.service.TokenBlacklistService tokenBlacklistService;
 
     @Override
     protected void doFilterInternal(
@@ -59,6 +60,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         if (jwt == null) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // Kiểm tra xem Token đã bị đưa vào Blacklist (Đăng xuất) chưa
+        if (tokenBlacklistService.isBlacklisted(jwt)) {
+            logger.warn("Request bị chặn vì Token đã nằm trong Blacklist (Đã Logout)");
             filterChain.doFilter(request, response);
             return;
         }

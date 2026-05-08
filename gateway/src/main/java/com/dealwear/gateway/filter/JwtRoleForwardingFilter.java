@@ -28,6 +28,9 @@ import javax.crypto.SecretKey;
  * Downstream services (user-service, product-service...) đọc headers này
  * để kiểm tra quyền mà không cần JWT dependency riêng.
  */
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
+import org.springframework.http.HttpStatus;
+
 @Slf4j
 @Component
 public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
@@ -35,39 +38,64 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
     @Value("${jwt.secret}")
     private String jwtSecret;
 
+    private final ReactiveRedisTemplate<String, String> redisTemplate;
+
+    public JwtRoleForwardingFilter(ReactiveRedisTemplate<String, String> redisTemplate) {
+        this.redisTemplate = redisTemplate;
+    }
+
+    private static final String BLACKLIST_PREFIX = "dealwear:auth-service:blacklist:";
+
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String jwt = extractJwtFromCookie(exchange);
+        String jwt = extractJwt(exchange);
 
         if (jwt != null) {
-            try {
-                Claims claims = parseJwt(jwt);
-                String userId = String.valueOf(claims.get("userId"));
-                String email = claims.getSubject();
-                String role = (String) claims.get("role");
+            // Kiểm tra Token có trong Blacklist Redis hay không
+            return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt)
+                    .flatMap(isBlacklisted -> {
+                        if (Boolean.TRUE.equals(isBlacklisted)) {
+                            log.warn(">>> [GW-JWT] Token is blacklisted! Rejecting request.");
+                            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+                            return exchange.getResponse().setComplete();
+                        }
 
-                // Inject headers cho downstream services
-                ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
-                        .header("X-User-Id", userId)
-                        .header("X-User-Email", email != null ? email : "")
-                        .header("X-User-Role", role != null ? role : "")
-                        .build();
+                        try {
+                            Claims claims = parseJwt(jwt);
+                            String userId = String.valueOf(claims.get("userId"));
+                            String email = claims.getSubject();
+                            String role = (String) claims.get("role");
 
-                log.debug(">>> [GW-JWT] Forwarding user context: email={}, role={}", email, role);
-                return chain.filter(exchange.mutate().request(mutatedRequest).build());
-            } catch (Exception e) {
-                log.warn(">>> [GW-JWT] Invalid JWT, forwarding without user context: {}", e.getMessage());
-            }
+                            ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
+                                    .header("X-User-Id", userId)
+                                    .header("X-User-Email", email != null ? email : "")
+                                    .header("X-User-Role", role != null ? role : "")
+                                    .build();
+
+                            log.debug(">>> [GW-JWT] Forwarding user context: email={}, role={}", email, role);
+                            return chain.filter(exchange.mutate().request(mutatedRequest).build());
+                        } catch (Exception e) {
+                            log.warn(">>> [GW-JWT] Invalid JWT, forwarding without user context: {}", e.getMessage());
+                            return chain.filter(exchange);
+                        }
+                    });
         }
 
-        // Không có JWT hoặc JWT lỗi → forward bình thường (anonymous)
+        // Không có JWT → forward bình thường (anonymous)
         return chain.filter(exchange);
     }
 
     /**
-     * Lấy JWT từ cookie "dealwear_access_token".
+     * Lấy JWT từ Header "Authorization: Bearer " hoặc Cookie "dealwear_access_token".
      */
-    private String extractJwtFromCookie(ServerWebExchange exchange) {
+    private String extractJwt(ServerWebExchange exchange) {
+        // Ưu tiên lấy từ Header (để Postman Automation hoạt động dễ dàng)
+        String authHeader = exchange.getRequest().getHeaders().getFirst("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            return authHeader.substring(7);
+        }
+
+        // Lấy từ Cookie (Dùng cho Web Client)
         HttpCookie cookie = exchange.getRequest().getCookies().getFirst("dealwear_access_token");
         return cookie != null ? cookie.getValue() : null;
     }

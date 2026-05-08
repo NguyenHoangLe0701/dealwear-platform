@@ -43,4 +43,13 @@ public class UserController {
         userService.deleteUsers(ids);
         return ApiResponse.success(null);
     }
+
+    @GetMapping("/profile")
+    public ApiResponse<UserDto> getMyProfile(@RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        if (userId == null) {
+            throw new com.dealwear.common_lib.exception.AppException(com.dealwear.common_lib.exception.CommonErrorCode.UNAUTHENTICATED);
+        }
+        // Hàm này gọi userService.getUserById, sẽ tự động dùng Redis Cache
+        return ApiResponse.success(userService.getUserById(userId));
+    }
 }

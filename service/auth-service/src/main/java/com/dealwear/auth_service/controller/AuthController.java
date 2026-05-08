@@ -9,6 +9,8 @@ import com.dealwear.auth_service.dto.ResetPasswordRequest;
 import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.service.AuthService;
+import com.dealwear.auth_service.service.TokenBlacklistService;
+import com.dealwear.auth_service.security.JwtService;
 import com.dealwear.auth_service.util.CookieUtils;
 import com.dealwear.common_lib.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,8 @@ public class AuthController {
     private final AuthService authService;
     private final UserRepository userRepository;
     private final AuthMapper authMapper;
+    private final TokenBlacklistService tokenBlacklistService;
+    private final JwtService jwtService;
     
     @Value("${jwt.expiration}")
     private long jwtExpiration;
@@ -83,6 +87,27 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ApiResponse<String> logout(HttpServletRequest request, HttpServletResponse response) {
+        // Lấy token hiện tại từ Request
+        java.util.Optional<jakarta.servlet.http.Cookie> cookieAuth = CookieUtils.getCookie(request, ACCESS_TOKEN_COOKIE);
+        String token = null;
+        if (cookieAuth.isPresent()) {
+            token = cookieAuth.get().getValue();
+        } else {
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                token = authHeader.substring(7);
+            }
+        }
+        
+        // Tính toán thời gian còn lại của Token và đưa vào Blacklist (Redis)
+        if (token != null) {
+            long remainingTime = jwtService.getRemainingTime(token);
+            if (remainingTime > 0) {
+                tokenBlacklistService.blacklistToken(token, remainingTime);
+            }
+        }
+
+        // Xóa Cookie
         CookieUtils.deleteCookie(request, response, ACCESS_TOKEN_COOKIE);
         CookieUtils.deleteCookie(request, response, REFRESH_TOKEN_COOKIE);
         return ApiResponse.success("Logged out successfully");

@@ -69,6 +69,16 @@ public class JwtService {
         return extractClaim(token, Claims::getExpiration);
     }
 
+    public long getRemainingTime(String token) {
+        try {
+            Date expiration = extractExpiration(token);
+            long remaining = expiration.getTime() - System.currentTimeMillis();
+            return Math.max(remaining, 0);
+        } catch (Exception e) {
+            return 0; // Token đã hết hạn hoặc không hợp lệ
+        }
+    }
+
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSignInKey())

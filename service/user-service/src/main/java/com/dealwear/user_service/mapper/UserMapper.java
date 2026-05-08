@@ -2,17 +2,41 @@ package com.dealwear.user_service.mapper;
 
 import com.dealwear.user_service.dto.UserDto;
 import com.dealwear.user_service.entity.User;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.ReportingPolicy;
+import org.springframework.stereotype.Component;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
-public interface UserMapper {
+@Component
+public class UserMapper {
 
-    @Mapping(target = "id", expression = "java(user.getId() != null ? user.getId().toString() : null)")
-    UserDto toDto(User user);
+    public UserDto toDto(User user) {
+        if (user == null) {
+            return null;
+        }
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "password", ignore = true)
-    User toEntity(UserDto userDto);
+        return UserDto.builder()
+                .id(user.getId() != null ? user.getId().toString() : null)
+                .email(user.getEmail())
+                .role(user.getRole())
+                .fullName(user.getFullName())
+                .phoneNumber(user.getPhoneNumber())
+                .status(user.getStatus())
+                .avatarUrl(user.getAvatarUrl())
+                .createdAt(user.getCreatedAt())
+                .build();
+    }
+
+    public User toEntity(UserDto userDto) {
+        if (userDto == null) {
+            return null;
+        }
+
+        return User.builder()
+                .email(userDto.getEmail())
+                .role(userDto.getRole())
+                .fullName(userDto.getFullName())
+                .phoneNumber(userDto.getPhoneNumber())
+                .status(userDto.getStatus())
+                .avatarUrl(userDto.getAvatarUrl())
+                .createdAt(userDto.getCreatedAt())
+                .build();
+    }
 }
