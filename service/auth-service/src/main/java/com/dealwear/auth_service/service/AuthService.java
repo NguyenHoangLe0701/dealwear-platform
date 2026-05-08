@@ -1,20 +1,9 @@
 package com.dealwear.auth_service.service;
 
-import com.dealwear.auth_service.dto.AuthRequest;
-import com.dealwear.auth_service.dto.AuthResponse;
-import com.dealwear.auth_service.dto.CreateUserRequest;
-import com.dealwear.auth_service.dto.UpdateProfileRequest;
-import com.dealwear.auth_service.dto.ForgotPasswordRequest;
-import com.dealwear.auth_service.dto.ResetPasswordRequest;
-import com.dealwear.auth_service.entity.PasswordResetToken;
-import com.dealwear.auth_service.entity.RefreshToken;
-import com.dealwear.auth_service.entity.User;
-import com.dealwear.auth_service.entity.UserSession;
+import com.dealwear.auth_service.dto.*;
+import com.dealwear.auth_service.entity.*;
 import com.dealwear.auth_service.exception.AuthErrorCode;
-import com.dealwear.auth_service.repository.PasswordResetTokenRepository;
-import com.dealwear.auth_service.repository.RefreshTokenRepository;
-import com.dealwear.auth_service.repository.UserRepository;
-import com.dealwear.auth_service.repository.UserSessionRepository;
+import com.dealwear.auth_service.repository.*;
 import com.dealwear.auth_service.security.CustomUserDetails;
 import com.dealwear.auth_service.security.JwtService;
 import com.dealwear.auth_service.mapper.AuthMapper;
@@ -44,22 +33,24 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthMapper authMapper;
     private final DeviceService deviceService;
+    private final SessionRedisService sessionRedisService;
+
+    @Value("${jwt.expiration}")
+    private long jwtExpiration;
 
     @Value("${jwt.refresh.expiration}")
     private long refreshExpiration;
 
     public AuthResponse register(AuthRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new AppException(AuthErrorCode.USER_ALREADY_EXISTS);
-        }
+        validateEmailNotTaken(request.getEmail());
 
         User user = User.builder()
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role("USER")
                 .build();
+        
         userRepository.save(user);
-
         return buildAuthResponse(user, TSID.fast().toString());
     }
 
@@ -72,30 +63,25 @@ public class AuthService {
         }
 
         String sessionId = TSID.fast().toString();
-        AuthResponse response = buildAuthResponse(user, sessionId);
-        
         recordSession(user, ipAddress, userAgent, sessionId);
         
-        return response;
+        return buildAuthResponse(user, sessionId);
     }
 
     public void recordSession(User user, String ipAddress, String userAgent, String sessionId) {
         try {
-            String deviceName = deviceService.getDeviceName(userAgent);
-            String osName = deviceService.getOsName(userAgent);
-            String location = deviceService.getLocation(ipAddress);
-
             UserSession session = UserSession.builder()
                     .userId(user.getId())
                     .sessionId(sessionId)
                     .ipAddress(ipAddress)
-                    .deviceName(deviceName)
-                    .osName(osName)
-                    .location(location)
+                    .deviceName(deviceService.getDeviceName(userAgent))
+                    .osName(deviceService.getOsName(userAgent))
+                    .location(deviceService.getLocation(ipAddress))
                     .isCurrent(true)
                     .build();
 
             userSessionRepository.save(session);
+            sessionRedisService.activateSession(sessionId, jwtExpiration);
         } catch (Exception e) {
             log.error("Failed to record user session", e);
         }
@@ -107,28 +93,21 @@ public class AuthService {
 
     @Transactional
     public void revokeSession(Long id, String userEmail) {
-        User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
-
         UserSession session = userSessionRepository.findById(id)
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
 
-        if (!session.getUserId().equals(user.getId()) && !user.getRole().equals("ADMIN")) {
-            throw new AppException(AuthErrorCode.UNAUTHORIZED);
-        }
+        validateSessionOwnership(session, userEmail);
 
         userSessionRepository.delete(session);
+        sessionRedisService.deactivateSession(session.getSessionId());
         log.info("Session {} revoked by {}", id, userEmail);
     }
 
     public AuthResponse buildAuthResponse(User user, String sessionId) {
         CustomUserDetails userDetails = new CustomUserDetails(user);
-        String accessToken = jwtService.generateToken(userDetails, sessionId);
-        String refreshToken = createRefreshToken(user).getToken();
-
         return AuthResponse.builder()
-                .token(accessToken)
-                .refreshToken(refreshToken)
+                .token(jwtService.generateToken(userDetails, sessionId))
+                .refreshToken(createRefreshToken(user).getToken())
                 .user(authMapper.toUserDto(user))
                 .build();
     }
@@ -137,10 +116,7 @@ public class AuthService {
         return refreshTokenRepository.findByToken(token)
                 .map(this::verifyExpiration)
                 .map(RefreshToken::getUser)
-                .map(user -> {
-                    CustomUserDetails userDetails = new CustomUserDetails(user);
-                    return jwtService.generateToken(userDetails, TSID.fast().toString());
-                })
+                .map(user -> jwtService.generateToken(new CustomUserDetails(user), TSID.fast().toString()))
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
     }
 
@@ -153,14 +129,6 @@ public class AuthService {
         return refreshTokenRepository.save(refreshToken);
     }
 
-    private RefreshToken verifyExpiration(RefreshToken token) {
-        if (token.getExpiryDate().compareTo(Instant.now()) < 0) {
-            refreshTokenRepository.delete(token);
-            throw new AppException(AuthErrorCode.TOKEN_EXPIRED);
-        }
-        return token;
-    }
-
     public void forgotPassword(ForgotPasswordRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
@@ -171,8 +139,8 @@ public class AuthService {
                 .user(user)
                 .expiryDate(Instant.now().plus(java.time.Duration.ofHours(1)))
                 .build();
+        
         passwordResetTokenRepository.save(resetToken);
-
         log.info("Password reset token generated for user {}: {}", user.getEmail(), token);
     }
 
@@ -181,10 +149,7 @@ public class AuthService {
         PasswordResetToken resetToken = passwordResetTokenRepository.findByToken(request.getToken())
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
 
-        if (resetToken.getExpiryDate().isBefore(Instant.now())) {
-            passwordResetTokenRepository.delete(resetToken);
-            throw new AppException(AuthErrorCode.TOKEN_EXPIRED);
-        }
+        validateResetToken(resetToken);
 
         User user = resetToken.getUser();
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
@@ -205,9 +170,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse.UserDto createUser(CreateUserRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new AppException(AuthErrorCode.USER_ALREADY_EXISTS);
-        }
+        validateEmailNotTaken(request.getEmail());
 
         User user = User.builder()
                 .email(request.getEmail())
@@ -217,5 +180,37 @@ public class AuthService {
                 .build();
 
         return authMapper.toUserDto(userRepository.save(user));
+    }
+
+    // --- Private Helper Methods (Reducing Cognitive Complexity) ---
+
+    private void validateEmailNotTaken(String email) {
+        if (userRepository.existsByEmail(email)) {
+            throw new AppException(AuthErrorCode.USER_ALREADY_EXISTS);
+        }
+    }
+
+    private void validateSessionOwnership(UserSession session, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+
+        if (!session.getUserId().equals(user.getId()) && !user.getRole().equals("ADMIN")) {
+            throw new AppException(AuthErrorCode.UNAUTHORIZED);
+        }
+    }
+
+    private void validateResetToken(PasswordResetToken token) {
+        if (token.getExpiryDate().isBefore(Instant.now())) {
+            passwordResetTokenRepository.delete(token);
+            throw new AppException(AuthErrorCode.TOKEN_EXPIRED);
+        }
+    }
+
+    private RefreshToken verifyExpiration(RefreshToken token) {
+        if (token.getExpiryDate().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(token);
+            throw new AppException(AuthErrorCode.TOKEN_EXPIRED);
+        }
+        return token;
     }
 }

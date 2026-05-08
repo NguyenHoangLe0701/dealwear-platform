@@ -28,6 +28,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final com.dealwear.auth_service.service.TokenBlacklistService tokenBlacklistService;
+    private final com.dealwear.auth_service.service.SessionRedisService sessionRedisService;
 
     @Override
     protected void doFilterInternal(
@@ -36,63 +37,78 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
         
-        // Dùng RequestURI để kiểm tra đường dẫn an toàn hơn
-        String uri = request.getRequestURI();
-        if (uri != null && (uri.contains("/actuator") || uri.contains("/health") || uri.contains("/api-docs") || uri.contains("/swagger-ui"))) {
+        if (isPublicPath(request.getRequestURI())) {
             filterChain.doFilter(request, response);
             return;
         }
         
-        String jwt = null;
-        String userEmail = null;
-
-        // 1. Try to get token from Cookie first (Secure way)
-        java.util.Optional<jakarta.servlet.http.Cookie> cookieAuth = com.dealwear.auth_service.util.CookieUtils.getCookie(request, "dealwear_access_token");
-        if (cookieAuth.isPresent()) {
-            jwt = cookieAuth.get().getValue();
-        } 
-        // 2. Fallback to Authorization Header (for testing or external clients like Postman)
-        else {
-            final String authHeader = request.getHeader("Authorization");
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                jwt = authHeader.substring(7);
-            }
-        }
-
-        if (jwt == null) {
+        String jwt = extractJwt(request);
+        if (jwt == null || isBlacklisted(jwt)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Kiểm tra xem Token đã bị đưa vào Blacklist (Đăng xuất) chưa
+        processAuthentication(request, response, filterChain, jwt);
+    }
+
+    private boolean isPublicPath(String uri) {
+        return uri != null && (uri.contains("/actuator") || uri.contains("/health") || uri.contains("/api-docs") || uri.contains("/swagger-ui"));
+    }
+
+    private String extractJwt(HttpServletRequest request) {
+        return com.dealwear.auth_service.util.CookieUtils.getCookie(request, "dealwear_access_token")
+                .map(jakarta.servlet.http.Cookie::getValue)
+                .orElseGet(() -> {
+                    String authHeader = request.getHeader("Authorization");
+                    if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                        return authHeader.substring(7);
+                    }
+                    return null;
+                });
+    }
+
+    private boolean isBlacklisted(String jwt) {
         if (tokenBlacklistService.isBlacklisted(jwt)) {
-            logger.warn("Request bị chặn vì Token đã nằm trong Blacklist (Đã Logout)");
-            filterChain.doFilter(request, response);
-            return;
+            APP_LOG.warn("Token is blacklisted");
+            return true;
         }
+        return false;
+    }
 
+    private void processAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain, String jwt) throws ServletException, IOException {
         try {
-            userEmail = jwtService.extractUsername(jwt);
+            String userEmail = jwtService.extractUsername(jwt);
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-
-                if (jwtService.isTokenValid(jwt, userDetails)) {
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            userDetails,
-                            null,
-                            userDetails.getAuthorities()
-                    );
-                    authToken.setDetails(
-                            new WebAuthenticationDetailsSource().buildDetails(request)
-                    );
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                }
+                authenticateUser(request, response, filterChain, jwt, userEmail);
+                return;
             }
         } catch (Exception e) {
-            // Log JWT lỗi để debug, không throw để request vẫn tiếp tục (chỉ không xác thực)
             APP_LOG.warn("JWT validation failed: {}", e.getMessage());
         }
-        
         filterChain.doFilter(request, response);
+    }
+
+    private void authenticateUser(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain, String jwt, String userEmail) throws ServletException, IOException {
+        String sessionId = jwtService.extractClaim(jwt, claims -> claims.get("sessionId", String.class));
+        
+        if (sessionId == null || !sessionRedisService.isSessionActive(sessionId)) {
+            APP_LOG.warn("Session is revoked or expired: {}", sessionId);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
+        if (jwtService.isTokenValid(jwt, userDetails)) {
+            UsernamePasswordAuthenticationToken authToken = createAuthToken(request, userDetails);
+            SecurityContextHolder.getContext().setAuthentication(authToken);
+        }
+        filterChain.doFilter(request, response);
+    }
+
+    private UsernamePasswordAuthenticationToken createAuthToken(HttpServletRequest request, UserDetails userDetails) {
+        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                userDetails, null, userDetails.getAuthorities());
+        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        return authToken;
     }
 }
