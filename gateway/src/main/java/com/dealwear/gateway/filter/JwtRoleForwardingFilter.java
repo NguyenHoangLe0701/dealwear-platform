@@ -66,10 +66,15 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                             String email = claims.getSubject();
                             String role = (String) claims.get("role");
 
+                            // Sanitization: Xóa sạch các header mạo danh từ Client gửi lên
                             ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
                                     .header("X-User-Id", userId)
                                     .header("X-User-Email", email != null ? email : "")
                                     .header("X-User-Role", role != null ? role : "")
+                                    // Đảm bảo không cho phép header cũ tồn tại nếu nó được gửi dưới dạng list
+                                    .headers(headers -> {
+                                        headers.remove("X-Proxy-User-Id"); // Ví dụ xóa thêm các proxy header khác nếu có
+                                    })
                                     .build();
 
                             log.debug(">>> [GW-JWT] Forwarding user context: email={}, role={}", email, role);

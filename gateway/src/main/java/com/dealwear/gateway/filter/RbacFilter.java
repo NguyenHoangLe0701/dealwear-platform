@@ -1,0 +1,57 @@
+package com.dealwear.gateway.filter;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * RBAC Filter: Kiểm soát quyền truy cập dựa trên Role ngay tại Gateway.
+ * Chạy sau JwtRoleForwardingFilter để đọc được X-User-Role.
+ */
+@Slf4j
+@Component
+public class RbacFilter implements GlobalFilter, Ordered {
+
+    // Cấu hình các đường dẫn yêu cầu quyền Admin
+    private static final List<String> ADMIN_PATHS = List.of(
+            "/api/admin/",
+            "/api/users/delete",
+            "/api/products/create",
+            "/api/products/update",
+            "/api/products/delete"
+    );
+
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String path = exchange.getRequest().getURI().getPath();
+        String userRole = exchange.getRequest().getHeaders().getFirst("X-User-Role");
+
+        // Kiểm tra xem đường dẫn hiện tại có yêu cầu quyền Admin không
+        boolean isAdminPath = ADMIN_PATHS.stream().anyMatch(path::startsWith);
+
+        if (isAdminPath) {
+            if (userRole == null || !userRole.equals("ROLE_ADMIN")) {
+                log.warn(">>> [RBAC] Unauthorized access attempt to {}. UserRole: {}", path, userRole);
+                exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+                return exchange.getResponse().setComplete();
+            }
+            log.debug(">>> [RBAC] Admin access granted for {}", path);
+        }
+
+        return chain.filter(exchange);
+    }
+
+    @Override
+    public int getOrder() {
+        // Chạy sau JwtRoleForwardingFilter (-1)
+        return 0;
+    }
+}
