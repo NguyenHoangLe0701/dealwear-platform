@@ -36,6 +36,7 @@
 		<module>service/product-service</module>
 		<module>service/notification-service</module>
 		<module>service/search-service</module>
+		<module>service/ai-service</module>
 	</modules>
 
 	<dependencyManagement>
