@@ -31,8 +31,14 @@ public class JwtService {
         return claimsResolver.apply(claims);
     }
 
-    public String generateToken(UserDetails userDetails) {
-        return generateToken(new HashMap<>(), userDetails);
+    public String extractSessionId(String token) {
+        return extractClaim(token, claims -> claims.get("sessionId", String.class));
+    }
+
+    public String generateToken(UserDetails userDetails, String sessionId) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("sessionId", sessionId);
+        return generateToken(extraClaims, userDetails);
     }
 
     public String generateToken(

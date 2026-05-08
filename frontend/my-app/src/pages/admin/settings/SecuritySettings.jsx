@@ -173,13 +173,26 @@ export default function SecuritySettings() {
     alert('Đã cập nhật mật khẩu thành công!');
   };
 
-  const handleLogoutDevice = (id) => {
-    setDevices((prev) => prev.filter((d) => d.id !== id));
+  const handleLogoutDevice = async (id) => {
+    try {
+      await authService.revokeSession(id);
+      setDevices((prev) => prev.filter((d) => d.id !== id));
+    } catch (err) {
+      console.error('Failed to revoke session:', err);
+      alert('Không thể đăng xuất thiết bị này. Vui lòng thử lại.');
+    }
   };
 
-  const handleLogoutAll = () => {
-    setDevices((prev) => prev.filter((d) => d.current));
-    alert('Đã đăng xuất tất cả thiết bị khác!');
+  const handleLogoutAll = async () => {
+    const otherDevices = devices.filter((d) => !d.current);
+    try {
+      await Promise.all(otherDevices.map(d => authService.revokeSession(d.id)));
+      setDevices((prev) => prev.filter((d) => d.current));
+      alert('Đã đăng xuất tất cả thiết bị khác!');
+    } catch (err) {
+      console.error('Failed to revoke sessions:', err);
+      alert('Có lỗi xảy ra khi đăng xuất các thiết bị.');
+    }
   };
 
   const handleCopyCode = () => {

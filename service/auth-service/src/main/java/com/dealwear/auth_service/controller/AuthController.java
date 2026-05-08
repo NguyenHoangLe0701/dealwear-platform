@@ -163,6 +163,13 @@ public class AuthController {
         return ApiResponse.success(authService.getUserSessions(user.getId()));
     }
 
+    @DeleteMapping("/sessions/{id}")
+    public ApiResponse<String> revokeSession(@PathVariable Long id) {
+        String email = getCurrentUserEmail();
+        authService.revokeSession(id, email);
+        return ApiResponse.success("Session revoked successfully");
+    }
+
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/users")
     public ApiResponse<AuthResponse.UserDto> createUser(@Valid @RequestBody CreateUserRequest request) {

@@ -17,6 +17,9 @@ public class UserSession {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String sessionId; // UUID for token identification
+
     @Column(nullable = false)
     private Long userId;
 

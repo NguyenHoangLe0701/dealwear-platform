@@ -17,6 +17,8 @@ public enum AuthErrorCode implements ErrorCode {
     BAD_REQUEST(1008, "Bad request", HttpStatus.BAD_REQUEST),
     EMAIL_TAKEN(1002, "Email is already taken!", HttpStatus.BAD_REQUEST),
     INVALID_CREDENTIALS(1003, "Tài khoản hoặc mật khẩu không chính xác", HttpStatus.UNAUTHORIZED),
+    TOKEN_EXPIRED(1004, "Token đã hết hạn", HttpStatus.UNAUTHORIZED),
+    USER_ALREADY_EXISTS(1002, "Người dùng đã tồn tại", HttpStatus.BAD_REQUEST),
     INVALID_CAPTCHA(1009, "Xác thực Captcha không hợp lệ", HttpStatus.BAD_REQUEST);
 
     private final int code;

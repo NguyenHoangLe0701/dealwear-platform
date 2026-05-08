@@ -7,7 +7,6 @@ import com.dealwear.auth_service.service.AuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -25,7 +24,6 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         this.authService = authService;
     }
 
-
     @org.springframework.beans.factory.annotation.Value("${frontend.url:http://localhost:5173}")
     private String frontendUrl;
 
@@ -39,16 +37,19 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         
-        String accessToken = jwtService.generateToken(userDetails);
-        RefreshToken refreshToken = authService.createRefreshToken(userDetails.getUser().getId());
+        String sessionId = io.hypersistence.tsid.TSID.fast().toString();
+        String accessToken = jwtService.generateToken(userDetails, sessionId);
+        RefreshToken refreshToken = authService.createRefreshToken(userDetails.getUser());
+
+        // Record OAuth2 session
+        authService.recordSession(userDetails.getUser(), request.getRemoteAddr(), request.getHeader("User-Agent"), sessionId);
 
         // Set HttpOnly Cookies
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", accessToken, jwtExpiration / 1000);
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", refreshToken.getToken(), refreshExpiration / 1000);
 
-        // Redirect back to frontend safely using property value
+        // Redirect back to frontend
         String targetUrl = frontendUrl + "/oauth2/redirect";
-        
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
 }

@@ -73,9 +73,9 @@ export const resetPassword = async (data) => {
   return await api.post('/auth/reset-password', data);
 };
 
-export const getSessions = async () => {
-  return await api.get('/auth/sessions');
-};
+export const getSessions = () => api.get('/auth/sessions');
+
+export const revokeSession = (sessionId) => api.delete(`/auth/sessions/${sessionId}`);
 
 /**
  * OAuth2 Constants
