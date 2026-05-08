@@ -77,8 +77,11 @@ export default function PageIntro({ onComplete }) {
           >
             {/* Brand name */}
             <MotionSpan
-              className="text-white font-black tracking-[0.5em] text-[clamp(2rem,6vw,4.5rem)] leading-none"
-              style={{ fontFamily: "'Impact','Arial Black',sans-serif" }}
+              className="font-black tracking-[0.5em] text-[clamp(2rem,6vw,4.5rem)] leading-none"
+              style={{
+                fontFamily: "'Impact','Arial Black',sans-serif",
+                color: 'var(--color-brand-400)',
+              }}
               variants={{
                 visible: {
                   opacity: 1,
@@ -93,7 +96,8 @@ export default function PageIntro({ onComplete }) {
 
             {/* Tagline */}
             <MotionSpan
-              className="text-gray-500 text-[10px] font-bold tracking-[0.4em] uppercase"
+              className="text-[10px] font-bold tracking-[0.4em] uppercase"
+              style={{ color: 'var(--color-brand-600)' }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.9 }}
@@ -111,7 +115,8 @@ export default function PageIntro({ onComplete }) {
               {[0, 1, 2].map((i) => (
                 <MotionSpan
                   key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-gray-600"
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ background: 'var(--color-brand-500)' }}
                   animate={{ opacity: [0.2, 1, 0.2] }}
                   transition={{
                     duration: 1,

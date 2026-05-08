@@ -1,6 +1,7 @@
 /**
  * BrandsPage — Brand directory inspired by Kith.com
  * Features: filterable brand grid, featured brands hero, brand cards.
+ * Respects admin theme (dark/light mode + brand color).
  */
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
@@ -9,79 +10,157 @@ import { ArrowRight, Search, ExternalLink } from 'lucide-react';
 import { brands, brandCategories } from '../../constants/brands';
 import AristideGallery from '../../components/public/AristideGallery';
 import PageIntro from '../../components/public/PageIntro';
+import { useTheme } from '../../store/ThemeContext';
 
 /* ── Single Brand Card (Kith-style) ── */
-function BrandCard({ brand, index }) {
+function BrandCover({ brand, imgError, hovered, setImgError, isDark }) {
+  const imgContainerBg = isDark ? '#1a1a1a' : '#F0EDE8';
+  const errorTextColor = isDark ? '#444' : '#ccc';
+
+  return (
+    <div
+      className="relative overflow-hidden"
+      style={{ aspectRatio: '16/9', background: imgContainerBg }}
+    >
+      {imgError ? (
+        <div
+          className="w-full h-full flex items-center justify-center text-5xl font-black tracking-wider"
+          style={{ color: errorTextColor }}
+        >
+          {brand.name[0]}
+        </div>
+      ) : (
+        <img
+          src={brand.coverImage}
+          alt={brand.name}
+          loading="lazy"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover transition-transform duration-700 ease-out"
+          style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)' }}
+        />
+      )}
+
+      {/* Gradient overlay on hover */}
+      <div
+        className="absolute inset-0 transition-opacity duration-500"
+        style={{
+          background: `linear-gradient(to top, ${brand.accentColor}CC 0%, transparent 60%)`,
+          opacity: hovered ? 1 : 0,
+        }}
+      />
+
+      {/* Featured badge */}
+      {brand.featured && (
+        <span
+          className="absolute top-3 left-3 px-2.5 py-1 text-white text-[9px] font-black uppercase tracking-[0.15em] rounded-full"
+          style={{ background: 'var(--color-brand-600)' }}
+        >
+          Featured
+        </span>
+      )}
+
+      {/* Arrow icon on hover */}
+      <div
+        className="absolute bottom-4 right-4 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300"
+        style={{
+          background: 'var(--color-brand-500)',
+          opacity: hovered ? 1 : 0,
+          transform: hovered ? 'scale(1)' : 'scale(0.7)',
+        }}
+      >
+        <ArrowRight className="w-4 h-4 text-white" />
+      </div>
+    </div>
+  );
+}
+
+BrandCover.propTypes = {
+  brand: PropTypes.object.isRequired,
+  imgError: PropTypes.bool.isRequired,
+  hovered: PropTypes.bool.isRequired,
+  setImgError: PropTypes.func.isRequired,
+  isDark: PropTypes.bool.isRequired,
+};
+
+function BrandInfo({ brand, hovered, isDark, cardBorder }) {
+  let titleColor = isDark ? '#fff' : '#111';
+  if (hovered) {
+    titleColor = 'var(--color-brand-400)';
+  }
+
+  const catColor = isDark ? '#666' : '#9ca3af';
+  const originColor = isDark ? '#555' : '#9ca3af';
+  const taglineColor = isDark ? '#555' : '#6b7280';
+
+  return (
+    <div
+      className="px-5 py-4"
+      style={{ borderTop: cardBorder }}
+    >
+      <p
+        className="text-[9px] font-black uppercase tracking-[0.2em] mb-1"
+        style={{ color: catColor }}
+      >
+        {brand.category}
+      </p>
+      <div className="flex items-center justify-between">
+        <h3
+          className="text-base font-black uppercase tracking-tight transition-colors"
+          style={{ color: titleColor }}
+        >
+          {brand.name}
+        </h3>
+        <span
+          className="text-[9px] font-bold uppercase tracking-wider"
+          style={{ color: originColor }}
+        >
+          {brand.origin}
+        </span>
+      </div>
+      <p
+        className="text-[11px] mt-1.5 line-clamp-1 italic"
+        style={{ color: taglineColor }}
+      >
+        &quot;{brand.tagline}&quot;
+      </p>
+    </div>
+  );
+}
+
+BrandInfo.propTypes = {
+  brand: PropTypes.object.isRequired,
+  hovered: PropTypes.bool.isRequired,
+  isDark: PropTypes.bool.isRequired,
+  cardBorder: PropTypes.string.isRequired,
+};
+
+function BrandCard({ brand, index, isDark }) {
   const [imgError, setImgError] = useState(false);
   const [hovered, setHovered] = useState(false);
+
+  const cardBg = isDark ? '#111' : '#fff';
+  const cardBorder = `1px solid ${isDark ? '#2a2a2a' : '#f0f0f0'}`;
+  
+  let cardBoxShadow = 'none';
+  if (hovered) {
+    cardBoxShadow = isDark ? '0 20px 40px rgba(0,0,0,0.5)' : '0 20px 40px rgba(0,0,0,0.1)';
+  }
 
   return (
     <Link
       to={`/brands/${brand.slug}`}
-      className="group block overflow-hidden bg-white border border-gray-100 hover:border-gray-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
-      style={{ animationDelay: `${index * 60}ms` }}
+      className="group block overflow-hidden transition-all duration-500 hover:-translate-y-1"
+      style={{
+        animationDelay: `${index * 60}ms`,
+        background: cardBg,
+        border: cardBorder,
+        boxShadow: cardBoxShadow,
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Cover image */}
-      <div className="relative overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '16/9' }}>
-        {imgError ? (
-          <div className="w-full h-full flex items-center justify-center text-gray-300 text-5xl font-black tracking-wider">
-            {brand.name[0]}
-          </div>
-        ) : (
-          <img
-            src={brand.coverImage}
-            alt={brand.name}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out"
-            style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)' }}
-          />
-        )}
-
-        {/* Overlay on hover */}
-        <div
-          className="absolute inset-0 transition-opacity duration-500"
-          style={{
-            background: `linear-gradient(to top, ${brand.accentColor}CC 0%, transparent 60%)`,
-            opacity: hovered ? 1 : 0,
-          }}
-        />
-
-        {/* Featured badge */}
-        {brand.featured && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 bg-gray-900 text-white text-[9px] font-black uppercase tracking-[0.15em] rounded-full">
-            Featured
-          </span>
-        )}
-
-        {/* Arrow icon on hover */}
-        <div
-          className="absolute bottom-4 right-4 w-9 h-9 bg-white rounded-full flex items-center justify-center transition-all duration-300"
-          style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'scale(1)' : 'scale(0.7)' }}
-        >
-          <ArrowRight className="w-4 h-4 text-gray-900" />
-        </div>
-      </div>
-
-      {/* Info */}
-      <div className="px-5 py-4 border-t border-gray-100">
-        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 mb-1">
-          {brand.category}
-        </p>
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-black text-gray-900 uppercase tracking-tight group-hover:text-gray-600 transition-colors">
-            {brand.name}
-          </h3>
-          <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">
-            {brand.origin}
-          </span>
-        </div>
-        <p className="text-[11px] text-gray-500 mt-1.5 line-clamp-1 italic">
-          "{brand.tagline}"
-        </p>
-      </div>
+      <BrandCover brand={brand} imgError={imgError} hovered={hovered} setImgError={setImgError} isDark={isDark} />
+      <BrandInfo brand={brand} hovered={hovered} isDark={isDark} cardBorder={cardBorder} />
     </Link>
   );
 }
@@ -98,6 +177,7 @@ BrandCard.propTypes = {
     tagline: PropTypes.string.isRequired,
   }).isRequired,
   index: PropTypes.number.isRequired,
+  isDark: PropTypes.bool.isRequired,
 };
 
 /* ── Featured Brand Hero ── */
@@ -123,8 +203,11 @@ function FeaturedBrandHero({ brand }) {
         <h2 className="text-5xl lg:text-7xl font-black text-white uppercase tracking-tighter leading-none mb-3">
           {brand.name}
         </h2>
-        <p className="text-white/70 text-sm italic mb-6">"{brand.tagline}"</p>
-        <div className="inline-flex items-center gap-2 text-white text-[10px] font-black uppercase tracking-[0.15em] group-hover:gap-3 transition-all">
+        <p className="text-white/70 text-sm italic mb-6">&quot;{brand.tagline}&quot;</p>
+        <div
+          className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] group-hover:gap-3 transition-all"
+          style={{ color: 'var(--color-brand-300)' }}
+        >
           Khám phá ngay
           <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
         </div>
@@ -144,6 +227,9 @@ FeaturedBrandHero.propTypes = {
 
 /* ── Main Page ── */
 export default function BrandsPage() {
+  const { themeMode, brandColor } = useTheme();
+  const isDark = themeMode === 'dark';
+
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('Tất cả');
   const [introVisible, setIntroVisible] = useState(true);
@@ -157,59 +243,96 @@ export default function BrandsPage() {
     });
   }, [search, activeCategory]);
 
+  // Dynamic colors based on theme
+  const bg = isDark ? '#0a0a0c' : '#ffffff';
+  const bgSurface = isDark ? '#111113' : '#f9f9f9';
+  const textPrimary = isDark ? '#fff' : '#111';
+  const textMuted = isDark ? '#666' : '#9ca3af';
+  const borderColor = isDark ? '#222' : '#f0f0f0';
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen" style={{ background: bg }}>
 
       {/* ══ Page intro animation (Aristide style) ══ */}
       {introVisible && <PageIntro onComplete={() => setIntroVisible(false)} />}
 
       {/* ══ Interactive Brand Showcase (Aristide Style) ══ */}
-      <div className="w-full bg-[#0a0a0c] h-screen flex flex-col pt-[80px]">
+      <div className="w-full h-screen flex flex-col pt-[80px]" style={{ background: '#0a0a0c' }}>
         <AristideGallery />
       </div>
 
       {/* ══ Header + Filter Bar ══ */}
-      <div className="border-b border-gray-100 bg-white sticky top-[64px] z-20">
+      <div
+        className="sticky top-[64px] z-20"
+        style={{ background: bgSurface, borderBottom: `1px solid ${borderColor}` }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Title row */}
           <div className="flex items-end justify-between pt-8 pb-4">
             <div>
-              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-gray-400 mb-1">
+              <p
+                className="text-[9px] font-black uppercase tracking-[0.25em] mb-1"
+                style={{ color: textMuted }}
+              >
                 Thương hiệu đối tác
               </p>
-              <h1 className="text-3xl lg:text-4xl font-black text-gray-900 uppercase tracking-tighter">
+              <h1
+                className="text-3xl lg:text-4xl font-black uppercase tracking-tighter"
+                style={{ color: textPrimary }}
+              >
                 Brands
               </h1>
             </div>
+
             {/* Search */}
             <div className="relative hidden sm:block">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+              <Search
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
+                style={{ color: textMuted }}
+              />
               <input
                 type="text"
                 placeholder="Tìm thương hiệu..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-4 py-2.5 text-[11px] font-semibold bg-gray-50 border border-gray-200 rounded-full text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400 transition-all w-56"
+                className="pl-9 pr-4 py-2.5 text-[11px] font-semibold rounded-full transition-all w-56 outline-none"
+                style={{
+                  background: isDark ? '#1c1c1e' : '#fff',
+                  border: `1px solid ${borderColor}`,
+                  color: textPrimary,
+                  boxShadow: `0 0 0 0px var(--color-brand-500)`,
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = 'var(--color-brand-500)';
+                  e.target.style.boxShadow = `0 0 0 2px var(--color-brand-200)`;
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = borderColor;
+                  e.target.style.boxShadow = 'none';
+                }}
               />
             </div>
           </div>
 
           {/* Category filter */}
           <div className="flex items-center gap-1.5 pb-0 overflow-x-auto scrollbar-none">
-            {brandCategories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`flex-shrink-0 px-4 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] border-b-2 transition-all duration-200 ${
-                  activeCategory === cat
-                    ? 'border-gray-900 text-gray-900'
-                    : 'border-transparent text-gray-400 hover:text-gray-700'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+            {brandCategories.map((cat) => {
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className="flex-shrink-0 px-4 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] border-b-2 transition-all duration-200"
+                  style={{
+                    borderColor: isActive ? 'var(--color-brand-500)' : 'transparent',
+                    color: isActive ? 'var(--color-brand-500)' : textMuted,
+                  }}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -219,22 +342,28 @@ export default function BrandsPage() {
         {filtered.length === 0 ? (
           <div className="py-24 text-center">
             <p className="text-4xl mb-4">🔍</p>
-            <p className="text-gray-400 text-sm font-semibold uppercase tracking-wider">
+            <p className="text-sm font-semibold uppercase tracking-wider" style={{ color: textMuted }}>
               Không tìm thấy thương hiệu
             </p>
           </div>
         ) : (
           <>
             {/* Count */}
-            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-8">
+            <p
+              className="text-[10px] font-black uppercase tracking-[0.15em] mb-8"
+              style={{ color: textMuted }}
+            >
               {filtered.length} thương hiệu
             </p>
 
             {/* Brand grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-gray-100">
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px"
+              style={{ background: borderColor }}
+            >
               {filtered.map((brand, i) => (
-                <div key={brand.id} className="bg-white">
-                  <BrandCard brand={brand} index={i} />
+                <div key={brand.id} style={{ background: bg }}>
+                  <BrandCard brand={brand} index={i} isDark={isDark} />
                 </div>
               ))}
             </div>
@@ -243,20 +372,43 @@ export default function BrandsPage() {
       </div>
 
       {/* ══ Bottom CTA ══ */}
-      <section className="bg-gray-900 py-20 px-4">
+      <section
+        className="py-20 px-4"
+        style={{
+          background: isDark
+            ? `linear-gradient(135deg, #0a0a0c 0%, ${brandColor}22 100%)`
+            : `linear-gradient(135deg, #f9f9f9 0%, ${brandColor}15 100%)`,
+          borderTop: `1px solid ${borderColor}`,
+        }}
+      >
         <div className="max-w-2xl mx-auto text-center">
-          <p className="text-[9px] font-black uppercase tracking-[0.25em] text-gray-500 mb-4">
+          <p
+            className="text-[9px] font-black uppercase tracking-[0.25em] mb-4"
+            style={{ color: 'var(--color-brand-400)' }}
+          >
             Đối tác thương hiệu
           </p>
-          <h2 className="text-3xl lg:text-4xl font-black text-white uppercase tracking-tighter mb-4">
+          <h2
+            className="text-3xl lg:text-4xl font-black uppercase tracking-tighter mb-4"
+            style={{ color: textPrimary }}
+          >
             Muốn hợp tác với DealWear?
           </h2>
-          <p className="text-gray-400 text-sm leading-relaxed mb-8">
+          <p
+            className="text-sm leading-relaxed mb-8"
+            style={{ color: textMuted }}
+          >
             Chúng tôi đang tìm kiếm các thương hiệu chất lượng để mang đến những deal tốt nhất cho cộng đồng mua sắm thông minh.
           </p>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-3 px-8 py-4 bg-white text-gray-900 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-gray-100 transition-colors"
+            className="inline-flex items-center gap-3 px-8 py-4 text-[11px] font-black uppercase tracking-[0.2em] transition-all duration-300 hover:gap-4"
+            style={{
+              background: 'var(--color-brand-500)',
+              color: '#fff',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--color-brand-600)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--color-brand-500)'; }}
           >
             Liên hệ hợp tác
             <ExternalLink className="w-3.5 h-3.5" />

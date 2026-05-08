@@ -67,56 +67,167 @@ export default function AristideGallery() {
   return (
     <div ref={containerRef} className="relative w-full flex-1 bg-[#0a0a0c] text-white overflow-hidden font-sans">
       
-      {/* Header - Always visible but adapts */}
-      <header className="absolute top-6 md:top-10 left-0 right-0 p-8 flex justify-between items-center z-50 pointer-events-none">
-        <div className="font-bold text-xl tracking-tighter opacity-0 md:opacity-100">DEALWEAR</div>
-        
-        {isDetailView ? (
+      {/* Header - hidden on mobile (app navbar is enough), visible on desktop */}
+      <header className="hidden md:flex absolute top-0 left-0 right-0 px-8 py-8 justify-between items-center z-50 pointer-events-none">
+        <div
+          className="font-bold text-xl tracking-tighter"
+          style={{ color: 'var(--color-brand-400)' }}
+        >
+          DEALWEAR
+        </div>
+
+        {isDetailView && (
           <div className="flex items-center gap-4 text-xs tracking-widest text-gray-400">
-            <span className="opacity-50 hidden sm:inline">||||||||||</span>
+            <span className="opacity-50">||||||||||</span>
             <span>{(activeIndex + 1).toString().padStart(2, '0')} / {FASHION_BRANDS.length.toString().padStart(2, '0')}</span>
-            <span className="opacity-50 hidden sm:inline">||||||||||</span>
+            <span className="opacity-50">||||||||||</span>
           </div>
-        ) : (
-          <div className="text-xs tracking-widest text-gray-400">XEM LƯỚI</div>
         )}
 
-        <button 
+        <button
           onClick={(e) => { e.stopPropagation(); setActiveIndex(null); }}
-          className="text-xs tracking-widest hover:text-gray-300 transition-colors uppercase flex items-center gap-2 pointer-events-auto"
+          className="text-xs tracking-widest transition-colors uppercase flex items-center gap-2 pointer-events-auto hover:opacity-70"
+          style={{ color: 'var(--color-brand-300)' }}
         >
           {isDetailView ? <><Grid size={14} /> Về lưới</> : 'Giới thiệu'}
         </button>
       </header>
 
-      {/* Grid View */}
+      {/* Grid View — Desktop: accordion strips | Mobile: snap carousel */}
       <AnimatePresence>
         {!isDetailView && (
           <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className="absolute inset-0 flex items-center justify-center px-4 md:px-24 gap-1 md:gap-2 z-10 mt-12 md:mt-16"
+            className="absolute inset-0 z-10"
           >
-            {FASHION_BRANDS.map((project, index) => (
-              <MotionButton
-                key={project.id}
-                layoutId={`image-container-${project.id}`}
-                onClick={() => setActiveIndex(index)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveIndex(index); }}
-                className="relative h-[45vh] max-h-[350px] min-h-[200px] flex-[1] hover:flex-[1.5] transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] cursor-pointer group overflow-hidden bg-[#111] border-none p-0"
-              >
-                <MotionImg
-                  layoutId={`image-${project.id}`}
-                  src={project.image}
-                  alt={project.title}
-                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-500"
-                  style={{ filter: 'grayscale(100%)', transition: 'filter 0.5s ease, opacity 0.5s ease' }}
-                  onMouseEnter={(e) => e.currentTarget.style.filter = 'grayscale(0%)'}
-                  onMouseLeave={(e) => e.currentTarget.style.filter = 'grayscale(100%)'}
+            {/* ── DESKTOP: accordion strips ── */}
+            <div className="hidden md:flex absolute inset-0 items-center justify-center px-24 gap-2 mt-16">
+              {FASHION_BRANDS.map((project, index) => (
+                <MotionButton
+                  key={project.id}
+                  layoutId={`image-container-${project.id}`}
+                  onClick={() => setActiveIndex(index)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveIndex(index); }}
+                  className="relative h-[45vh] max-h-[350px] min-h-[200px] flex-[1] hover:flex-[1.5] transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] cursor-pointer group overflow-hidden bg-[#111] border-none p-0"
+                >
+                  <MotionImg
+                    layoutId={`image-${project.id}`}
+                    src={project.image}
+                    alt={project.title}
+                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-500"
+                    style={{ filter: 'grayscale(100%)', transition: 'filter 0.5s ease, opacity 0.5s ease' }}
+                    onMouseEnter={(e) => e.currentTarget.style.filter = 'grayscale(0%)'}
+                    onMouseLeave={(e) => e.currentTarget.style.filter = 'grayscale(100%)'}
+                  />
+                </MotionButton>
+              ))}
+            </div>
+
+            {/* ── MOBILE: horizontal snap carousel ── */}
+            <div className="md:hidden absolute inset-0 flex flex-col justify-start pt-4 pb-6 px-0">
+
+              {/* Mobile hero heading */}
+              <div className="px-5 mb-6">
+                <p
+                  className="text-[9px] font-black uppercase tracking-[0.3em] mb-2 opacity-50"
+                  style={{ color: 'var(--color-brand-400)' }}
+                >
+                  Thương hiệu nổi bật
+                </p>
+                <h2
+                  className="text-3xl font-black uppercase tracking-tighter leading-none"
+                  style={{ color: '#ffffff' }}
+                >
+                  DEALWEAR
+                </h2>
+                <div
+                  className="w-8 h-px mt-3 opacity-60"
+                  style={{ background: 'var(--color-brand-500)' }}
                 />
-              </MotionButton>
-            ))}
+              </div>
+
+              {/* Hint text */}
+              <p
+                className="text-center text-[9px] tracking-[0.25em] uppercase mb-4 opacity-40"
+                style={{ color: 'var(--color-brand-300)' }}
+              >
+                vuốt để xem thêm
+              </p>
+
+              {/* Scrollable track */}
+              <div
+                className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-4"
+                style={{
+                  paddingLeft: '20px',
+                  paddingRight: '20px',
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  WebkitOverflowScrolling: 'touch',
+                }}
+              >
+                {FASHION_BRANDS.map((project, index) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    onClick={() => setActiveIndex(index)}
+                    className="snap-center shrink-0 relative border-none p-0 bg-transparent cursor-pointer outline-none"
+                    style={{ width: '62vw', height: '70vw', maxWidth: '260px', maxHeight: '290px' }}
+                  >
+                    {/* Image */}
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="absolute inset-0 w-full h-full object-cover"
+                      style={{ filter: 'grayscale(80%)', transition: 'filter 0.4s ease' }}
+                    />
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                    {/* Brand info */}
+                    <div className="absolute bottom-0 left-0 right-0 p-3 text-left">
+                      <p
+                        className="text-[10px] tracking-[0.2em] uppercase mb-0.5 opacity-60"
+                        style={{ color: 'var(--color-brand-300)' }}
+                      >
+                        {project.type}
+                      </p>
+                      <p className="text-white font-black text-base tracking-tight leading-none">
+                        {project.title}
+                      </p>
+                      <p className="text-gray-500 text-[9px] tracking-widest mt-1">
+                        {project.date}
+                      </p>
+                    </div>
+
+                    {/* Index number top-right */}
+                    <div
+                      className="absolute top-3 right-3 text-[10px] font-bold tracking-widest opacity-50"
+                      style={{ color: 'var(--color-brand-400)' }}
+                    >
+                      {(index + 1).toString().padStart(2, '0')}
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Dot indicators */}
+              <div className="flex justify-center gap-1.5 mt-3">
+                {FASHION_BRANDS.map((project) => (
+                  <div
+                    key={project.id}
+                    className="rounded-full transition-all duration-300"
+                    style={{
+                      width: '4px',
+                      height: '4px',
+                      backgroundColor: 'var(--color-brand-500)',
+                      opacity: 0.4,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
           </MotionDiv>
         )}
       </AnimatePresence>
@@ -130,8 +241,8 @@ export default function AristideGallery() {
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
             className="absolute inset-0 z-20 flex flex-col items-center justify-center"
           >
-            {/* Huge Background Typography */}
-            <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none z-0 select-none">
+            {/* Huge Overlay Typography */}
+            <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none z-20 select-none">
               <MotionH1
                 key={currentProject.id}
                 initial={{ y: 50, opacity: 0, scale: 0.9 }}
@@ -230,9 +341,14 @@ export default function AristideGallery() {
                 type="button"
                 className="w-full md:w-auto flex flex-col items-center justify-center group cursor-pointer border-none bg-transparent p-0 outline-none"
               >
-                <span className="text-white border-b border-white pb-1 mb-4 group-hover:text-gray-300 transition-colors">KHÁM PHÁ</span>
-                <div className="h-10 border-l border-gray-600 relative">
-                   <div className="absolute top-full left-1/2 -translate-x-1/2 text-lg">+</div>
+                <span
+                  className="border-b pb-1 mb-4 transition-colors"
+                  style={{ color: 'var(--color-brand-300)', borderColor: 'var(--color-brand-500)' }}
+                >
+                  KHÁM PHÁ
+                </span>
+                <div className="h-10 border-l relative" style={{ borderColor: 'var(--color-brand-700)' }}>
+                   <div className="absolute top-full left-1/2 -translate-x-1/2 text-lg" style={{ color: 'var(--color-brand-400)' }}>+</div>
                 </div>
               </button>
 
@@ -256,13 +372,19 @@ export default function AristideGallery() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className="absolute bottom-0 left-0 right-0 p-8 flex justify-between items-end z-0 pointer-events-none text-[10px] text-gray-500 font-bold tracking-widest uppercase"
+            className="absolute bottom-0 left-0 right-0 p-8 flex justify-between items-end z-0 pointer-events-none text-[10px] font-bold tracking-widest uppercase"
           >
-            <div className="hidden md:block leading-relaxed">
+            <div
+              className="hidden md:block leading-relaxed"
+              style={{ color: 'var(--color-brand-400)' }}
+            >
               TRÌNH CHIẾU ĐỘC LẬP<br/>
               CÓ MẶT TỪ 2026
             </div>
-            <div className="text-right leading-relaxed hidden md:block">
+            <div
+              className="text-right leading-relaxed hidden md:block"
+              style={{ color: 'var(--color-brand-400)' }}
+            >
               EMAIL<br/>
               INSTAGRAM<br/>
               TWITTER

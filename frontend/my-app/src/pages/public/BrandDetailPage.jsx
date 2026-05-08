@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, ChevronRight, Globe, Calendar, MapPin } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Globe, Calendar, MapPin } from 'lucide-react';
 import { brands } from '../../constants/brands';
 import { useProducts } from '../../store/ProductContext';
 import ProductCard from '../../components/public/ProductCard';
@@ -27,7 +27,7 @@ export default function BrandDetailPage() {
       const extra = products
         .filter(
           (p) =>
-            !linked.find((l) => l.id === p.id) &&
+            !linked.some((l) => l.id === p.id) &&
             brand.categories.some((cat) => p.category === cat)
         )
         .slice(0, 4 - linked.length);
@@ -35,7 +35,7 @@ export default function BrandDetailPage() {
       // If still less than 4, fill with any products
       if (combined.length < 4) {
         const remaining = products
-          .filter((p) => !combined.find((c) => c.id === p.id))
+          .filter((p) => !combined.some((c) => c.id === p.id))
           .slice(0, 4 - combined.length);
         return [...combined, ...remaining];
       }
@@ -69,15 +69,15 @@ export default function BrandDetailPage() {
 
       {/* ══ Hero — Full bleed ══ */}
       <div className="relative w-full" style={{ height: '70vh', minHeight: 480 }}>
-        {!imgError ? (
+        {imgError ? (
+          <div className="absolute inset-0" style={{ backgroundColor: brand.accentColor }} />
+        ) : (
           <img
             src={brand.coverImage}
             alt={brand.name}
             className="absolute inset-0 w-full h-full object-cover"
             onError={() => setImgError(true)}
           />
-        ) : (
-          <div className="absolute inset-0" style={{ backgroundColor: brand.accentColor }} />
         )}
 
         {/* Gradient overlay */}
