@@ -4,7 +4,7 @@
  */
 import { ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import LottiePlayer from './LottiePlayer';
 
 export default function HeroBanner() {
   return (
@@ -32,7 +32,7 @@ export default function HeroBanner() {
 
       {/* Content — 2-column split layout */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 lg:pt-40 lg:pb-24 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-center">
 
           {/* Left: Text content */}
           <div>
@@ -54,9 +54,20 @@ export default function HeroBanner() {
             </h1>
 
             {/* Subtitle */}
-            <p className="text-lg text-gray-400 leading-relaxed mb-10 hero-slide-up" style={{ animationDelay: '0.3s' }}>
+            <p className="text-lg text-gray-400 leading-relaxed mb-6 hero-slide-up" style={{ animationDelay: '0.3s' }}>
               Khám phá hàng ngàn sản phẩm chất lượng từ các thương hiệu hàng đầu với giá ưu đãi độc quyền. Mua sắm thông minh, tiết kiệm hơn mỗi ngày.
             </p>
+
+            {/* Lottie Animation — mobile only (< 768px) */}
+            <div className="flex md:hidden items-center justify-center mb-8 hero-slide-up" style={{ animationDelay: '0.35s' }}>
+              <div className="relative">
+                <div className="absolute inset-0 bg-brand-500/10 rounded-full blur-3xl scale-110" />
+                <LottiePlayer
+                  src="https://lottie.host/fdaf2c0d-3037-4661-a1f5-15830d154208/mTJw0XOSqP.lottie"
+                  style={{ width: '280px', height: '280px' }}
+                />
+              </div>
+            </div>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-4 hero-slide-up" style={{ animationDelay: '0.4s' }}>
@@ -92,17 +103,17 @@ export default function HeroBanner() {
                 <div className="text-sm text-gray-500 mt-1">Đánh giá</div>
               </div>
             </div>
+
+
           </div>
 
-          {/* Right: Lottie Animation */}
-          <div className="hidden lg:flex items-center justify-center hero-slide-up" style={{ animationDelay: '0.3s' }}>
+          {/* Right: Lottie Animation — tablet/desktop (≥ 768px) */}
+          <div className="hidden md:flex items-center justify-center hero-slide-up" style={{ animationDelay: '0.3s' }}>
             <div className="relative">
               {/* Glow backdrop */}
               <div className="absolute inset-0 bg-brand-500/10 rounded-full blur-3xl scale-110" />
-              <DotLottieReact
+              <LottiePlayer
                 src="https://lottie.host/e536b1ce-418c-4294-a725-fb567b5847f7/syoUNuoEBA.lottie"
-                loop
-                autoplay
                 style={{ width: '480px', height: '480px' }}
               />
             </div>

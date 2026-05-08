@@ -1,5 +1,5 @@
 /**
- * PublicProductsPage — Allbirds-inspired product listing.
+ * PublicProductsPage — Product listing with cinematic category heroes.
  */
 import { useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -15,22 +15,65 @@ const SORT_OPTIONS = [
   { value: 'price-desc', label: 'Giá giảm dần' },
 ];
 
+/* ── Category visual themes ── */
+const CATEGORY_THEMES = {
+  'Thời trang': {
+    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2576&auto=format&fit=crop',
+    accent: '#c084fc',
+    tagline: 'WHERE STYLE SPEAKS',
+  },
+  'Giày dép': {
+    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2564&auto=format&fit=crop',
+    accent: '#60a5fa',
+    tagline: 'STEP INTO THE FUTURE',
+  },
+  'Túi xách': {
+    image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=2564&auto=format&fit=crop',
+    accent: '#fbbf24',
+    tagline: 'CARRY YOUR STORY',
+  },
+  'Điện tử': {
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2564&auto=format&fit=crop',
+    accent: '#34d399',
+    tagline: 'INNOVATION REDEFINED',
+  },
+  'Mỹ phẩm': {
+    image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?q=80&w=2564&auto=format&fit=crop',
+    accent: '#fb7185',
+    tagline: 'BEAUTY UNLEASHED',
+  },
+  'Secondhand': {
+    image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2564&auto=format&fit=crop',
+    accent: '#a3e635',
+    tagline: 'PRE-LOVED TREASURES',
+  },
+};
+
+const FALLBACK = {
+  image: 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=2564&auto=format&fit=crop',
+  accent: '#d4d4d8',
+  tagline: 'CURATED FOR YOU',
+};
+
+/* ─────────────────────────────────────────── */
+
 export default function PublicProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { getFilteredProducts, getCategories } = useProducts();
 
-  const [search, setSearch]       = useState('');
-  const [category, setCategory]   = useState(searchParams.get('category') || 'Tất cả');
-  const [sort, setSort]           = useState('popular');
+  const [search, setSearch]         = useState('');
+  const [category, setCategory]     = useState(searchParams.get('category') || 'Tất cả');
+  const [sort, setSort]             = useState('popular');
   const [filterOpen, setFilterOpen] = useState(false);
 
+  // Sync URL → state
   const currentUrlCat = searchParams.get('category') || 'Tất cả';
   if (category !== currentUrlCat && !search) {
-     setCategory(currentUrlCat);
+    setCategory(currentUrlCat);
   }
 
-  const categories  = useMemo(() => getCategories(), [getCategories]);
-  const products    = useMemo(
+  const categories = useMemo(() => getCategories(), [getCategories]);
+  const products   = useMemo(
     () => getFilteredProducts({ category, search, sort }),
     [getFilteredProducts, category, search, sort],
   );
@@ -43,39 +86,174 @@ export default function PublicProductsPage() {
     setFilterOpen(false);
   };
 
-  const allCategories    = ['Tất cả', ...categories.map((c) => c.name)];
-  const activeFilters    = (category === 'Tất cả' ? 0 : 1) + (search ? 1 : 0);
+  const allCategories = ['Tất cả', ...categories.map((c) => c.name)];
+  const activeFilters = (category === 'Tất cả' ? 0 : 1) + (search ? 1 : 0);
+  const theme         = CATEGORY_THEMES[category] || FALLBACK;
+  const hasCatHero    = category !== 'Tất cả';
 
   return (
-    <div className="min-h-screen bg-[#F5F1EC] pt-[128px]">
+    <div className="min-h-screen pt-[128px]" style={{ background: '#F5F1EC' }}>
 
-      {/* ══ Allbirds Split Hero ══ */}
-      <AllbirdsSplitHero />
+      {/* ══════════════════════════════════════════
+          DEFAULT HERO (Tất cả)
+      ══════════════════════════════════════════ */}
+      {!hasCatHero && <AllbirdsSplitHero />}
 
-      {/* ══ Page Header ══ */}
+      {/* ══════════════════════════════════════════
+          CINEMATIC CATEGORY HERO
+          Letterbox bars + centred image + giant text overlay
+      ══════════════════════════════════════════ */}
+      {hasCatHero && (
+        <section
+          className="relative w-full overflow-hidden select-none"
+          style={{ background: '#080808', height: 'clamp(400px, 52vh, 580px)' }}
+        >
+
+          {/* ── Top letterbox bar ── */}
+          <div
+            className="absolute top-0 left-0 right-0 flex items-center justify-between px-8 lg:px-14"
+            style={{ height: 56, zIndex: 20, background: '#080808' }}
+          >
+            <span
+              className="text-[9px] font-black uppercase tracking-[0.6em]"
+              style={{ color: theme.accent }}
+            >
+              DealWear®
+            </span>
+
+            <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-white/25">
+              {theme.tagline}
+            </span>
+
+            <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-white/25">
+              2026
+            </span>
+          </div>
+
+          {/* ── Centred image (with padding from letterbox bars) ── */}
+          <div
+            className="absolute left-0 right-0"
+            style={{ top: 56, bottom: 56, zIndex: 1 }}
+          >
+            <img
+              src={theme.image}
+              alt={category}
+              className="w-full h-full object-cover"
+              style={{ filter: 'brightness(0.6) saturate(1.25)' }}
+            />
+
+            {/* Vignette overlay */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'radial-gradient(ellipse at center, transparent 30%, #080808 100%)',
+              }}
+            />
+          </div>
+
+          {/* ── Giant category name — crossing the full width ── */}
+          <div
+            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            style={{ zIndex: 10 }}
+          >
+            <h1
+              className="font-black uppercase whitespace-nowrap text-center"
+              style={{
+                fontSize: 'clamp(4rem, 14vw, 12rem)',
+                letterSpacing: '-0.04em',
+                lineHeight: 0.9,
+                color: '#fff',
+                mixBlendMode: 'difference',
+                textShadow: '0 0 120px rgba(0,0,0,0.4)',
+              }}
+            >
+              {category}
+            </h1>
+          </div>
+
+          {/* ── Accent line across centre ── */}
+          <div
+            className="absolute left-0 right-0 pointer-events-none"
+            style={{
+              top: '50%',
+              height: 1,
+              zIndex: 11,
+              background: `linear-gradient(to right, transparent 5%, ${theme.accent}55 35%, ${theme.accent} 50%, ${theme.accent}55 65%, transparent 95%)`,
+            }}
+          />
+
+          {/* ── Bottom letterbox bar ── */}
+          <div
+            className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-8 lg:px-14"
+            style={{ height: 56, zIndex: 20, background: '#080808' }}
+          >
+            {/* Left: product count */}
+            <div className="flex items-center gap-3">
+              <span
+                className="text-3xl font-black tabular-nums"
+                style={{ color: theme.accent }}
+              >
+                {String(products.length).padStart(2, '0')}
+              </span>
+              <span className="text-[9px] font-black uppercase tracking-[0.3em] text-white/30">
+                sản phẩm
+              </span>
+            </div>
+
+            {/* Centre: decorative dots */}
+            <div className="hidden md:flex items-center gap-1.5">
+              {['d1','d2','d3','d-center','d5','d6','d7'].map((id) => (
+                <div
+                  key={id}
+                  className="rounded-full"
+                  style={{
+                    width: id === 'd-center' ? 6 : 3,
+                    height: id === 'd-center' ? 6 : 3,
+                    background: id === 'd-center' ? theme.accent : 'rgba(255,255,255,0.15)',
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Right: scroll cue */}
+            <div className="flex items-center gap-2">
+              <span className="text-[9px] font-black uppercase tracking-[0.3em] text-white/30">
+                scroll ↓
+              </span>
+            </div>
+          </div>
+
+          {/* ── Side accent strips ── */}
+          <div
+            className="absolute top-14 bottom-14 left-0 w-[3px]"
+            style={{
+              zIndex: 15,
+              background: `linear-gradient(to bottom, transparent, ${theme.accent}60, transparent)`,
+            }}
+          />
+          <div
+            className="absolute top-14 bottom-14 right-0 w-[3px]"
+            style={{
+              zIndex: 15,
+              background: `linear-gradient(to bottom, transparent, ${theme.accent}60, transparent)`,
+            }}
+          />
+        </section>
+      )}
+
+      {/* ══ Breadcrumb Bar ══ */}
       <div
         className="relative border-b border-[#E0D8CE] overflow-hidden"
-        style={{
-          background:
-            'linear-gradient(135deg, #F5F1EC 0%, #EDE7DF 50%, #E8E0D6 100%)',
-        }}
+        style={{ background: 'linear-gradient(135deg, #F5F1EC 0%, #EDE7DF 50%, #E8E0D6 100%)' }}
       >
-        {/* Diagonal stripe texture */}
         <div
           className="absolute inset-0 opacity-[0.04] pointer-events-none"
           style={{
-            backgroundImage:
-              'repeating-linear-gradient(45deg, #5a4a3a 0, #5a4a3a 1px, transparent 0, transparent 50%)',
+            backgroundImage: 'repeating-linear-gradient(45deg, #5a4a3a 0, #5a4a3a 1px, transparent 0, transparent 50%)',
             backgroundSize: '12px 12px',
           }}
         />
-
-        {/* Decorative circle */}
-        <div className="absolute -right-20 -top-20 w-64 h-64 rounded-full bg-[#D6C9B8]/30 pointer-events-none" />
-        <div className="absolute right-40 bottom-0 w-32 h-32 rounded-full bg-[#C8BAA8]/20 pointer-events-none" />
-
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-          {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#9C8E7E]">
             <Link to="/" className="hover:text-gray-700 transition-colors">Trang chủ</Link>
             <span className="text-[#C0B4A4]">/</span>
@@ -87,24 +265,28 @@ export default function PublicProductsPage() {
               </>
             )}
           </div>
-
-
         </div>
       </div>
 
-      {/* ══ Filter / Sort Bar — Allbirds style ══ */}
+      {/* ══ Filter / Sort Bar ══ */}
       <div
         className="sticky top-[64px] z-30 border-b border-[#D6C9B8]"
-        style={{ background: 'rgba(237,231,223,0.95)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+        style={{
+          background: 'rgba(237,231,223,0.95)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+        }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4" style={{ height: '56px' }}>
+          <div className="flex items-center gap-4" style={{ height: 56 }}>
 
-            {/* ── Left: Filter + count ── */}
+            {/* Filter toggle */}
             <button
               onClick={() => setFilterOpen(!filterOpen)}
               className={`flex items-center gap-2 flex-shrink-0 transition-colors ${
-                filterOpen || activeFilters > 0 ? 'text-[#1A1209]' : 'text-[#6B5E4E] hover:text-[#1A1209]'
+                filterOpen || activeFilters > 0
+                  ? 'text-[#1A1209]'
+                  : 'text-[#6B5E4E] hover:text-[#1A1209]'
               }`}
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -113,7 +295,7 @@ export default function PublicProductsPage() {
               </span>
             </button>
 
-            {/* ── Center: Category pills ── */}
+            {/* Category pills */}
             <div className="flex-1 flex items-center gap-2 overflow-x-auto scrollbar-hide min-w-0 px-2">
               {allCategories.map((cat) => (
                 <button
@@ -130,7 +312,7 @@ export default function PublicProductsPage() {
               ))}
             </div>
 
-            {/* ── Right: Sort pill (hidden xs, visible sm+) ── */}
+            {/* Sort */}
             <div className="relative flex-shrink-0 hidden sm:block">
               <select
                 value={sort}
@@ -143,15 +325,14 @@ export default function PublicProductsPage() {
               </select>
               <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B5E4E] pointer-events-none" />
             </div>
-
           </div>
         </div>
       </div>
 
-      {/* ══ Expandable Search Panel ══ */}
+      {/* ══ Search Panel (expandable) ══ */}
       <div
         className="bg-[#F5F1EC] border-b border-[#E8E2DA] overflow-hidden transition-all duration-300 ease-in-out"
-        style={{ maxHeight: filterOpen ? '96px' : '0px' }}
+        style={{ maxHeight: filterOpen ? 96 : 0 }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center gap-4">
@@ -187,10 +368,7 @@ export default function PublicProductsPage() {
       </div>
 
       {/* ══ Product Grid ══ */}
-      <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14"
-        style={{ background: 'transparent' }}
-      >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         {products.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-36 text-center">
             <div className="w-20 h-20 rounded-full bg-[#F0EDE8] flex items-center justify-center mb-6">
