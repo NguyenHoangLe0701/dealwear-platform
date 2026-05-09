@@ -100,7 +100,7 @@ export default function ShopDetailPage() {
         const data = await partnerShopService.getShopBySlug(slug);
         setShop(data);
         setShopError(false);
-      } catch (err) {
+      } catch {
         setShopError(true);
       } finally {
         setLoadingShop(false);
@@ -143,7 +143,7 @@ export default function ShopDetailPage() {
     if (shop) {
       fetchProducts(true);
     }
-  }, [shop, debouncedSearch, activeCategory]); // Trigger reset when filters change
+  }, [shop, debouncedSearch, activeCategory, fetchProducts]); // Trigger reset when filters change
 
   const loadMore = () => {
     if (!loadingProducts && hasMore) {

@@ -62,7 +62,9 @@ export default function PartnerShopsPage() {
       if (editingShop) await updateShop(editingShop.id, data);
       else await addShop(data);
       setShopModal(false);
-    } catch (e) { /* Error handled in context */ }
+    } catch { 
+      // Error handled in context
+    }
   };
 
   // Product handlers
@@ -79,7 +81,9 @@ export default function PartnerShopsPage() {
       if (editingProduct) await updateShopProduct(activeShopId, editingProduct.id, data);
       else await addShopProduct(activeShopId, data);
       setProductModal(false);
-    } catch (e) { /* Error handled in context */ }
+    } catch { 
+      // Error handled in context
+    }
   };
 
   // Delete
@@ -90,7 +94,9 @@ export default function PartnerShopsPage() {
       if (deletingItem.type === 'shop') await deleteShop(deletingItem.item.id);
       else await deleteShopProduct(deletingItem.shopId, deletingItem.item.id);
       setDeleteModal(false); setDeletingItem(null);
-    } catch (e) {}
+    } catch {
+      // Error handled in context
+    }
   };
 
   const getDiscountedPrice = (shop, prod) => Math.round(prod.dealwearPrice * (1 - (shop.discountPercent||0)/100));

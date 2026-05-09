@@ -49,8 +49,7 @@ export default function ErrorPage() {
               Thử lại
             </button>
           </div>
-          
-          {process.env.NODE_ENV === 'development' && (
+          {import.meta.env.MODE === 'development' && (
             <div className="mt-12 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-left overflow-auto max-h-40 scrollbar-none">
               <p className="text-xs font-mono text-red-400">
                 {error?.statusText || error?.message}
