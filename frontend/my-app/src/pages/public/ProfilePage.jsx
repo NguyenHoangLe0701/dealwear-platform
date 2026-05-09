@@ -12,9 +12,9 @@ import { Button } from '../../components/ui';
 const ToggleItem = ({ label, desc }) => {
   const [isEnabled, setIsEnabled] = useState(false);
   return (
-    <div 
+    <button 
       onClick={() => setIsEnabled(!isEnabled)}
-      className="flex items-center justify-between p-5 bg-white border border-gray-100 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group"
+      className="w-full flex items-center justify-between p-5 bg-white border border-gray-100 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group"
     >
       <div>
         <p className="text-sm font-bold text-gray-900">{label}</p>
@@ -23,7 +23,7 @@ const ToggleItem = ({ label, desc }) => {
       <div className={`w-11 h-6 rounded-full p-1 transition-all duration-300 ${isEnabled ? 'bg-brand-600' : 'bg-gray-200'}`}>
         <div className={`w-4 h-4 bg-white rounded-full shadow-sm transition-all duration-300 transform ${isEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
       </div>
-    </div>
+    </button>
   );
 };
 

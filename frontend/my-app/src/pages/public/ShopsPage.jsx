@@ -91,7 +91,19 @@ function ShopCard({ shop, isDark }) {
 }
 
 ShopCard.propTypes = {
-  shop: PropTypes.object.isRequired,
+  shop: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    slug: PropTypes.string.isRequired,
+    logo: PropTypes.string,
+    coverImage: PropTypes.string,
+    category: PropTypes.string,
+    description: PropTypes.string,
+    featured: PropTypes.bool,
+    discountCode: PropTypes.string,
+    discountPercent: PropTypes.number,
+    productCount: PropTypes.number,
+  }).isRequired,
   isDark: PropTypes.bool.isRequired,
 };
 
@@ -135,7 +147,13 @@ function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted,
 }
 
 ShopGrid.propTypes = {
-  shops: PropTypes.array.isRequired,
+  shops: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+      name: PropTypes.string.isRequired,
+      slug: PropTypes.string.isRequired,
+    })
+  ).isRequired,
   loading: PropTypes.bool.isRequired,
   hasMore: PropTypes.bool.isRequired,
   loadMore: PropTypes.func.isRequired,

@@ -44,10 +44,13 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
   };
 
   return (
-    <div
-      className="group flex flex-col cursor-pointer"
+    <article
+      className="group flex flex-col cursor-pointer outline-none"
+      role="button"
+      tabIndex={0}
       style={{ animationDelay: `${index * 60}ms` }}
       onClick={handleCardClick}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleCardClick(e); }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -183,6 +186,6 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

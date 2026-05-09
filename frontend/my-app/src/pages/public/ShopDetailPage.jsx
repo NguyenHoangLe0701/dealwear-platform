@@ -4,6 +4,7 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import PropTypes from 'prop-types';
 import { ArrowLeft, Globe, MapPin, Phone, MessageSquare, Tag, Copy, CheckCheck, Search, ChevronDown } from 'lucide-react';
 import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
@@ -25,7 +26,7 @@ function ProductCard({ product, shop }) {
   };
 
   return (
-    <div className="group bg-white overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl rounded-xl" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    <article className="group bg-white overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl rounded-xl" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <div className="relative overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '3/4' }}>
         {imgErr ? (
           <div className="w-full h-full flex items-center justify-center text-4xl font-black text-gray-200">{product.name[0]}</div>
@@ -62,9 +63,28 @@ function ProductCard({ product, shop }) {
           </div>
         )}
       </div>
-    </div>
+    </article>
   );
 }
+
+ProductCard.propTypes = {
+  product: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    imageUrl: PropTypes.string,
+    dealwearPrice: PropTypes.number.isRequired,
+    category: PropTypes.string,
+    sizes: PropTypes.string,
+  }).isRequired,
+  shop: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string,
+    discountPercent: PropTypes.number,
+    discountCode: PropTypes.string,
+    contactZalo: PropTypes.string,
+    contactMessenger: PropTypes.string,
+  }).isRequired,
+};
 
 export default function ShopDetailPage() {
   const { slug } = useParams();
@@ -143,6 +163,7 @@ export default function ShopDetailPage() {
     if (shop) {
       fetchProducts(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shop, debouncedSearch, activeCategory]); // Trigger reset when filters change
 
   const loadMore = () => {
