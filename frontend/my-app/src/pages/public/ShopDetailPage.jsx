@@ -143,7 +143,7 @@ export default function ShopDetailPage() {
     if (shop) {
       fetchProducts(true);
     }
-  }, [shop, debouncedSearch, activeCategory, fetchProducts]); // Trigger reset when filters change
+  }, [shop, debouncedSearch, activeCategory]); // Trigger reset when filters change
 
   const loadMore = () => {
     if (!loadingProducts && hasMore) {
