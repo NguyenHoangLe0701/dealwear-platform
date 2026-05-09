@@ -35,6 +35,12 @@ public class AuthService {
     private final AuthMapper authMapper;
     private final DeviceService deviceService;
     private final SessionRedisService sessionRedisService;
+    private AuthService self;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setSelf(@org.springframework.context.annotation.Lazy AuthService self) {
+        this.self = self;
+    }
 
     @Value("${jwt.expiration}")
     private long jwtExpiration;
@@ -42,6 +48,7 @@ public class AuthService {
     @Value("${jwt.refresh.expiration}")
     private long refreshExpiration;
 
+    @Transactional
     public AuthResponse register(AuthRequest request) {
         validateEmailNotTaken(request.getEmail());
 
@@ -52,9 +59,10 @@ public class AuthService {
                 .build();
         
         userRepository.save(user);
-        return buildAuthResponse(user, TSID.fast().toString());
+        return self.buildAuthResponse(user, TSID.fast().toString());
     }
 
+    @Transactional
     public AuthResponse login(AuthRequest request, String ipAddress, String userAgent) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_CREDENTIALS));
@@ -66,7 +74,7 @@ public class AuthService {
         String sessionId = TSID.fast().toString();
         recordSession(user, ipAddress, userAgent, sessionId);
         
-        return buildAuthResponse(user, sessionId);
+        return self.buildAuthResponse(user, sessionId);
     }
 
     public void recordSession(User user, String ipAddress, String userAgent, String sessionId) {
@@ -104,11 +112,12 @@ public class AuthService {
         log.info("Session {} revoked by {}", id, userEmail);
     }
 
+    @Transactional
     public AuthResponse buildAuthResponse(User user, String sessionId) {
         CustomUserDetails userDetails = new CustomUserDetails(user);
         return AuthResponse.builder()
                 .token(jwtService.generateToken(userDetails, sessionId))
-                .refreshToken(createRefreshToken(user).getToken())
+                .refreshToken(self.createRefreshToken(user).getToken())
                 .user(authMapper.toUserDto(user))
                 .build();
     }
@@ -121,12 +130,15 @@ public class AuthService {
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
     }
 
+    @Transactional
     public RefreshToken createRefreshToken(User user) {
-        RefreshToken refreshToken = RefreshToken.builder()
-                .user(user)
-                .token(UUID.randomUUID().toString())
-                .expiryDate(Instant.now().plusMillis(refreshExpiration))
-                .build();
+        // Find existing token or create a new one to avoid unique constraint violation on user_id
+        RefreshToken refreshToken = refreshTokenRepository.findByUser(user)
+                .orElseGet(() -> RefreshToken.builder().user(user).build());
+
+        refreshToken.setToken(UUID.randomUUID().toString());
+        refreshToken.setExpiryDate(Instant.now().plusMillis(refreshExpiration));
+        
         return refreshTokenRepository.save(refreshToken);
     }
 

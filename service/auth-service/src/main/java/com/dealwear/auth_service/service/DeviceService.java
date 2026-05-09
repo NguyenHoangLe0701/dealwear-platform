@@ -40,6 +40,7 @@ public class DeviceService {
         try {
             // Sử dụng API công khai để lấy vị trí từ IP (Production nên dùng MaxMind DB)
             String url = "http://ip-api.com/json/" + ipAddress;
+            @SuppressWarnings("unchecked")
             Map<String, Object> response = restTemplate.getForObject(url, Map.class);
             
             if (response != null && "success".equals(response.get("status"))) {
