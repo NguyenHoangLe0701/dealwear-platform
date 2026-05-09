@@ -1,0 +1,104 @@
+package com.dealwear.product_service.controller;
+
+import com.dealwear.product_service.dto.PartnerShopRequest;
+import com.dealwear.product_service.dto.PartnerShopResponse;
+import com.dealwear.product_service.dto.ShopProductRequest;
+import com.dealwear.product_service.dto.ShopProductResponse;
+import com.dealwear.product_service.service.PartnerShopService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/products/partner-shops")
+@RequiredArgsConstructor
+public class PartnerShopController {
+
+    private final PartnerShopService partnerShopService;
+
+    // ==========================================
+    // PARTNER SHOP ENDPOINTS
+    // ==========================================
+
+    @GetMapping
+    public ResponseEntity<Page<PartnerShopResponse>> searchShops(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String status,
+            @PageableDefault(size = 12) Pageable pageable) {
+        log.info("GET /partner-shops - keyword: {}, category: {}, status: {}", keyword, category, status);
+        return ResponseEntity.ok(partnerShopService.searchShops(keyword, category, status, pageable));
+    }
+
+    @GetMapping("/slug/{slug}")
+    public ResponseEntity<PartnerShopResponse> getShopBySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(partnerShopService.getShopBySlug(slug));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PartnerShopResponse> getShopById(@PathVariable Long id) {
+        return ResponseEntity.ok(partnerShopService.getShopById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<PartnerShopResponse> createShop(@Valid @RequestBody PartnerShopRequest request) {
+        return new ResponseEntity<>(partnerShopService.createShop(request), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PartnerShopResponse> updateShop(
+            @PathVariable Long id, 
+            @Valid @RequestBody PartnerShopRequest request) {
+        return ResponseEntity.ok(partnerShopService.updateShop(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteShop(@PathVariable Long id) {
+        partnerShopService.deleteShop(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ==========================================
+    // SHOP PRODUCT ENDPOINTS
+    // ==========================================
+
+    @GetMapping("/{shopId}/products")
+    public ResponseEntity<Page<ShopProductResponse>> searchShopProducts(
+            @PathVariable Long shopId,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String status,
+            @PageableDefault(size = 12) Pageable pageable) {
+        return ResponseEntity.ok(partnerShopService.searchShopProducts(shopId, keyword, category, status, pageable));
+    }
+
+    @PostMapping("/{shopId}/products")
+    public ResponseEntity<ShopProductResponse> addShopProduct(
+            @PathVariable Long shopId,
+            @Valid @RequestBody ShopProductRequest request) {
+        return new ResponseEntity<>(partnerShopService.addShopProduct(shopId, request), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{shopId}/products/{productId}")
+    public ResponseEntity<ShopProductResponse> updateShopProduct(
+            @PathVariable Long shopId,
+            @PathVariable Long productId,
+            @Valid @RequestBody ShopProductRequest request) {
+        return ResponseEntity.ok(partnerShopService.updateShopProduct(shopId, productId, request));
+    }
+
+    @DeleteMapping("/{shopId}/products/{productId}")
+    public ResponseEntity<Void> deleteShopProduct(
+            @PathVariable Long shopId,
+            @PathVariable Long productId) {
+        partnerShopService.deleteShopProduct(shopId, productId);
+        return ResponseEntity.noContent().build();
+    }
+}

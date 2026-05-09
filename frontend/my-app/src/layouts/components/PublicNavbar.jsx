@@ -8,7 +8,7 @@ import { SavedProductsContext } from '../../store/SavedProductsContext';
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/' },
   { label: 'Sản phẩm', path: '/products' },
-  { label: 'Brand', path: '/brands' },
+  { label: 'Shops', path: '/shops' },
   { label: 'Secondhand', path: '/secondhand' },
   { label: 'Thời trang', path: '/products?category=Thời+trang' },
   { label: 'Điện tử', path: '/products?category=Điện+tử' },
@@ -27,9 +27,9 @@ export default function PublicNavbar() {
   const { savedCount } = useContext(SavedProductsContext);
 
   const isHome = location.pathname === '/';
-  const isBrands = location.pathname.startsWith('/brands');
+  const isShops = location.pathname.startsWith('/shops');
   const isGlassMode = isHome && !scrolled;
-  const isDarkTheme = isGlassMode || isBrands;
+  const isDarkTheme = isGlassMode || isShops;
   
   const getDisplayName = () => {
     if (!user?.fullName) return 'User';
@@ -39,7 +39,7 @@ export default function PublicNavbar() {
   const displayName = getDisplayName();
 
   const getNavbarBgClass = () => {
-    if (isBrands) {
+    if (isShops) {
       return scrolled 
         ? 'bg-black/95 backdrop-blur-xl shadow-lg border-b border-white/10' 
         : 'bg-[#0a0a0c]';

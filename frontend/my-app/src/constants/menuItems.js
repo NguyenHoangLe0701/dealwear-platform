@@ -31,6 +31,7 @@ const adminMenuGroups = [
     items: [
       { id: 'products', label: 'Kho Sản phẩm & Link', icon: Box, path: '/admin/products' },
       { id: 'campaigns', label: 'Quản lý Chiến dịch', icon: LinkIcon, path: '/admin/campaigns' },
+      { id: 'partner-shops', label: 'Shops Đối tác', icon: ShoppingBag, path: '/admin/partner-shops' },
       { id: 'shopee-deals', label: 'Săn Deal Shopee', icon: ShoppingBag, path: '/admin/shopee-deals' },
     ],
   },

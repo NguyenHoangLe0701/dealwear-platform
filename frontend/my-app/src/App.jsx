@@ -7,6 +7,7 @@ import { ThemeProvider } from './store/ThemeContext';
 import { ProductProvider } from './store/ProductContext';
 import { CampaignProvider } from './store/CampaignContext';
 import { SavedProductsProvider } from './store/SavedProductsContext';
+import { ShopProvider } from './store/ShopContext';
 import router from './routes/AppRoutes';
 
 export default function App() {
@@ -15,9 +16,11 @@ export default function App() {
       <AuthProvider>
         <ProductProvider>
           <CampaignProvider>
-            <SavedProductsProvider>
-              <RouterProvider router={router} />
-            </SavedProductsProvider>
+            <ShopProvider>
+              <SavedProductsProvider>
+                <RouterProvider router={router} />
+              </SavedProductsProvider>
+            </ShopProvider>
           </CampaignProvider>
         </ProductProvider>
       </AuthProvider>

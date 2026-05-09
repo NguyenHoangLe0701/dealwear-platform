@@ -28,6 +28,7 @@ import ReportsPage from '../pages/admin/ReportsPage';
 import SettingsPage from '../pages/admin/SettingsPage';
 import SecondhandAdminPage from '../pages/admin/SecondhandAdminPage';
 import ShopeeDealsPage from '../pages/admin/ShopeeDealsPage';
+import PartnerShopsPage from '../pages/admin/PartnerShopsPage';
 import WebhookLogsPage from '../pages/admin/WebhookLogsPage';
 
 // Public pages
@@ -45,14 +46,18 @@ import ContactPage from '../pages/public/ContactPage';
 import SecondhandPage from '../pages/public/SecondhandPage';
 import ProfilePage from '../pages/public/ProfilePage';
 import SavedProductsPage from '../pages/public/SavedProductsPage';
-import BrandsPage from '../pages/public/BrandsPage';
-import BrandDetailPage from '../pages/public/BrandDetailPage';
+import ShopsPage from '../pages/public/ShopsPage';
+import ShopDetailPage from '../pages/public/ShopDetailPage';
+import ErrorPage from '../pages/public/ErrorPage';
 
 const router = createBrowserRouter([
   // ──── Public routes ────
   {
     element: <PublicLayout />,
+    errorElement: <ErrorPage />,
     children: [
+      { path: '/brands', element: <Navigate to="/shops" replace /> },
+      { path: '/brands/:slug', element: <Navigate to="/shops" replace /> },
       { path: '/', element: <HomePage /> },
       { path: '/products', element: <PublicProductsPage /> },
       { path: '/products/:id', element: <ProductDetailPage /> },
@@ -67,8 +72,9 @@ const router = createBrowserRouter([
       { path: '/secondhand', element: <SecondhandPage /> },
       { path: '/profile', element: <ProfilePage /> },
       { path: '/saved', element: <SavedProductsPage /> },
-      { path: '/brands', element: <BrandsPage /> },
-      { path: '/brands/:slug', element: <BrandDetailPage /> },
+      { path: '/shops', element: <ShopsPage /> },
+      { path: '/shops/:slug', element: <ShopDetailPage /> },
+      { path: '*', element: <ErrorPage /> },
     ],
   },
 
@@ -100,6 +106,7 @@ const router = createBrowserRouter([
       { path: 'settings', element: <SettingsPage /> },
       { path: 'secondhand', element: <SecondhandAdminPage /> },
       { path: 'shopee-deals', element: <ShopeeDealsPage /> },
+      { path: 'partner-shops', element: <PartnerShopsPage /> },
       { path: 'webhook-logs', element: <WebhookLogsPage /> },
     ],
   },

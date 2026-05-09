@@ -52,7 +52,7 @@ XIcon.propTypes = {
 
 const FOOTER_LINKS = {
   'Sản phẩm': [
-    { label: 'Brand', path: '/brands' },
+    { label: 'Shops', path: '/shops' },
     { label: 'Secondhand', path: '/secondhand' },
     { label: 'Thời trang', path: '/products?category=Thời+trang' },
     { label: 'Điện tử', path: '/products?category=Điện+tử' },
