@@ -265,7 +265,8 @@ export default function ShopsPage() {
   // Initial load and filter changes
   useEffect(() => {
     fetchShops(true);
-  }, [debouncedSearch, activeCategory, fetchShops]); // Trigger reset when filters change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch, activeCategory]); // Trigger reset when filters change
 
   const loadMore = () => {
     if (!loading && hasMore) {
