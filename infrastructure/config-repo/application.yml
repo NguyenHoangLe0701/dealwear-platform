@@ -23,4 +23,40 @@ management:
       endpoint: "http://${ZIPKIN_HOST:localhost}:9411/api/v2/spans"
   tracing:
     sampling:
-      probability: 1.0 # Bắt 100% trace cho môi trường Dev/Test
+      probability: 0.1 # 10% sampling cho Production (hoặc 1.0 cho Dev/Test)
+
+# ═══ Database Tuning (HikariCP) ═══
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      connection-timeout: 20000
+
+# ═══ Resilience & Resilience4j ═══
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+    instances:
+      default:
+        baseConfig: default
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 5s
+
+# ═══ Global Timeouts (Gateway & Clients) ═══
+spring.cloud.gateway:
+  httpclient:
+    connect-timeout: 3000
+    response-timeout: 5s
