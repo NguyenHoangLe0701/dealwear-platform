@@ -15,32 +15,49 @@ import reactor.core.publisher.Mono;
  * - Clickjacking (X-Frame-Options)
  * - MIME-type sniffing (X-Content-Type-Options)
  * - XSS reflection (X-XSS-Protection)
- * - Protocol downgrade (Strict-Transport-Security)
+ * - Protocol downgrade (Strict-Transport-Security) — Kích hoạt đầy đủ khi có HTTPS
  * - Information leakage (Referrer-Policy, Permissions-Policy)
+ * - Script injection (Content-Security-Policy)
  * </p>
  */
 @Component
 public class SecurityHeadersFilter implements GlobalFilter, Ordered {
 
-    private static final String HEADER_X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
-    private static final String HEADER_X_FRAME_OPTIONS = "X-Frame-Options";
-    private static final String HEADER_X_XSS_PROTECTION = "X-XSS-Protection";
-    private static final String HEADER_STRICT_TRANSPORT_SECURITY = "Strict-Transport-Security";
-    private static final String HEADER_REFERRER_POLICY = "Referrer-Policy";
-    private static final String HEADER_PERMISSIONS_POLICY = "Permissions-Policy";
+    private static final String HEADER_X_CONTENT_TYPE_OPTIONS      = "X-Content-Type-Options";
+    private static final String HEADER_X_FRAME_OPTIONS              = "X-Frame-Options";
+    private static final String HEADER_X_XSS_PROTECTION            = "X-XSS-Protection";
+    private static final String HEADER_STRICT_TRANSPORT_SECURITY   = "Strict-Transport-Security";
+    private static final String HEADER_REFERRER_POLICY             = "Referrer-Policy";
+    private static final String HEADER_PERMISSIONS_POLICY          = "Permissions-Policy";
+    private static final String HEADER_CONTENT_SECURITY_POLICY     = "Content-Security-Policy";
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        return chain.filter(exchange).then(Mono.fromRunnable(() -> {
-            HttpHeaders headers = exchange.getResponse().getHeaders();
+        HttpHeaders headers = exchange.getResponse().getHeaders();
 
-            headers.add(HEADER_X_CONTENT_TYPE_OPTIONS, "nosniff");
-            headers.add(HEADER_X_FRAME_OPTIONS, "DENY");
-            headers.add(HEADER_X_XSS_PROTECTION, "1; mode=block");
-            headers.add(HEADER_STRICT_TRANSPORT_SECURITY, "max-age=31536000; includeSubDomains");
-            headers.add(HEADER_REFERRER_POLICY, "strict-origin-when-cross-origin");
-            headers.add(HEADER_PERMISSIONS_POLICY, "camera=(), microphone=(), geolocation=()");
-        }));
+        // Chống MIME sniffing
+        headers.add(HEADER_X_CONTENT_TYPE_OPTIONS, "nosniff");
+        // Chống Clickjacking
+        headers.add(HEADER_X_FRAME_OPTIONS, "DENY");
+        // Chống XSS reflection (legacy browsers)
+        headers.add(HEADER_X_XSS_PROTECTION, "1; mode=block");
+        // HSTS — Bật khi có HTTPS. Hiện tại giữ max-age ngắn để dễ debug.
+        headers.add(HEADER_STRICT_TRANSPORT_SECURITY, "max-age=31536000; includeSubDomains");
+        // Không leak Referer header sang external sites
+        headers.add(HEADER_REFERRER_POLICY, "strict-origin-when-cross-origin");
+        // Tắt các browser API không cần thiết
+        headers.add(HEADER_PERMISSIONS_POLICY, "camera=(), microphone=(), geolocation=()");
+        // Content Security Policy — Chỉ cho phép load resource từ cùng origin và Vite dev
+        headers.add(HEADER_CONTENT_SECURITY_POLICY,
+                "default-src 'self'; " +
+                "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com; " +
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+                "font-src 'self' https://fonts.gstatic.com; " +
+                "img-src 'self' data: https:; " +
+                "connect-src 'self' https://api.shopee.vn; " +
+                "frame-src https://www.google.com;");
+
+        return chain.filter(exchange);
     }
 
     @Override

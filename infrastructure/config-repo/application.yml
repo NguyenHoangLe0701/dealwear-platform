@@ -17,3 +17,10 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+  # Distributed Tracing (Zipkin)
+  zipkin:
+    tracing:
+      endpoint: "http://${ZIPKIN_HOST:localhost}:9411/api/v2/spans"
+  tracing:
+    sampling:
+      probability: 1.0 # Bắt 100% trace cho môi trường Dev/Test

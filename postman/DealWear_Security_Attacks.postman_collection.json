@@ -1,0 +1,163 @@
+{
+  "info": {
+    "_postman_id": "c1a2b3c4-d5e6-7f8g-9h0i-j1k2l3m4n5o6",
+    "name": "DealWear Security & Attack Tests",
+    "description": "Bộ sưu tập này chứa các request dùng để mô phỏng các đợt tấn công và kiểm tra lớp bảo mật của DealWear Platform (Gateway Rate Limiting, Security Headers, JWT Validation).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "🛡️ Kiểm tra Security Headers",
+      "item": [
+        {
+          "name": "1. GET Any Route (Test Headers)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Bảo vệ Clickjacking (X-Frame-Options)\", function () {",
+                  "    pm.response.to.have.header(\"X-Frame-Options\");",
+                  "    pm.expect(pm.response.headers.get(\"X-Frame-Options\")).to.include(\"DENY\");",
+                  "});",
+                  "",
+                  "pm.test(\"Bảo vệ XSS (Content-Security-Policy)\", function () {",
+                  "    pm.response.to.have.header(\"Content-Security-Policy\");",
+                  "});",
+                  "",
+                  "pm.test(\"Bảo vệ MIME Sniffing (X-Content-Type-Options)\", function () {",
+                  "    pm.response.to.have.header(\"X-Content-Type-Options\");",
+                  "    pm.expect(pm.response.headers.get(\"X-Content-Type-Options\")).to.eql(\"nosniff\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Gọi một GET request để kiểm tra xem Gateway có trả về đầy đủ các lớp khiên bảo vệ (Security Headers) không. Postman Tests sẽ tự động PASS nếu có đủ header."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "⚔️ Tấn công Brute Force (Dò mật khẩu)",
+      "item": [
+        {
+          "name": "2. POST Login (Rate Limit Bypass Test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Rate Limit Active (X-RateLimit Headers Exist)\", function () {",
+                  "    pm.response.to.have.header(\"X-RateLimit-Remaining\");",
+                  "    pm.response.to.have.header(\"X-RateLimit-Burst-Capacity\");",
+                  "});",
+                  "",
+                  "// Kiểm tra xem IP đã bị block chưa",
+                  "if (pm.response.code === 429) {",
+                  "    pm.test(\"HỆ THỐNG ĐÃ CHẶN ĐỨNG CUỘC TẤN CÔNG (429 Too Many Requests)\", function () {",
+                  "        pm.expect(pm.response.code).to.eql(429);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@dealwear.com\",\n    \"password\": \"guess_password_123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Để test tấn công Brute Force, hãy mở tab **Runner** trong Postman, chọn request này và chạy 20 lần (Iterations: 20) với độ trễ 0ms. Từ request thứ 5 trở đi, bạn sẽ thấy lỗi 429 (Bị chặn do Rate Limit)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🕵️ Tấn công Forgery (Giả mạo JWT)",
+      "item": [
+        {
+          "name": "3. GET Admin Data with Fake JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"HỆ THỐNG PHÁT HIỆN TOKEN GIẢ MẠO (401 Unauthorized)\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbkBlbWFpbC5jb20iLCJyb2xlcyI6WyJST0xFX0FETUlOIl19.fake_signature_12345",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/users",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Mô phỏng hacker tự tạo một JWT giả mạo có ROLE_ADMIN nhưng ký bằng chữ ký sai. Hệ thống phải từ chối (HTTP 401)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
