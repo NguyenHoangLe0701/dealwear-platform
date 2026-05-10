@@ -14,6 +14,7 @@ public enum CommonErrorCode implements ErrorCode {
     INVALID_KEY(1001, "Uncategorized error", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(1006, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1007, "You do not have permission", HttpStatus.FORBIDDEN),
+    FORBIDDEN(1007, "You do not have permission", HttpStatus.FORBIDDEN),
     NOT_FOUND(1005, "Resource not found", HttpStatus.NOT_FOUND),
     BAD_REQUEST(1008, "Invalid request", HttpStatus.BAD_REQUEST),
     INTERNAL_SERVER_ERROR(5000, "Internal server error", HttpStatus.INTERNAL_SERVER_ERROR);
