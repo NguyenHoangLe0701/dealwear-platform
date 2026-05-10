@@ -83,6 +83,12 @@ class AuthServiceTest {
         when(userRepository.findByEmail(authRequest.getEmail())).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches(authRequest.getPassword(), testUser.getPassword())).thenReturn(true);
         
+        // Mocking RefreshToken return
+        com.dealwear.auth_service.entity.RefreshToken mockToken = com.dealwear.auth_service.entity.RefreshToken.builder()
+                .token("mock-refresh-token")
+                .build();
+        when(refreshTokenRepository.save(any())).thenReturn(mockToken);
+        
         // When
         assertDoesNotThrow(() -> {
             authService.login(authRequest, "127.0.0.1", "Mozilla/5.0");
