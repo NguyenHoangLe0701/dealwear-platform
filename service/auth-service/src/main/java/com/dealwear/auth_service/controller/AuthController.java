@@ -80,11 +80,16 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ApiResponse<AuthResponse> refreshToken(@CookieValue(name = REFRESH_TOKEN_COOKIE) String refreshToken, HttpServletResponse response) {
-        String newAccessToken = authService.refreshToken(refreshToken);
+        AuthResponse authResponse = authService.refreshTokenWithRotation(refreshToken);
         
-        CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, newAccessToken, jwtExpiration / 1000);
+        // Set cả access token và refresh token mới (rotation)
+        CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
+        CookieUtils.addCookie(response, REFRESH_TOKEN_COOKIE, authResponse.getRefreshToken(), refreshExpiration / 1000);
         
-        AuthResponse authResponse = new AuthResponse();
+        // Không trả token trong body response (chỉ dùng cookie)
+        authResponse.setToken(null);
+        authResponse.setRefreshToken(null);
+        
         return ApiResponse.success(authResponse);
     }
 

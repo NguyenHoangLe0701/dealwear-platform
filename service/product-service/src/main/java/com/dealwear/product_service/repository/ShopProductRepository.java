@@ -20,4 +20,14 @@ public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> 
                                            @Param("category") String category,
                                            @Param("status") String status,
                                            Pageable pageable);
+
+    /**
+     * Moderation: tìm sản phẩm theo status (PENDING, APPROVED, REJECTED).
+     */
+    Page<ShopProduct> findByStatus(String status, Pageable pageable);
+
+    /**
+     * Moderation: đếm sản phẩm theo status (cho Dashboard widget).
+     */
+    long countByStatus(String status);
 }

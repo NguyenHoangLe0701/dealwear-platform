@@ -122,22 +122,67 @@ public class AuthService {
                 .build();
     }
 
-    public String refreshToken(String token) {
-        return refreshTokenRepository.findByToken(token)
-                .map(this::verifyExpiration)
-                .map(RefreshToken::getUser)
-                .map(user -> jwtService.generateToken(new CustomUserDetails(user), TSID.fast().toString()))
+    /**
+     * Refresh Token Rotation:
+     * 1. Tìm refresh token cũ → xác minh hạn + trạng thái revoked
+     * 2. Nếu token đã bị revoked → Replay Attack → vô hiệu toàn bộ family
+     * 3. Nếu hợp lệ → revoke token cũ, tạo token mới cùng family
+     * 4. Trả về cặp (accessToken, refreshToken) mới
+     */
+    @Transactional
+    public AuthResponse refreshTokenWithRotation(String token) {
+        RefreshToken existingToken = refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
+
+        // Replay Attack Detection: token cũ đã bị revoke nhưng lại được dùng lại
+        if (existingToken.isRevoked()) {
+            log.warn("[SECURITY] Replay attack detected! Token family: {}. Revoking entire family.",
+                    existingToken.getTokenFamily());
+            refreshTokenRepository.revokeAllByFamily(existingToken.getTokenFamily());
+            throw new AppException(AuthErrorCode.REFRESH_TOKEN_REUSE);
+        }
+
+        verifyExpiration(existingToken);
+
+        // Revoke token cũ
+        existingToken.setRevoked(true);
+        refreshTokenRepository.save(existingToken);
+
+        // Tạo token mới cùng family
+        User user = existingToken.getUser();
+        RefreshToken newRefreshToken = RefreshToken.builder()
+                .user(user)
+                .token(UUID.randomUUID().toString())
+                .tokenFamily(existingToken.getTokenFamily())
+                .expiryDate(Instant.now().plusMillis(refreshExpiration))
+                .revoked(false)
+                .build();
+        refreshTokenRepository.save(newRefreshToken);
+
+        String sessionId = TSID.fast().toString();
+        String newAccessToken = jwtService.generateToken(new CustomUserDetails(user), sessionId);
+
+        log.info("Token rotated successfully for user: {}", user.getEmail());
+
+        return AuthResponse.builder()
+                .token(newAccessToken)
+                .refreshToken(newRefreshToken.getToken())
+                .user(authMapper.toUserDto(user))
+                .build();
     }
 
     @Transactional
     public RefreshToken createRefreshToken(User user) {
-        // Find existing token or create a new one to avoid unique constraint violation on user_id
-        RefreshToken refreshToken = refreshTokenRepository.findByUser(user)
-                .orElseGet(() -> RefreshToken.builder().user(user).build());
+        // Mỗi lần login tạo token family mới
+        String family = UUID.randomUUID().toString();
 
-        refreshToken.setToken(UUID.randomUUID().toString());
-        refreshToken.setExpiryDate(Instant.now().plusMillis(refreshExpiration));
+        RefreshToken refreshToken = RefreshToken.builder()
+                .user(user)
+                .token(UUID.randomUUID().toString())
+                .tokenFamily(family)
+                .expiryDate(Instant.now().plusMillis(refreshExpiration))
+                .revoked(false)
+                .build();
         
         return refreshTokenRepository.save(refreshToken);
     }

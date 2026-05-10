@@ -31,6 +31,17 @@ public class RefreshToken {
     @Column(nullable = false, unique = true)
     private String token;
 
+    /**
+     * Token family ID — mỗi chuỗi rotation chia sẻ cùng 1 family.
+     * Nếu 1 token cũ bị replay, toàn bộ family bị vô hiệu hóa.
+     */
+    @Column(name = "token_family", nullable = false)
+    private String tokenFamily;
+
     @Column(nullable = false)
     private Instant expiryDate;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean revoked = false;
 }

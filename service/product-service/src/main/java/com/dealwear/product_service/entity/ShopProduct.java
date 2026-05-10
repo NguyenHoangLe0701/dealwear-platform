@@ -48,6 +48,18 @@ public class ShopProduct {
     @Column(nullable = false)
     private String status;
 
+    /** Lý do từ chối (chỉ có khi status = REJECTED) */
+    @Column(name = "reject_reason", columnDefinition = "TEXT")
+    private String rejectReason;
+
+    /** Admin đã duyệt/từ chối sản phẩm này */
+    @Column(name = "moderated_by", length = 100)
+    private String moderatedBy;
+
+    /** Thời điểm duyệt/từ chối */
+    @Column(name = "moderated_at")
+    private LocalDateTime moderatedAt;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -55,7 +67,7 @@ public class ShopProduct {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        if (status == null) status = "ACTIVE";
+        if (status == null) status = "PENDING";
     }
 
     @PreUpdate

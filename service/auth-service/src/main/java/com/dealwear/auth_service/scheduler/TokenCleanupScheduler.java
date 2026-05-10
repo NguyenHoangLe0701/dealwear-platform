@@ -29,7 +29,8 @@ public class TokenCleanupScheduler {
     @Transactional
     public void cleanupExpiredTokens() {
         log.info(">>> [TokenCleanup] Bắt đầu dọn dẹp refresh tokens hết hạn...");
-        int deleted = refreshTokenRepository.deleteAllExpired(Instant.now());
-        log.info(">>> [TokenCleanup] Đã xóa {} refresh tokens hết hạn.", deleted);
+        int deletedExpired = refreshTokenRepository.deleteAllExpired(Instant.now());
+        int deletedRevoked = refreshTokenRepository.deleteAllRevoked();
+        log.info(">>> [TokenCleanup] Đã xóa {} tokens hết hạn, {} tokens đã bị revoke.", deletedExpired, deletedRevoked);
     }
 }
