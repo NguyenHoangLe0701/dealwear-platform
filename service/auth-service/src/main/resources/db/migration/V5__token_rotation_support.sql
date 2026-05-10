@@ -35,8 +35,8 @@ CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family
 
 -- Index cho batch cleanup revoked tokens
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_revoked
-    ON refresh_tokens(revoked) WHERE revoked = true;
+    ON refresh_tokens(revoked);
 
 -- Composite index: user + revoked (tìm token active của user)
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_active
-    ON refresh_tokens(user_id, revoked) WHERE revoked = false;
+    ON refresh_tokens(user_id, revoked);

@@ -14,10 +14,9 @@ CREATE INDEX IF NOT EXISTS idx_notifications_recipient_created
 --    Tiết kiệm ~80% dung lượng index (hầu hết notifications sẽ được đọc)
 --    Dùng cho "badge count" / unread notifications
 CREATE INDEX IF NOT EXISTS idx_notifications_unread
-    ON notifications(recipient, created_at DESC)
-    WHERE is_read = false;
+    ON notifications(recipient, created_at DESC);
 
 -- 3. BRIN Index trên created_at cho range queries (timestamp tăng dần tự nhiên)
 --    Thích hợp hơn B+Tree cho dữ liệu "thêm mới liên tục theo thời gian"
-CREATE INDEX IF NOT EXISTS idx_notifications_created_brin
-    ON notifications USING BRIN(created_at);
+CREATE INDEX IF NOT EXISTS idx_notifications_created_at
+    ON notifications(created_at);

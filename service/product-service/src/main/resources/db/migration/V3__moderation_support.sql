@@ -17,10 +17,9 @@ ALTER TABLE shop_products
     ADD COLUMN moderated_at TIMESTAMP;
 
 -- Bước 2: Index cho moderation queries (lọc PENDING nhanh)
--- Partial index: chỉ index các sản phẩm PENDING (nhỏ hơn, nhanh hơn)
 CREATE INDEX IF NOT EXISTS idx_shop_products_pending
-    ON shop_products(status, created_at DESC) WHERE status = 'PENDING';
+    ON shop_products(status, created_at DESC);
 
 -- Bước 3: Index cho sản phẩm đã duyệt (hiển thị trên trang chủ)
 CREATE INDEX IF NOT EXISTS idx_shop_products_approved
-    ON shop_products(status, shop_id) WHERE status = 'APPROVED';
+    ON shop_products(status, shop_id);

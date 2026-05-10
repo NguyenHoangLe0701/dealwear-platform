@@ -47,10 +47,10 @@ CREATE TABLE IF NOT EXISTS shop_products (
 -- Indexes for performance
 CREATE INDEX IF NOT EXISTS idx_partner_shops_status ON partner_shops(status);
 CREATE INDEX IF NOT EXISTS idx_partner_shops_slug ON partner_shops(slug);
-CREATE INDEX IF NOT EXISTS idx_partner_shops_featured ON partner_shops(featured) WHERE featured = TRUE;
+CREATE INDEX IF NOT EXISTS idx_partner_shops_featured ON partner_shops(featured);
 CREATE INDEX IF NOT EXISTS idx_shop_products_shop_id ON shop_products(shop_id);
 CREATE INDEX IF NOT EXISTS idx_shop_products_status ON shop_products(status);
 
 -- Full-text search index (pg_trgm was enabled in V1)
-CREATE INDEX IF NOT EXISTS idx_partner_shops_name_trgm ON partner_shops USING gin (name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_shop_products_name_trgm ON shop_products USING gin (name gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_partner_shops_name ON partner_shops(name);
+CREATE INDEX IF NOT EXISTS idx_shop_products_name ON shop_products(name);
