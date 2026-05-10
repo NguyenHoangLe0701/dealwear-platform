@@ -1,17 +1,61 @@
+# ===================================================
+# .dockerignore — DealWear Production
+# Loại bỏ file nhạy cảm & rác khỏi Docker build context
+# ===================================================
+
+# ─── Version Control ───
 .git
 .gitignore
-.env
-.env.example
+.gitattributes
+
+# ─── IDEs & Editors ───
+.idea
 .vscode
-.sonarlint
-.github
-*.md
-target/
-*.log
-Dockerfile
-docker-compose.yml
-docker-compose.override.yml
-node_modules/
-tests/
-Postman/
-lenhchay.txt
+*.swp
+*.swo
+*~
+
+# ─── Build Artifacts (Java) ───
+**/target/
+**/build/
+**/.mvn/
+**/*.class
+
+# ─── Build Artifacts (Node) ───
+**/node_modules/
+**/dist/
+**/.next/
+
+# ─── Environment & Secrets ───
+.env
+.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/certs/
+**/secrets/
+
+# ─── Logs ───
+**/logs/
+**/*.log
+
+# ─── Docker (tránh recursive inclusion) ───
+docker-compose*.yml
+.dockerignore
+
+# ─── Documentation & Testing ───
+docs/
+**/*.md
+**/testing/
+**/*.test.*
+
+# ─── OS Files ───
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Monitoring & Infrastructure configs (không cần trong service build) ───
+infrastructure/monitoring/
+infrastructure/k8s/
+infrastructure/testing/

@@ -4,9 +4,7 @@ WORKDIR /app
 
 COPY pom.xml .
 COPY common-lib ./common-lib
-COPY infrastructure ./infrastructure
-COPY gateway ./gateway
-COPY service ./service
+COPY infrastructure/config-server ./infrastructure/config-server
 
 RUN mvn clean package -DskipTests -pl infrastructure/config-server -am
 
