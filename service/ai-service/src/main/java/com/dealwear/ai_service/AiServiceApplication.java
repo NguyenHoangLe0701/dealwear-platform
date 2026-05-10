@@ -15,7 +15,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  *  - Recommendation Engine: gợi ý sản phẩm cá nhân hóa
  *  - Deal Hunter: phát hiện giảm giá và badge tự động
  */
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "com.dealwear")
 @EnableDiscoveryClient
 @EnableScheduling
 public class AiServiceApplication {

@@ -43,4 +43,14 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(CommonErrorCode.BAD_REQUEST.getHttpStatus()).body(apiResponse);
     }
+
+    @ExceptionHandler(value = org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handlingAccessDeniedException(org.springframework.security.access.AccessDeniedException exception) {
+        ApiResponse<Void> apiResponse = ApiResponse.error(
+                CommonErrorCode.FORBIDDEN.getCode(),
+                CommonErrorCode.FORBIDDEN.getMessage()
+        );
+
+        return ResponseEntity.status(CommonErrorCode.FORBIDDEN.getHttpStatus()).body(apiResponse);
+    }
 }
