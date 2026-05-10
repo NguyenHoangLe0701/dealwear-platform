@@ -4,7 +4,11 @@ import com.dealwear.auth_service.dto.AuthRequest;
 import com.dealwear.auth_service.entity.User;
 import com.dealwear.auth_service.exception.AuthErrorCode;
 import com.dealwear.auth_service.repository.UserRepository;
+import com.dealwear.auth_service.repository.RefreshTokenRepository;
+import com.dealwear.auth_service.repository.UserSessionRepository;
+import com.dealwear.auth_service.repository.PasswordResetTokenRepository;
 import com.dealwear.auth_service.security.JwtService;
+import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.common_lib.exception.AppException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,10 +31,28 @@ class AuthServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @Mock
+    private UserSessionRepository userSessionRepository;
+
+    @Mock
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
     private JwtService jwtService;
+
+    @Mock
+    private AuthMapper authMapper;
+
+    @Mock
+    private DeviceService deviceService;
+
+    @Mock
+    private SessionRedisService sessionRedisService;
 
     @InjectMocks
     private AuthService authService;
@@ -40,6 +62,9 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Essential: mock the self-reference used in AuthService
+        authService.setSelf(authService);
+
         testUser = User.builder()
                 .id(1L)
                 .email("test@dealwear.vn")
@@ -58,11 +83,7 @@ class AuthServiceTest {
         when(userRepository.findByEmail(authRequest.getEmail())).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches(authRequest.getPassword(), testUser.getPassword())).thenReturn(true);
         
-        // Mocking the self-invocation or internal builds if necessary
-        // Note: In real scenarios, you might need to mock JwtService as well
-
         // When
-        // Since buildAuthResponse calls internal methods, we test the core login logic
         assertDoesNotThrow(() -> {
             authService.login(authRequest, "127.0.0.1", "Mozilla/5.0");
         });
