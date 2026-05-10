@@ -1,11 +1,7 @@
 # Stage 1: Build
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-
-COPY pom.xml .
-COPY common-lib ./common-lib
-COPY infrastructure/config-server ./infrastructure/config-server
-
+COPY . .
 RUN mvn clean package -DskipTests -pl infrastructure/config-server -am
 
 # Stage 2: Run
