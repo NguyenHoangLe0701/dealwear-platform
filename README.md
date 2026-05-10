@@ -1,4 +1,4 @@
-# DealWear Platform - Hệ thống Thương mại Điện tử Microservices
+# DealWear Platform: Integrated E-commerce & Affiliate Management Platform
 
 [![Build Status](https://github.com/NguyenHoangLe0701/dealwear-platform/actions/workflows/maven.yml/badge.svg)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
