@@ -5,7 +5,10 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "user_sessions")
+@Table(name = "user_sessions", indexes = {
+    @Index(name = "idx_session_user_id", columnList = "userId"),
+    @Index(name = "idx_session_session_id", columnList = "sessionId")
+})
 @Getter
 @Setter
 @Builder
