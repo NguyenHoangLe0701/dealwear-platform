@@ -1,9 +1,6 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-# Copy parent pom and common-lib first for better caching
-COPY pom.xml .
-COPY common-lib ./common-lib
-COPY service/auth-service ./service/auth-service
+COPY . .
 RUN mvn package -DskipTests -pl service/auth-service -am
 
 FROM eclipse-temurin:21-jre-alpine
