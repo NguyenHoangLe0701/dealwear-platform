@@ -12,7 +12,11 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 @Entity
-@Table(name = "refresh_tokens")
+@Table(name = "refresh_tokens", indexes = {
+    @Index(name = "idx_refresh_token_family", columnList = "token_family"),
+    @Index(name = "idx_refresh_token_expiry", columnList = "expiryDate"),
+    @Index(name = "idx_refresh_token_revoked", columnList = "revoked")
+})
 @Data
 @Builder
 @NoArgsConstructor
