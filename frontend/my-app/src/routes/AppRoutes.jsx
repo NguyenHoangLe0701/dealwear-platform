@@ -35,6 +35,7 @@ import WebhookLogsPage from '../pages/admin/WebhookLogsPage';
 import HomePage from '../pages/public/HomePage';
 import PublicProductsPage from '../pages/public/PublicProductsPage';
 import ProductDetailPage from '../pages/public/ProductDetailPage';
+import JdmProductDetailPage from '../pages/public/JdmProductDetailPage';
 import AboutPage from '../pages/public/AboutPage';
 import BlogPage from '../pages/public/BlogPage';
 import CareersPage from '../pages/public/CareersPage';
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/products', element: <PublicProductsPage /> },
       { path: '/products/:id', element: <ProductDetailPage /> },
+      { path: '/jdm-prints/:id', element: <JdmProductDetailPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/blog', element: <BlogPage /> },
       { path: '/careers', element: <CareersPage /> },
