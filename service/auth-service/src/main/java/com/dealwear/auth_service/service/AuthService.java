@@ -153,7 +153,7 @@ public class AuthService {
         User user = existingToken.getUser();
         RefreshToken newRefreshToken = RefreshToken.builder()
                 .user(user)
-                .token(UUID.randomUUID().toString())
+                .token(TSID.fast().toString())
                 .tokenFamily(existingToken.getTokenFamily())
                 .expiryDate(Instant.now().plusMillis(refreshExpiration))
                 .revoked(false)
@@ -176,11 +176,11 @@ public class AuthService {
     @Transactional
     public RefreshToken createRefreshToken(User user) {
         // Mỗi lần login tạo token family mới
-        String family = UUID.randomUUID().toString();
+        String family = TSID.fast().toString();
 
         RefreshToken refreshToken = RefreshToken.builder()
                 .user(user)
-                .token(UUID.randomUUID().toString())
+                .token(TSID.fast().toString())
                 .tokenFamily(family)
                 .expiryDate(Instant.now().plusMillis(refreshExpiration))
                 .revoked(false)
@@ -195,7 +195,7 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
 
-        String token = UUID.randomUUID().toString();
+        String token = TSID.fast().toString();
         PasswordResetToken resetToken = PasswordResetToken.builder()
                 .token(token)
                 .user(user)
@@ -253,7 +253,7 @@ public class AuthService {
         // Create new user
         String rawPassword = (request.getPassword() != null && !request.getPassword().isBlank())
                 ? request.getPassword()
-                : UUID.randomUUID().toString().substring(0, 12);
+                : TSID.fast().toString();
 
         User user = User.builder()
                 .email(request.getEmail())
