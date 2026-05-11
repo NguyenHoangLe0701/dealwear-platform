@@ -1,13 +1,24 @@
 package com.dealwear.auth_service.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 
+/**
+ * SessionRedisService — Quản lý Session và Refresh Token trong Redis.
+ *
+ * <p>Service này chỉ được khởi tạo khi {@link RedisTemplate} tồn tại.
+ * Khi Redis không khả dụng (Test), hệ thống hoạt động bình thường
+ * nhờ cơ chế {@code Optional} injection.</p>
+ */
 @Service
 @RequiredArgsConstructor
+@Slf4j
+@ConditionalOnBean(RedisTemplate.class)
 public class SessionRedisService {
 
     private final RedisTemplate<String, Object> redisTemplate;

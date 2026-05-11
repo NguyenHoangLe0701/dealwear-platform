@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,8 +28,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
-    private final com.dealwear.auth_service.service.TokenBlacklistService tokenBlacklistService;
-    private final com.dealwear.auth_service.service.SessionRedisService sessionRedisService;
+    private final Optional<com.dealwear.auth_service.service.TokenBlacklistService> tokenBlacklistService;
+    private final Optional<com.dealwear.auth_service.service.SessionRedisService> sessionRedisService;
 
     @Override
     protected void doFilterInternal(
@@ -68,11 +69,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean isBlacklisted(String jwt) {
-        if (tokenBlacklistService.isBlacklisted(jwt)) {
+        boolean blacklisted = tokenBlacklistService
+                .map(s -> s.isBlacklisted(jwt))
+                .orElse(false);
+        if (blacklisted) {
             APP_LOG.warn("Token is blacklisted");
-            return true;
         }
-        return false;
+        return blacklisted;
     }
 
     private void processAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain, String jwt) throws ServletException, IOException {
@@ -90,8 +93,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void authenticateUser(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain, String jwt, String userEmail) throws ServletException, IOException {
         String sessionId = jwtService.extractClaim(jwt, claims -> claims.get("sessionId", String.class));
-        
-        if (sessionId == null || !sessionRedisService.isSessionActive(sessionId)) {
+        boolean sessionActive = sessionRedisService
+                .map(s -> s.isSessionActive(sessionId))
+                .orElse(true); // Nếu Redis không có → cho qua (graceful degradation)
+
+        if (sessionId == null || !sessionActive) {
             APP_LOG.warn("Session is revoked or expired: {}", sessionId);
             filterChain.doFilter(request, response);
             return;

@@ -13,10 +13,11 @@ import com.dealwear.common_lib.exception.AppException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
@@ -54,7 +55,6 @@ class AuthServiceTest {
     @Mock
     private SessionRedisService sessionRedisService;
 
-    @InjectMocks
     private AuthService authService;
 
     private User testUser;
@@ -62,8 +62,23 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
+        authService = new AuthService(
+                userRepository,
+                refreshTokenRepository,
+                userSessionRepository,
+                passwordResetTokenRepository,
+                passwordEncoder,
+                jwtService,
+                authMapper,
+                deviceService,
+                Optional.of(sessionRedisService)
+        );
         // Essential: mock the self-reference used in AuthService
         authService.setSelf(authService);
+
+        // Set @Value fields
+        ReflectionTestUtils.setField(authService, "jwtExpiration", 900000L);
+        ReflectionTestUtils.setField(authService, "refreshExpiration", 604800000L);
 
         testUser = User.builder()
                 .id(1L)

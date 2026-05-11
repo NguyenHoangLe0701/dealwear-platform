@@ -29,6 +29,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/auth")
@@ -41,7 +42,7 @@ public class AuthController {
     private final AuthService authService;
     private final UserRepository userRepository;
     private final AuthMapper authMapper;
-    private final TokenBlacklistService tokenBlacklistService;
+    private final Optional<TokenBlacklistService> tokenBlacklistService;
     private final JwtService jwtService;
     
     @Value("${jwt.expiration}")
@@ -96,22 +97,13 @@ public class AuthController {
     @PostMapping("/logout")
     public ApiResponse<String> logout(HttpServletRequest request, HttpServletResponse response) {
         // Lấy token hiện tại từ Request
-        java.util.Optional<jakarta.servlet.http.Cookie> cookieAuth = CookieUtils.getCookie(request, ACCESS_TOKEN_COOKIE);
-        String token = null;
-        if (cookieAuth.isPresent()) {
-            token = cookieAuth.get().getValue();
-        } else {
-            String authHeader = request.getHeader("Authorization");
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                token = authHeader.substring(7);
-            }
-        }
+        final String token = extractToken(request);
         
         // Tính toán thời gian còn lại của Token và đưa vào Blacklist (Redis)
         if (token != null) {
             long remainingTime = jwtService.getRemainingTime(token);
             if (remainingTime > 0) {
-                tokenBlacklistService.blacklistToken(token, remainingTime);
+                tokenBlacklistService.ifPresent(s -> s.blacklistToken(token, remainingTime));
             }
         }
 
@@ -196,5 +188,17 @@ public class AuthController {
             return userDetails.getUsername();
         }
         return principal.toString();
+    }
+
+    private String extractToken(HttpServletRequest request) {
+        return CookieUtils.getCookie(request, ACCESS_TOKEN_COOKIE)
+                .map(jakarta.servlet.http.Cookie::getValue)
+                .orElseGet(() -> {
+                    String authHeader = request.getHeader("Authorization");
+                    if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                        return authHeader.substring(7);
+                    }
+                    return null;
+                });
     }
 }

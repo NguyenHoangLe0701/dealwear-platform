@@ -33,7 +33,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthMapper authMapper;
     private final DeviceService deviceService;
-    private final SessionRedisService sessionRedisService;
+    private final Optional<SessionRedisService> sessionRedisService;
     private AuthService self;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -89,7 +89,7 @@ public class AuthService {
                     .build();
 
             userSessionRepository.save(session);
-            sessionRedisService.activateSession(sessionId, jwtExpiration);
+            sessionRedisService.ifPresent(s -> s.activateSession(sessionId, jwtExpiration));
         } catch (Exception e) {
             log.error("Failed to record user session", e);
         }
@@ -107,7 +107,7 @@ public class AuthService {
         validateSessionOwnership(session, userEmail);
 
         userSessionRepository.delete(session);
-        sessionRedisService.deactivateSession(session.getSessionId());
+        sessionRedisService.ifPresent(s -> s.deactivateSession(session.getSessionId()));
         log.info("Session {} revoked by {}", id, userEmail);
     }
 
@@ -146,7 +146,7 @@ public class AuthService {
         // Revoke token cũ
         existingToken.setRevoked(true);
         refreshTokenRepository.save(existingToken);
-        sessionRedisService.revokeRefreshToken(token);
+        sessionRedisService.ifPresent(s -> s.revokeRefreshToken(token));
 
         // Tạo token mới cùng family
         User user = existingToken.getUser();
@@ -158,7 +158,7 @@ public class AuthService {
                 .revoked(false)
                 .build();
         refreshTokenRepository.save(newRefreshToken);
-        sessionRedisService.saveRefreshToken(newRefreshToken.getToken(), refreshExpiration);
+        sessionRedisService.ifPresent(s -> s.saveRefreshToken(newRefreshToken.getToken(), refreshExpiration));
 
         String sessionId = TSID.fast().toString();
         String newAccessToken = jwtService.generateToken(new CustomUserDetails(user), sessionId);
@@ -186,7 +186,7 @@ public class AuthService {
                 .build();
         
         RefreshToken savedToken = refreshTokenRepository.save(refreshToken);
-        sessionRedisService.saveRefreshToken(savedToken.getToken(), refreshExpiration);
+        sessionRedisService.ifPresent(s -> s.saveRefreshToken(savedToken.getToken(), refreshExpiration));
         return savedToken;
     }
 
