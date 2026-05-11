@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import gsap from 'gsap';
 import './ShopsHero.css';
 import ContactOverlay from './ContactOverlay';
@@ -22,12 +22,12 @@ const ShopsHero = () => {
     return array[0] / (0xffffffff + 1);
   };
 
-  const cities = [
+  const cities = useMemo(() => [
     { name: "Paris, Pháp", timezone: "Europe/Paris" },
     { name: "Hà Nội, Việt Nam", timezone: "Asia/Ho_Chi_Minh" },
     { name: "Barcelona, Tây Ban Nha", timezone: "Europe/Madrid" },
     { name: "TP. Hồ Chí Minh, Việt Nam", timezone: "Asia/Ho_Chi_Minh" }
-  ];
+  ], []);
 
   const rotateCity = useCallback(() => {
     gsap.to(".shero_city_container", {
@@ -63,12 +63,12 @@ const ShopsHero = () => {
     );
   };
 
-  const heroImages = [
+  const heroImages = useMemo(() => [
     "https://instagram.fsgn5-6.fna.fbcdn.net/v/t51.82787-15/651643185_18062918816666552_8553930096181827038_n.jpg?stp=dst-jpegr_e35_p640x640_sh2.08_tt6&_nc_cat=111&ig_cache_key=Mzg1MzU3NDQzNDg1NTI3NTA5NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTQ0MC5oZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=l6_RcECAL8YQ7kNvwHFWh_D&_nc_oc=AdoVjh0dfB_1GZ66_AnjIO2kDQRZjwY8m9-8B8Q6XyD2Hx45WhiaocYWoro4bmfdtOz8BUIfXn8ThbV2BWDMXYUB&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&se=-1&_nc_ht=instagram.fsgn5-6.fna&_nc_gid=fS-CSUbMegYnKYT1FbGtDw&_nc_ss=7a22e&oh=00_Af65714CyVbUMiJEFOACuHTemgQEbVbX5VHcmxrbbLNbNg&oe=6A050010",
     "https://instagram.fsgn5-6.fna.fbcdn.net/v/t51.82787-15/652194528_18062918819666552_3942230211510794844_n.jpg?stp=dst-jpegr_e35_p640x640_sh2.08_tt6&_nc_cat=111&ig_cache_key=Mzg1MzU3NDQ0MTE5NzA5MjIwMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTQ0MC5oZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=Ds4vaBnm1voQ7kNvwGlG5Zd&_nc_oc=AdpaSZg4Bsoo6JQ5hOY5jR7ryq0ag8Ucz8fcJC0eBjYLEuILhzXAgPDVNgp5igBbI0DJNIvRCedZRIOF8QWGlOsG&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&se=-1&_nc_ht=instagram.fsgn5-6.fna&_nc_gid=fS-CSUbMegYnKYT1FbGtDw&_nc_ss=7a22e&oh=00_Af6mOx3lkz2ctC6bYzytFFavNi33N3SqmHnVTMLQYDMMcw&oe=6A050EC1",
     "https://instagram.fsgn5-9.fna.fbcdn.net/v/t51.82787-15/651633213_18062918846666552_5380874935709491720_n.jpg?stp=dst-jpegr_e35_p640x640_sh2.08_tt6&_nc_cat=105&ig_cache_key=Mzg1MzU3NDQ0OTYxMDg3MjIzMw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTQ0MC5oZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=17KsVpjSIUQQ7kNvwFliydv&_nc_oc=AdoK9Q0x0AxVR9AEKDUJXzCN6az8UCHyz7tlucM3Gsksg-4YJD3nu183oJRi8ZyyZjBKfJsJKvWccV3ESvij9APP&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&se=-1&_nc_ht=instagram.fsgn5-9.fna&_nc_gid=fS-CSUbMegYnKYT1FbGtDw&_nc_ss=7a22e&oh=00_Af7S4sBNQuRM5CmDaiF4qcyOLQfAg4fsizSKGU7T8Yausg&oe=6A04F11E",
     "https://instagram.fsgn5-10.fna.fbcdn.net/v/t51.82787-15/675427320_18068369870666552_3948416487094071123_n.jpg?stp=dst-jpegr_e35_p1080x1080_tt6&_nc_cat=110&ig_cache_key=Mzg4MzYyNzA0MDAwNDYxOTU4NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTQ0MC5oZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=3k5ogUEadwoQ7kNvwE0iZ99&_nc_oc=Adph3VbYV8xPKqhxGZH6ATmUV6mGRdZcQm_hNPXPcn11T0wE5MigPGaL-LLuH3QNowaRsRB0G-KOuxdrCxFJuhAu&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=instagram.fsgn5-10.fna&_nc_gid=PIpYcxLmZswBzSz0MQG2XA&_nc_ss=7a22e&oh=00_Af5ieG-EAv6ukOgAi_XGmJ6M-VZetbi0s3zv8UW6pCu8hg&oe=6A051830"
-  ];
+  ], []);
 
   useEffect(() => {
     const updateTime = () => {
@@ -91,7 +91,7 @@ const ShopsHero = () => {
       clearInterval(timeInterval);
       clearInterval(cityInterval);
     };
-  }, [currentCityIndex, rotateCity]);
+  }, [currentCityIndex, rotateCity, cities]);
 
   useEffect(() => {
     if (logoRef.current) {

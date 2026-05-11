@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Heart } from 'lucide-react';
 import PropTypes from 'prop-types';
@@ -23,7 +23,7 @@ const JdmProductCard = ({ product, isDark }) => {
 
   return (
     <Link to={`/jdm-prints/${product.id}`} className="block">
-      <motion.div 
+      <Motion.div 
         className="group cursor-pointer"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -78,7 +78,7 @@ const JdmProductCard = ({ product, isDark }) => {
             </span>
           </div>
         </div>
-      </motion.div>
+      </Motion.div>
     </Link>
   );
 };

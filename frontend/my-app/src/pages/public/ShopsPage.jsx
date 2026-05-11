@@ -16,7 +16,7 @@ import { useTheme } from '../../store/ThemeContext';
 import { partnerShopService } from '../../services/partnerShopService';
 
 /* ── Trending Prints Section ── */
-function TrendingPrints({ isDark, textPrimary, textMuted }) {
+function TrendingPrints({ isDark, textPrimary }) {
   return (
     <section className="py-20 bg-transparent">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,7 +45,6 @@ function TrendingPrints({ isDark, textPrimary, textMuted }) {
 TrendingPrints.propTypes = {
   isDark: PropTypes.bool.isRequired,
   textPrimary: PropTypes.string.isRequired,
-  textMuted: PropTypes.string.isRequired,
 };
 
 /* ── Shop Card (Redesigned) ── */
@@ -141,7 +140,7 @@ ShopCard.propTypes = {
 };
 
 /* ── Shop Grid (Redesigned) ── */
-function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted, borderColor, bg, isDark, textPrimary }) {
+function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted, isDark, textPrimary }) {
   if (shops.length === 0 && !loading) {
     return (
       <div className="py-24 text-center">
@@ -198,8 +197,6 @@ ShopGrid.propTypes = {
   loadMore: PropTypes.func.isRequired,
   totalElements: PropTypes.number.isRequired,
   textMuted: PropTypes.string.isRequired,
-  borderColor: PropTypes.string.isRequired,
-  bg: PropTypes.string.isRequired,
   isDark: PropTypes.bool.isRequired,
   textPrimary: PropTypes.string.isRequired,
 };

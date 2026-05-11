@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { ChevronRight, Truck, MessageCircle } from 'lucide-react';
 import { useParams, Link } from 'react-router-dom';
 import { JDM_PRINTS_PRODUCTS } from '../../constants/mockProducts';
@@ -16,12 +16,15 @@ const JdmProductDetailPage = () => {
   
   // Gallery State
   const [mainImage, setMainImage] = useState(product.image);
-  const thumbnails = product.gallery || [product.image];
-
-  // Reset main image when product changes
-  useEffect(() => {
+  const [prevProductImage, setPrevProductImage] = useState(product.image);
+  
+  // Reset main image when product changes (Adjusting state during render)
+  if (product.image !== prevProductImage) {
     setMainImage(product.image);
-  }, [product.image]);
+    setPrevProductImage(product.image);
+  }
+  
+  const thumbnails = product.gallery || [product.image];
   
   const [selectedType, setSelectedType] = useState('Hàng chính hãng');
   const [selectedSize, setSelectedSize] = useState('XL');
@@ -45,7 +48,7 @@ const JdmProductDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left: Product Gallery (Thumbnails + Main Image) */}
-          <motion.div 
+          <Motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="lg:col-span-7 flex gap-4"
@@ -67,7 +70,7 @@ const JdmProductDetailPage = () => {
 
             {/* Main Image View */}
             <div className="flex-1 overflow-hidden">
-              <motion.img 
+              <Motion.img 
                 key={mainImage}
                 initial={{ opacity: 0.5 }}
                 animate={{ opacity: 1 }}
@@ -76,10 +79,10 @@ const JdmProductDetailPage = () => {
                 className="w-full h-auto object-contain max-h-[80vh] rounded-xl"
               />
             </div>
-          </motion.div>
+          </Motion.div>
 
           {/* Right: Product Info */}
-          <motion.div 
+          <Motion.div 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             className="lg:col-span-5 flex flex-col pt-0"
@@ -158,7 +161,7 @@ const JdmProductDetailPage = () => {
                 {product.description}
               </p>
             </div>
-          </motion.div>
+          </Motion.div>
         </div>
       </div>
     </div>
