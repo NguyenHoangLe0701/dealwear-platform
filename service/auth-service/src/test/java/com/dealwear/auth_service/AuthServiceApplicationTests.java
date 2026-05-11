@@ -8,7 +8,9 @@ import org.springframework.boot.test.context.SpringBootTest;
     "spring.datasource.username=sa",
     "spring.datasource.password=sa",
     "spring.datasource.driver-class-name=org.h2.Driver",
-    "jwt.secret=test-secret-key-for-test-only-min-32-bytes-long-test-key-test-key"
+    "jwt.secret=test-secret-key-for-test-only-min-32-bytes-long-test-key-test-key",
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "spring.flyway.enabled=false"
 })
 class AuthServiceApplicationTests {
 

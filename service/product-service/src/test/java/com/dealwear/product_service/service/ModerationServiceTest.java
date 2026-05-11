@@ -64,7 +64,6 @@ class ModerationServiceTest {
                 .dealwearPrice(BigDecimal.valueOf(299000))
                 .category("Áo thun")
                 .status("PENDING")
-                .createdAt(LocalDateTime.now())
                 .build();
     }
 
