@@ -85,7 +85,7 @@ Build chuẩn Production cần có bộ "kiềng 3 chân":
 
 ## 5. Đề Xuất Cải Thiện Mã Nguồn (Action Items)
 
-1. **Update ID Strategy**: Chuyển sang dùng `UUID` hoặc `TSID` thay cho `BIGINT` tự tăng để tránh lộ số lượng người dùng/đơn hàng.
+1. **Update ID Strategy**: Chuyển sang dùng `TSID` (Time-Sorted Unique Identifier) thay cho `BIGINT` tự tăng hoặc `UUID` để tối ưu hiệu năng index và bảo mật định danh.
 2. **External Configuration**: Chuyển toàn bộ config nhạy cảm sang **Spring Cloud Config Server** lấy từ một Repo Git riêng biệt và được mã hóa.
 3. **Health Checks**: Cấu hình `Liveness` và `Readiness` probes trong K8s để hệ thống tự phục hồi khi có service treo.
 

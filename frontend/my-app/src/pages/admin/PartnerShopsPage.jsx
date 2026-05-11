@@ -3,7 +3,7 @@
  * DealWear marks up shop prices, gives discount codes to customers.
  */
 import { useState, useMemo, useCallback } from 'react';
-import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, X, AlertTriangle, Percent, Tag, Phone, Globe, MessageSquare } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, AlertTriangle, Percent, Tag } from 'lucide-react';
 import { Card, Button, Badge, Modal, Input } from '../../components/ui';
 import { useShops } from '../../store/ShopContext';
 import { formatCurrency } from '../../utils/formatters';
@@ -13,7 +13,7 @@ const EMPTY_SHOP = { name:'', description:'', logo:'', coverImage:'', category:'
 const EMPTY_PRODUCT = { name:'', shopPrice:'', dealwearPrice:'', imageUrl:'', description:'', category:'', sizes:'', colors:'', status:'active' };
 
 export default function PartnerShopsPage() {
-  const { shops, stats, loading, error, refreshShops, addShop, updateShop, deleteShop, addShopProduct, updateShopProduct, deleteShopProduct } = useShops();
+  const { shops, stats, loading, refreshShops, addShop, updateShop, deleteShop, addShopProduct, updateShopProduct, deleteShopProduct } = useShops();
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('Tất cả');
   const [expandedShop, setExpandedShop] = useState(null);
@@ -119,12 +119,6 @@ export default function PartnerShopsPage() {
         </div>
       </div>
       
-      {error && (
-        <div className="p-4 bg-danger-500/10 border border-danger-500/20 rounded-xl text-danger-400 font-medium text-sm">
-          <AlertTriangle className="inline w-5 h-5 mr-2" />
-          {error}
-        </div>
-      )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -163,27 +157,35 @@ export default function PartnerShopsPage() {
         ) : filtered.map(shop => (
           <Card key={shop.id} padding="p-0">
             {/* Shop Header Row */}
-            <div className="flex items-center gap-4 p-4 cursor-pointer hover:bg-surface-800/30 transition-colors" onClick={() => setExpandedShop(expandedShop === shop.id ? null : shop.id)}>
-              <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
-                {shop.logo ? <img src={shop.logo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} /> : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-surface-200 truncate">{shop.name}</h3>
-                  {shop.featured && <Badge variant="brand">Featured</Badge>}
-                  <Badge status={shop.status}>{shop.status === 'active' ? 'Hoạt động' : 'Tạm ẩn'}</Badge>
+            <div className="flex items-center gap-4 p-4 hover:bg-surface-800/30 transition-colors group">
+              <button 
+                className="flex-1 flex items-center gap-4 text-left focus:outline-none" 
+                onClick={() => setExpandedShop(expandedShop === shop.id ? null : shop.id)}
+                aria-expanded={expandedShop === shop.id}
+                title="Xem sản phẩm"
+              >
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0 group-hover:border-brand-500/50 transition-colors">
+                  {shop.logo ? <img src={shop.logo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} /> : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>}
                 </div>
-                <div className="flex items-center gap-4 mt-1 text-xs text-surface-500">
-                  <span>{shop.category}</span>
-                  <span><Package className="w-3 h-3 inline mr-1" />{shop.products.length} sản phẩm</span>
-                  <span><Percent className="w-3 h-3 inline mr-1" />Markup {shop.commissionRate}%</span>
-                  {shop.discountCode && <span><Tag className="w-3 h-3 inline mr-1" />{shop.discountCode} (-{shop.discountPercent}%)</span>}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-surface-200 truncate">{shop.name}</h3>
+                    {shop.featured && <Badge variant="brand">Featured</Badge>}
+                    <Badge status={shop.status}>{shop.status === 'active' ? 'Hoạt động' : 'Tạm ẩn'}</Badge>
+                  </div>
+                  <div className="flex items-center gap-4 mt-1 text-xs text-surface-500">
+                    <span>{shop.category}</span>
+                    <span><Package className="w-3 h-3 inline mr-1" />{shop.products.length} sản phẩm</span>
+                    <span><Percent className="w-3 h-3 inline mr-1" />Markup {shop.commissionRate}%</span>
+                    {shop.discountCode && <span><Tag className="w-3 h-3 inline mr-1" />{shop.discountCode} (-{shop.discountPercent}%)</span>}
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-1">
-                <button onClick={e => { e.stopPropagation(); openEditShop(shop); }} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
-                <button onClick={e => { e.stopPropagation(); openDelete('shop', shop); }} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
-                {expandedShop === shop.id ? <ChevronUp className="w-5 h-5 text-surface-500" /> : <ChevronDown className="w-5 h-5 text-surface-500" />}
+                {expandedShop === shop.id ? <ChevronUp className="w-5 h-5 text-surface-500 ml-2" /> : <ChevronDown className="w-5 h-5 text-surface-500 ml-2" />}
+              </button>
+
+              <div className="flex items-center gap-1 border-l border-surface-700/50 pl-3">
+                <button onClick={() => openEditShop(shop)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
+                <button onClick={() => openDelete('shop', shop)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
               </div>
             </div>
 
@@ -253,8 +255,8 @@ export default function PartnerShopsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="shop-name" label="Tên Shop *" value={shopForm.name} onChange={e => setShopField('name', e.target.value)} placeholder="Nike Store HCM" />
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-surface-300">Danh mục</label>
-              <select value={shopForm.category} onChange={e => setShopField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">
+              <label htmlFor="shop-category" className="text-sm font-medium text-surface-300">Danh mục</label>
+              <select id="shop-category" value={shopForm.category} onChange={e => setShopField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">
                 {shopCategories.filter(c => c !== 'Tất cả').map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
@@ -263,7 +265,7 @@ export default function PartnerShopsPage() {
             <Input id="shop-logo" label="Logo URL" value={shopForm.logo} onChange={e => setShopField('logo', e.target.value)} placeholder="https://..." />
             <Input id="shop-cover" label="Cover Image URL" value={shopForm.coverImage} onChange={e => setShopField('coverImage', e.target.value)} placeholder="https://..." />
           </div>
-          <div><label className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea value={shopForm.description} onChange={e => setShopField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all resize-none placeholder:text-surface-500" placeholder="Mô tả cửa hàng..." /></div>
+          <div><label htmlFor="shop-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="shop-desc" value={shopForm.description} onChange={e => setShopField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all resize-none placeholder:text-surface-500" placeholder="Mô tả cửa hàng..." /></div>
           
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input id="shop-commission" label="% Markup (hoa hồng)" type="number" value={shopForm.commissionRate} onChange={e => setShopField('commissionRate', e.target.value)} placeholder="15" />
@@ -301,14 +303,14 @@ export default function PartnerShopsPage() {
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium text-surface-300">Danh mục SP</label><select value={prodForm.category} onChange={e => setProdField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">{productCategories.filter(c => c !== 'Tất cả').map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+            <div className="flex flex-col gap-1.5"><label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục SP</label><select id="prod-category" value={prodForm.category} onChange={e => setProdField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">{productCategories.filter(c => c !== 'Tất cả').map(c => <option key={c} value={c}>{c}</option>)}</select></div>
             <Input id="prod-img" label="URL ảnh" value={prodForm.imageUrl} onChange={e => setProdField('imageUrl', e.target.value)} placeholder="https://..." />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="prod-sizes" label="Sizes (phân cách bởi dấu phẩy)" value={prodForm.sizes} onChange={e => setProdField('sizes', e.target.value)} placeholder="S, M, L, XL" />
             <Input id="prod-colors" label="Màu sắc (phân cách bởi dấu phẩy)" value={prodForm.colors} onChange={e => setProdField('colors', e.target.value)} placeholder="Đen, Trắng, Xám" />
           </div>
-          <div><label className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea value={prodForm.description} onChange={e => setProdField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all resize-none placeholder:text-surface-500" placeholder="Mô tả sản phẩm..." /></div>
+          <div><label htmlFor="prod-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="prod-desc" value={prodForm.description} onChange={e => setProdField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all resize-none placeholder:text-surface-500" placeholder="Mô tả sản phẩm..." /></div>
         </div>
       </Modal>
 

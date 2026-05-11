@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, Mail, Lock, Phone } from 'lucide-react';
-import { Button, Input } from '../../components/ui';
+import { Button, Input, OtpInput } from '../../components/ui';
 import useAuth from '../../hooks/useAuth';
 import {
   validateEmail,
@@ -13,39 +13,59 @@ import {
   validateRequired,
   validatePhone,
 } from '../../utils/validators';
-import { GOOGLE_AUTH_URL, FACEBOOK_AUTH_URL } from '../../services/authService';
+import { GOOGLE_AUTH_URL, FACEBOOK_AUTH_URL, sendOtp } from '../../services/authService';
 import ReCAPTCHA from 'react-google-recaptcha';
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { register, isAuthenticated, user } = useAuth();
+  const { register } = useAuth();
 
+  const [step, setStep] = useState(1); // 1: Info, 2: OTP Verification
   const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
+    otp: '',
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [captchaValue, setCaptchaValue] = useState(null);
+  const [captchaValue, setCaptchaValue] = useState(null); // Bật lại Captcha ở UI
+  const [countdown, setCountdown] = useState(0);
+  const [otpSuccess, setOtpSuccess] = useState(false);
 
-  // Auto-redirect if already logged in
+  // Countdown timer for Resend OTP
   useEffect(() => {
-    if (isAuthenticated && user) {
-      if (user.role === 'ROLE_ADMIN') {
-        navigate('/admin/dashboard', { replace: true });
-      } else {
-        navigate('/', { replace: true });
-      }
+    let timer;
+    if (countdown > 0) {
+      timer = setInterval(() => setCountdown((c) => c - 1), 1000);
     }
-  }, [isAuthenticated, user, navigate]);
+    return () => clearInterval(timer);
+  }, [countdown]);
+
+  const handleSendOtp = async () => {
+    console.log('Attempting to send OTP to:', form.email);
+    setLoading(true);
+    setServerError('');
+    try {
+      await sendOtp(form.email);
+      console.log('OTP sent successfully, moving to step 2');
+      setStep(2);
+      setCountdown(60);
+      setSuccessMessage('Mã xác thực đã được gửi tới email của bạn!');
+    } catch (err) {
+      console.error('Error sending OTP:', err);
+      setServerError(err.response?.data?.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getValidationError = (name, value, currentForm) => {
     switch (name) {
@@ -60,13 +80,15 @@ export default function RegisterPage() {
         return validatePassword(value);
       case 'confirmPassword':
         return validateConfirmPassword(currentForm.password, value);
+      case 'otp':
+        return /^\d{6}$/.test(value) ? '' : 'Mã OTP phải là 6 chữ số';
       default:
         return '';
     }
   };
 
   const truncateValue = (name, value) => {
-    const limits = { name: 50, email: 100, phone: 15, password: 40, confirmPassword: 40 };
+    const limits = { name: 50, email: 100, phone: 15, password: 40, confirmPassword: 40, otp: 6 };
     return (limits[name] && value.length > limits[name]) ? value.slice(0, limits[name]) : value;
   };
 
@@ -92,29 +114,49 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const newErrors = {
-      name: validateRequired(form.name, 'Họ tên'),
-      email: validateEmail(form.email),
-      phone: validatePhone(form.phone),
-      password: validatePassword(form.password),
-      confirmPassword: validateConfirmPassword(form.password, form.confirmPassword),
-    };
-    setErrors(newErrors);
-    if (Object.values(newErrors).some(Boolean)) return;
+    if (step === 1) {
+      const newErrors = {
+        name: validateRequired(form.name, 'Họ tên'),
+        email: validateEmail(form.email),
+        phone: validatePhone(form.phone),
+        password: validatePassword(form.password),
+        confirmPassword: validateConfirmPassword(form.password, form.confirmPassword),
+      };
+      setErrors(newErrors);
+      console.log('Form submitted, step:', step);
+      if (Object.values(newErrors).some(Boolean)) {
+        console.log('Form validation failed');
+        return;
+      }
 
-    if (!agreed) {
-      setServerError('Vui lòng đồng ý với điều khoản sử dụng');
+      if (!agreed) {
+        setServerError('Vui lòng đồng ý với điều khoản sử dụng');
+        return;
+      }
+
+      if (!captchaValue) {
+        console.log('DEBUG: Captcha token is missing');
+        setServerError('Vui lòng xác nhận bạn không phải là người máy');
+        return;
+      }
+      console.log('DEBUG: Captcha validated, token length:', captchaValue?.length || 0);
+
+      console.log('DEBUG: All validations passed, calling handleSendOtp...');
+      await handleSendOtp();
       return;
     }
 
-    if (!captchaValue) {
-      setServerError('Vui lòng xác nhận bạn không phải là người máy');
+    // Step 2: Verification
+    const otpError = /^\d{6}$/.test(form.otp) ? '' : 'Vui lòng nhập mã OTP 6 số';
+    if (otpError) {
+      setErrors((p) => ({ ...p, otp: otpError }));
       return;
     }
 
     setLoading(true);
     try {
       const u = await register({ ...form, captchaToken: captchaValue });
+      setOtpSuccess(true);
       setSuccessMessage('Đăng ký thành công! Đang chuyển hướng...');
       setTimeout(() => {
         if (u.role === 'ROLE_ADMIN') {
@@ -124,19 +166,33 @@ export default function RegisterPage() {
         }
       }, 2000);
     } catch (err) {
-      const serverMsg = typeof err.response?.data === 'string'
-        ? err.response.data
-        : err.response?.data?.message;
-      setServerError(serverMsg || 'Đăng ký thất bại. Vui lòng thử lại.');
+      let serverMsg = 'Đăng ký thất bại. Vui lòng thử lại.';
+      if (err.response?.data) {
+        serverMsg = typeof err.response.data === 'string' 
+          ? err.response.data 
+          : err.response.data.message;
+      }
+      setServerError(serverMsg);
     } finally {
       setLoading(false);
     }
   };
 
+  const renderOtpButtonText = () => {
+    if (countdown > 0) return `${countdown}s`;
+    return 'Gửi lại mã';
+  };
+
   return (
     <div className="animate-fade-in">
-      <h2 className="text-2xl font-bold text-surface-100 mb-2">Tạo tài khoản mới</h2>
-      <p className="text-surface-400 mb-8">Bắt đầu kiếm hoa hồng từ Shopee ngay hôm nay</p>
+      <h2 className="text-2xl font-bold text-surface-100 mb-2">
+        {step === 1 ? 'Tạo tài khoản mới' : 'Xác thực Email'}
+      </h2>
+      <p className="text-surface-400 mb-8">
+        {step === 1 
+          ? 'Bắt đầu kiếm hoa hồng từ Shopee ngay hôm nay' 
+          : `Chúng tôi đã gửi mã xác thực đến ${form.email}`}
+      </p>
 
       {successMessage && (
         <div className="mb-6 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm text-emerald-400 font-medium text-center">
@@ -145,107 +201,156 @@ export default function RegisterPage() {
       )}
 
       {serverError && (
-        <div className="mb-6 px-4 py-3 rounded-xl bg-danger-500/10 border border-danger-500/20 text-sm text-danger-400">
+        <div className="mb-6 px-4 py-3 rounded-xl bg-danger-500/10 border border-danger-500/20 text-sm text-danger-400 text-center">
           {serverError}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Input
-          id="register-name"
-          name="name"
-          label="Họ và tên"
-          placeholder="Nguyễn Văn A"
-          icon={User}
-          value={form.name}
-          onChange={handleChange}
-          error={errors.name}
-          autoComplete="name"
-          maxLength={50}
-        />
+        {step === 1 ? (
+          <>
+            <Input
+              id="register-name"
+              name="name"
+              label="Họ và tên"
+              placeholder="Nguyễn Văn A"
+              icon={User}
+              value={form.name}
+              onChange={handleChange}
+              error={errors.name}
+              autoComplete="name"
+              maxLength={50}
+            />
 
-        <Input
-          id="register-email"
-          name="email"
-          label="Email"
-          type="email"
-          placeholder="email@example.com"
-          icon={Mail}
-          value={form.email}
-          onChange={handleChange}
-          error={errors.email}
-          autoComplete="email"
-          maxLength={100}
-        />
+            <Input
+              id="register-email"
+              name="email"
+              label="Email"
+              type="email"
+              placeholder="email@example.com"
+              icon={Mail}
+              value={form.email}
+              onChange={handleChange}
+              error={errors.email}
+              autoComplete="email"
+              maxLength={100}
+            />
 
-        <Input
-          id="register-phone"
-          name="phone"
-          label="Số điện thoại"
-          placeholder="0123456789"
-          icon={Phone}
-          value={form.phone}
-          onChange={handleChange}
-          error={errors.phone}
-          autoComplete="tel"
-          maxLength={11}
-        />
+            <Input
+              id="register-phone"
+              name="phone"
+              label="Số điện thoại"
+              placeholder="0123456789"
+              icon={Phone}
+              value={form.phone}
+              onChange={handleChange}
+              error={errors.phone}
+              autoComplete="tel"
+              maxLength={11}
+            />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
-            id="register-password"
-            name="password"
-            label="Mật khẩu"
-            type="password"
-            placeholder="Ít nhất 8 ký tự"
-            icon={Lock}
-            value={form.password}
-            onChange={handleChange}
-            error={errors.password}
-            autoComplete="new-password"
-            maxLength={40}
-          />
-          <Input
-            id="register-confirm"
-            name="confirmPassword"
-            label="Xác nhận mật khẩu"
-            type="password"
-            placeholder="Nhập lại mật khẩu"
-            icon={Lock}
-            value={form.confirmPassword}
-            onChange={handleChange}
-            error={errors.confirmPassword}
-            autoComplete="new-password"
-            maxLength={40}
-          />
-        </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                id="register-password"
+                name="password"
+                label="Mật khẩu"
+                type="password"
+                placeholder="Ít nhất 8 ký tự"
+                icon={Lock}
+                value={form.password}
+                onChange={handleChange}
+                error={errors.password}
+                autoComplete="new-password"
+                maxLength={40}
+              />
+              <Input
+                id="register-confirm"
+                name="confirmPassword"
+                label="Xác nhận mật khẩu"
+                type="password"
+                placeholder="Nhập lại mật khẩu"
+                icon={Lock}
+                value={form.confirmPassword}
+                onChange={handleChange}
+                error={errors.confirmPassword}
+                autoComplete="new-password"
+                maxLength={40}
+              />
+            </div>
 
-        <label className="flex items-start gap-3 cursor-pointer pt-1">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
-            className="w-4 h-4 mt-0.5 rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
-          />
-          <span className="text-sm text-surface-400 leading-relaxed">
-            Tôi đồng ý với{' '}
-            <Link to="/terms" className="text-brand-400 hover:text-brand-300">Điều khoản sử dụng</Link>
-            {' '}và{' '}
-            <Link to="/privacy" className="text-brand-400 hover:text-brand-300">Chính sách bảo mật</Link>
-          </span>
-        </label>
+            <label className="flex items-start gap-3 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="w-4 h-4 mt-0.5 rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
+              />
+              <span className="text-sm text-surface-400 leading-relaxed">
+                Tôi đồng ý với{' '}
+                <Link to="/terms" className="text-brand-400 hover:text-brand-300">Điều khoản sử dụng</Link>
+                {' '}và{' '}
+                <Link to="/privacy" className="text-brand-400 hover:text-brand-300">Chính sách bảo mật</Link>
+              </span>
+            </label>
 
-        <div className="flex justify-center">
-          <ReCAPTCHA
-            sitekey={RECAPTCHA_SITE_KEY}
-            onChange={(value) => setCaptchaValue(value)}
-            theme="dark"
-          />
-        </div>
+            <div className="flex justify-center">
+              <ReCAPTCHA
+                sitekey={RECAPTCHA_SITE_KEY}
+                onChange={(value) => setCaptchaValue(value)}
+                theme="dark"
+              />
+            </div>
 
-        <Button type="submit" loading={loading} className="w-full" size="lg">
-          Đăng ký tài khoản
-        </Button>
+            <Button type="submit" loading={loading} className="w-full" size="lg">
+              Đăng ký tài khoản
+            </Button>
+          </>
+        ) : (
+          <div className="space-y-6">
+            <div className="mb-2">
+              <p className="block text-sm font-medium text-surface-300 mb-4 text-center">
+                Mã xác thực (6 chữ số)
+              </p>
+              <OtpInput
+                value={form.otp}
+                onChange={(val) => {
+                  setForm(p => ({ ...p, otp: val }));
+                  setErrors(p => ({ ...p, otp: '' }));
+                  setOtpSuccess(false);
+                }}
+                error={errors.otp}
+                isSuccess={otpSuccess}
+              />
+            </div>
+            
+            <div className="flex flex-col gap-3">
+              <Button type="submit" loading={loading} className="w-full" size="lg">
+                Xác nhận đăng ký
+              </Button>
+              
+              <div className="flex gap-3">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setStep(1)} 
+                  className="flex-1"
+                  disabled={loading}
+                >
+                  Quay lại
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={handleSendOtp} 
+                  className="flex-1"
+                  disabled={loading || countdown > 0}
+                >
+                  {renderOtpButtonText()}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </form>
 
       {/* Divider */}

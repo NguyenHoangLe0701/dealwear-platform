@@ -55,7 +55,7 @@ export default function ShopeeDealsPage() {
   }, [fetchDeals]);
 
   const addLog = (msg) => {
-    const id = crypto.randomUUID();
+    const id = Date.now().toString() + globalThis.crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
     setLogs(prev => [{ id, time: new Date().toLocaleTimeString(), msg }, ...prev].slice(0, 10));
   };
 

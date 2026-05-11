@@ -20,7 +20,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
-  const [captchaValue, setCaptchaValue] = useState(null);
+  const [captchaValue, setCaptchaValue] = useState(null); // Bật lại Captcha ở UI
   const recaptchaRef = useRef();
 
   // Auto-redirect if already logged in

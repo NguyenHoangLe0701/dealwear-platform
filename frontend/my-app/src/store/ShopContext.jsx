@@ -25,7 +25,8 @@ export function ShopProvider({ children }) {
       setError(null);
     } catch (err) {
       console.error('Failed to load shops', err);
-      setError('Không thể tải danh sách cửa hàng');
+      // Silenced error state as per user request to remove popups
+      // setError('Không thể tải danh sách cửa hàng');
     } finally {
       setLoading(false);
     }

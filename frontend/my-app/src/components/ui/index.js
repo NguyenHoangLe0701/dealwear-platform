@@ -10,3 +10,4 @@ export { default as Table } from './Table';
 export { default as Avatar } from './Avatar';
 export { default as Spinner } from './Spinner';
 export { default as Dropdown } from './Dropdown';
+export { default as OtpInput } from './OtpInput';

@@ -8,9 +8,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Dropdown from '../ui/Dropdown';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
-import axios from 'axios';
+import api from '../../services/api';
 
-const API_BASE = 'http://localhost:8080/api/v1/notifications';
+// Strip /api/v1 or /api suffix to get bare host, then append WebSocket path
+const WS_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1')
+  .replace(/\/api(\/v\d+)?$/, '') + '/ws-notifications';
 
 export default function NotificationHub() {
   const [notifications, setNotifications] = useState([]);
@@ -19,8 +21,8 @@ export default function NotificationHub() {
     if (userDataStr) {
       try {
         return JSON.parse(userDataStr);
-      } catch (e) {
-        console.error("Lỗi parse user data", e);
+      } catch (error) {
+        console.error('Error parsing user data from localStorage:', error);
         return null;
       }
     }
@@ -50,15 +52,18 @@ export default function NotificationHub() {
     
     const fetchNotifications = async () => {
       try {
-        const response = await axios.get(`${API_BASE}/${user.id}`);
+        const response = await api.get(`/notifications/${user.id}`);
         const notificationList = response.data?.data?.content || [];
         setNotifications(notificationList.map(n => ({
           ...n,
           time: formatTime(n.createdAt),
-          read: n.isRead // mapping
+          read: n.isRead
         })));
       } catch (error) {
-        console.error('Lỗi khi tải thông báo:', error);
+        // Lỗi mạng hoặc chưa có thông báo — không log để tránh spam console
+        if (error.response?.status !== 404) {
+          console.error('Lỗi khi tải thông báo:', error);
+        }
       }
     };
     fetchNotifications();
@@ -68,10 +73,9 @@ export default function NotificationHub() {
   useEffect(() => {
     if (!user) return;
 
-    const socket = new SockJS('http://localhost:8080/ws-notifications');
+    const socket = new SockJS(WS_URL);
     const client = new Client({
       webSocketFactory: () => socket,
-      debug: (str) => console.log(str),
       reconnectDelay: 5000,
     });
 
@@ -107,7 +111,7 @@ export default function NotificationHub() {
 
   const handleMarkAsRead = async (id) => {
     try {
-      await axios.post(`${API_BASE}/read/${id}`);
+      await api.post(`/notifications/read/${id}`);
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
     } catch (error) {
       console.error('Error marking as read:', error);

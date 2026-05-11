@@ -17,12 +17,16 @@ export const login = async (credentials) => {
   return await api.post('/auth/login', credentials);
 };
 
-/**
- * Standard Registration
- * POST /auth/register
- */
 export const register = async (userData) => {
   return await api.post('/auth/register', userData);
+};
+
+/**
+ * Send OTP Verification Email
+ * POST /auth/send-otp?email=...
+ */
+export const sendOtp = async (email) => {
+  return await api.post(`/auth/send-otp?email=${encodeURIComponent(email)}`);
 };
 
 /**
