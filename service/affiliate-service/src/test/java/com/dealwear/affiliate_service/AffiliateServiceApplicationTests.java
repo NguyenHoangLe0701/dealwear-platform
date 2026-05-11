@@ -1,20 +1,17 @@
 package com.dealwear.affiliate_service;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL",
-    "spring.datasource.username=sa",
-    "spring.datasource.password=sa",
-    "spring.datasource.driver-class-name=org.h2.Driver",
-    "jwt.secret=test-secret-key-for-test-only-min-32-bytes-long-test-key-test-key",
-    "spring.flyway.enabled=false"
-})
+@SpringBootTest
+@ActiveProfiles("test")
+@DisplayName("Affiliate Service — Context Integration Test")
 class AffiliateServiceApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    @DisplayName("Spring Context khởi động thành công")
+    void contextLoads() {
+    }
 }

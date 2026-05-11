@@ -1,22 +1,31 @@
 package com.dealwear.auth_service;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL",
-    "spring.datasource.username=sa",
-    "spring.datasource.password=sa",
-    "spring.datasource.driver-class-name=org.h2.Driver",
-    "jwt.secret=test-secret-key-for-test-only-min-32-bytes-long-test-key-test-key",
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.flyway.enabled=false"
-})
+/**
+ * Integration Test — Kiểm tra toàn bộ Spring Context khởi động thành công.
+ *
+ * <p>Sử dụng profile "test" để tải cấu hình từ
+ * {@code src/test/resources/application-test.properties}.</p>
+ *
+ * <p>Test này đảm bảo:</p>
+ * <ul>
+ *   <li>Tất cả Bean được inject đúng</li>
+ *   <li>Không có circular dependency</li>
+ *   <li>Cấu hình không bị thiếu property bắt buộc</li>
+ * </ul>
+ */
+@SpringBootTest
+@ActiveProfiles("test")
+@DisplayName("Auth Service — Context Integration Test")
 class AuthServiceApplicationTests {
 
     @Test
+    @DisplayName("Spring Context khởi động thành công")
     void contextLoads() {
-        // Spring context loads successfully
+        // Nếu test này PASS → toàn bộ Bean, Config, Security đã wire đúng
     }
-
 }
