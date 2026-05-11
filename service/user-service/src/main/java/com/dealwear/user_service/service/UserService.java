@@ -26,6 +26,8 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
+    @Cacheable(value = RedisConfig.CACHE_USER, 
+               key = "'list:' + #role + ':' + #status + ':' + #pageable.pageNumber")
     public PageResponse<UserDto> getUsers(String role, String status, Pageable pageable) {
         Specification<User> spec = Specification.where(null);
         

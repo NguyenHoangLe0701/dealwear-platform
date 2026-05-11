@@ -60,6 +60,9 @@ public class PartnerShop {
     @Builder.Default
     private List<ShopProduct> products = new ArrayList<>();
 
+    @Version
+    private Long version;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

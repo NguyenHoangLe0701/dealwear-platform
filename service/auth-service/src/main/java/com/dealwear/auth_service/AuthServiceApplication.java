@@ -56,7 +56,7 @@ public class AuthServiceApplication {
             if (tempPass == null) tempPass = System.getenv("ADMIN_PASSWORD");
             
             if (tempPass == null || tempPass.isBlank()) {
-                tempPass = java.util.UUID.randomUUID().toString().toUpperCase() + "@1";
+                tempPass = io.hypersistence.tsid.TSID.fast().toString().toUpperCase() + "@1";
                 log.warn("CẢNH BÁO: Không tìm thấy ADMIN_PASSWORD trong biến môi trường.");
                 log.warn("Đã tạo mật khẩu Admin ngẫu nhiên: {}", tempPass);
                 log.warn("Hãy lưu lại mật khẩu này hoặc cấu hình ADMIN_PASSWORD trong file .env!");
