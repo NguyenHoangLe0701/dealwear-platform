@@ -7,7 +7,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "shop_products")
+@Table(name = "shop_products", indexes = {
+    @Index(name = "idx_shop_product_shop_status", columnList = "shop_id, status"),
+    @Index(name = "idx_shop_product_category", columnList = "category"),
+    @Index(name = "idx_shop_product_status", columnList = "status")
+})
 @Getter
 @Setter
 @Builder
@@ -59,6 +63,9 @@ public class ShopProduct {
     /** Thời điểm duyệt/từ chối */
     @Column(name = "moderated_at")
     private LocalDateTime moderatedAt;
+
+    @Version
+    private Long version;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

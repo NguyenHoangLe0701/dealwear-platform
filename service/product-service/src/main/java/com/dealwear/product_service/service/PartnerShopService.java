@@ -18,6 +18,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Caching;
+import com.dealwear.common.config.RedisConfig;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -42,12 +46,15 @@ public class PartnerShopService {
     // ==========================================
 
     @Transactional(readOnly = true)
+    @Cacheable(value = RedisConfig.CACHE_HOT_PRODUCTS, 
+               key = "'search:' + #keyword + ':' + #category + ':' + #status + ':' + #pageable.pageNumber")
     public Page<PartnerShopResponse> searchShops(String keyword, String category, String status, Pageable pageable) {
         return partnerShopRepository.searchShops(keyword, category, status, pageable)
                 .map(this::mapToPartnerShopResponse);
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = RedisConfig.CACHE_PRODUCT, key = "'slug:' + #slug")
     public PartnerShopResponse getShopBySlug(String slug) {
         PartnerShop shop = partnerShopRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy shop: " + slug));
@@ -55,6 +62,7 @@ public class PartnerShopService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = RedisConfig.CACHE_PRODUCT, key = "#id")
     public PartnerShopResponse getShopById(Long id) {
         PartnerShop shop = partnerShopRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(SHOP_NOT_FOUND_MSG + id));
@@ -62,6 +70,7 @@ public class PartnerShopService {
     }
 
     @Transactional
+    @CacheEvict(value = RedisConfig.CACHE_HOT_PRODUCTS, allEntries = true)
     public PartnerShopResponse createShop(PartnerShopRequest request) {
         PartnerShop shop = new PartnerShop();
         updateShopFromRequest(shop, request);
@@ -79,6 +88,11 @@ public class PartnerShopService {
     }
 
     @Transactional
+    @Caching(evict = {
+        @CacheEvict(value = RedisConfig.CACHE_PRODUCT, key = "#id"),
+        @CacheEvict(value = RedisConfig.CACHE_PRODUCT, key = "'slug:' + #result.slug"),
+        @CacheEvict(value = RedisConfig.CACHE_HOT_PRODUCTS, allEntries = true)
+    })
     public PartnerShopResponse updateShop(Long id, PartnerShopRequest request) {
         PartnerShop shop = partnerShopRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(SHOP_NOT_FOUND_MSG + id));
@@ -102,6 +116,10 @@ public class PartnerShopService {
     }
 
     @Transactional
+    @Caching(evict = {
+        @CacheEvict(value = RedisConfig.CACHE_PRODUCT, allEntries = true),
+        @CacheEvict(value = RedisConfig.CACHE_HOT_PRODUCTS, allEntries = true)
+    })
     public void deleteShop(Long id) {
         if (!partnerShopRepository.existsById(id)) {
             throw new ResourceNotFoundException(SHOP_NOT_FOUND_MSG + id);
@@ -114,6 +132,8 @@ public class PartnerShopService {
     // ==========================================
 
     @Transactional(readOnly = true)
+    @Cacheable(value = RedisConfig.CACHE_PRODUCTS, 
+               key = "'shop:' + #shopId + ':' + #keyword + ':' + #category + ':' + #status + ':' + #pageable.pageNumber")
     public Page<ShopProductResponse> searchShopProducts(Long shopId, String keyword, String category, String status, Pageable pageable) {
         if (!partnerShopRepository.existsById(shopId)) {
             throw new ResourceNotFoundException(SHOP_NOT_FOUND_MSG + shopId);
@@ -133,6 +153,9 @@ public class PartnerShopService {
 
         shop.addProduct(product);
         shop = partnerShopRepository.save(shop); // Cascade saves the product
+
+        // Evict caches
+        evictProductCaches(shopId);
 
         // Return the newly created product
         // Because of list ordering, the new product is likely the last one
@@ -155,6 +178,7 @@ public class PartnerShopService {
         }
 
         product = shopProductRepository.save(product);
+        evictProductCaches(shopId);
         return mapToShopProductResponse(product);
     }
 
@@ -168,6 +192,12 @@ public class PartnerShopService {
         }
 
         shopProductRepository.delete(product);
+        evictProductCaches(shopId);
+    }
+
+    @CacheEvict(value = RedisConfig.CACHE_PRODUCTS, allEntries = true)
+    public void evictProductCaches(Long shopId) {
+        log.info("Evicting product caches for shop: {}", shopId);
     }
 
     // ==========================================
