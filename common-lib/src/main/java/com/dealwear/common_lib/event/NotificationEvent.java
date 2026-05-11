@@ -6,6 +6,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+import java.util.Map;
+
 @Data
 @SuperBuilder
 @AllArgsConstructor
@@ -16,4 +18,5 @@ public class NotificationEvent extends BaseEvent {
     private String type; // EMAIL, SMS, PUSH, SYSTEM
     private String subject;
     private String message;
+    private Map<String, Object> metadata;
 }

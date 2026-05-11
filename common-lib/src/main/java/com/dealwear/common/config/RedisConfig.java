@@ -1,7 +1,7 @@
 package com.dealwear.common.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,7 +30,6 @@ import java.util.Map;
 @Configuration
 @EnableCaching
 @ConditionalOnClass(RedisTemplate.class)
-@ConditionalOnProperty(name = "spring.data.redis.repositories.enabled", havingValue = "true", matchIfMissing = false)
 public class RedisConfig {
 
     // ═══ Cache Names — dùng constants tránh typo ═══
@@ -86,6 +85,14 @@ public class RedisConfig {
 
         template.afterPropertiesSet();
         return template;
+    }
+
+    /**
+     * StringRedisTemplate — dùng cho các thao tác với chuỗi thuần túy (như Session/Blacklist)
+     */
+    @Bean
+    public org.springframework.data.redis.core.StringRedisTemplate stringRedisTemplate(RedisConnectionFactory connectionFactory) {
+        return new org.springframework.data.redis.core.StringRedisTemplate(connectionFactory);
     }
 
     /**

@@ -6,8 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+import io.hypersistence.tsid.TSID;
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Data
 @SuperBuilder
@@ -15,7 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public abstract class BaseEvent {
     @Builder.Default
-    private String eventId = UUID.randomUUID().toString();
+    private String eventId = TSID.fast().toString();
     @Builder.Default
     private LocalDateTime timestamp = LocalDateTime.now();
     private String source;
