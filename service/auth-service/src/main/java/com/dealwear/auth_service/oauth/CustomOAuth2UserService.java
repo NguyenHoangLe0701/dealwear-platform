@@ -69,7 +69,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             user.setAvatarUrl(picture);
             user.setRole("ROLE_AFFILIATE"); // Default role
             user.setStatus("ACTIVE"); // Auto-active for Google users
-            user.setPassword(java.util.UUID.randomUUID().toString()); // Dummy password for OAuth2
+            user.setPassword(io.hypersistence.tsid.TSID.fast().toString()); // Dummy password for OAuth2
             user = userRepository.save(user);
         }
 

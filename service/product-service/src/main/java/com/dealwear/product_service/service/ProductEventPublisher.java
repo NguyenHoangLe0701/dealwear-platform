@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
+import io.hypersistence.tsid.TSID;
 
 @Service
 @Slf4j
@@ -17,7 +17,7 @@ public class ProductEventPublisher {
     private static final String TOPIC = "product-events";
 
     public void publishProductEvent(ProductEvent event) {
-        event.setEventId(UUID.randomUUID().toString());
+        event.setEventId(TSID.fast().toString());
         event.setTimestamp(System.currentTimeMillis());
         
         log.info("Publishing product event: {} for product: {}", event.getEventType(), event.getId());
