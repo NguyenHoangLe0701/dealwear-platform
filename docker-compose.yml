@@ -474,5 +474,3 @@ volumes:
   elasticsearch_data:
   nginx_ssl:
   certbot_www:
-  loki_data:
-
