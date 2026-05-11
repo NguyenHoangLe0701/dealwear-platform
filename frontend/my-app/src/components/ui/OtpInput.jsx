@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 /**
@@ -7,25 +7,22 @@ import PropTypes from 'prop-types';
  * per-digit color feedback (green = filled, red = error).
  */
 export default function OtpInput({ value, onChange, length = 6, error, isSuccess = false }) {
-  const [digits, setDigits] = useState(new Array(length).fill(''));
   const [focusedIndex, setFocusedIndex] = useState(null);
   const inputRefs = useRef([]);
 
-  // Sync internal digits with parent value prop
-  useEffect(() => {
-    if (value?.length === length) {
-      setDigits(value.split(''));
-    } else if (!value) {
-      setDigits(new Array(length).fill(''));
-    }
-  }, [value, length]);
+  // Derive internal digits from parent value prop
+  const digits = (value || '').split('').slice(0, length);
+  while (digits.length < length) {
+    digits.push('');
+  }
 
   const handleChange = (index, val) => {
     if (val && !/^\d$/.test(val)) return;
+    
     const newDigits = [...digits];
     newDigits[index] = val;
-    setDigits(newDigits);
     onChange(newDigits.join(''));
+    
     if (val && index < length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -41,10 +38,13 @@ export default function OtpInput({ value, onChange, length = 6, error, isSuccess
     e.preventDefault();
     const data = e.clipboardData.getData('text').trim();
     if (!/^\d+$/.test(data)) return;
+    
     const pasteData = data.slice(0, length).split('');
     const newDigits = [...digits];
-    pasteData.forEach((char, i) => { if (i < length) newDigits[i] = char; });
-    setDigits(newDigits);
+    pasteData.forEach((char, i) => { 
+      if (i < length) newDigits[i] = char; 
+    });
+    
     onChange(newDigits.join(''));
     const lastIdx = Math.min(pasteData.length, length - 1);
     inputRefs.current[lastIdx]?.focus();
