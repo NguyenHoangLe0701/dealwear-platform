@@ -27,6 +27,7 @@ public class NotificationConsumer {
                     .type(NotificationRequest.Type.valueOf(event.getType()))
                     .subject(event.getSubject())
                     .message(event.getMessage())
+                    .metadata(event.getMetadata())
                     .build();
 
             notificationService.processNotification(request);

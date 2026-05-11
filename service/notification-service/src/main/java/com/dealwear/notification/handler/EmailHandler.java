@@ -31,19 +31,29 @@ public class EmailHandler implements NotificationHandler {
             Context context = new Context();
             context.setVariable("subject", request.getSubject());
             context.setVariable("message", request.getMessage());
+            
+            // Add all extra metadata to context
+            if (request.getMetadata() != null) {
+                request.getMetadata().forEach(context::setVariable);
+            }
+
+            // Decide which template to use (default to notification-email)
+            String templateName = (request.getMetadata() != null && request.getMetadata().containsKey("template"))
+                    ? (String) request.getMetadata().get("template")
+                    : "notification-email";
 
             // Render HTML
-            String htmlContent = templateEngine.process("notification-email", context);
+            String htmlContent = templateEngine.process(templateName, context);
 
             helper.setTo(request.getRecipient());
             helper.setSubject(request.getSubject());
             helper.setText(htmlContent, true); // true = isHtml
 
             mailSender.send(mimeMessage);
-            log.info(">>> HTML Email sent successfully to {}", MaskingUtils.maskEmail(request.getRecipient()));
+            log.info(">>> HTML Email ({}) sent successfully to {}", templateName, MaskingUtils.maskEmail(request.getRecipient()));
         } catch (Exception e) {
-            log.error(">>> Failed to send HTML email to {}: {}", MaskingUtils.maskEmail(request.getRecipient()), e.getMessage());
-            throw new RuntimeException("Email delivery failed", e);
+            log.error(">>> Email delivery failed to {}: {}", MaskingUtils.maskEmail(request.getRecipient()), e.getMessage());
+            throw new IllegalStateException("Could not send email to " + MaskingUtils.maskEmail(request.getRecipient()), e);
         }
     }
 

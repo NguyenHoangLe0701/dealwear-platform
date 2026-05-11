@@ -17,6 +17,7 @@ spring:
       leak-detection-threshold: 60000
   flyway:
     baseline-on-migrate: true
+    validate-on-migrate: false
   jpa:
     hibernate:
       ddl-auto: none
@@ -45,7 +46,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring.json.trusted.packages: "*"
+        "[spring.json.trusted.packages]": "*"
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -75,10 +76,18 @@ management:
     health:
       show-details: always
     prometheus:
-      enabled: true
+      access: read_only
   metrics:
     tags:
       application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: b3
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
 
 # Thư mục chứa email templates
 spring.thymeleaf.prefix: classpath:/templates/
