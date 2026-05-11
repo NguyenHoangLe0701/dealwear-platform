@@ -12,7 +12,8 @@ public class SessionRedisService {
 
     private final RedisTemplate<String, Object> redisTemplate;
     
-    private static final String SESSION_PREFIX = "dealwear:auth-service:session:";
+    private static final String SESSION_PREFIX = "dealwear:auth:session:";
+    private static final String REFRESH_TOKEN_PREFIX = "dealwear:auth:refresh:";
 
     /**
      * Mark a session as active in Redis with a TTL matching JWT expiration.
@@ -37,5 +38,30 @@ public class SessionRedisService {
      */
     public boolean isSessionActive(String sessionId) {
         return Boolean.TRUE.equals(redisTemplate.hasKey(SESSION_PREFIX + sessionId));
+    }
+
+    /**
+     * Store Refresh Token in Redis with TTL.
+     */
+    public void saveRefreshToken(String token, long expirationMillis) {
+        redisTemplate.opsForValue().set(
+                REFRESH_TOKEN_PREFIX + token,
+                "valid",
+                Duration.ofMillis(expirationMillis)
+        );
+    }
+
+    /**
+     * Revoke Refresh Token from Redis.
+     */
+    public void revokeRefreshToken(String token) {
+        redisTemplate.delete(REFRESH_TOKEN_PREFIX + token);
+    }
+
+    /**
+     * Check if Refresh Token is valid in Redis.
+     */
+    public boolean isRefreshTokenValid(String token) {
+        return Boolean.TRUE.equals(redisTemplate.hasKey(REFRESH_TOKEN_PREFIX + token));
     }
 }
