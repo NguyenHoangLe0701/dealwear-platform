@@ -78,7 +78,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void login_Success() {
+    void loginSuccess() {
         // Given
         when(userRepository.findByEmail(authRequest.getEmail())).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches(authRequest.getPassword(), testUser.getPassword())).thenReturn(true);
@@ -90,9 +90,7 @@ class AuthServiceTest {
         when(refreshTokenRepository.save(any())).thenReturn(mockToken);
         
         // When
-        assertDoesNotThrow(() -> {
-            authService.login(authRequest, "127.0.0.1", "Mozilla/5.0");
-        });
+        assertDoesNotThrow(() -> authService.login(authRequest, "127.0.0.1", "Mozilla/5.0"));
 
         // Then
         verify(userRepository).findByEmail(authRequest.getEmail());
@@ -100,28 +98,24 @@ class AuthServiceTest {
     }
 
     @Test
-    void login_InvalidCredentials_ThrowsException() {
+    void loginInvalidCredentialsThrowsException() {
         // Given
         when(userRepository.findByEmail(authRequest.getEmail())).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches(authRequest.getPassword(), testUser.getPassword())).thenReturn(false);
 
         // When & Then
-        AppException exception = assertThrows(AppException.class, () -> {
-            authService.login(authRequest, "127.0.0.1", "Mozilla/5.0");
-        });
+        AppException exception = assertThrows(AppException.class, () -> authService.login(authRequest, "127.0.0.1", "Mozilla/5.0"));
 
         assertEquals(AuthErrorCode.INVALID_CREDENTIALS, exception.getErrorCode());
     }
 
     @Test
-    void register_EmailAlreadyExists_ThrowsException() {
+    void registerEmailAlreadyExistsThrowsException() {
         // Given
         when(userRepository.existsByEmail(anyString())).thenReturn(true);
 
         // When & Then
-        AppException exception = assertThrows(AppException.class, () -> {
-            authService.register(authRequest);
-        });
+        AppException exception = assertThrows(AppException.class, () -> authService.register(authRequest));
 
         assertEquals(AuthErrorCode.USER_ALREADY_EXISTS, exception.getErrorCode());
     }
