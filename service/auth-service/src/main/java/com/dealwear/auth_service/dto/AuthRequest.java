@@ -25,4 +25,5 @@ public class AuthRequest {
     private String phone;
 
     private String captchaToken;
+    private String otp;
 }
