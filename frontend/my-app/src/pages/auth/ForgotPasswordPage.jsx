@@ -22,7 +22,7 @@ export default function ForgotPasswordPage() {
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState('BYPASS'); // Tạm thời bypass Captcha ở UI
+  const [captchaValue, setCaptchaValue] = useState(null); // Bật lại Captcha thực tế
   const [countdown, setCountdown] = useState(0);
 
   // Countdown timer for Resend OTP
@@ -45,13 +45,10 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    // Skip captcha check temporarily
-    /*
     if (!captchaValue) {
       setServerError('Vui lòng xác nhận bạn không phải là người máy');
       return;
     }
-    */
 
     setLoading(true);
     try {
@@ -211,8 +208,6 @@ export default function ForgotPasswordPage() {
             autoComplete="email"
           />
 
-          {/* Tạm thời ẩn Captcha UI */}
-          {/* 
           <div className="flex justify-center">
             <ReCAPTCHA
               sitekey={RECAPTCHA_SITE_KEY}
@@ -221,7 +216,6 @@ export default function ForgotPasswordPage() {
               theme="dark"
             />
           </div>
-          */}
 
           <Button type="submit" loading={loading} className="w-full" size="lg">
             Gửi mã OTP khôi phục
