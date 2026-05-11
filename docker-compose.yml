@@ -60,8 +60,8 @@ services:
   redis:
     image: redis:7.0-alpine
     container_name: redis-cache
-    user: "100:101" # redis user in alpine
     restart: unless-stopped
+
     ports:
       - "6379:6379"
     command: >
@@ -76,9 +76,10 @@ services:
     deploy:
       resources:
         limits:
-          memory: 128M
+          memory: 256M
         reservations:
-          memory: 64M
+          memory: 128M
+
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
