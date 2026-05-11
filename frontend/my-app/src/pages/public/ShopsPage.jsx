@@ -140,8 +140,8 @@ ShopCard.propTypes = {
 };
 
 /* ── Shop Grid (Redesigned) ── */
-function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted, isDark, textPrimary }) {
-  if (shops.length === 0 && !loading) {
+function ShopGrid({ shops = [], loading, hasMore, loadMore, totalElements, textMuted, isDark, textPrimary }) {
+  if ((!shops || shops.length === 0) && !loading) {
     return (
       <div className="py-24 text-center">
         <p className="text-4xl mb-4">🔍</p>
@@ -168,7 +168,7 @@ function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted,
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
-        {shops.map((shop) => (
+        {shops?.map((shop) => (
           <ShopCard key={shop.id} shop={shop} isDark={isDark} />
         ))}
       </div>
