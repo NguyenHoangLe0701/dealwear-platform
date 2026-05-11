@@ -2,7 +2,7 @@ package com.dealwear.auth_service.service;
 
 import com.dealwear.auth_service.dto.*;
 import com.dealwear.auth_service.entity.*;
-import com.dealwear.auth_service.exception.AuthErrorCode;
+import com.dealwear.common_lib.exception.AuthErrorCode;
 import com.dealwear.auth_service.repository.*;
 import com.dealwear.auth_service.security.CustomUserDetails;
 import com.dealwear.auth_service.security.JwtService;
@@ -34,6 +34,7 @@ public class AuthService {
     private final AuthMapper authMapper;
     private final DeviceService deviceService;
     private final Optional<SessionRedisService> sessionRedisService;
+    private final OtpService otpService;
     private AuthService self;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -51,10 +52,18 @@ public class AuthService {
     public AuthResponse register(AuthRequest request) {
         validateEmailNotTaken(request.getEmail());
 
+        // Validate OTP
+        if (request.getOtp() == null || request.getOtp().isBlank()) {
+            throw new AppException(AuthErrorCode.INVALID_OTP);
+        }
+        otpService.verifyOtp(request.getEmail(), request.getOtp());
+
         User user = User.builder()
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role("USER")
+                .fullName(request.getName())
+                .phoneNumber(request.getPhone())
                 .build();
         
         userRepository.save(user);
@@ -77,6 +86,7 @@ public class AuthService {
     }
 
     public void recordSession(User user, String ipAddress, String userAgent, String sessionId) {
+        log.info("📝 Recording session for user: {}, sessionId: {}", user.getEmail(), sessionId);
         try {
             UserSession session = UserSession.builder()
                     .userId(user.getId())
@@ -89,14 +99,20 @@ public class AuthService {
                     .build();
 
             userSessionRepository.save(session);
-            sessionRedisService.ifPresent(s -> s.activateSession(sessionId, jwtExpiration));
+            
+            if (sessionRedisService.isPresent()) {
+                log.info("⚡ Activating session in Redis for ID: {}", sessionId);
+                sessionRedisService.get().activateSession(sessionId, jwtExpiration);
+            } else {
+                log.warn("⚠️ SessionRedisService is MISSING in AuthService!");
+            }
         } catch (Exception e) {
-            log.error("Failed to record user session", e);
+            log.error("❌ Failed to record user session", e);
         }
     }
 
     public List<UserSession> getUserSessions(Long userId) {
-        return userSessionRepository.findByUserIdOrderByLoginTimeDesc(userId);
+        return userSessionRepository.findByUserIdOrderByCreatedAtDesc(userId);
     }
 
     @Transactional
@@ -174,7 +190,7 @@ public class AuthService {
 
     @Transactional
     public RefreshToken createRefreshToken(User user) {
-        // Mỗi lần login tạo token family mới
+        // Mỗi lần login tạo token family mới (Support multiple sessions)
         String family = TSID.fast().toString();
 
         RefreshToken refreshToken = RefreshToken.builder()
@@ -194,28 +210,23 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
 
-        String token = TSID.fast().toString();
-        PasswordResetToken resetToken = PasswordResetToken.builder()
-                .token(token)
-                .user(user)
-                .expiryDate(Instant.now().plus(java.time.Duration.ofHours(1)))
-                .build();
-        
-        passwordResetTokenRepository.save(resetToken);
-        log.info("Password reset token generated for user {}: {}", user.getEmail(), token);
+        // Use 6-digit OTP instead of UUID token
+        otpService.generateAndSendOtp(user.getEmail(), "Mã xác thực khôi phục mật khẩu DealWear");
+        log.info("Password reset OTP sent to user: {}", user.getEmail());
     }
 
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
-        PasswordResetToken resetToken = passwordResetTokenRepository.findByToken(request.getToken())
-                .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
+        // Verify OTP first (OTP is verified for the specific email)
+        otpService.verifyOtp(request.getEmail(), request.getToken());
 
-        validateResetToken(resetToken);
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
 
-        User user = resetToken.getUser();
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
-        passwordResetTokenRepository.delete(resetToken);
+        
+        log.info("Password successfully reset for user: {}", user.getEmail());
     }
 
     @Transactional
@@ -252,7 +263,7 @@ public class AuthService {
         // Create new user
         String rawPassword = (request.getPassword() != null && !request.getPassword().isBlank())
                 ? request.getPassword()
-                : TSID.fast().toString();
+                : TSID.fast().toString().substring(0, 12);
 
         User user = User.builder()
                 .email(request.getEmail())
@@ -282,12 +293,7 @@ public class AuthService {
         }
     }
 
-    private void validateResetToken(PasswordResetToken token) {
-        if (token.getExpiryDate().isBefore(Instant.now())) {
-            passwordResetTokenRepository.delete(token);
-            throw new AppException(AuthErrorCode.TOKEN_EXPIRED);
-        }
-    }
+
 
     private RefreshToken verifyExpiration(RefreshToken token) {
         if (token.getExpiryDate().isBefore(Instant.now())) {

@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface UserSessionRepository extends JpaRepository<UserSession, Long> {
-    List<UserSession> findByUserIdOrderByLoginTimeDesc(Long userId);
+    List<UserSession> findByUserIdOrderByCreatedAtDesc(Long userId);
     Optional<UserSession> findByToken(String token);
     void deleteByToken(String token);
     void deleteByUserId(Long userId);

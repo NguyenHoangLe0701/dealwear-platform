@@ -21,6 +21,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     
     @org.springframework.transaction.annotation.Transactional
     @Modifying
+    @org.springframework.data.jpa.repository.Query(value = "DELETE FROM refresh_tokens WHERE user_id = :userId", nativeQuery = true)
+    void deleteByUserIdNative(@org.springframework.data.repository.query.Param("userId") Long userId);
+
+    @org.springframework.transaction.annotation.Transactional
+    @Modifying
     int deleteByUser(User user);
 
     /**

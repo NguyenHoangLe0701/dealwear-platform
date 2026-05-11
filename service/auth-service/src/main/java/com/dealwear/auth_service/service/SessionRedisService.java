@@ -2,8 +2,8 @@ package com.dealwear.auth_service.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.data.redis.core.RedisTemplate;
+
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -11,28 +11,34 @@ import java.time.Duration;
 /**
  * SessionRedisService — Quản lý Session và Refresh Token trong Redis.
  *
- * <p>Service này chỉ được khởi tạo khi {@link RedisTemplate} tồn tại.
- * Khi Redis không khả dụng (Test), hệ thống hoạt động bình thường
- * nhờ cơ chế {@code Optional} injection.</p>
+ * <p>Service này chỉ được khởi tạo khi {@link StringRedisTemplate} tồn tại.
+ * Sử dụng StringRedisTemplate để đảm bảo key/value được lưu dạng plain UTF-8 String,
+ * tương thích với ReactiveRedisTemplate&lt;String, String&gt; của Gateway.</p>
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
-@ConditionalOnBean(RedisTemplate.class)
 public class SessionRedisService {
 
-    private final RedisTemplate<String, Object> redisTemplate;
-    
+    private final StringRedisTemplate redisTemplate;
+
     private static final String SESSION_PREFIX = "dealwear:auth:session:";
     private static final String REFRESH_TOKEN_PREFIX = "dealwear:auth:refresh:";
+
+    @jakarta.annotation.PostConstruct
+    public void init() {
+        log.info("🚀 [SessionRedisService] Initialized with prefix: {}", SESSION_PREFIX);
+    }
 
     /**
      * Mark a session as active in Redis with a TTL matching JWT expiration.
      */
     public void activateSession(String sessionId, long expirationTimeInMillis) {
+        String key = SESSION_PREFIX + sessionId;
+        log.info("💾 [SessionRedisService] Activating session in Redis: {}", key);
         redisTemplate.opsForValue().set(
-                SESSION_PREFIX + sessionId, 
-                "active", 
+                key,
+                "active",
                 Duration.ofMillis(expirationTimeInMillis)
         );
     }

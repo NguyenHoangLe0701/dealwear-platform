@@ -28,7 +28,7 @@ public class RefreshToken {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
 

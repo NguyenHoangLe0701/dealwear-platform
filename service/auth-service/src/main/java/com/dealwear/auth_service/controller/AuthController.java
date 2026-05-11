@@ -6,6 +6,7 @@ import com.dealwear.auth_service.dto.CreateUserRequest;
 import com.dealwear.auth_service.dto.UpdateProfileRequest;
 import com.dealwear.auth_service.dto.ForgotPasswordRequest;
 import com.dealwear.auth_service.dto.ResetPasswordRequest;
+import com.dealwear.auth_service.dto.VerifyOtpRequest;
 import com.dealwear.auth_service.mapper.AuthMapper;
 import com.dealwear.auth_service.repository.UserRepository;
 import com.dealwear.auth_service.service.AuthService;
@@ -21,8 +22,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
-import com.dealwear.auth_service.exception.AuthErrorCode;
+import com.dealwear.common_lib.exception.AuthErrorCode;
 import com.dealwear.common_lib.exception.AppException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,6 +38,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Validated
 public class AuthController {
 
     private static final String ACCESS_TOKEN_COOKIE = "dealwear_access_token";
@@ -44,12 +49,19 @@ public class AuthController {
     private final AuthMapper authMapper;
     private final Optional<TokenBlacklistService> tokenBlacklistService;
     private final JwtService jwtService;
+    private final com.dealwear.auth_service.service.OtpService otpService;
     
     @Value("${jwt.expiration}")
     private long jwtExpiration;
     
     @Value("${jwt.refresh.expiration}")
     private long refreshExpiration;
+
+    @PostMapping("/send-otp")
+    public ApiResponse<String> sendOtp(@RequestParam @NotBlank @Email String email) {
+        otpService.generateAndSendOtp(email, "Mã xác thực đăng ký DealWear");
+        return ApiResponse.success("Mã xác thực đã được gửi tới email của bạn.");
+    }
 
     @PostMapping("/register")
     public ApiResponse<AuthResponse> register(@Valid @RequestBody AuthRequest request, HttpServletResponse response) {
@@ -123,6 +135,18 @@ public class AuthController {
     public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request);
         return ApiResponse.success("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
+    }
+
+    /**
+     * Xác thực OTP quên mật khẩu mà không tiêu thụ (xóa) nó.
+     * Cho phép frontend kiểm tra OTP ở bước 2 trước khi hiển thị form đổi mật khẩu.
+     * OTP vẫn còn hiệu lực để resetPassword() gọi xác thực lần cuối.
+     * KHÔNG trả về thông tin nhạy cảm — chỉ trả về thông báo thành công/thất bại.
+     */
+    @PostMapping("/verify-reset-otp")
+    public ApiResponse<String> verifyResetOtp(@Valid @RequestBody VerifyOtpRequest request) {
+        otpService.checkOtp(request.getEmail(), request.getToken());
+        return ApiResponse.success("Mã OTP hợp lệ.");
     }
 
     @GetMapping("/me")

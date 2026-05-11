@@ -29,7 +29,7 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
     private final ReactiveRedisTemplate<String, String> redisTemplate;
 
     private static final String BLACKLIST_PREFIX = "dealwear:auth-service:blacklist:";
-    private static final String SESSION_PREFIX = "dealwear:auth-service:session:";
+    private static final String SESSION_PREFIX = "dealwear:auth:session:";
 
     public JwtRoleForwardingFilter(ReactiveRedisTemplate<String, String> redisTemplate) {
         this.redisTemplate = redisTemplate;
@@ -37,6 +37,13 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String path = exchange.getRequest().getURI().getPath();
+        
+        // Skip validation for public auth endpoints
+        if (isPublicPath(path)) {
+            return chain.filter(exchange);
+        }
+
         String jwt = extractJwt(exchange);
         if (jwt == null) {
             return chain.filter(exchange);
@@ -47,7 +54,7 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                     if (Boolean.TRUE.equals(isBlacklisted)) {
                         return handleError(exchange, "Token is blacklisted");
                     }
-                    return processJwt(exchange, chain, jwt);
+                    return processJwt(exchange, chain, jwt, path);
                 });
     }
 
@@ -55,20 +62,30 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
         return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt);
     }
 
-    private Mono<Void> processJwt(ServerWebExchange exchange, GatewayFilterChain chain, String jwt) {
+    private Mono<Void> processJwt(ServerWebExchange exchange, GatewayFilterChain chain, String jwt, String path) {
         try {
             Claims claims = parseJwt(jwt);
             String sessionId = claims.get("sessionId", String.class);
             
             return checkSession(sessionId)
                     .flatMap(isActive -> {
-                        if (Boolean.FALSE.equals(isActive)) {
-                            return handleError(exchange, "Session " + sessionId + " is not active");
+                        if (Boolean.TRUE.equals(isActive)) {
+                            return forwardRequest(exchange, chain, claims, sessionId);
                         }
-                        return forwardRequest(exchange, chain, claims, sessionId);
+                        
+                        // If session is NOT active, but it's a public path, just proceed without headers
+                        if (isPublicPath(path)) {
+                            log.debug(">>> [GW-JWT] Session invalid but public path, proceeding: {}", path);
+                            return chain.filter(exchange);
+                        }
+                        
+                        return handleError(exchange, "Session " + sessionId + " is not active");
                     });
         } catch (Exception e) {
             log.warn(">>> [GW-JWT] Invalid JWT: {}", e.getMessage());
+            if (isPublicPath(path)) {
+                return chain.filter(exchange);
+            }
             return handleError(exchange, "Invalid JWT");
         }
     }
@@ -116,6 +133,22 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    private boolean isPublicPath(String path) {
+        return path.equals("/api/auth/login") || path.equals("/api/v1/auth/login") ||
+               path.equals("/api/auth/register") || path.equals("/api/v1/auth/register") ||
+               path.equals("/api/auth/send-otp") || path.equals("/api/v1/auth/send-otp") ||
+               path.equals("/api/auth/forgot-password") || path.equals("/api/v1/auth/forgot-password") ||
+               path.equals("/api/auth/reset-password") || path.equals("/api/v1/auth/reset-password") ||
+               path.equals("/api/auth/verify-reset-otp") || path.equals("/api/v1/auth/verify-reset-otp") ||
+               path.equals("/api/auth/refresh") || path.equals("/api/v1/auth/refresh") ||
+               path.startsWith("/api/auth/public/") || path.startsWith("/api/v1/auth/public/") ||
+               path.startsWith("/api/products/") || path.startsWith("/api/v1/products/") ||
+               path.startsWith("/api/oauth2/") || path.startsWith("/api/v1/oauth2/") ||
+               path.startsWith("/api/login/") || path.startsWith("/api/v1/login/") ||
+               path.startsWith("/ws-notifications/") ||
+               path.startsWith("/fallback/");
     }
 
     @Override

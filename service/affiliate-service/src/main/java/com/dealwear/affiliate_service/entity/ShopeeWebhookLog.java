@@ -1,5 +1,8 @@
 package com.dealwear.affiliate_service.entity;
 
+import com.dealwear.common_lib.entity.generator.TsidGenerated;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -17,7 +20,8 @@ import java.time.LocalDateTime;
 public class ShopeeWebhookLog {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @TsidGenerated
+    @JsonSerialize(using = ToStringSerializer.class)
     Long id;
 
     @Column(name = "order_sn", nullable = false)

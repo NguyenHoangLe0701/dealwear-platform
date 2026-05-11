@@ -1,6 +1,6 @@
 package com.dealwear.auth_service.service;
 
-import com.dealwear.auth_service.exception.AuthErrorCode;
+import com.dealwear.common_lib.exception.AuthErrorCode;
 import com.dealwear.common_lib.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

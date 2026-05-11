@@ -1,8 +1,15 @@
 package com.dealwear.auth_service.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
-import java.time.LocalDateTime;
+import com.dealwear.common_lib.entity.BaseEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "user_sessions", indexes = {
@@ -11,17 +18,13 @@ import java.time.LocalDateTime;
 })
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserSession {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class UserSession extends BaseEntity {
 
     @Column(unique = true)
-    private String sessionId; // UUID for token identification
+    private String sessionId; // TSID for token identification
 
     @Column(nullable = false)
     private Long userId;
@@ -36,15 +39,5 @@ public class UserSession {
     
     private String location; // Hồ Chí Minh, VN, etc.
 
-    private LocalDateTime loginTime;
-    
-    private LocalDateTime lastActivity;
-    
     private boolean isCurrent; // Đánh dấu là phiên hiện tại
-
-    @PrePersist
-    protected void onCreate() {
-        loginTime = LocalDateTime.now();
-        lastActivity = LocalDateTime.now();
-    }
 }
