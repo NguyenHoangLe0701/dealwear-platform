@@ -1,0 +1,31 @@
+.nomi-ribbon-container {
+  position: fixed;
+  z-index: 9999;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+
+.nomi-ribbon-link {
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+  cursor: pointer;
+  animation: nomi-pulse 2.5s infinite ease-in-out;
+}
+
+.nomi-ribbon-link:hover {
+  transform: translateX(-15px); /* Slide out more on hover */
+  animation-play-state: paused; /* Pause pulse on hover */
+}
+
+.nomi-ribbon-link svg {
+  display: block;
+  filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes nomi-pulse {
+  0% { transform: scale(1) translateX(0); }
+  50% { transform: scale(1.03) translateX(-3px); }
+  100% { transform: scale(1) translateX(0); }
+}

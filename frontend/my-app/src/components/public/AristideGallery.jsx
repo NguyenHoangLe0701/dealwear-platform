@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Grid } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+import auagptImg from '../../image/auagpt.jpg';
+import beyondImg from '../../image/beyond.jpg';
 
 // Named motion aliases — satisfies both ESLint no-unused-vars & SonarLint S6770 PascalCase rule
 const MotionDiv = motion.div;
@@ -9,16 +12,12 @@ const MotionImg = motion.img;
 const MotionH1 = motion.h1;
 
 const FASHION_BRANDS = [
-  { id: 1, title: 'NIKE', type: 'SPORTSWEAR', role: 'FOOTWEAR', date: 'EST 1964', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2564&auto=format&fit=crop', desc: 'INNOVATION AND INSPIRATION FOR EVERY ATHLETE IN THE WORLD.' },
-  { id: 2, title: 'ADIDAS', type: 'STREETWEAR', role: 'APPAREL', date: 'EST 1949', image: 'https://images.unsplash.com/photo-1512374382149-233c42b6a83b?q=80&w=2564&auto=format&fit=crop', desc: 'CREATIVE SPORTSWEAR AND STREET CULTURE PIONEERS.' },
-  { id: 3, title: 'KITH', type: 'PREMIUM', role: 'LIFESTYLE', date: 'EST 2011', image: 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=2564&auto=format&fit=crop', desc: 'MULTIFUNCTIONAL LIFESTYLE BRAND FOR MEN, WOMEN, AND KIDS.' },
-  { id: 4, title: 'SUPREME', type: 'SKATEBOARDING', role: 'STREETWEAR', date: 'EST 1994', image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop', desc: 'THE EPITOME OF NEW YORK SKATE CULTURE AND DOWNTOWN VIBE.' },
-  { id: 5, title: 'PRADA', type: 'LUXURY', role: 'ACCESSORIES', date: 'EST 1913', image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=2564&auto=format&fit=crop', desc: 'ITALIAN LUXURY FASHION HOUSE SPECIALIZING IN LEATHER HANDBAGS.' },
-  { id: 6, title: 'STUSSY', type: 'SURF/SKATE', role: 'STREETWEAR', date: 'EST 1980', image: 'https://images.unsplash.com/photo-1550614000-4b95d4ebfa4cc?q=80&w=1000&auto=format&fit=crop', desc: 'CALIFORNIA SURF CULTURE TURNED GLOBAL STREETWEAR PHENOMENON.' },
-  { id: 7, title: 'BALENCIAGA', type: 'HIGH FASHION', role: 'COUTURE', date: 'EST 1919', image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=2564&auto=format&fit=crop', desc: 'AVANT-GARDE SILHOUETTES AND INNOVATIVE FOOTWEAR DESIGNS.' },
-  { id: 8, title: 'VANS', type: 'SKATEBOARDING', role: 'FOOTWEAR', date: 'EST 1966', image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=2564&auto=format&fit=crop', desc: 'THE ORIGINAL ACTION SPORTS FOOTWEAR COMPANY.' },
-  { id: 9, title: 'ZARA', type: 'FAST FASHION', role: 'APPAREL', date: 'EST 1975', image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2564&auto=format&fit=crop', desc: 'LATEST FASHION TRENDS FOR WOMEN, MEN AND KIDS.' },
-  { id: 10, title: 'HERMES', type: 'ULTRA LUXURY', role: 'LEATHER', date: 'EST 1837', image: 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=2564&auto=format&fit=crop', desc: 'FRENCH HIGH FASHION LUXURY MANUFACTURER OF LEATHER GOODS.' }
+  { id: 1, title: 'AU AGPT', type: 'DESIGN STUDIO', role: 'CREATIVE', date: 'EST 2026', image: auagptImg, desc: 'A BOLD CREATIVE STUDIO REBORN FOR THE DIGITAL AGE.', isPartner: true },
+  { id: 2, title: 'BEYOND THE ARCH', type: 'LUXURY', role: 'FASHION', date: 'EST 2026', image: beyondImg, desc: 'ELEVATED STREETWEAR THAT PUSHES THE BOUNDARIES OF FASHION.', isPartner: true },
+  { id: 3, title: 'COMING SOON', type: 'NEXT SHOP', role: 'UPCOMING', date: '---', isComingSoon: true },
+  { id: 4, title: 'COMING SOON', type: 'NEXT SHOP', role: 'UPCOMING', date: '---', isComingSoon: true },
+  { id: 5, title: 'COMING SOON', type: 'NEXT SHOP', role: 'UPCOMING', date: '---', isComingSoon: true },
+  { id: 6, title: 'COMING SOON', type: 'NEXT SHOP', role: 'UPCOMING', date: '---', isComingSoon: true }
 ];
 
 export default function AristideGallery() {
@@ -68,14 +67,7 @@ export default function AristideGallery() {
     <div ref={containerRef} className="relative w-full flex-1 bg-[#0a0a0c] text-white overflow-hidden font-sans">
       
       {/* Header - hidden on mobile (app navbar is enough), visible on desktop */}
-      <header className="hidden md:flex absolute top-0 left-0 right-0 px-8 py-8 justify-between items-center z-50 pointer-events-none">
-        <div
-          className="font-bold text-xl tracking-tighter"
-          style={{ color: 'var(--color-brand-400)' }}
-        >
-          DEALWEAR
-        </div>
-
+      <header className="hidden md:flex absolute top-0 left-0 right-0 px-8 py-8 justify-center items-center z-50 pointer-events-none">
         {isDetailView && (
           <div className="flex items-center gap-4 text-xs tracking-widest text-gray-400">
             <span className="opacity-50">||||||||||</span>
@@ -83,14 +75,6 @@ export default function AristideGallery() {
             <span className="opacity-50">||||||||||</span>
           </div>
         )}
-
-        <button
-          onClick={(e) => { e.stopPropagation(); setActiveIndex(null); }}
-          className="text-xs tracking-widest transition-colors uppercase flex items-center gap-2 pointer-events-auto hover:opacity-70"
-          style={{ color: 'var(--color-brand-300)' }}
-        >
-          {isDetailView ? <><Grid size={14} /> Về lưới</> : 'Giới thiệu'}
-        </button>
       </header>
 
       {/* Grid View — Desktop: accordion strips | Mobile: snap carousel */}
@@ -103,26 +87,44 @@ export default function AristideGallery() {
             className="absolute inset-0 z-10"
           >
             {/* ── DESKTOP: accordion strips ── */}
-            <div className="hidden md:flex absolute inset-0 items-center justify-center px-24 gap-2 mt-16">
-              {FASHION_BRANDS.map((project, index) => (
-                <MotionButton
-                  key={project.id}
-                  layoutId={`image-container-${project.id}`}
-                  onClick={() => setActiveIndex(index)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveIndex(index); }}
-                  className="relative h-[45vh] max-h-[350px] min-h-[200px] flex-[1] hover:flex-[1.5] transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] cursor-pointer group overflow-hidden bg-[#111] border-none p-0"
-                >
-                  <MotionImg
-                    layoutId={`image-${project.id}`}
-                    src={project.image}
-                    alt={project.title}
-                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-500"
-                    style={{ filter: 'grayscale(100%)', transition: 'filter 0.5s ease, opacity 0.5s ease' }}
-                    onMouseEnter={(e) => e.currentTarget.style.filter = 'grayscale(0%)'}
-                    onMouseLeave={(e) => e.currentTarget.style.filter = 'grayscale(100%)'}
-                  />
-                </MotionButton>
-              ))}
+            <div className="hidden md:flex absolute inset-0 items-center justify-center mt-4">
+              <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 h-[45vh] max-h-[350px] min-h-[200px]">
+                {FASHION_BRANDS.map((project, index) => (
+                  <MotionButton
+                    key={project.id}
+                    layoutId={`image-container-${project.id}`}
+                    onClick={() => !project.isComingSoon && setActiveIndex(index)}
+                    onKeyDown={(e) => { if (!project.isComingSoon && (e.key === 'Enter' || e.key === ' ')) setActiveIndex(index); }}
+                    className={`relative h-full transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group overflow-hidden bg-[#111] border-none p-0 ${project.isComingSoon ? 'cursor-default' : 'cursor-pointer'} ${project.isPartner ? 'flex-[1.8] hover:flex-[2.2]' : 'flex-[1] hover:flex-[1.5]'}`}
+                  >
+                    {project.isComingSoon ? (
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#0d0d0f] border-x border-[#1a1a1c]">
+                         <div className="flex flex-col items-center gap-4 opacity-30 group-hover:opacity-60 transition-opacity">
+                           <span className="text-[9px] font-black uppercase tracking-[0.4em] text-white rotate-90 whitespace-nowrap">COMING SOON</span>
+                           <div className="h-12 w-px bg-white/20" />
+                         </div>
+                      </div>
+                    ) : (
+                      <MotionImg
+                        layoutId={`image-${project.id}`}
+                        src={project.image}
+                        alt={project.title}
+                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ${project.isPartner ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
+                        style={{ 
+                          filter: project.isPartner ? 'grayscale(0%)' : 'grayscale(100%)', 
+                          transition: 'filter 0.5s ease, opacity 0.5s ease' 
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!project.isPartner) e.currentTarget.style.filter = 'grayscale(0%)';
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!project.isPartner) e.currentTarget.style.filter = 'grayscale(100%)';
+                        }}
+                      />
+                    )}
+                  </MotionButton>
+                ))}
+              </div>
             </div>
 
             {/* ── MOBILE: horizontal snap carousel ── */}
@@ -180,7 +182,11 @@ export default function AristideGallery() {
                       src={project.image}
                       alt={project.title}
                       className="absolute inset-0 w-full h-full object-cover"
-                      style={{ filter: 'grayscale(80%)', transition: 'filter 0.4s ease' }}
+                      style={{ 
+                        filter: project.isPartner ? 'grayscale(0%)' : 'grayscale(80%)', 
+                        opacity: project.isPartner ? 1 : 0.7,
+                        transition: 'filter 0.4s ease, opacity 0.4s ease' 
+                      }}
                     />
                     {/* Gradient overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -365,34 +371,7 @@ export default function AristideGallery() {
             </MotionDiv>
         )}
       </AnimatePresence>
-      {/* Bottom Footer Text in Grid View */}
-      <AnimatePresence>
-        {!isDetailView && (
-          <MotionDiv
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className="absolute bottom-0 left-0 right-0 p-8 flex justify-between items-end z-0 pointer-events-none text-[10px] font-bold tracking-widest uppercase"
-          >
-            <div
-              className="hidden md:block leading-relaxed"
-              style={{ color: 'var(--color-brand-400)' }}
-            >
-              TRÌNH CHIẾU ĐỘC LẬP<br/>
-              CÓ MẶT TỪ 2026
-            </div>
-            <div
-              className="text-right leading-relaxed hidden md:block"
-              style={{ color: 'var(--color-brand-400)' }}
-            >
-              EMAIL<br/>
-              INSTAGRAM<br/>
-              TWITTER
-            </div>
-          </MotionDiv>
-        )}
-      </AnimatePresence>
-
+      {/* Bottom Footer Text in Grid View removed per user request */}
     </div>
   );
 }
