@@ -5,86 +5,118 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { ArrowRight, Search, ExternalLink, Tag } from 'lucide-react';
+import { Search, ExternalLink } from 'lucide-react';
+import JdmProductCard from '../../components/public/JdmProductCard';
+import { JDM_PRINTS_PRODUCTS } from '../../constants/mockProducts';
 import { shopCategories } from '../../constants/partnerShops';
 import AristideGallery from '../../components/public/AristideGallery';
+import ShopsHero from '../../components/public/ShopsHero';
 import PageIntro from '../../components/public/PageIntro';
 import { useTheme } from '../../store/ThemeContext';
 import { partnerShopService } from '../../services/partnerShopService';
 
-/* ── Shop Card ── */
+/* ── Trending Prints Section ── */
+function TrendingPrints({ isDark, textPrimary }) {
+  return (
+    <section className="py-20 bg-transparent">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div className="max-w-xl">
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] mb-4" style={{ color: 'var(--color-brand-400)' }}>Social Partner</p>
+            <h2 className="text-4xl lg:text-6xl font-black uppercase tracking-tighter leading-none" style={{ color: textPrimary }}>
+              @aphiau_garments
+            </h2>
+          </div>
+          <button className="text-[10px] font-black uppercase tracking-[0.2em] pb-2 border-b-2 border-current transition-opacity hover:opacity-50" style={{ color: textPrimary }}>
+            View All Collection
+          </button>
+        </div>
+        
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 lg:gap-x-10 lg:gap-y-16">
+          {JDM_PRINTS_PRODUCTS.map((product) => (
+            <JdmProductCard key={product.id} product={product} isDark={isDark} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+TrendingPrints.propTypes = {
+  isDark: PropTypes.bool.isRequired,
+  textPrimary: PropTypes.string.isRequired,
+};
+
+/* ── Shop Card (Redesigned) ── */
 function ShopCard({ shop, isDark }) {
   const [imgError, setImgError] = useState(false);
   const [hovered, setHovered] = useState(false);
   
-  // Group theme variables to eliminate multiple inline ternary operators
   const theme = isDark ? {
     cardBg: '#111',
-    cardBorder: '1px solid #2a2a2a',
+    cardBorder: '1px solid #222',
     titleColor: '#fff',
-    catColor: '#666',
-    hoverShadow: '0 20px 40px rgba(0,0,0,0.5)',
-    coverBg: '#1a1a1a',
-    fallbackColor: '#444',
-    descColor: '#555'
+    catColor: '#888',
+    imageContainerBg: '#1a1a1c',
+    borderRadius: '1.5rem'
   } : {
     cardBg: '#fff',
     cardBorder: '1px solid #f0f0f0',
     titleColor: '#111',
     catColor: '#9ca3af',
-    hoverShadow: '0 20px 40px rgba(0,0,0,0.1)',
-    coverBg: '#F0EDE8',
-    fallbackColor: '#ccc',
-    descColor: '#6b7280'
+    imageContainerBg: '#f8f8f8', // Meyers Manx style
+    borderRadius: '1.5rem'
   };
-
-  if (hovered) {
-    theme.titleColor = 'var(--color-brand-400)';
-  }
-
-  // Group hover state variables
-  const currentBoxShadow = hovered ? theme.hoverShadow : 'none';
-  const imgScale = hovered ? 'scale(1.06)' : 'scale(1)';
-  const overlayOpacity = hovered ? 1 : 0.3;
-  const arrowOpacity = hovered ? 1 : 0;
-  const arrowScale = hovered ? 'scale(1)' : 'scale(0.7)';
 
   return (
     <Link
       to={`/shops/${shop.slug}`}
-      className="group block overflow-hidden transition-all duration-500 hover:-translate-y-1"
-      style={{ background: theme.cardBg, border: theme.cardBorder, boxShadow: currentBoxShadow }}
+      className="group block transition-all duration-500"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Cover */}
-      <div className="relative overflow-hidden" style={{ aspectRatio: '16/9', background: theme.coverBg }}>
-        {imgError ? (
-          <div className="w-full h-full flex items-center justify-center text-5xl font-black tracking-wider" style={{ color: theme.fallbackColor }}>{shop.name[0]}</div>
-        ) : (
-          <img src={shop.coverImage || shop.logo} alt={shop.name} loading="lazy" onError={() => setImgError(true)} className="w-full h-full object-cover transition-transform duration-700 ease-out" style={{ transform: imgScale }} />
-        )}
-        <div className="absolute inset-0 transition-opacity duration-500 bg-gradient-to-t from-black/60 to-transparent" style={{ opacity: overlayOpacity }} />
+      <div 
+        className="relative overflow-hidden mb-4 p-4 transition-all duration-500"
+        style={{ 
+          background: theme.imageContainerBg, 
+          borderRadius: theme.borderRadius,
+          transform: hovered ? 'translateY(-10px)' : 'none',
+          boxShadow: hovered ? '0 30px 60px rgba(0,0,0,0.15)' : 'none'
+        }}
+      >
+        <div className="overflow-hidden rounded-2xl" style={{ aspectRatio: '1/1' }}>
+          {imgError ? (
+            <div className="w-full h-full flex items-center justify-center text-4xl font-black" style={{ background: '#eee', color: '#ccc' }}>
+              {shop.name[0]}
+            </div>
+          ) : (
+            <img 
+              src={shop.coverImage || shop.logo} 
+              alt={shop.name} 
+              className="w-full h-full object-cover transition-transform duration-700" 
+              style={{ transform: hovered ? 'scale(1.1)' : 'scale(1)' }}
+              onError={() => setImgError(true)} 
+            />
+          )}
+        </div>
+        
         {shop.featured && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 text-white text-[9px] font-black uppercase tracking-[0.15em] rounded-full" style={{ background: 'var(--color-brand-600)' }}>Featured</span>
-        )}
-        {shop.discountCode && (
-          <span className="absolute top-3 right-3 px-2.5 py-1 bg-emerald-500 text-white text-[9px] font-black uppercase tracking-[0.1em] rounded-full flex items-center gap-1">
-            <Tag className="w-2.5 h-2.5" />Mã -{shop.discountPercent}%
+          <span className="absolute top-8 left-8 px-3 py-1 text-white text-[8px] font-black uppercase tracking-[0.2em] rounded-full" style={{ background: '#000' }}>
+            Featured
           </span>
         )}
-        <div className="absolute bottom-4 right-4 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300" style={{ background: 'var(--color-brand-500)', opacity: arrowOpacity, transform: arrowScale }}>
-          <ArrowRight className="w-4 h-4 text-white" />
-        </div>
       </div>
-      {/* Info */}
-      <div className="px-5 py-4" style={{ borderTop: theme.cardBorder }}>
-        <p className="text-[9px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: theme.catColor }}>{shop.category}</p>
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-black uppercase tracking-tight transition-colors" style={{ color: theme.titleColor }}>{shop.name}</h3>
-          <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: theme.catColor }}>{shop.productCount || 0} SP</span>
-        </div>
-        <p className="text-[11px] mt-1.5 line-clamp-1 italic" style={{ color: theme.descColor }}>{shop.description}</p>
+
+      <div className="px-2">
+        <p className="text-[9px] font-black uppercase tracking-[0.3em] mb-1" style={{ color: theme.catColor }}>
+          {shop.category}
+        </p>
+        <h3 className="text-xl font-black uppercase tracking-tighter leading-none mb-1" style={{ color: theme.titleColor }}>
+          {shop.name}
+        </h3>
+        <p className="text-[11px] opacity-50 line-clamp-1 italic" style={{ color: theme.titleColor }}>
+          {shop.description}
+        </p>
       </div>
     </Link>
   );
@@ -107,8 +139,8 @@ ShopCard.propTypes = {
   isDark: PropTypes.bool.isRequired,
 };
 
-/* ── Shop Grid ── */
-function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted, borderColor, bg, isDark }) {
+/* ── Shop Grid (Redesigned) ── */
+function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted, isDark, textPrimary }) {
   if (shops.length === 0 && !loading) {
     return (
       <div className="py-24 text-center">
@@ -120,26 +152,32 @@ function ShopGrid({ shops, loading, hasMore, loadMore, totalElements, textMuted,
 
   return (
     <>
-      <p className="text-[10px] font-black uppercase tracking-[0.15em] mb-8" style={{ color: textMuted }}>{totalElements} cửa hàng</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px" style={{ background: borderColor }}>
+      <div className="mb-16">
+        <div className="flex items-center gap-4 mb-4">
+          <div className="h-px flex-1 opacity-10" style={{ background: textPrimary }} />
+          <p className="text-[10px] font-black uppercase tracking-[0.4em]" style={{ color: 'var(--color-brand-400)' }}>Social Partner</p>
+          <div className="h-px flex-1 opacity-10" style={{ background: textPrimary }} />
+        </div>
+        <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-center mb-12" style={{ color: textPrimary }}>
+          @aphiau_garments
+        </h2>
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: textMuted }}>{totalElements} PARTNER SHOPS</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: textMuted }}>CURATED SELECTION</p>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
         {shops.map((shop) => (
-          <div key={shop.id} style={{ background: bg }}>
-            <ShopCard shop={shop} isDark={isDark} />
-          </div>
+          <ShopCard key={shop.id} shop={shop} isDark={isDark} />
         ))}
       </div>
       
       {hasMore && (
-        <div className="mt-12 text-center">
-          <button onClick={loadMore} disabled={loading} className="inline-flex items-center justify-center px-8 py-3 bg-surface-900 dark:bg-white text-white dark:text-black text-[10px] font-black uppercase tracking-[0.2em] rounded-full hover:scale-105 transition-transform disabled:opacity-50">
-            {loading ? 'Đang tải...' : 'Xem thêm shop'}
+        <div className="mt-24 text-center">
+          <button onClick={loadMore} disabled={loading} className="px-12 py-4 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-full hover:scale-105 transition-transform disabled:opacity-50">
+            {loading ? 'LOADING...' : 'EXPLORE MORE SHOPS'}
           </button>
-        </div>
-      )}
-      
-      {loading && shops.length === 0 && (
-        <div className="py-20 flex justify-center">
-          <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
         </div>
       )}
     </>
@@ -159,9 +197,8 @@ ShopGrid.propTypes = {
   loadMore: PropTypes.func.isRequired,
   totalElements: PropTypes.number.isRequired,
   textMuted: PropTypes.string.isRequired,
-  borderColor: PropTypes.string.isRequired,
-  bg: PropTypes.string.isRequired,
   isDark: PropTypes.bool.isRequired,
+  textPrimary: PropTypes.string.isRequired,
 };
 
 /* ── Shop Filters ── */
@@ -210,7 +247,7 @@ ShopFilters.propTypes = {
 function BottomCTA({ isDark, brandColor, borderColor, textPrimary, textMuted }) {
   const bgCta = isDark ? `linear-gradient(135deg, #0a0a0c 0%, ${brandColor}22 100%)` : `linear-gradient(135deg, #f9f9f9 0%, ${brandColor}15 100%)`;
   return (
-    <section className="py-20 px-4" style={{ background: bgCta, borderTop: `1px solid ${borderColor}` }}>
+    <section className="py-6 px-4" style={{ background: bgCta, borderTop: `1px solid ${borderColor}` }}>
       <div className="max-w-2xl mx-auto text-center">
         <p className="text-[9px] font-black uppercase tracking-[0.25em] mb-4" style={{ color: 'var(--color-brand-400)' }}>Đối tác cửa hàng</p>
         <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tighter mb-4" style={{ color: textPrimary }}>Muốn hợp tác với DealWear?</h2>
@@ -302,7 +339,11 @@ export default function ShopsPage() {
     <div className="min-h-screen" style={{ background: bg }}>
       {introVisible && <PageIntro onComplete={() => setIntroVisible(false)} />}
 
-      <div className="w-full h-screen flex flex-col pt-[80px]" style={{ background: '#0a0a0c' }}>
+      <div className="w-full flex flex-col pt-[80px]" style={{ background: '#0a0a0c' }}>
+        <ShopsHero />
+      </div>
+
+      <div className="w-full h-[70vh] flex flex-col" style={{ background: '#0a0a0c' }}>
         <AristideGallery />
       </div>
 
@@ -320,7 +361,7 @@ export default function ShopsPage() {
       />
 
       {/* Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
         <ShopGrid 
           shops={shops} 
           loading={loading} 
@@ -331,8 +372,15 @@ export default function ShopsPage() {
           borderColor={borderColor} 
           bg={bg} 
           isDark={isDark} 
+          textPrimary={textPrimary}
         />
       </div>
+
+      <TrendingPrints 
+        isDark={isDark} 
+        textPrimary={textPrimary} 
+        textMuted={textMuted} 
+      />
 
       {/* Bottom CTA */}
       <BottomCTA 

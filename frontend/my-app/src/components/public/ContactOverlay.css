@@ -1,0 +1,238 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=JetBrains+Mono:wght@300;400;700&family=Barlow+Condensed:wght@700;800&display=swap');
+
+/* ── Custom Fonts from Studio Namma ── */
+@font-face {
+  font-family: 'Mixtape Extra Condensed';
+  src: url('https://cdn.prod.website-files.com/679cb9cacf00799ba4b4c985/68396a14a9b4604f87fdbba4_MixtapeExtraCondensed-ExtraBold.otf') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+}
+/* Note: Mixtape may lack Vietnamese diacritics. Using Barlow Condensed as primary for Vietnamese text. */
+
+@font-face {
+  font-family: 'GT Pressura Mono';
+  src: url('https://cdn.prod.website-files.com/679cb9cacf00799ba4b4c985/679cbd779f2ae36caa619a62_GT%20Pressura%20Mono%20Light%20Web.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+
+/* ══════════════════════════════════════════
+   ContactOverlay — Balanced Studio Namma Style
+   ══════════════════════════════════════════ */
+
+.section_contact {
+  z-index: 10000;
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  inset: 0%;
+  overflow: hidden;
+  color: #fff;
+  display: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.contact_background {
+  z-index: 0;
+  background-color: #0a0a0a;
+  position: absolute;
+  inset: 0%;
+  width: 100%;
+  height: 100%;
+}
+
+.contact_component {
+  width: 100%;
+  max-width: 115rem;
+  margin: 0 auto;
+  height: 100vh;
+  padding: 1rem 4rem; /* Kept tight to stay pushed up */
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.contact_header_row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.contact_close_link {
+  margin-top: 1rem; /* Aligns with the first line of the heading */
+}
+
+.contact_top {
+  display: none;
+}
+
+/* ── Header Visual ── */
+.heading-style-h2 {
+  font-family: 'Barlow Condensed', 'Mixtape Extra Condensed', sans-serif;
+  font-size: clamp(2.5rem, 5.6rem, 5.6rem);
+  line-height: 0.85;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: -0.01em; /* Barlow needs less negative spacing */
+  margin: 0;
+  color: #fff;
+}
+
+.contact_visual {
+  display: inline-block;
+  width: 7.5rem;
+  height: auto; /* Let it scale naturally */
+  max-height: 5.2rem;
+  border-radius: 0.3rem;
+  vertical-align: middle;
+  margin: 0 1rem 0 0;
+  
+  /* Fix for sharpness */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+/* ── Form Layout ── */
+.contact_form-block {
+  margin-top: 1.5rem;
+  flex-grow: 0;
+}
+
+.contact_rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem; /* Balanced gap */
+}
+
+.contact_row {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: start;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.4rem;
+}
+
+.contact_row label {
+  font-family: 'GT Pressura Mono', monospace;
+  font-size: 0.7rem; /* Readable again */
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #666; /* Brighter for clarity */
+  padding-top: 1rem;
+}
+
+/* ── Inputs ── */
+.contact_field, .contact_area {
+  background: transparent;
+  border: none;
+  font-family: 'Barlow Condensed', 'Mixtape Extra Condensed', sans-serif;
+  font-size: clamp(2rem, 3.2rem, 3.2rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #fff;
+  width: 100%;
+  padding: 0;
+  line-height: 1;
+}
+
+.contact_field::placeholder, .contact_area::placeholder {
+  color: #1a1a1a; /* Visible but muted */
+}
+
+.contact_field:focus, .contact_area:focus {
+  outline: none;
+}
+
+.contact_area {
+  min-height: 5rem;
+  max-height: 10rem;
+  padding-top: 0.4rem;
+  resize: none;
+}
+
+/* ── Radio Buttons ── */
+.contact_radio_wrapper {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-top: 0.3rem;
+}
+
+.contact_radio {
+  position: relative;
+  cursor: pointer;
+  padding: 0.4rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8rem;
+}
+
+.contact_radio_button {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 0.2rem;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.contact_radio input:checked ~ .contact_radio_button {
+  background: #fff;
+}
+
+.contact_radio input:checked ~ .contact_radio_label {
+  color: #000;
+}
+
+.contact_radio_label {
+  position: relative;
+  z-index: 1;
+  font-family: 'Barlow Condensed', 'Mixtape Extra Condensed', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+/* ── Success State ── */
+.contact_success {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ── Links ── */
+.link {
+  position: relative;
+  overflow: hidden;
+  height: 1.5rem; /* Increased from 1.1rem to prevent clipping */
+  line-height: 1.5rem;
+  cursor: pointer;
+  display: block;
+}
+
+.link_first, .link_second {
+  font-family: 'GT Pressura Mono', monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  transition: transform 0.4s ease;
+}
+
+.link_second {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: #fff;
+}
