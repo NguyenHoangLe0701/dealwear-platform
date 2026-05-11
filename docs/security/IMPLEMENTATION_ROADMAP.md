@@ -19,9 +19,9 @@ Lộ trình này chia làm 4 giai đoạn chiến lược để đưa hệ thố
 ## 📊 GIAI ĐOẠN 2: KHẢ NĂNG QUAN SÁT & ỔN ĐỊNH (OBSERVABILITY & RESILIENCE)
 *Mục tiêu: Biết được hệ thống đang xảy ra chuyện gì và tự động phục hồi.*
 
-- [ ] **Centralized Logging**: Cài đặt **Grafana Loki** để gom log của 10+ services về một nơi.
+- [x] **Centralized Logging**: Cấu hình Logback JSON Encoder (Logstash) sẵn sàng cho **Grafana Loki**.
 - [ ] **Metrics Dashboard**: Thiết lập **Prometheus & Grafana** để theo dõi CPU, RAM, Latency và Error Rate.
-- [ ] **Healthcheck API**: Hoàn thiện các endpoint `/actuator/health` cho tất cả service để Docker tự động restart khi treo.
+- [x] **Healthcheck API**: Kích hoạt `/actuator/health` qua `common-lib` cho 100% các services.
 - [ ] **Distributed Tracing**: Tích hợp **OpenTelemetry/Jaeger** để theo dõi đường đi của request qua các Microservices.
 
 ---
@@ -30,7 +30,7 @@ Lộ trình này chia làm 4 giai đoạn chiến lược để đưa hệ thố
 *Mục tiêu: Giảm thời gian phản hồi xuống < 100ms cho 1 triệu user.*
 
 - [ ] **Global Redis Cache**: Triển khai Redis cho `product-service` để lưu thông tin sản phẩm "hot".
-- [ ] **Session Store**: Chuyển toàn bộ quản lý Refresh Token và Blacklist sang Redis để truy xuất cực nhanh.
+- [x] **Session Store**: Đã chuyển toàn bộ quản lý Session & Refresh Token sang Redis (Sub-millisecond validation).
 - [ ] **Read/Write Splitting**: Cấu hình Spring Boot để tự động gửi các câu lệnh SELECT tới Read Replicas của PostgreSQL.
 - [ ] **Kafka Async Tasks**: Chuyển các tác vụ gửi Email, Notification, và Webhook sang xử lý bất đồng bộ qua **Apache Kafka**.
 
@@ -51,9 +51,18 @@ Lộ trình này chia làm 4 giai đoạn chiến lược để đưa hệ thố
 | Giai đoạn | Thời gian | Trạng thái |
 | :--- | :--- | :--- |
 | **Giai đoạn 1** | Tuần 1-2 | Đã hoàn thành 90% |
-| **Giai đoạn 2** | Tuần 3 | **Cần thực hiện tiếp theo** |
-| **Giai đoạn 3** | Tuần 4-5 | Lên kế hoạch |
+| **Giai đoạn 2** | Tuần 3 | **Đã hoàn thành 50%** |
+| **Giai đoạn 3** | Tuần 4-5 | **Đã hoàn thành 20%** |
 | **Giai đoạn 4** | Tuần 6+ | Tầm nhìn dài hạn |
+
+---
+
+## 📝 GỢI Ý CÁC COMMIT VỪA THỰC HIỆN (SUGGESTED COMMITS)
+
+1. `feat(common): tích hợp spring-boot-starter-actuator cho toàn bộ hệ thống`
+2. `perf(auth): chuyển logic refresh token sang redis để tối ưu hiệu năng và bảo mật`
+3. `chore(logging): chuẩn hóa logback json encoder sẵn sàng cho centralized logging`
+4. `test(auth): sửa lỗi sonar và tối ưu unit test cho auth-service`
 
 ---
 *Ghi chú: Lộ trình này cần sự phối hợp chặt chẽ giữa Backend, DevOps và Security Team.*

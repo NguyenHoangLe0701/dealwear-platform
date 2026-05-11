@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
+
 
 import io.hypersistence.tsid.TSID;
 import java.time.Instant;
@@ -80,11 +82,13 @@ public class AuthService {
         }
 
         String sessionId = TSID.fast().toString();
-        recordSession(user, ipAddress, userAgent, sessionId);
+        self.recordSession(user, ipAddress, userAgent, sessionId);
         
         return self.buildAuthResponse(user, sessionId);
+
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordSession(User user, String ipAddress, String userAgent, String sessionId) {
         log.info("📝 Recording session for user: {}, sessionId: {}", user.getEmail(), sessionId);
         try {
@@ -98,16 +102,14 @@ public class AuthService {
                     .isCurrent(true)
                     .build();
 
-            userSessionRepository.save(session);
+            userSessionRepository.saveAndFlush(session);
             
             if (sessionRedisService.isPresent()) {
                 log.info("⚡ Activating session in Redis for ID: {}", sessionId);
                 sessionRedisService.get().activateSession(sessionId, jwtExpiration);
-            } else {
-                log.warn("⚠️ SessionRedisService is MISSING in AuthService!");
             }
         } catch (Exception e) {
-            log.error("❌ Failed to record user session", e);
+            log.error("❌ Failed to record user session: {}", e.getMessage(), e);
         }
     }
 

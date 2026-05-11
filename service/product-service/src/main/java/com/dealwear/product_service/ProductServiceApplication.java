@@ -5,7 +5,13 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
-@SpringBootApplication(scanBasePackages = "com.dealwear")
+@SpringBootApplication(
+		scanBasePackages = "com.dealwear",
+		exclude = {
+				org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class,
+				org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration.class
+		}
+)
 @EnableDiscoveryClient
 @org.springframework.scheduling.annotation.EnableScheduling
 public class ProductServiceApplication {
