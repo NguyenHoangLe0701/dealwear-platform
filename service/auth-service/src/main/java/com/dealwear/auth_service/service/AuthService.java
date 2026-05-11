@@ -147,6 +147,7 @@ public class AuthService {
         // Revoke token cũ
         existingToken.setRevoked(true);
         refreshTokenRepository.save(existingToken);
+        sessionRedisService.revokeRefreshToken(token);
 
         // Tạo token mới cùng family
         User user = existingToken.getUser();
@@ -158,6 +159,7 @@ public class AuthService {
                 .revoked(false)
                 .build();
         refreshTokenRepository.save(newRefreshToken);
+        sessionRedisService.saveRefreshToken(newRefreshToken.getToken(), refreshExpiration);
 
         String sessionId = TSID.fast().toString();
         String newAccessToken = jwtService.generateToken(new CustomUserDetails(user), sessionId);
@@ -184,7 +186,9 @@ public class AuthService {
                 .revoked(false)
                 .build();
         
-        return refreshTokenRepository.save(refreshToken);
+        RefreshToken savedToken = refreshTokenRepository.save(refreshToken);
+        sessionRedisService.saveRefreshToken(savedToken.getToken(), refreshExpiration);
+        return savedToken;
     }
 
     public void forgotPassword(ForgotPasswordRequest request) {
