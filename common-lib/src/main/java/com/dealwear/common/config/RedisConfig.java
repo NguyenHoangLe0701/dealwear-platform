@@ -1,6 +1,7 @@
 package com.dealwear.common.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,22 +26,11 @@ import java.util.Map;
 
 /**
  * RedisConfig — Cấu hình Redis chung cho toàn hệ thống DealWear
- *
- * Key naming convention (theo REDIS_IMPLEMENTATION_PLAN.md):
- *   dealwear:[service-name]:[entity]:[id]
- *
- * TTL Strategy:
- *   - Product Detail: 1 giờ
- *   - Homepage Hot Products: 10 phút
- *   - User Profile: 15 phút
- *   - Token Blacklist: động (theo thời gian hết hạn JWT)
- *   - Config/Metadata: 6 giờ
- *
- * Eviction: allkeys-lru (cấu hình ở Redis server)
  */
 @Configuration
 @EnableCaching
 @ConditionalOnClass(RedisTemplate.class)
+@ConditionalOnProperty(name = "spring.data.redis.repositories.enabled", havingValue = "true", matchIfMissing = true)
 public class RedisConfig {
 
     // ═══ Cache Names — dùng constants tránh typo ═══
