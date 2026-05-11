@@ -30,7 +30,7 @@ import java.util.Map;
 @Configuration
 @EnableCaching
 @ConditionalOnClass(RedisTemplate.class)
-@ConditionalOnProperty(name = "spring.data.redis.repositories.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "spring.data.redis.repositories.enabled", havingValue = "true", matchIfMissing = false)
 public class RedisConfig {
 
     // ═══ Cache Names — dùng constants tránh typo ═══

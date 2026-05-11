@@ -43,6 +43,8 @@ spring:
           max-active: 100
           max-idle: 50
           min-idle: 10
+      repositories:
+        enabled: true
 
 server:
   port: 8086
