@@ -4,8 +4,8 @@
 import { Link } from 'react-router-dom';
 import {
   RotateCcw, Clock, CheckCircle, XCircle, AlertTriangle,
-  ArrowRight, Package, Shield, Sparkles, ChevronRight,
-  FileText, Phone, Mail, Truck,
+  ArrowRight, Package, Shield, Sparkles,
+  FileText, Phone, Truck,
 } from 'lucide-react';
 
 const ELIGIBLE = [
@@ -65,10 +65,10 @@ export default function ReturnPolicyPage() {
       <section className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            {POLICIES.map((p, i) => {
+            {POLICIES.map((p) => {
               const Icon = p.icon;
               return (
-                <div key={i} className="group p-6 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 text-center">
+                <div key={p.title} className="group p-6 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 text-center">
                   <div className={`w-14 h-14 mx-auto mb-4 bg-gradient-to-br ${p.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
@@ -99,8 +99,8 @@ export default function ReturnPolicyPage() {
                 <h3 className="text-xl font-bold text-gray-900">Được đổi trả</h3>
               </div>
               <div className="space-y-3">
-                {ELIGIBLE.map((item, i) => (
-                  <div key={i} className="flex items-start gap-3 text-sm text-gray-600">
+                {ELIGIBLE.map((item) => (
+                  <div key={item} className="flex items-start gap-3 text-sm text-gray-600">
                     <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
                     <span>{item}</span>
                   </div>
@@ -116,8 +116,8 @@ export default function ReturnPolicyPage() {
                 <h3 className="text-xl font-bold text-gray-900">Không được đổi trả</h3>
               </div>
               <div className="space-y-3">
-                {NOT_ELIGIBLE.map((item, i) => (
-                  <div key={i} className="flex items-start gap-3 text-sm text-gray-600">
+                {NOT_ELIGIBLE.map((item) => (
+                  <div key={item} className="flex items-start gap-3 text-sm text-gray-600">
                     <XCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
                     <span>{item}</span>
                   </div>
