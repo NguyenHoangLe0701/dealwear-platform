@@ -3,7 +3,7 @@ package com.dealwear.user_service.service;
 import com.dealwear.common.config.RedisConfig;
 import com.dealwear.common_lib.dto.PageResponse;
 import com.dealwear.common_lib.exception.AppException;
-import com.dealwear.user_service.exception.UserErrorCode;
+import com.dealwear.common_lib.exception.UserErrorCode;
 import com.dealwear.user_service.dto.UserDto;
 import com.dealwear.user_service.entity.User;
 import com.dealwear.user_service.mapper.UserMapper;
