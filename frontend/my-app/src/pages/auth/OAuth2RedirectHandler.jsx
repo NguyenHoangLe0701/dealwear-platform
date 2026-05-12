@@ -36,7 +36,7 @@ export default function OAuth2RedirectHandler() {
     // We just need to call getCurrentUser() to verify if the login was successful.
     getCurrentUser()
       .then(res => {
-        const userObj = res.data.data.user;
+        const userObj = res.data.data;
         handleOAuth2Login(userObj);
         if (userObj.role === 'ROLE_ADMIN') {
           navigate('/admin/dashboard', { replace: true });
