@@ -5,7 +5,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
-  Eye, Copy, CheckCheck, Package, Link2, AlertTriangle, X,
+  Copy, CheckCheck, Package, Link2, AlertTriangle,
 } from 'lucide-react';
 import { Card, Button, Badge, Modal, Input } from '../../components/ui';
 import { useProducts } from '../../store/ProductContext';
@@ -27,7 +27,7 @@ const EMPTY_FORM = {
 };
 
 export default function ProductsPage() {
-  const { products, addProduct, updateProduct, deleteProduct } = useProducts();
+  const { products, addProduct, updateProduct, deleteProduct, getAffiliateUrl } = useProducts();
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('Tất cả');
@@ -119,7 +119,7 @@ export default function ProductsPage() {
       affiliateLink: p.affiliateLink || '',
       description: p.description || '',
       status: p.status || 'active',
-      discount: p.discount !== undefined ? p.discount : calculatedDiscount,
+      discount: p.discount ?? calculatedDiscount,
     });
     setImagePreviewError(false);
     setModalOpen(true);
@@ -156,10 +156,17 @@ export default function ProductsPage() {
     setDeletingProduct(null);
   };
 
-  const copyLink = (link, id) => {
+  const copyLink = (id) => {
+    const link = getAffiliateUrl(id);
     navigator.clipboard.writeText(link);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const getStockColor = (stock) => {
+    if (stock === 0) return 'text-danger-400';
+    if (stock < 20) return 'text-warning-400';
+    return 'text-surface-300';
   };
 
   const isFormValid = form.name && form.sku && form.price;
@@ -295,7 +302,7 @@ export default function ProductsPage() {
                     </td>
                     {/* Stock */}
                     <td className="px-4 py-3 text-center hidden lg:table-cell">
-                      <span className={`font-medium ${p.stock === 0 ? 'text-danger-400' : p.stock < 20 ? 'text-warning-400' : 'text-surface-300'}`}>
+                      <span className={`font-medium ${getStockColor(p.stock)}`}>
                         {p.stock}
                       </span>
                     </td>
@@ -307,9 +314,9 @@ export default function ProductsPage() {
                     <td className="px-4 py-3 text-center hidden xl:table-cell">
                       {p.affiliateLink ? (
                         <button
-                          onClick={() => copyLink(p.affiliateLink, p.id)}
+                          onClick={() => copyLink(p.id)}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
-                          title={p.affiliateLink}
+                          title="Copy Link Redirector"
                         >
                           {copiedId === p.id ? (
                             <>
@@ -383,7 +390,7 @@ export default function ProductsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: Image preview */}
           <div className="lg:col-span-1">
-            <label className="text-sm font-medium text-surface-300 block mb-2">Ảnh sản phẩm</label>
+            <label htmlFor="prod-image-url" className="text-sm font-medium text-surface-300 block mb-2">Ảnh sản phẩm</label>
             <div className="aspect-square rounded-xl overflow-hidden bg-surface-800/60 border-2 border-dashed border-surface-600 flex items-center justify-center">
               {form.imageUrl && !imagePreviewError ? (
                 <img
@@ -402,6 +409,7 @@ export default function ProductsPage() {
             </div>
             <div className="mt-3">
               <input
+                id="prod-image-url"
                 type="text"
                 value={form.imageUrl}
                 onChange={(e) => { setField('imageUrl', e.target.value); setImagePreviewError(false); }}
@@ -412,7 +420,7 @@ export default function ProductsPage() {
 
             {/* Status */}
             <div className="mt-4">
-              <label className="text-sm font-medium text-surface-300 block mb-2">Trạng thái</label>
+              <span className="text-sm font-medium text-surface-300 block mb-2">Trạng thái</span>
               <div className="space-y-2">
                 {statusOptions.map((opt) => (
                   <label
@@ -459,8 +467,9 @@ export default function ProductsPage() {
                 placeholder="VD: HW-001"
               />
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-surface-300">Danh mục</label>
+                <label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục</label>
                 <select
+                  id="prod-category"
                   value={form.category}
                   onChange={(e) => setField('category', e.target.value)}
                   className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
@@ -548,8 +557,9 @@ export default function ProductsPage() {
 
             {/* Description */}
             <div>
-              <label className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả sản phẩm</label>
+              <label htmlFor="prod-description" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả sản phẩm</label>
               <textarea
+                id="prod-description"
                 value={form.description}
                 onChange={(e) => setField('description', e.target.value)}
                 placeholder="Mô tả chi tiết sản phẩm, chất liệu, kích thước, tính năng..."
