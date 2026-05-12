@@ -8,6 +8,7 @@ import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { useCampaigns } from '../../store/CampaignContext';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
+import PropTypes from 'prop-types';
 
 /* Platform accent colors — subtle left border instead of full gradient */
 const platformMeta = {
@@ -25,7 +26,7 @@ function CountdownTimer({ endDate }) {
   const [timeLeft, setTimeLeft] = useState('');
   useEffect(() => {
     const calc = () => {
-      const diff = new Date(endDate) - new Date();
+      const diff = new Date(endDate).getTime() - Date.now();
       if (diff <= 0) { setTimeLeft('Đã kết thúc'); return; }
       const d = Math.floor(diff / 86400000);
       const h = Math.floor((diff % 86400000) / 3600000);
@@ -39,6 +40,10 @@ function CountdownTimer({ endDate }) {
   }, [endDate]);
   return <span>{timeLeft}</span>;
 }
+
+CountdownTimer.propTypes = {
+  endDate: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
+};
 
 /* ── Mini product card (Allbirds style) ── */
 function PromoProductCard({ product }) {
@@ -60,7 +65,11 @@ function PromoProductCard({ product }) {
         className="relative overflow-hidden rounded-xl bg-[#F0EDE8]"
         style={{ aspectRatio: '3/4' }}
       >
-        {!imgError ? (
+        {imgError ? (
+          <div className="w-full h-full flex items-center justify-center text-gray-300">
+            <ImageOff className="w-8 h-8" />
+          </div>
+        ) : (
           <img
             src={product.imageUrl}
             alt={product.name}
@@ -69,10 +78,6 @@ function PromoProductCard({ product }) {
             className="w-full h-full object-cover transition-transform duration-500"
             style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)' }}
           />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-300">
-            <ImageOff className="w-8 h-8" />
-          </div>
         )}
 
         {/* Gradient on hover */}
@@ -89,14 +94,23 @@ function PromoProductCard({ product }) {
         )}
 
         {/* Quick buy on hover */}
-        <div
-          className="absolute bottom-0 left-0 right-0 transition-all duration-300"
-          style={{ opacity: hovered ? 1 : (typeof window !== 'undefined' && 'ontouchstart' in window ? 1 : 0), transform: hovered ? 'translateY(0)' : (typeof window !== 'undefined' && 'ontouchstart' in window ? 'translateY(0)' : 'translateY(6px)') }}
-        >
-          <span className="flex items-center justify-center w-full py-2.5 bg-gray-900/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.12em]">
-            Xem ngay
-          </span>
-        </div>
+        {(() => {
+          const isTouch = globalThis.window !== undefined && 'ontouchstart' in globalThis.window;
+          const showQuickBuy = hovered || isTouch;
+          return (
+            <div
+              className="absolute bottom-0 left-0 right-0 transition-all duration-300"
+              style={{
+                opacity: showQuickBuy ? 1 : 0,
+                transform: showQuickBuy ? 'translateY(0)' : 'translateY(6px)',
+              }}
+            >
+              <span className="flex items-center justify-center w-full py-2.5 bg-gray-900/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.12em]">
+                Xem ngay
+              </span>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Info */}
@@ -121,6 +135,17 @@ function PromoProductCard({ product }) {
     </Link>
   );
 }
+
+PromoProductCard.propTypes = {
+  product: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    price: PropTypes.number.isRequired,
+    originalPrice: PropTypes.number,
+    imageUrl: PropTypes.string,
+    category: PropTypes.string,
+  }).isRequired,
+};
 
 /* ── Campaign Card ── */
 function CampaignCard({ campaign, allProducts }) {
@@ -151,23 +176,29 @@ function CampaignCard({ campaign, allProducts }) {
               className="w-9 h-9 rounded-full flex items-center justify-center text-base font-black flex-shrink-0 overflow-hidden"
               style={{ background: meta.accent + '22', color: meta.accent }}
             >
-              {campaign.platform === 'TikTok' ? (
-                <DotLottieReact
-                  src="https://lottie.host/06c2da1b-a4f2-4a67-ae95-e46e25aa8e58/jW9TPImGem.lottie"
-                  loop
-                  autoplay
-                  style={{ width: '100%', height: '100%', transform: 'scale(1.3)' }}
-                />
-              ) : campaign.platform === 'Facebook' ? (
-                <DotLottieReact
-                  src="https://lottie.host/7406b13a-06c0-4b61-8139-40e39369b96d/D6fC4iAhjU.lottie"
-                  loop
-                  autoplay
-                  style={{ width: '100%', height: '100%' }}
-                />
-              ) : (
-                meta.emoji
-              )}
+              {(() => {
+                if (campaign.platform === 'TikTok') {
+                  return (
+                    <DotLottieReact
+                      src="https://lottie.host/06c2da1b-a4f2-4a67-ae95-e46e25aa8e58/jW9TPImGem.lottie"
+                      loop
+                      autoplay
+                      style={{ width: '100%', height: '100%', transform: 'scale(1.3)' }}
+                    />
+                  );
+                }
+                if (campaign.platform === 'Facebook') {
+                  return (
+                    <DotLottieReact
+                      src="https://lottie.host/7406b13a-06c0-4b61-8139-40e39369b96d/D6fC4iAhjU.lottie"
+                      loop
+                      autoplay
+                      style={{ width: '100%', height: '100%' }}
+                    />
+                  );
+                }
+                return meta.emoji;
+              })()}
             </div>
             <div>
               <h3 className="text-sm font-black text-white uppercase tracking-[0.1em] leading-tight">
@@ -217,6 +248,25 @@ function CampaignCard({ campaign, allProducts }) {
   );
 }
 
+CampaignCard.propTypes = {
+  campaign: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    platform: PropTypes.string.isRequired,
+    description: PropTypes.string,
+    endDate: PropTypes.string,
+    linkedProducts: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
+  }).isRequired,
+  allProducts: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    price: PropTypes.number.isRequired,
+    originalPrice: PropTypes.number,
+    imageUrl: PropTypes.string,
+    category: PropTypes.string,
+  })).isRequired,
+};
+
 /* ── Section ── */
 export default function PromoBanner() {
   const { campaigns } = useCampaigns();
@@ -231,7 +281,7 @@ export default function PromoBanner() {
 
   return (
     <section className="bg-[#F5F1EC] relative overflow-hidden">
-      <div className="pt-12 lg:pt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="pt-10 lg:pt-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section header */}
         <div className="mb-8 lg:mb-10">
@@ -253,7 +303,7 @@ export default function PromoBanner() {
         </div>
 
         {/* Cards */}
-        <div className="space-y-6 pb-20 lg:pb-28">
+        <div className="space-y-6 pb-14 lg:pb-20">
           {activeCampaigns.slice(0, 3).map((campaign) => (
             <CampaignCard key={campaign.id} campaign={campaign} allProducts={products} />
           ))}
@@ -262,9 +312,9 @@ export default function PromoBanner() {
 
       {/* Bottom wave — transitions to white (Featured Products) */}
       <div className="absolute bottom-0 left-0 right-0 leading-[0] pointer-events-none">
-        <svg viewBox="0 0 1440 56" fill="none" className="w-full block" preserveAspectRatio="none" height="56">
+        <svg viewBox="0 0 1440 40" fill="none" className="w-full block" preserveAspectRatio="none" height="40">
           <path
-            d="M0 56L48 48C96 40 192 24 288 18C384 12 480 16 576 20C672 24 768 28 864 26C960 24 1056 16 1152 14C1248 12 1344 20 1392 24L1440 28V56H0Z"
+            d="M0 40L48 34C96 28 192 17 288 13C384 9 480 11 576 14C672 17 768 20 864 19C960 17 1056 11 1152 10C1248 9 1344 14 1392 17L1440 20V40H0Z"
             fill="#ffffff"
           />
         </svg>

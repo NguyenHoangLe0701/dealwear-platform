@@ -6,18 +6,18 @@
 ## 🏗️ PHẦN 1: KIẾN TRÚC & NỀN TẢNG (FOUNDATION)
 *Làm phần này trước để tạo bộ móng vững chắc cho code Frontend, tránh code rác và CSS lộn xộn.*
 
-- [ ] **1. Thiết lập Design System (Hệ thống thiết kế):**
+- [x] **1. Thiết lập Design System (Hệ thống thiết kế):**
   - Khai báo file CSS toàn cục (`index.css` hoặc `tailwind.config.js`).
   - Định nghĩa **Bảng màu (Color Palette)** chuẩn: Màu chính (Primary - Vd: Xanh Mint/Đen), Màu nền (Background), Màu lỗi/thành công.
   - Định nghĩa **Typography**: Dùng font chữ hiện đại (Inter, Roboto hoặc Outfit) thay vì font mặc định trình duyệt.
-- [ ] **2. Tái sử dụng UI Components (Dùng chung):**
+- [x] **2. Tái sử dụng UI Components (Dùng chung):**
   - Xây dựng component `Button` (Primary, Secondary, Outline, Disabled).
   - Xây dựng component `Card` (Dùng để hiển thị từng sản phẩm).
   - Xây dựng component `Modal` & `Toast Notification` (Thông báo góc màn hình).
-- [ ] **3. Cấu hình Axios & API Interceptors:**
+- [x] **3. Cấu hình Axios & API Interceptors:**
   - Viết Interceptor bắt tự động gắn `Authorization: Bearer <token>` vào mọi request.
   - Xử lý lỗi 401 (Hết hạn Token): Tự động đẩy người dùng về trang Đăng nhập hoặc dùng Refresh Token.
-- [ ] **4. Cấu hình Routing & Bảo mật Tuyến đường (Protected Routes):**
+- [x] **4. Cấu hình Routing & Bảo mật Tuyến đường (Protected Routes):**
   - Tách luồng: Public Route (Trang chủ, Chi tiết), Private Route (Đăng bài đồ cũ), Admin Route (Dashboard).
 
 ---
@@ -34,7 +34,7 @@
 - [ ] **Phân khu Rõ Ràng (Tabs):**
   - Tab 1: **"🔥 Deal Mới Nhất"** (Affiliate từ Shopee).
   - Tab 2: **"♻️ Chợ Đồ Cũ"** (Second-hand).
-- [ ] **Skeleton Loading:** Khi đang load data từ API, hiển thị các khối xám nhấp nháy (Skeleton) thay vì vòng tròn xoay vòng nhàm chán.
+- [x] **Skeleton Loading:** Khi đang load data từ API, hiển thị các khối xám nhấp nháy (Skeleton) thay vì vòng tròn xoay vòng nhàm chán.
 
 ### 2.3. Trải nghiệm Chi tiết Sản phẩm Affiliate
 - [ ] **Hiển thị Hình ảnh:** Slider ảnh to, zoom được khi chạm vào.
@@ -42,7 +42,7 @@
 - [ ] **Hiển thị thông tin giá:** Gạch bỏ giá gốc thật mờ, làm nổi bật giá đã Sale + Nhãn % Giảm giá màu đỏ rực.
 
 ### 2.4. Trải nghiệm Đăng Bán Đồ Cũ (Second-hand Flow)
-- [ ] **Form Đăng Bài Chuẩn UX:** 
+- [x] **Form Đăng Bài Chuẩn UX:** 
   - Kéo thả để upload ảnh (tối đa 5-6 ảnh). Có preview ảnh ngay lập tức.
   - Dropdown chọn Tình trạng (Mới 100%, 99%, Cũ).
   - Khung nhập Số điện thoại hoặc Link Zalo liên hệ.
@@ -83,6 +83,6 @@
 - [ ] **Error Boundaries & Trạng thái rỗng (Empty States):**
   - Khi API bị lỗi sập mạng, không được trắng xóa trang, phải hiện giao diện 404 hoặc "Đã có lỗi xảy ra với máy chủ, vui lòng thử lại sau".
   - Khi Danh mục chưa có sản phẩm nào, phải hiện hình minh họa vui nhộn + dòng chữ *"Chưa có món đồ nào ở đây cả"*.
-- [ ] **SEO & Thẻ Meta:**
+- [x] **SEO & Thẻ Meta:**
   - Tự động thay đổi `<title>` trang (Ví dụ vào sản phẩm Áo thun thì title tab trình duyệt phải đổi thành "Áo Thun XYZ - DealWear").
   - Thêm Open Graph tags để khi copy link Share qua Facebook/Zalo, nó hiện sẵn Hình ảnh và Tên sản phẩm đẹp mắt.
