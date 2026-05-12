@@ -2,15 +2,17 @@
  * SecondhandPage — Final Seamless Redesign for Professional Senior FE Standards.
  * Everything is connected, no gaps, background extends behind header.
  */
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 const MotionImg = motion.img;
 const MotionDiv = motion.div;
 import { 
   Recycle, ShieldCheck, ShoppingBag, 
   MessageCircle, Gem, Clock, Award,
-  ArrowUpRight, ArrowRight
+  ArrowUpRight, ArrowRight,
+  UploadCloud, X, CheckCircle2
 } from 'lucide-react';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
@@ -24,8 +26,72 @@ export default function SecondhandPage() {
     [getFilteredProducts]
   );
 
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Drag and drop states
+  const [dragActive, setDragActive] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setDragActive(true);
+    } else if (e.type === 'dragleave') {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files?.[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleFileChange = (e) => {
+    if (e.target.files?.[0]) {
+      handleFile(e.target.files[0]);
+    }
+  };
+
+  const handleFile = (file) => {
+    if (file.type.startsWith('image/')) {
+      setSelectedImage(URL.createObjectURL(file));
+      setIsSuccess(false);
+    }
+  };
+
+  const handleSubmitAppraisal = () => {
+    if (!selectedImage) return;
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setIsSuccess(true);
+      setTimeout(() => {
+         setSelectedImage(null);
+         setIsSuccess(false);
+      }, 3000);
+    }, 1500);
+  };
+
   return (
     <div className="min-h-screen bg-[#FDFDFD]">
+      <Helmet>
+        <title>Hàng Hiệu Secondhand Tuyển Chọn | DealWear</title>
+        <meta name="description" content="Khám phá bộ sưu tập hàng hiệu secondhand cao cấp đã qua kiểm định tại DealWear. Chất lượng tuyệt hảo, giá trị trường tồn." />
+        <meta property="og:title" content="Hàng Hiệu Secondhand Tuyển Chọn | DealWear" />
+        <meta property="og:description" content="Khám phá bộ sưu tập hàng hiệu secondhand cao cấp đã qua kiểm định tại DealWear." />
+      </Helmet>
       {/* ──── Seamless Hero Section (Background behind Header) ──── */}
       <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-white">
         {/* Background covers EVERYTHING from top to bottom */}
@@ -159,12 +225,40 @@ export default function SecondhandPage() {
              <div className="w-16 h-1 bg-emerald-500 mx-auto rounded-full" />
           </header>
 
-          {products.length === 0 ? (
+          {isLoading && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16 lg:gap-20">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={`skeleton-${i}`} className="group animate-pulse">
+                  <div className="aspect-[4/5] bg-gray-200 rounded-[2.5rem] mb-8" />
+                  <div className="space-y-4 px-2">
+                    <div className="flex items-center justify-between gap-4">
+                       <div className="w-16 h-3 bg-gray-200 rounded" />
+                       <div className="h-px flex-1 bg-gray-100" />
+                       <div className="w-16 h-3 bg-gray-200 rounded" />
+                    </div>
+                    <div className="h-6 bg-gray-200 rounded w-3/4" />
+                    <div className="h-6 bg-gray-200 rounded w-1/2" />
+                    <div className="flex items-end justify-between pt-4">
+                      <div className="space-y-2">
+                        <div className="w-20 h-3 bg-gray-200 rounded" />
+                        <div className="w-24 h-8 bg-gray-200 rounded" />
+                      </div>
+                      <div className="w-28 h-12 bg-gray-200 rounded-2xl" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {!isLoading && products.length === 0 && (
             <div className="py-32 text-center">
                <ShoppingBag className="w-12 h-12 text-gray-200 mx-auto mb-4" />
                <p className="text-gray-400 font-medium">Hiện tại chưa có sản phẩm nào trong danh mục này.</p>
             </div>
-          ) : (
+          )}
+          
+          {!isLoading && products.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16 lg:gap-20">
               {products.map((p) => (
                 <MotionDiv 
@@ -264,21 +358,95 @@ export default function SecondhandPage() {
         </div>
       </section>
 
-      {/* ──── Boutique Trust Section ──── */}
-      <section className="bg-white py-32 border-t border-gray-100">
-         <div className="max-w-4xl mx-auto px-4 text-center">
-            <h2 className="text-3xl lg:text-5xl font-black text-gray-900 mb-8 tracking-tighter uppercase leading-none">
-              Phong cách sống<br/>
-              <span className="text-emerald-600 italic">Bền vững</span>
-            </h2>
-            <p className="text-gray-500 text-lg mb-12 max-w-2xl mx-auto font-medium">
-              Chúng tôi tin rằng cái đẹp không nằm ở sự hào nhoáng nhất thời, mà ở giá trị trường tồn. 
-              Mỗi món đồ Secondhand là một sự kế thừa hoàn hảo.
-            </p>
-            <Link to="/contact" className="inline-flex items-center gap-3 px-10 py-5 bg-gray-900 text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-emerald-600 transition-all">
-              Gửi yêu cầu kiểm định
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
+      {/* ──── Appraisal Drag & Drop Section ──── */}
+      <section className="bg-emerald-50/50 py-32 border-t border-gray-100">
+         <div className="max-w-5xl mx-auto px-4">
+            <div className="text-center mb-16">
+              <span className="text-emerald-600 font-black text-[10px] uppercase tracking-[0.4em] mb-4 block">Consign With Us</span>
+              <h2 className="text-3xl lg:text-5xl font-black text-gray-900 tracking-tighter uppercase leading-none mb-6">
+                Ký gửi sản phẩm<br/>
+                <span className="text-emerald-600 italic">của bạn</span>
+              </h2>
+              <p className="text-gray-500 text-base max-w-2xl mx-auto font-medium">
+                Kéo thả hình ảnh sản phẩm bạn muốn bán hoặc ký gửi. Chuyên gia của DealWear sẽ thẩm định và phản hồi trong vòng 24h.
+              </p>
+            </div>
+
+            <div className="max-w-2xl mx-auto bg-white rounded-[2.5rem] p-8 shadow-2xl shadow-emerald-900/5">
+              <div 
+                className={`relative border-2 border-dashed rounded-[2rem] transition-all duration-300 p-12 text-center flex flex-col items-center justify-center min-h-[300px] overflow-hidden ${
+                  dragActive ? 'border-emerald-500 bg-emerald-50/50 scale-[1.02]' : 'border-gray-200 bg-gray-50/50 hover:bg-gray-50'
+                }`}
+              >
+                <input 
+                  type="file" 
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  onDragEnter={handleDrag}
+                  onDragLeave={handleDrag}
+                  onDragOver={handleDrag}
+                  onDrop={handleDrop}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                  disabled={isSubmitting || isSuccess}
+                />
+
+                {selectedImage ? (
+                  <div className="absolute inset-0 z-20 bg-white flex flex-col">
+                    <img src={selectedImage} alt="Preview" className="w-full h-full object-contain p-4" />
+                    <button 
+                      onClick={() => setSelectedImage(null)}
+                      className="absolute top-4 right-4 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform text-gray-500 hover:text-gray-900"
+                      disabled={isSubmitting || isSuccess}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                    {(isSubmitting || isSuccess) && (
+                      <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center">
+                        {isSuccess ? (
+                          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex flex-col items-center">
+                            <CheckCircle2 className="w-16 h-16 text-emerald-500 mb-4" />
+                            <p className="font-black text-gray-900 uppercase tracking-widest">Đã gửi yêu cầu</p>
+                          </motion.div>
+                        ) : (
+                          <div className="flex flex-col items-center">
+                            <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />
+                            <p className="font-black text-emerald-600 uppercase tracking-widest animate-pulse">Đang xử lý...</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-sm mb-6 pointer-events-none group-hover:scale-110 transition-transform">
+                      <UploadCloud className={`w-8 h-8 ${dragActive ? 'text-emerald-500' : 'text-gray-400'}`} />
+                    </div>
+                    <h3 className="text-lg font-black text-gray-900 mb-2 pointer-events-none">
+                      Kéo thả ảnh vào đây
+                    </h3>
+                    <p className="text-gray-400 text-sm font-medium mb-6 pointer-events-none">
+                      hoặc click để chọn file (PNG, JPG, JPEG)
+                    </p>
+                    <div className="px-8 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-widest rounded-full pointer-events-none">
+                      Chọn file ảnh
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {selectedImage && !isSuccess && (
+                <div className="mt-6 flex justify-end">
+                  <button 
+                    onClick={handleSubmitAppraisal}
+                    disabled={isSubmitting}
+                    className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    {isSubmitting ? 'Đang gửi...' : 'Gửi yêu cầu thẩm định'}
+                    {!isSubmitting && <ArrowUpRight className="w-4 h-4" />}
+                  </button>
+                </div>
+              )}
+            </div>
          </div>
       </section>
     </div>

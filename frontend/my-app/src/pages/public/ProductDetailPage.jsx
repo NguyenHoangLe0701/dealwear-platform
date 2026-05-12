@@ -3,6 +3,7 @@
  */
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import {
   Heart, Share2, ChevronRight, Star,
   Truck, RotateCcw, ArrowLeft, ExternalLink,
@@ -14,25 +15,393 @@ import BuyTransitionOverlay from '../../components/public/BuyTransitionOverlay';
 import { useProducts } from '../../store/ProductContext';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 import { formatCurrency } from '../../utils/formatters';
+import PropTypes from 'prop-types';
 
+/* ── Sub-components to reduce Cognitive Complexity ── */
+
+function ProductNotFound() {
+  return (
+    <div className="min-h-screen bg-white pt-[72px] flex items-center justify-center">
+      <Helmet>
+        <title>Không tìm thấy sản phẩm | DealWear</title>
+        <meta name="description" content="Sản phẩm bạn tìm kiếm không tồn tại hoặc đã bị xóa khỏi hệ thống DealWear." />
+      </Helmet>
+      <div className="text-center">
+        <div className="w-20 h-20 rounded-full bg-[#F0EDE8] flex items-center justify-center mx-auto mb-6">
+          <Package className="w-9 h-9 text-gray-300" />
+        </div>
+        <h2 className="text-xl font-black text-gray-900 uppercase tracking-wide mb-2">
+          Sản phẩm không tồn tại
+        </h2>
+        <p className="text-gray-400 text-sm mb-8">
+          Sản phẩm bạn tìm kiếm không còn khả dụng.
+        </p>
+        <Link
+          to="/products"
+          className="inline-flex items-center gap-2 px-8 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-700 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Quay lại
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="min-h-screen bg-white pt-[128px]">
+      {/* Breadcrumb Skeleton */}
+      <div className="border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <div className="flex items-center gap-2">
+            <div className="w-16 h-3 bg-gray-200 rounded animate-pulse"></div>
+            <ChevronRight className="w-3 h-3 text-gray-200" />
+            <div className="w-16 h-3 bg-gray-200 rounded animate-pulse"></div>
+            <ChevronRight className="w-3 h-3 text-gray-200" />
+            <div className="w-24 h-3 bg-gray-200 rounded animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Main Skeleton */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14 animate-pulse">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-8 lg:gap-20">
+          {/* Image Skeleton */}
+          <div className="relative rounded-3xl bg-gray-200" style={{ aspectRatio: '1/1' }}></div>
+          
+          {/* Info Skeleton */}
+          <div className="flex flex-col gap-7">
+            <div className="w-20 h-3 bg-gray-200 rounded"></div>
+            <div className="w-3/4 h-10 bg-gray-200 rounded -mt-3"></div>
+            <div className="w-1/3 h-4 bg-gray-200 rounded -mt-2"></div>
+            <div className="py-5 border-y border-gray-100">
+              <div className="w-1/2 h-10 bg-gray-200 rounded"></div>
+            </div>
+            <div className="space-y-3">
+              <div className="w-full h-4 bg-gray-200 rounded"></div>
+              <div className="w-full h-4 bg-gray-200 rounded"></div>
+              <div className="w-4/5 h-4 bg-gray-200 rounded"></div>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="h-24 bg-gray-200 rounded-2xl"></div>
+              <div className="h-24 bg-gray-200 rounded-2xl"></div>
+              <div className="h-24 bg-gray-200 rounded-2xl"></div>
+            </div>
+            <div className="flex flex-col gap-3">
+              <div className="w-full h-14 bg-gray-200 rounded-full"></div>
+              <div className="w-full h-14 bg-gray-200 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle, handleShare, copied, discount }) {
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <div className="relative">
+      {/* Main image */}
+      <div className="relative rounded-3xl overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '1/1' }}>
+        {imgError ? (
+          <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
+            <Package className="w-16 h-16 mb-3" />
+            <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
+          </div>
+        ) : (
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            onLoad={() => setImgLoaded(true)}
+            onError={() => setImgError(true)}
+            className="w-full h-full object-cover transition-all duration-700"
+            style={{
+              opacity: imgLoaded ? 1 : 0,
+              transform: imgLoaded ? 'scale(1)' : 'scale(1.02)',
+            }}
+          />
+        )}
+
+        {/* skeleton shimmer while loading */}
+        {!imgLoaded && !imgError && (
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] animate-pulse" />
+        )}
+
+        {/* Discount badge */}
+        {discount > 0 && (
+          <div className="absolute top-4 left-4">
+            <span className="px-3 py-1 bg-rose-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
+              −{discount}%
+            </span>
+          </div>
+        )}
+
+        {/* Action buttons — image overlay */}
+        <div className="absolute top-4 right-4 flex flex-col gap-2">
+          {/* Heart button */}
+          <div className="relative">
+            <button
+              onClick={handleHeartToggle}
+              className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110 ${
+                saved
+                  ? 'bg-white/90 backdrop-blur-sm text-rose-500'
+                  : 'bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500'
+              }`}
+              title={saved ? 'Bỏ yêu thích' : 'Yêu thích'}
+            >
+              <Heart className={`w-4 h-4 ${saved ? 'fill-rose-500' : ''}`} />
+            </button>
+            {showHeartAnim && (
+              <div style={{
+                position: 'absolute', top: '50%', left: '50%',
+                transform: 'translate(-50%, -50%)',
+                pointerEvents: 'none', zIndex: 50,
+              }}>
+                <DotLottieReact
+                  src="https://lottie.host/9c8662dc-4ce9-4670-8ce9-c4e82f6ec531/1lTPr9AQvj.lottie"
+                  autoplay loop={false}
+                  style={{ width: 120, height: 120 }}
+                />
+              </div>
+            )}
+          </div>
+
+          <button
+            onClick={handleShare}
+            className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 shadow-md transition-all duration-200 hover:scale-110"
+            title={copied ? 'Đã sao chép!' : 'Chia sẻ'}
+          >
+            {copied
+              ? <Check className="w-4 h-4 text-green-500" />
+              : <Share2 className="w-4 h-4" />
+            }
+          </button>
+        </div>
+      </div>
+
+      {/* Eco note below image */}
+      <div className="mt-5 flex items-center gap-2 text-[11px] text-gray-400">
+        <Leaf className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+        <span>Sản phẩm được kiểm duyệt chất lượng trước khi đăng tải</span>
+      </div>
+    </div>
+  );
+}
+
+ProductImageSection.propTypes = {
+  product: PropTypes.object.isRequired,
+  saved: PropTypes.bool,
+  showHeartAnim: PropTypes.bool,
+  handleHeartToggle: PropTypes.func.isRequired,
+  handleShare: PropTypes.func.isRequired,
+  copied: PropTypes.bool,
+  discount: PropTypes.number,
+};
+
+function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, handleBuyNow, discount }) {
+  return (
+    <div className="lg:sticky lg:top-[140px] self-start flex flex-col gap-7">
+      {/* Category label */}
+      <Link
+        to={`/products?category=${encodeURIComponent(product.category)}`}
+        className="inline-block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-gray-700 transition-colors"
+      >
+        {product.category}
+      </Link>
+
+      {/* Product name */}
+      <h1 className="text-2xl lg:text-[2rem] font-black text-gray-900 uppercase tracking-tight leading-[1.15] -mt-3">
+        {product.name}
+      </h1>
+
+      {/* Rating + sold */}
+      <div className="flex items-center gap-3 -mt-2">
+        <div className="flex items-center gap-0.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star
+              key={`${product.id}-star-${i}`}
+              className={`w-3.5 h-3.5 ${i < 4 ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'}`}
+            />
+          ))}
+        </div>
+        <span className="text-xs text-gray-400">4.8 (256 đánh giá)</span>
+        <span className="text-gray-200 text-xs">|</span>
+        <span className="text-xs text-green-600 font-bold">Đã bán 1.2K</span>
+      </div>
+
+      {/* Price block */}
+      <div className="py-5 border-y border-gray-100">
+        <div className="flex items-baseline gap-3 flex-wrap">
+          <span className="text-2xl sm:text-[2.2rem] font-black text-gray-900 leading-none">
+            {formatCurrency(product.price)}
+          </span>
+          {product.originalPrice && product.originalPrice > product.price && (
+            <span className="text-lg text-gray-300 line-through font-medium">
+              {formatCurrency(product.originalPrice)}
+            </span>
+          )}
+        </div>
+        {discount > 0 && (
+          <p className="mt-2 text-[11px] font-bold text-rose-500 uppercase tracking-wide">
+            ✦ Tiết kiệm {formatCurrency(product.originalPrice - product.price)} so với giá gốc
+          </p>
+        )}
+      </div>
+
+      {/* Description */}
+      {product.description && (
+        <p className="text-sm text-gray-500 leading-relaxed -mt-1">
+          {product.description}
+        </p>
+      )}
+
+      {/* Feature badges */}
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { icon: Check,      label: 'Chính hãng', sub: '100% authentic',  color: 'text-green-500',  bg: 'bg-green-50' },
+          { icon: Truck,      label: 'Free Ship',   sub: 'Toàn quốc',       color: 'text-blue-500',   bg: 'bg-blue-50'  },
+          { icon: RotateCcw,  label: 'Đổi trả',    sub: '7 ngày',          color: 'text-amber-500',  bg: 'bg-amber-50' },
+        ].map(({ icon, label, sub, color, bg }) => {
+          const FeatureIcon = icon;
+          return (
+            <div
+              key={label}
+              className={`flex flex-col items-center gap-2 py-4 rounded-2xl ${bg} text-center`}
+            >
+              <div className={`w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm`}>
+                <FeatureIcon className={`w-4 h-4 ${color}`} />
+              </div>
+              <div>
+                <p className="text-[10px] font-black text-gray-700 uppercase tracking-wide">{label}</p>
+                <p className="text-[9px] text-gray-400 mt-0.5">{sub}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* CTA */}
+      <div className="flex flex-col gap-3">
+        <button
+          onClick={() => handleBuyNow(product.affiliateLink)}
+          className="flex items-center justify-center gap-3 w-full py-4 bg-gray-900 hover:bg-gray-700 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-gray-900/15"
+        >
+          Mua ngay
+          <ExternalLink className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </button>
+
+        {/* Wishlist button with heart animation */}
+        <div className="relative">
+          <button
+            onClick={handleHeartToggle}
+            className={`w-full py-4 text-[11px] font-black uppercase tracking-[0.18em] rounded-full border-2 transition-all duration-200 flex items-center justify-center gap-2 ${
+              saved
+                ? 'border-rose-500 text-rose-500'
+                : 'border-gray-200 text-gray-600 hover:border-gray-900 hover:text-gray-900'
+            }`}
+          >
+            <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-rose-500' : ''}`} />
+            {saved ? 'Đã yêu thích' : 'Thêm vào yêu thích'}
+          </button>
+          {showHeartAnim && (
+            <div style={{
+              position: 'absolute', top: '50%', left: '50%',
+              transform: 'translate(-50%, -50%)',
+              pointerEvents: 'none', zIndex: 50,
+            }}>
+              <DotLottieReact
+                src="https://lottie.host/9c8662dc-4ce9-4670-8ce9-c4e82f6ec531/1lTPr9AQvj.lottie"
+                autoplay loop={false}
+                style={{ width: 140, height: 140 }}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Trust */}
+      <p className="flex items-start gap-2 text-[11px] text-gray-400 leading-relaxed -mt-1">
+        <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
+        Bạn sẽ được chuyển sang trang đối tác để hoàn tất mua hàng an toàn.
+      </p>
+    </div>
+  );
+}
+
+ProductInfoSection.propTypes = {
+  product: PropTypes.object.isRequired,
+  saved: PropTypes.bool,
+  showHeartAnim: PropTypes.bool,
+  handleHeartToggle: PropTypes.func.isRequired,
+  handleBuyNow: PropTypes.func.isRequired,
+  discount: PropTypes.number,
+};
+
+function RelatedProductsSection({ related, category }) {
+  if (related.length === 0) return null;
+
+  return (
+    <section className="border-t border-gray-100 py-16 lg:py-20 bg-[#F5F1EC]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section header */}
+        <div className="flex items-end justify-between mb-10 lg:mb-14">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">
+              Danh mục {category}
+            </p>
+            <h2 className="text-2xl lg:text-3xl font-black text-gray-900 uppercase tracking-tight">
+              Có thể bạn thích
+            </h2>
+          </div>
+          <Link
+            to={`/products?category=${encodeURIComponent(category)}`}
+            className="hidden sm:flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 hover:text-gray-900 transition-colors group"
+          >
+            Xem thêm
+            <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-14">
+          {related.map((p, i) => (
+            <ProductCard key={p.id} product={p} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+RelatedProductsSection.propTypes = {
+  related: PropTypes.array.isRequired,
+  category: PropTypes.string.isRequired,
+};
 export default function ProductDetailPage() {
   const { id }   = useParams();
   const { getProductById, getRelatedProducts } = useProducts();
   const { isSaved, toggleSaveProduct }         = useSavedProducts();
 
-  const [imgLoaded, setImgLoaded] = useState(false);
   const [copied, setCopied]       = useState(false);
-  const [imgError, setImgError]   = useState(false);
   const [showTransition, setShowTransition] = useState(false);
   const [pendingLink, setPendingLink]       = useState(null);
   const [showHeartAnim, setShowHeartAnim]   = useState(false);
-
-  // Reset state when ID changes (React 18 pattern to avoid useEffect cascading)
   const [prevId, setPrevId] = useState(id);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [id]);
+
   if (id !== prevId) {
     setPrevId(id);
-    setImgLoaded(false);
-    setImgError(false);
   }
 
   const product = useMemo(() => getProductById(id), [getProductById, id]);
@@ -70,31 +439,9 @@ export default function ProductDetailPage() {
     }
   }, [pendingLink]);
 
-  /* ── 404 ── */
-  if (!product) {
-    return (
-      <div className="min-h-screen bg-white pt-[72px] flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-20 h-20 rounded-full bg-[#F0EDE8] flex items-center justify-center mx-auto mb-6">
-            <Package className="w-9 h-9 text-gray-300" />
-          </div>
-          <h2 className="text-xl font-black text-gray-900 uppercase tracking-wide mb-2">
-            Sản phẩm không tồn tại
-          </h2>
-          <p className="text-gray-400 text-sm mb-8">
-            Sản phẩm bạn tìm kiếm không còn khả dụng.
-          </p>
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-2 px-8 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-700 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Quay lại
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  /* ── Conditional Renders ── */
+  if (!isLoading && !product) return <ProductNotFound />;
+  if (isLoading) return <ProductSkeleton />;
 
   const getDiscount = () => {
     if (product.discount > 0) return product.discount;
@@ -109,6 +456,14 @@ export default function ProductDetailPage() {
 
   return (
     <div className="min-h-screen bg-white pt-[128px]">
+      <Helmet>
+        <title>{product.name} | DealWear - Thời Trang Nam Tuyển Chọn</title>
+        <meta name="description" content={product.description || `Mua ${product.name} chính hãng tại DealWear. Giá tốt nhất: ${formatCurrency(product.price)}.`} />
+        <meta property="og:title" content={`${product.name} - DealWear`} />
+        <meta property="og:description" content={product.description || `Sản phẩm ${product.name} đang có giá tốt tại DealWear.`} />
+        <meta property="og:image" content={product.imageUrl} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Helmet>
 
       {/* ══ Breadcrumb ══ */}
       <div className="border-b border-gray-100">
@@ -133,255 +488,27 @@ export default function ProductDetailPage() {
       {/* ══ Main ══ */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-8 lg:gap-20">
-
-          {/* ── LEFT: Image ── */}
-          <div className="relative">
-            {/* Main image */}
-            <div className="relative rounded-3xl overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '1/1' }}>
-              {imgError ? (
-                <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
-                  <Package className="w-16 h-16 mb-3" />
-                  <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
-                </div>
-              ) : (
-                <img
-                  src={product.imageUrl}
-                  alt={product.name}
-                  onLoad={() => setImgLoaded(true)}
-                  onError={() => setImgError(true)}
-                  className="w-full h-full object-cover transition-all duration-700"
-                  style={{
-                    opacity: imgLoaded ? 1 : 0,
-                    transform: imgLoaded ? 'scale(1)' : 'scale(1.02)',
-                  }}
-                />
-              )}
-
-              {/* skeleton shimmer while loading */}
-              {!imgLoaded && !imgError && (
-                <div className="absolute inset-0 bg-gradient-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] animate-pulse" />
-              )}
-
-              {/* Discount badge */}
-              {discount > 0 && (
-                <div className="absolute top-4 left-4">
-                  <span className="px-3 py-1 bg-rose-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
-                    −{discount}%
-                  </span>
-                </div>
-              )}
-
-              {/* Action buttons — image overlay */}
-              <div className="absolute top-4 right-4 flex flex-col gap-2">
-                {/* Heart button */}
-                <div className="relative">
-                  <button
-                    onClick={handleHeartToggle}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110 ${
-                      saved
-                        ? 'bg-white/90 backdrop-blur-sm text-rose-500'
-                        : 'bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500'
-                    }`}
-                    title={saved ? 'Bỏ yêu thích' : 'Yêu thích'}
-                  >
-                    <Heart className={`w-4 h-4 ${saved ? 'fill-rose-500' : ''}`} />
-                  </button>
-                  {showHeartAnim && (
-                    <div style={{
-                      position: 'absolute', top: '50%', left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      pointerEvents: 'none', zIndex: 50,
-                    }}>
-                      <DotLottieReact
-                        src="https://lottie.host/9c8662dc-4ce9-4670-8ce9-c4e82f6ec531/1lTPr9AQvj.lottie"
-                        autoplay loop={false}
-                        style={{ width: 120, height: 120 }}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  onClick={handleShare}
-                  className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 shadow-md transition-all duration-200 hover:scale-110"
-                  title={copied ? 'Đã sao chép!' : 'Chia sẻ'}
-                >
-                  {copied
-                    ? <Check className="w-4 h-4 text-green-500" />
-                    : <Share2 className="w-4 h-4" />
-                  }
-                </button>
-              </div>
-            </div>
-
-            {/* Eco note below image */}
-            <div className="mt-5 flex items-center gap-2 text-[11px] text-gray-400">
-              <Leaf className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
-              <span>Sản phẩm được kiểm duyệt chất lượng trước khi đăng tải</span>
-            </div>
-          </div>
-
-          {/* ── RIGHT: Info (sticky) ── */}
-          <div className="lg:sticky lg:top-[140px] self-start flex flex-col gap-7">
-
-            {/* Category label */}
-            <Link
-              to={`/products?category=${encodeURIComponent(product.category)}`}
-              className="inline-block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-gray-700 transition-colors"
-            >
-              {product.category}
-            </Link>
-
-            {/* Product name */}
-            <h1 className="text-2xl lg:text-[2rem] font-black text-gray-900 uppercase tracking-tight leading-[1.15] -mt-3">
-              {product.name}
-            </h1>
-
-            {/* Rating + sold */}
-            <div className="flex items-center gap-3 -mt-2">
-              <div className="flex items-center gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={`${product.id}-star-${i}`}
-                    className={`w-3.5 h-3.5 ${i < 4 ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'}`}
-                  />
-                ))}
-              </div>
-              <span className="text-xs text-gray-400">4.8 (256 đánh giá)</span>
-              <span className="text-gray-200 text-xs">|</span>
-              <span className="text-xs text-green-600 font-bold">Đã bán 1.2K</span>
-            </div>
-
-            {/* Price block */}
-            <div className="py-5 border-y border-gray-100">
-              <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="text-2xl sm:text-[2.2rem] font-black text-gray-900 leading-none">
-                  {formatCurrency(product.price)}
-                </span>
-                {product.originalPrice && product.originalPrice > product.price && (
-                  <span className="text-lg text-gray-300 line-through font-medium">
-                    {formatCurrency(product.originalPrice)}
-                  </span>
-                )}
-              </div>
-              {discount > 0 && (
-                <p className="mt-2 text-[11px] font-bold text-rose-500 uppercase tracking-wide">
-                  ✦ Tiết kiệm {formatCurrency(product.originalPrice - product.price)} so với giá gốc
-                </p>
-              )}
-            </div>
-
-            {/* Description */}
-            {product.description && (
-              <p className="text-sm text-gray-500 leading-relaxed -mt-1">
-                {product.description}
-              </p>
-            )}
-
-            {/* Feature badges */}
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { icon: Check,      label: 'Chính hãng', sub: '100% authentic',  color: 'text-green-500',  bg: 'bg-green-50' },
-                { icon: Truck,      label: 'Free Ship',   sub: 'Toàn quốc',       color: 'text-blue-500',   bg: 'bg-blue-50'  },
-                { icon: RotateCcw,  label: 'Đổi trả',    sub: '7 ngày',          color: 'text-amber-500',  bg: 'bg-amber-50' },
-              ].map(({ icon, label, sub, color, bg }) => {
-                const FeatureIcon = icon;
-                return (
-                  <div
-                    key={label}
-                    className={`flex flex-col items-center gap-2 py-4 rounded-2xl ${bg} text-center`}
-                  >
-                    <div className={`w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm`}>
-                      <FeatureIcon className={`w-4 h-4 ${color}`} />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-black text-gray-700 uppercase tracking-wide">{label}</p>
-                      <p className="text-[9px] text-gray-400 mt-0.5">{sub}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* CTA */}
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => handleBuyNow(product.affiliateLink)}
-                className="flex items-center justify-center gap-3 w-full py-4 bg-gray-900 hover:bg-gray-700 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-gray-900/15"
-              >
-                Mua ngay
-                <ExternalLink className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
-
-              {/* Wishlist button with heart animation */}
-              <div className="relative">
-                <button
-                  onClick={handleHeartToggle}
-                  className={`w-full py-4 text-[11px] font-black uppercase tracking-[0.18em] rounded-full border-2 transition-all duration-200 flex items-center justify-center gap-2 ${
-                    saved
-                      ? 'border-rose-500 text-rose-500'
-                      : 'border-gray-200 text-gray-600 hover:border-gray-900 hover:text-gray-900'
-                  }`}
-                >
-                  <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-rose-500' : ''}`} />
-                  {saved ? 'Đã yêu thích' : 'Thêm vào yêu thích'}
-                </button>
-                {showHeartAnim && (
-                  <div style={{
-                    position: 'absolute', top: '50%', left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    pointerEvents: 'none', zIndex: 50,
-                  }}>
-                    <DotLottieReact
-                      src="https://lottie.host/9c8662dc-4ce9-4670-8ce9-c4e82f6ec531/1lTPr9AQvj.lottie"
-                      autoplay loop={false}
-                      style={{ width: 140, height: 140 }}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Trust */}
-            <p className="flex items-start gap-2 text-[11px] text-gray-400 leading-relaxed -mt-1">
-              <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
-              Bạn sẽ được chuyển sang trang đối tác để hoàn tất mua hàng an toàn.
-            </p>
-          </div>
+          <ProductImageSection 
+            product={product}
+            saved={saved}
+            showHeartAnim={showHeartAnim}
+            handleHeartToggle={handleHeartToggle}
+            handleShare={handleShare}
+            copied={copied}
+            discount={discount}
+          />
+          <ProductInfoSection 
+            product={product}
+            saved={saved}
+            showHeartAnim={showHeartAnim}
+            handleHeartToggle={handleHeartToggle}
+            handleBuyNow={handleBuyNow}
+            discount={discount}
+          />
         </div>
       </div>
 
-      {/* ══ Related Products ══ */}
-      {related.length > 0 && (
-        <section className="border-t border-gray-100 py-16 lg:py-20 bg-[#F5F1EC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Section header */}
-            <div className="flex items-end justify-between mb-10 lg:mb-14">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">
-                  Danh mục {product.category}
-                </p>
-                <h2 className="text-2xl lg:text-3xl font-black text-gray-900 uppercase tracking-tight">
-                  Có thể bạn thích
-                </h2>
-              </div>
-              <Link
-                to={`/products?category=${encodeURIComponent(product.category)}`}
-                className="hidden sm:flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 hover:text-gray-900 transition-colors group"
-              >
-                Xem thêm
-                <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-14">
-              {related.map((p, i) => (
-                <ProductCard key={p.id} product={p} index={i} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <RelatedProductsSection related={related} category={product.category} />
 
       {/* Buy transition overlay */}
       {showTransition && (
