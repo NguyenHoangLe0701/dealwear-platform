@@ -392,17 +392,17 @@ export default function ProductDetailPage() {
   const [prevId, setPrevId] = useState(id);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+  if (id !== prevId) {
+    setPrevId(id);
     setIsLoading(true);
+  }
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 1000);
     return () => clearTimeout(timer);
   }, [id]);
-
-  if (id !== prevId) {
-    setPrevId(id);
-  }
 
   const product = useMemo(() => getProductById(id), [getProductById, id]);
   const related = useMemo(() => getRelatedProducts(id, 4), [getRelatedProducts, id]);
