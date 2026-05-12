@@ -31,7 +31,7 @@ export default function HeroBanner() {
       </div>
 
       {/* Content — 2-column split layout */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 lg:pt-40 lg:pb-24 w-full">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 lg:pt-32 lg:pb-20 w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-center">
 
           {/* Left: Text content */}
@@ -124,9 +124,9 @@ export default function HeroBanner() {
 
       {/* Bottom wave — transitions into PromoBanner (#F5F1EC) */}
       <div className="absolute bottom-0 left-0 right-0 leading-[0]">
-        <svg viewBox="0 0 1440 80" fill="none" className="w-full block" preserveAspectRatio="none" height="80">
+        <svg viewBox="0 0 1440 60" fill="none" className="w-full block" preserveAspectRatio="none" height="60">
           <path
-            d="M0 80L60 70C120 60 240 40 360 33C480 26 600 30 720 36C840 42 960 46 1080 42C1200 38 1320 26 1380 20L1440 14V80H0Z"
+            d="M0 60L60 52C120 45 240 30 360 25C480 20 600 22 720 27C840 31 960 34 1080 31C1200 28 1320 20 1380 15L1440 10V60H0Z"
             fill="#F5F1EC"
           />
         </svg>

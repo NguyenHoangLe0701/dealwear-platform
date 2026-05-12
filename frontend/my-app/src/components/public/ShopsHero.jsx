@@ -10,6 +10,7 @@ const ShopsHero = () => {
   const logoRef = useRef(null);
   const alternateRef = useRef(null);
   const movingVisualRef = useRef(null);
+  const cityContainerRef = useRef(null);
   const [currentCityIndex, setCurrentCityIndex] = useState(0);
   const [currentTime, setCurrentTime] = useState("");
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -30,13 +31,15 @@ const ShopsHero = () => {
   ], []);
 
   const rotateCity = useCallback(() => {
-    gsap.to(".shero_city_container", {
+    if (!cityContainerRef.current) return;
+    gsap.to(cityContainerRef.current, {
       opacity: 0,
       y: -10,
       duration: 0.5,
       onComplete: () => {
         setCurrentCityIndex((prev) => (prev + 1) % cities.length);
-        gsap.fromTo(".shero_city_container", 
+        if (!cityContainerRef.current) return;
+        gsap.fromTo(cityContainerRef.current, 
           { opacity: 0, y: 10 },
           { opacity: 1, y: 0, duration: 0.5 }
         );
@@ -309,7 +312,7 @@ const ShopsHero = () => {
       {/* ── Bottom bar ── */}
       <div className="shero_bottom">
         <span className="shero_mono shero_muted">THIẾT KẾ TÁO BẠO &amp; WEBFLOW TINH GỌN.</span>
-        <div className="shero_city_container">
+        <div className="shero_city_container" ref={cityContainerRef}>
             <span className="shero_mono shero_muted">{cities[currentCityIndex].name}</span>
             <span className="shero_mono shero_muted ml-4">{currentTime}</span>
         </div>
