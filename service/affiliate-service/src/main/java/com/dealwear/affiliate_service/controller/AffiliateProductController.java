@@ -76,7 +76,7 @@ public class AffiliateProductController {
      * Link Redirector: Bảo mật link Affiliate.
      */
     @GetMapping("/go/{id}")
-    public ResponseEntity<Void> redirectToAffiliate(@PathVariable Long id) {
+    public ResponseEntity<?> redirectToAffiliate(@PathVariable Long id) {
         return productRepository.findById(id)
                 .map(p -> {
                     log.info("Redirecting to affiliate: {}", p.getName());

@@ -175,6 +175,7 @@ ProductProvider.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useProducts() {
   const context = useContext(ProductContext);
   if (!context) throw new Error('useProducts must be used within a ProductProvider');
