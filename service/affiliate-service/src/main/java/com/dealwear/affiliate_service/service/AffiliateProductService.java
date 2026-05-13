@@ -24,7 +24,9 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 
 @Service
 @RequiredArgsConstructor
@@ -146,9 +148,11 @@ public class AffiliateProductService {
     }
 
     /**
-     * Giả lập gọi API bên ngoài (Shopee) với Circuit Breaker.
+     * Giả lập gọi API bên ngoài (Shopee) với Circuit Breaker, Retry và Bulkhead.
      */
     @CircuitBreaker(name = "shopeeService", fallbackMethod = "shopeeFallback")
+    @Retry(name = "shopeeService")
+    @Bulkhead(name = "shopeeService")
     public String callExternalShopeeApi() {
         // Trong thực tế sẽ dùng FeignClient hoặc RestTemplate gọi Shopee
         // Nếu Shopee lỗi, Circuit Breaker sẽ ngắt và gọi fallback
