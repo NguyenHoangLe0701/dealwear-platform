@@ -52,7 +52,7 @@ public class ShopeeSimulationJob {
             String subId = String.valueOf(click.getId());
             
             // Giá trị đơn hàng từ 100k - 2tr
-            BigDecimal orderValue = BigDecimal.valueOf(100000 + random.nextInt(1900000));
+            BigDecimal orderValue = BigDecimal.valueOf(100000L + random.nextInt(1900000));
             // Hoa hồng từ 5-15%
             BigDecimal commission = orderValue.multiply(BigDecimal.valueOf(0.05 + (0.10 * random.nextDouble())));
             
