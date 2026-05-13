@@ -41,14 +41,22 @@ public class RbacFilter implements GlobalFilter, Ordered {
         
         // 2. Kiểm tra các thao tác ghi trên Affiliate Product management
         // Public được xem (GET), nhưng chỉ Admin mới được Thêm/Sửa/Xóa
-        boolean isAffiliateWrite = path.startsWith("/api/v1/affiliates/products") && 
+        boolean isAffiliateManagement = path.startsWith("/api/v1/affiliates/products");
+        boolean isAffiliateWrite = isAffiliateManagement && 
                                  (method.equals("POST") || method.equals("PUT") || method.equals("DELETE"));
 
         if (isAdminPath || isAffiliateWrite) {
-            if (userRole == null || !userRole.equals("ROLE_ADMIN")) {
+            boolean hasAdminRole = userRole != null && (userRole.equals("ROLE_ADMIN") || userRole.equals("ADMIN"));
+            if (!hasAdminRole) {
                 log.warn(">>> [RBAC] Unauthorized {} attempt to {}. UserRole: {}", method, path, userRole);
                 exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
-                return exchange.getResponse().setComplete();
+                exchange.getResponse().getHeaders().setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+                
+                String body = "{\"code\": 1007, \"message\": \"Bạn không có quyền thực hiện thao tác này (Yêu cầu Admin)\"}";
+                byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                org.springframework.core.io.buffer.DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
+                
+                return exchange.getResponse().writeWith(reactor.core.publisher.Mono.just(buffer));
             }
             log.debug(">>> [RBAC] Admin access granted for {} {}", method, path);
         }
