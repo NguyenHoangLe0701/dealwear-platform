@@ -7,7 +7,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.util.Objects;
 import java.util.Map;
 import java.util.HashMap;
 import org.springframework.validation.FieldError;
@@ -49,7 +48,6 @@ public class GlobalExceptionHandler {
         });
 
         ApiResponse<Object> apiResponse = ApiResponse.<Object>builder()
-                .success(false)
                 .code(CommonErrorCode.BAD_REQUEST.getCode())
                 .message("Validation failed")
                 .data(errors)

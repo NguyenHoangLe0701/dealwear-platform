@@ -47,8 +47,8 @@ export default function CommissionsPage() {
   }, []);
 
   const filteredOrders = orders.filter(o => 
-    o.orderSn.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (o.productId && o.productId.toString().includes(searchTerm))
+    o.orderSn?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    o.productId?.toString().includes(searchTerm)
   );
 
   const totalCommission = orders
@@ -100,7 +100,7 @@ export default function CommissionsPage() {
     {
       key: 'actions',
       label: '',
-      render: (_, row) => (
+      render: () => (
         <button className="p-1 hover:bg-surface-700 rounded-md transition-colors text-surface-400 hover:text-white">
           <ExternalLink className="w-4 h-4" />
         </button>

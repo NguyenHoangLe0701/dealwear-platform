@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 /**
  * Reusable Input component — text, password, search, with icons.
  */
@@ -15,7 +16,10 @@ export default function Input({
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === 'password';
-  const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
+  let inputType = type;
+  if (isPassword) {
+    inputType = showPassword ? 'text' : 'password';
+  }
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
@@ -55,3 +59,12 @@ export default function Input({
     </div>
   );
 }
+
+Input.propTypes = {
+  label: PropTypes.string,
+  error: PropTypes.string,
+  icon: PropTypes.elementType,
+  type: PropTypes.string,
+  className: PropTypes.string,
+  id: PropTypes.string,
+};

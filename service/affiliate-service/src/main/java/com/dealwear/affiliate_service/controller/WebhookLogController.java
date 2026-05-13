@@ -68,7 +68,7 @@ public class WebhookLogController {
                 .warn(">>> [SECURITY] Webhook signature invalid! Payload: {}, Signature: {}", rawPayload, signature);
             // Trả về thông báo lỗi nhưng không tiết lộ quá nhiều thông tin
             return ApiResponse.<String>builder()
-                    .success(false)
+                    .code(1001) // Error code for invalid signature
                     .message("Unauthorized: Invalid Signature")
                     .build();
         }
@@ -78,9 +78,6 @@ public class WebhookLogController {
         
         webhookLogService.logWebhook(orderSn, status, rawPayload);
         
-        return ApiResponse.<String>builder()
-                .success(true)
-                .data("Received and Verified")
-                .build();
+        return ApiResponse.success("Received and Verified");
     }
 }

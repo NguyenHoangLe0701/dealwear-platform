@@ -3,8 +3,8 @@
  */
 import { useState, useEffect } from 'react';
 import { 
-  BarChart3, Download, Calendar, TrendingUp, 
-  ArrowUpRight, ArrowDownRight, FileText, 
+  Download, Calendar, TrendingUp, 
+  ArrowUpRight, FileText, 
   Table as TableIcon, FileBarChart, Filter, RefreshCcw, Activity
 } from 'lucide-react';
 import {
@@ -12,11 +12,24 @@ import {
   ResponsiveContainer, AreaChart, Area,
 } from 'recharts';
 import { Card, Button, Dropdown, Badge } from '../../components/ui';
-import { revenueChartData, topProducts as mockTopProducts, statsCards as mockStatsCards } from '../../constants/dashboardData';
+import { revenueChartData, statsCards as mockStatsCards } from '../../constants/dashboardData';
 import { formatCurrency, abbreviateNumber, formatNumber } from '../../utils/formatters';
 
 const periods = ['7 ngày', '30 ngày', '3 tháng', '6 tháng', '1 năm'];
 const categories = ['Tất cả', 'Thời trang', 'Điện tử', 'Mỹ phẩm', 'Gia dụng'];
+
+const formatValue = (value, format) => {
+  if (format === 'currency') return formatCurrency(value);
+  if (format === 'percent') return `${value}%`;
+  return formatNumber(value);
+};
+
+const getRankStyles = (i) => {
+  if (i === 0) return 'border-amber-400/30 bg-amber-400/10 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.2)]';
+  if (i === 1) return 'border-surface-400/30 bg-surface-400/10 text-surface-300';
+  if (i === 2) return 'border-amber-700/30 bg-amber-700/10 text-amber-600';
+  return 'border-surface-700 bg-surface-800 text-surface-500';
+};
 
 export default function ReportsPage() {
   const [period, setPeriod] = useState('1 năm');
@@ -52,13 +65,13 @@ export default function ReportsPage() {
       const topJson = await topRes.json();
       if (topJson.code === 1000 && topJson.data) {
         if (topJson.data.length > 0) {
-          setLiveTopProducts(topJson.data.map((item, index) => ({
+          setLiveTopProducts(topJson.data.map((item) => ({
             id: item.productId,
             name: `Sản phẩm ID: ${item.productId}`,
             category: 'Affiliate Link',
-            clicks: parseInt(item.clicks, 10),
-            revenue: parseInt(item.clicks, 10) * 15000,
-            commission: parseInt(item.clicks, 10) * 2250,
+            clicks: Number.parseInt(item.clicks, 10),
+            revenue: Number.parseInt(item.clicks, 10) * 15000,
+            commission: Number.parseInt(item.clicks, 10) * 2250,
             epc: 15000,
             rate: 15,
           })));
@@ -141,8 +154,7 @@ export default function ReportsPage() {
               <div>
                 <p className="text-xs font-medium text-surface-400 uppercase tracking-wider mb-1">{card.label}</p>
                 <h3 className="text-2xl font-bold text-surface-500 group-hover:text-surface-100 transition-colors">
-                  {card.format === 'currency' ? formatCurrency(card.value) : 
-                   card.format === 'percent' ? `${card.value}%` : formatNumber(card.value)}
+                  {formatValue(card.value, card.format)}
                 </h3>
               </div>
               <Badge variant={card.changeType === 'increase' ? 'success' : 'danger'} size="sm">
@@ -315,12 +327,7 @@ export default function ReportsPage() {
                 {liveTopProducts.map((p, i) => (
                   <tr key={p.id} className="hover:bg-brand-500/5 transition-colors group">
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black border-2 ${
-                        i === 0 ? 'border-amber-400/30 bg-amber-400/10 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.2)]' :
-                        i === 1 ? 'border-surface-400/30 bg-surface-400/10 text-surface-300' :
-                        i === 2 ? 'border-amber-700/30 bg-amber-700/10 text-amber-600' :
-                        'border-surface-700 bg-surface-800 text-surface-500'
-                      }`}>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black border-2 ${getRankStyles(i)}`}>
                         {i + 1}
                       </div>
                     </td>

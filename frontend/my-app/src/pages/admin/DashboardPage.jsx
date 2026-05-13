@@ -13,8 +13,6 @@ import {
   statsCards as mockStatsCards,
   revenueChartData,
   commissionDistribution,
-  recentClicks as mockRecentClicks,
-  topProducts as mockTopProducts,
   mockCampaigns,
 } from '../../constants/dashboardData';
 import {
@@ -48,7 +46,7 @@ const clickColumns = [
   { key: 'product', label: 'Sản phẩm Mục tiêu', className: 'hidden md:table-cell', cellClassName: 'hidden md:table-cell max-w-[200px] truncate' },
   { key: 'source', label: 'Nguồn (Source)', render: (v) => <span className="text-brand-400">{v}</span> },
   { key: 'platform', label: 'Nền tảng', render: (v) => (
-      <a href="#" className="flex items-center gap-1 text-surface-300 hover:text-white transition-colors">
+      <a href="#!" className="flex items-center gap-1 text-surface-300 hover:text-white transition-colors">
         {v} <ExternalLink className="w-3 h-3" />
       </a>
     ) 
@@ -113,12 +111,12 @@ export default function DashboardPage() {
       const topJson = await topRes.json();
       if (topJson.code === 1000 && topJson.data) {
         if (topJson.data.length > 0) {
-          setLiveTopProducts(topJson.data.map((item, index) => ({
+          setLiveTopProducts(topJson.data.map((item) => ({
             id: item.productId,
             name: `Sản phẩm ID: ${item.productId}`,
             category: 'Affiliate Link',
-            clicks: parseInt(item.clicks, 10),
-            revenue: parseInt(item.clicks, 10) * 15000,
+            clicks: Number.parseInt(item.clicks, 10),
+            revenue: Number.parseInt(item.clicks, 10) * 15000,
             epc: 15000,
             rate: 15,
           })));

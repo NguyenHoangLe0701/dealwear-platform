@@ -4,6 +4,7 @@ import com.dealwear.affiliate_service.entity.ShopeeWebhookLog;
 import com.dealwear.affiliate_service.repository.ShopeeWebhookLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
