@@ -9,8 +9,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.List;
-import java.util.Random;
 
 @Component
 @RequiredArgsConstructor
@@ -18,7 +18,7 @@ import java.util.Random;
 public class AffiliateSyncJob {
 
     private final AffiliateProductRepository productRepository;
-    private final Random random = new Random();
+    private final SecureRandom random = new SecureRandom();
 
     /**
      * Chạy tự động vào lúc 02:00 sáng mỗi ngày.

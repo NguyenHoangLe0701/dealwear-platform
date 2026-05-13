@@ -10,8 +10,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -26,7 +26,7 @@ public class ShopeeSimulationJob {
 
     private final AffiliateClickLogRepository clickLogRepository;
     private final ReconciliationService reconciliationService;
-    private final Random random = new Random();
+    private final SecureRandom random = new SecureRandom();
 
     @Scheduled(fixedDelayString = "${affiliate.simulation.delay:60000}") // Mặc định 60 giây chạy một lần
     public void simulateShopeeOrders() {
