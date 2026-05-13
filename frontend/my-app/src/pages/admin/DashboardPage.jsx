@@ -2,15 +2,19 @@
  * DashboardPage — Admin overview with stats, charts, tables.
  * Logic updated: DealWear is a Pro Affiliate platform, tracking Clicks, EPC, Campaigns.
  */
-import { TrendingUp, TrendingDown, ArrowRight, ExternalLink, Calendar, Download, FileText, BarChart3 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { 
+  TrendingUp, TrendingDown, ArrowRight, ExternalLink, 
+  Calendar, Download, FileText, BarChart3, RefreshCcw, Activity 
+} from 'lucide-react';
 import { Card, Badge, Table, Button, Dropdown } from '../../components/ui';
 import { RevenueChart, CommissionPieChart } from '../../components/charts/DashboardCharts';
 import {
-  statsCards,
+  statsCards as mockStatsCards,
   revenueChartData,
   commissionDistribution,
-  recentClicks,
-  topProducts,
+  recentClicks as mockRecentClicks,
+  topProducts as mockTopProducts,
   mockCampaigns,
 } from '../../constants/dashboardData';
 import {
@@ -64,19 +68,109 @@ const clickColumns = [
 ];
 
 export default function DashboardPage() {
+  const [liveTopProducts, setLiveTopProducts] = useState([]);
+  const [liveStats, setLiveStats] = useState(mockStatsCards.map(c => ({ ...c, value: 0 })));
+  const [liveClicks, setLiveClicks] = useState([]);
+  const [isLive, setIsLive] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
+      
+      // 1. Fetch Stats
+      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats`);
+      const statsJson = await statsRes.json();
+      if (statsJson.code === 1000) {
+        const s = statsJson.data;
+        setLiveStats(prev => prev.map(card => {
+          if (card.id === 'clicks') return { ...card, value: s.totalClicks };
+          if (card.id === 'commission') return { ...card, value: s.totalCommission };
+          if (card.id === 'epc') return { ...card, value: s.epc };
+          return card;
+        }));
+        setIsLive(true);
+      }
+
+      // 2. Fetch Recent Clicks
+      const recentRes = await fetch(`${API_URL}/affiliates/products/analytics/recent-clicks`);
+      const recentJson = await recentRes.json();
+      if (recentJson.code === 1000 && recentJson.data) {
+        setLiveClicks(recentJson.data.map(log => ({
+          id: `CLK-${log.id}`,
+          user: 'Khách vãng lai',
+          product: `Product ID: ${log.productId}`,
+          source: 'organic',
+          platform: 'Shopee',
+          date: log.clickedAt,
+          status: 'redirected'
+        })));
+      }
+
+      // 3. Fetch Top Products
+      const topRes = await fetch(`${API_URL}/affiliates/products/analytics/top-clicked`);
+      const topJson = await topRes.json();
+      if (topJson.code === 1000 && topJson.data) {
+        if (topJson.data.length > 0) {
+          setLiveTopProducts(topJson.data.map((item, index) => ({
+            id: item.productId,
+            name: `Sản phẩm ID: ${item.productId}`,
+            category: 'Affiliate Link',
+            clicks: parseInt(item.clicks, 10),
+            revenue: parseInt(item.clicks, 10) * 15000,
+            epc: 15000,
+            rate: 15,
+          })));
+        } else {
+          setLiveTopProducts([]);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch dashboard data:', err);
+      setIsLive(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+    const interval = setInterval(fetchDashboardData, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <div className="space-y-6 animate-fade-in pb-10">
       {/* ──── Page Header & Filters ──── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
-            Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider">PRO</Badge>
-          </h1>
-          <p className="text-sm text-surface-400 mt-1">Phân tích dòng chảy Traffic & đo lường độ chịu chi mồi nhử (EPC).</p>
+          <div className="flex items-center gap-2 mb-1">
+            <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
+              Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider">PRO</Badge>
+            </h1>
+            {isLive ? (
+              <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                <Activity className="w-3 h-3" /> LIVE
+              </Badge>
+            ) : (
+              <Badge variant="warning">OFFLINE</Badge>
+            )}
+          </div>
+          <p className="text-sm text-surface-400">Phân tích dòng chảy Traffic & đo lường hiệu quả Affiliate Link.</p>
         </div>
 
         {/* Global Action Toolbar */}
         <div className="flex auto-wrap items-center gap-3">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            icon={RefreshCcw} 
+            onClick={fetchDashboardData}
+            className={loading ? 'animate-spin' : ''}
+          >
+            Làm mới
+          </Button>
           <Dropdown
             trigger={
               <Button variant="outline" size="sm" icon={Calendar} className="min-w-[160px] justify-between bg-surface-800">
@@ -115,7 +209,7 @@ export default function DashboardPage() {
 
       {/* ──── Stat Cards ──── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {statsCards.map((card) => (
+        {liveStats.map((card) => (
           <Card key={card.id} hover className="relative overflow-hidden">
             {/* Gradient accent bar */}
             <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.gradient}`} />
@@ -152,7 +246,7 @@ export default function DashboardPage() {
         <Card className="xl:col-span-2" padding="p-4 lg:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-surface-100">Lưu lượng ghi nhận & Ước tính quy đổi</h2>
-            <span className="text-xs text-surface-500">12 tháng gần nhất</span>
+            <span className="text-xs text-surface-500">Dữ liệu mô phỏng (Chart)</span>
           </div>
           <RevenueChart data={revenueChartData} />
         </Card>
@@ -187,32 +281,38 @@ export default function DashboardPage() {
       <Card padding="p-4 lg:p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-surface-100">Bảng xếp hạng Mồi nhử (Products by EPC)</h2>
-          <button className="flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 transition-colors">
-            Lấy Link thêm <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
-        <Table
-          columns={[
-            { key: 'name', label: 'Tên Sản phẩm', render: (v) => <span className="font-medium text-surface-200">{v}</span> },
-            { key: 'category', label: 'Danh mục', className: 'hidden md:table-cell', cellClassName: 'hidden md:table-cell text-surface-300' },
-            { key: 'clicks', label: 'Lượt Clicks', render: (v) => <span className="text-brand-400 font-semibold">{formatNumber(v)}</span> },
-            { key: 'revenue', label: 'DT Ước tính', render: (v) => formatCurrency(v), className: 'hidden sm:table-cell', cellClassName: 'hidden sm:table-cell text-surface-400' },
-            { key: 'epc', label: 'Thực thu / Click (EPC)', render: (v) => <Badge variant="brand">{formatCurrency(v)}</Badge> },
-            { key: 'rate', label: 'Khấu trừ %', render: (v) => <Badge variant="ghost">{v}%</Badge> },
-          ]}
-          data={topProducts}
-        />
+        {liveTopProducts.length === 0 ? (
+          <div className="py-10 text-center border border-dashed border-surface-700 rounded-xl">
+             <p className="text-surface-500 text-sm">Chưa có dữ liệu xếp hạng thực tế</p>
+          </div>
+        ) : (
+          <Table
+            columns={[
+              { key: 'name', label: 'Tên Sản phẩm', render: (v) => <span className="font-medium text-surface-200">{v}</span> },
+              { key: 'category', label: 'Danh mục', className: 'hidden md:table-cell', cellClassName: 'hidden md:table-cell text-surface-300' },
+              { key: 'clicks', label: 'Lượt Clicks', render: (v) => <span className="text-brand-400 font-semibold">{formatNumber(v)}</span> },
+              { key: 'revenue', label: 'DT Ước tính', render: (v) => formatCurrency(v), className: 'hidden sm:table-cell', cellClassName: 'hidden sm:table-cell text-surface-400' },
+              { key: 'epc', label: 'Thực thu / Click (EPC)', render: (v) => <Badge variant="brand">{formatCurrency(v)}</Badge> },
+              { key: 'rate', label: 'Khấu trừ %', render: (v) => <Badge variant="ghost">{v}%</Badge> },
+            ]}
+            data={liveTopProducts}
+          />
+        )}
       </Card>
 
       {/* ──── Recent Clicks / Traffic Log ──── */}
       <Card padding="p-4 lg:p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-surface-100">Tracking truy cập trực tuyến (Live Logs)</h2>
-          <button className="flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 transition-colors">
-            Mở bộ giải mã Logs <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
-        <Table columns={clickColumns} data={recentClicks} />
+        {liveClicks.length === 0 ? (
+          <div className="py-10 text-center border border-dashed border-surface-700 rounded-xl">
+             <p className="text-surface-500 text-sm">Chưa ghi nhận Traffic thực tế từ User</p>
+          </div>
+        ) : (
+          <Table columns={clickColumns} data={liveClicks} />
+        )}
       </Card>
     </div>
   );

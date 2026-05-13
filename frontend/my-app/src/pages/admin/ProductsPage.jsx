@@ -2,7 +2,7 @@
  * ProductsPage — Professional product management with full CRUD,
  * image thumbnails, preview, search, filter, and data flows to public site.
  */
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
   Copy, CheckCheck, Package, Link2, AlertTriangle,
@@ -10,6 +10,7 @@ import {
 import { Card, Button, Badge, Modal, Input } from '../../components/ui';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
+import { toast } from 'react-hot-toast';
 
 const statusLabels = { active: 'Đang bán', pending: 'Chờ duyệt', inactive: 'Ngưng bán' };
 const statusOptions = [
@@ -27,7 +28,7 @@ const EMPTY_FORM = {
 };
 
 export default function ProductsPage() {
-  const { products, addProduct, updateProduct, deleteProduct, getAffiliateUrl } = useProducts();
+  const { products, addProduct, updateProduct, deleteProduct, getAffiliateUrl, loading: productsLoading } = useProducts();
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('Tất cả');
@@ -38,6 +39,25 @@ export default function ProductsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [copiedId, setCopiedId] = useState(null);
   const [imagePreviewError, setImagePreviewError] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // ──── Draft Preservation ────
+  useEffect(() => {
+    const savedDraft = localStorage.getItem('affiliate_product_draft');
+    if (savedDraft && !editingProduct) {
+      try {
+        setForm(JSON.parse(savedDraft));
+      } catch (e) {
+        console.error("Failed to load draft", e);
+      }
+    }
+  }, [editingProduct]);
+
+  useEffect(() => {
+    if (!editingProduct && form !== EMPTY_FORM) {
+      localStorage.setItem('affiliate_product_draft', JSON.stringify(form));
+    }
+  }, [form, editingProduct]);
 
   // ──── Filter products ────
   const filtered = useMemo(() => {
@@ -61,29 +81,35 @@ export default function ProductsPage() {
   // ──── Form helpers ────
   const setField = useCallback((field, value) => {
     setForm((prev) => {
-      const next = { ...prev, [field]: value };
+      let processedValue = value;
+
+      // Logic xử lý Giá & Số lượng: Chặn số âm, xử lý dấu phân cách nghìn
+      if (['price', 'originalPrice', 'stock', 'commission', 'discount'].includes(field)) {
+        // Loại bỏ tất cả kí tự không phải số (bao gồm dấu chấm, phẩy, chữ cái)
+        const cleanNumber = String(value).replace(/[^0-9]/g, '');
+        processedValue = cleanNumber === '' ? '' : parseInt(cleanNumber, 10);
+        
+        // Chặn số âm (thực tế regex trên đã chặn rồi nhưng vẫn giữ logic an toàn)
+        if (processedValue < 0) processedValue = 0;
+      }
+
+      const next = { ...prev, [field]: processedValue };
       
       // Bi-directional sync logic
       if (field === 'price') {
-        // Change Price -> Update Discount %
-        const p = Number(value);
+        const p = Number(processedValue);
         const op = Number(prev.originalPrice);
-        if (op > 0) {
+        if (op > 0 && p < op) {
           next.discount = Math.round(((op - p) / op) * 100);
         }
       } else if (field === 'originalPrice') {
-        // Change Original Price -> Update Price based on current Discount %
-        const op = Number(value);
+        const op = Number(processedValue);
         const d = Number(prev.discount);
         if (d > 0) {
           next.price = Math.round(op * (1 - d / 100));
-        } else if (prev.price && op > 0) {
-          // If no discount set yet but price exists, calculate discount
-          next.discount = Math.round(((op - Number(prev.price)) / op) * 100);
         }
       } else if (field === 'discount') {
-        // Change Discount % -> Update Price
-        const d = Number(value);
+        const d = Number(processedValue);
         const op = Number(prev.originalPrice);
         if (op > 0) {
           next.price = Math.round(op * (1 - d / 100));
@@ -93,6 +119,12 @@ export default function ProductsPage() {
       return next;
     });
   }, []);
+
+  // Helper để hiển thị giá có dấu chấm cho người dùng dễ nhìn khi gõ
+  const formatInputDisplay = (val) => {
+    if (!val) return '';
+    return String(val).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  };
 
   const openAdd = () => {
     setEditingProduct(null);
@@ -125,7 +157,23 @@ export default function ProductsPage() {
     setModalOpen(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    // ──── Basic Validation ────
+    if (!form.name.trim()) return toast.error('Vui lòng nhập tên sản phẩm');
+    if (!form.sku.trim()) return toast.error('Vui lòng nhập SKU');
+    if (!form.price || Number(form.price) <= 0) return toast.error('Giá bán phải lớn hơn 0');
+    if (!form.affiliateLink.trim()) return toast.error('Vui lòng nhập Link Affiliate');
+    
+    // URL Validation
+    const urlPattern = /^(https?:\/\/)/;
+    if (form.imageUrl && !urlPattern.test(form.imageUrl)) {
+      return toast.error('URL ảnh không hợp lệ (phải bắt đầu bằng http/https)');
+    }
+    if (!urlPattern.test(form.affiliateLink)) {
+      return toast.error('Link Affiliate không hợp lệ');
+    }
+
+    setIsSaving(true);
     const data = {
       ...form,
       price: Number(form.price) || 0,
@@ -135,12 +183,29 @@ export default function ProductsPage() {
       discount: Number(form.discount) || 0,
     };
 
-    if (editingProduct) {
-      updateProduct(editingProduct.id, data);
-    } else {
-      addProduct(data);
+    try {
+      if (editingProduct) {
+        const res = await updateProduct(editingProduct.id, data);
+        if (res.success) {
+          toast.success('Cập nhật thành công!');
+          setModalOpen(false);
+        } else {
+          toast.error(res.message || 'Lỗi khi cập nhật sản phẩm');
+        }
+      } else {
+        const res = await addProduct(data);
+        if (res.success) {
+          toast.success('Thêm sản phẩm thành công!');
+          setForm(EMPTY_FORM);
+          localStorage.removeItem('affiliate_product_draft');
+          setModalOpen(false);
+        } else {
+          toast.error(res.message || 'Lỗi: SKU đã tồn tại hoặc bạn không có quyền Admin');
+        }
+      }
+    } finally {
+      setIsSaving(false);
     }
-    setModalOpen(false);
   };
 
   const openDelete = (p) => {
@@ -156,11 +221,15 @@ export default function ProductsPage() {
     setDeletingProduct(null);
   };
 
-  const copyLink = (id) => {
-    const link = getAffiliateUrl(id);
-    navigator.clipboard.writeText(link);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const copyLink = async (id) => {
+    const link = await getAffiliateUrl(id);
+    if (link) {
+      navigator.clipboard.writeText(link);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } else {
+      alert("Lỗi khi tạo link bảo mật!");
+    }
   };
 
   const getStockColor = (stock) => {
@@ -169,10 +238,185 @@ export default function ProductsPage() {
     return 'text-surface-300';
   };
 
-  const isFormValid = form.name && form.sku && form.price;
+  const isFormValid = form.name && form.sku && form.price && form.affiliateLink;
 
-  return (
-    <div className="space-y-6 animate-fade-in">
+  // ──── Render Helpers ────
+  const renderTableContent = () => {
+    if (productsLoading) {
+      return (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-surface-700/50">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Danh mục</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
+                <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5'].map((skeletonId) => (
+                <tr key={skeletonId} className="animate-pulse border-b border-surface-800/50">
+                  <td className="px-4 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-surface-700 rounded-xl"></div>
+                      <div className="space-y-2">
+                        <div className="h-4 w-32 bg-surface-700 rounded"></div>
+                        <div className="h-3 w-16 bg-surface-800 rounded"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-4"><div className="h-6 w-20 bg-surface-700 rounded-md"></div></td>
+                  <td className="px-4 py-4"><div className="h-4 w-24 bg-surface-700 rounded"></div></td>
+                  <td className="px-4 py-4 text-center"><div className="h-6 w-16 bg-surface-700 rounded-full mx-auto"></div></td>
+                  <td className="px-4 py-4"><div className="h-8 w-20 bg-surface-700 rounded-lg ml-auto"></div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    if (filtered.length === 0) {
+      return (
+        <div className="py-16 text-center">
+          <Package className="w-12 h-12 text-surface-600 mx-auto mb-3" />
+          <p className="text-surface-400 font-medium">Không tìm thấy sản phẩm</p>
+          <p className="text-surface-500 text-sm mt-1">Thử thay đổi bộ lọc hoặc thêm sản phẩm mới</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-surface-700/50">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden md:table-cell">Danh mục</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Giá gốc</th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Hoa hồng</th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Tồn kho</th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
+              <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-surface-800/50">
+            {filtered.map((p) => (
+              <tr key={p.id} className="hover:bg-surface-800/30 transition-colors group">
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
+                      {p.imageUrl ? (
+                        <img
+                          src={p.imageUrl}
+                          alt={p.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                        />
+                      ) : null}
+                      <div className={`w-full h-full items-center justify-center ${p.imageUrl ? 'hidden' : 'flex'}`}>
+                        <Image className="w-5 h-5 text-surface-500" />
+                      </div>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-surface-200 truncate max-w-[200px]">{p.name}</p>
+                      <p className="text-xs text-surface-500 mt-0.5">SKU: {p.sku}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4 py-3 hidden md:table-cell">
+                  <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-md">{p.category}</span>
+                </td>
+                <td className="px-4 py-3">
+                  <span className="font-semibold text-surface-200">{formatCurrency(p.price)}</span>
+                </td>
+                <td className="px-4 py-3 hidden lg:table-cell">
+                  {p.originalPrice ? (
+                    <span className="text-surface-500 line-through text-xs">{formatCurrency(p.originalPrice)}</span>
+                  ) : (
+                    <span className="text-surface-600">—</span>
+                  )}
+                </td>
+                <td className="px-4 py-3 text-center">
+                  <Badge variant="brand">{p.commission}%</Badge>
+                </td>
+                <td className="px-4 py-3 text-center hidden lg:table-cell">
+                  <span className={`font-medium ${getStockColor(p.stock)}`}>
+                    {p.stock}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-center">
+                  <Badge status={p.status}>{statusLabels[p.status]}</Badge>
+                </td>
+                <td className="px-4 py-3 text-center hidden xl:table-cell">
+                  {p.affiliateLink ? (
+                    <button
+                      onClick={() => copyLink(p.id)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
+                      title="Copy Link Redirector"
+                    >
+                      {copiedId === p.id ? (
+                        <>
+                          <CheckCheck className="w-3.5 h-3.5 text-success-400" />{' '}
+                          <span className="text-success-400">Đã copy!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />{' '}
+                          <span>Copy link</span>
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <span className="text-surface-600 text-xs">Chưa có</span>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center justify-end gap-1">
+                    <button
+                      onClick={() => openEdit(p)}
+                      className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"
+                      title="Sửa"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    {p.affiliateLink && (
+                      <a
+                        href={p.affiliateLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-2 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors"
+                        title="Xem trên Shopee"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    )}
+                    <button
+                      onClick={() => openDelete(p)}
+                      className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"
+                      title="Xóa"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+
+    const saveButtonLabel = editingProduct ? 'Cập nhật' : 'Thêm mới';
+
+    return (
+      <div className="space-y-6 animate-fade-in">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -233,143 +477,7 @@ export default function ProductsPage() {
 
       {/* Product Table */}
       <Card padding="p-0">
-        {filtered.length === 0 ? (
-          <div className="py-16 text-center">
-            <Package className="w-12 h-12 text-surface-600 mx-auto mb-3" />
-            <p className="text-surface-400 font-medium">Không tìm thấy sản phẩm</p>
-            <p className="text-surface-500 text-sm mt-1">Thử thay đổi bộ lọc hoặc thêm sản phẩm mới</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-surface-700/50">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden md:table-cell">Danh mục</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Giá gốc</th>
-                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Hoa hồng</th>
-                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Tồn kho</th>
-                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
-                  <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-800/50">
-                {filtered.map((p) => (
-                  <tr key={p.id} className="hover:bg-surface-800/30 transition-colors group">
-                    {/* Product with thumbnail */}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
-                          {p.imageUrl ? (
-                            <img
-                              src={p.imageUrl}
-                              alt={p.name}
-                              className="w-full h-full object-cover"
-                              onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
-                            />
-                          ) : null}
-                          <div className={`w-full h-full items-center justify-center ${p.imageUrl ? 'hidden' : 'flex'}`}>
-                            <Image className="w-5 h-5 text-surface-500" />
-                          </div>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-surface-200 truncate max-w-[200px]">{p.name}</p>
-                          <p className="text-xs text-surface-500 mt-0.5">SKU: {p.sku}</p>
-                        </div>
-                      </div>
-                    </td>
-                    {/* Category */}
-                    <td className="px-4 py-3 hidden md:table-cell">
-                      <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-md">{p.category}</span>
-                    </td>
-                    {/* Price */}
-                    <td className="px-4 py-3">
-                      <span className="font-semibold text-surface-200">{formatCurrency(p.price)}</span>
-                    </td>
-                    {/* Original Price */}
-                    <td className="px-4 py-3 hidden lg:table-cell">
-                      {p.originalPrice ? (
-                        <span className="text-surface-500 line-through text-xs">{formatCurrency(p.originalPrice)}</span>
-                      ) : (
-                        <span className="text-surface-600">—</span>
-                      )}
-                    </td>
-                    {/* Commission */}
-                    <td className="px-4 py-3 text-center">
-                      <Badge variant="brand">{p.commission}%</Badge>
-                    </td>
-                    {/* Stock */}
-                    <td className="px-4 py-3 text-center hidden lg:table-cell">
-                      <span className={`font-medium ${getStockColor(p.stock)}`}>
-                        {p.stock}
-                      </span>
-                    </td>
-                    {/* Status */}
-                    <td className="px-4 py-3 text-center">
-                      <Badge status={p.status}>{statusLabels[p.status]}</Badge>
-                    </td>
-                    {/* Affiliate Link */}
-                    <td className="px-4 py-3 text-center hidden xl:table-cell">
-                      {p.affiliateLink ? (
-                        <button
-                          onClick={() => copyLink(p.id)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
-                          title="Copy Link Redirector"
-                        >
-                          {copiedId === p.id ? (
-                            <>
-                              <CheckCheck className="w-3.5 h-3.5 text-success-400" />
-                              <span className="text-success-400">Đã copy!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              Copy link
-                            </>
-                          )}
-                        </button>
-                      ) : (
-                        <span className="text-surface-600 text-xs">Chưa có</span>
-                      )}
-                    </td>
-                    {/* Actions */}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => openEdit(p)}
-                          className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"
-                          title="Sửa"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        {p.affiliateLink && (
-                          <a
-                            href={p.affiliateLink}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="p-2 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors"
-                            title="Xem trên Shopee"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
-                        )}
-                        <button
-                          onClick={() => openDelete(p)}
-                          className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"
-                          title="Xóa"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        {renderTableContent()}
       </Card>
 
       {/* ──── Add/Edit Product Modal ──── */}
@@ -380,9 +488,14 @@ export default function ProductsPage() {
         size="xl"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button>
-            <Button onClick={handleSave} disabled={!isFormValid}>
-              {editingProduct ? 'Cập nhật' : 'Thêm mới'}
+            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={isSaving}>Hủy</Button>
+            <Button onClick={handleSave} disabled={!isFormValid || isSaving} className="min-w-[120px]">
+              {isSaving ? (
+                <div className="flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>{' '}
+                  Đang lưu...
+                </div>
+              ) : saveButtonLabel}
             </Button>
           </>
         }
@@ -486,18 +599,18 @@ export default function ProductsPage() {
               <Input
                 id="prod-price"
                 label="Giá bán (₫) *"
-                type="number"
-                value={form.price}
+                type="text"
+                value={formatInputDisplay(form.price)}
                 onChange={(e) => setField('price', e.target.value)}
-                placeholder="450000"
+                placeholder="450.000"
               />
               <Input
                 id="prod-original-price"
                 label="Giá gốc (₫)"
-                type="number"
-                value={form.originalPrice}
+                type="text"
+                value={formatInputDisplay(form.originalPrice)}
                 onChange={(e) => setField('originalPrice', e.target.value)}
-                placeholder="650000"
+                placeholder="650.000"
               />
               <Input
                 id="prod-commission"

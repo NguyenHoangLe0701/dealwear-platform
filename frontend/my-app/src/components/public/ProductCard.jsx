@@ -4,6 +4,7 @@ import { Heart, ImageOff, ShoppingBag, Trash2 } from 'lucide-react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { formatCurrency } from '../../utils/formatters';
 import { useSavedProducts } from '../../store/SavedProductsContext';
+import { useProducts } from '../../store/ProductContext';
 
 export default function ProductCard({ product, index = 0, isSavedPage = false, onRemoveClick }) {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
   const [hovered, setHovered] = useState(false);
   const [showHeartAnim, setShowHeartAnim] = useState(false);
   const { isSaved, toggleSaveProduct } = useSavedProducts();
+  const { getAffiliateUrl } = useProducts();
 
   const handleHeartClick = useCallback((e) => {
     e.stopPropagation();
@@ -143,16 +145,24 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
             transform: hovered ? 'translateY(0)' : (typeof window !== 'undefined' && 'ontouchstart' in window ? 'translateY(0)' : 'translateY(8px)'),
           }}
         >
-          <a
-            href={affiliateLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
+          <button
+            onClick={async (e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              const newTab = window.open('about:blank', '_blank');
+              const secureLink = await getAffiliateUrl(id);
+              if (secureLink) {
+                newTab.location.href = secureLink;
+              } else {
+                newTab.close();
+                alert("Đã có lỗi xảy ra khi tạo link bảo mật!");
+              }
+            }}
             className="flex items-center justify-center gap-2 w-full py-3.5 bg-gray-900/95 backdrop-blur-sm hover:bg-gray-900 text-white text-[11px] font-black uppercase tracking-[0.12em] transition-colors duration-200"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             Mua ngay
-          </a>
+          </button>
         </div>
       </div>
 

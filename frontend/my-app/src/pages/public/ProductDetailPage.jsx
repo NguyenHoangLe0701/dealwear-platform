@@ -287,7 +287,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
       {/* CTA */}
       <div className="flex flex-col gap-3">
         <button
-          onClick={() => handleBuyNow(product.affiliateLink)}
+          onClick={() => handleBuyNow()}
           className="flex items-center justify-center gap-3 w-full py-4 bg-gray-900 hover:bg-gray-700 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-gray-900/15"
         >
           Mua ngay
@@ -382,7 +382,7 @@ RelatedProductsSection.propTypes = {
 };
 export default function ProductDetailPage() {
   const { id }   = useParams();
-  const { getProductById, getRelatedProducts } = useProducts();
+  const { getProductById, getRelatedProducts, getAffiliateUrl } = useProducts();
   const { isSaved, toggleSaveProduct }         = useSavedProducts();
 
   const [copied, setCopied]       = useState(false);
@@ -426,10 +426,16 @@ export default function ProductDetailPage() {
     });
   };
 
-  const handleBuyNow = useCallback((link) => {
-    setPendingLink(link);
+  const handleBuyNow = useCallback(async () => {
     setShowTransition(true);
-  }, []);
+    const secureLink = await getAffiliateUrl(id);
+    if (secureLink) {
+      setPendingLink(secureLink);
+    } else {
+      setShowTransition(false);
+      alert("Đã có lỗi xảy ra khi tạo link bảo mật!");
+    }
+  }, [id, getAffiliateUrl]);
 
   const handleTransitionDone = useCallback(() => {
     setShowTransition(false);

@@ -1,9 +1,8 @@
 import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
 import PropTypes from 'prop-types';
+import api from '../services/api';
 
 const ProductContext = createContext(null);
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
 
 export function ProductProvider({ children }) {
   const [products, setProducts] = useState([]);
@@ -14,8 +13,8 @@ export function ProductProvider({ children }) {
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${API_URL}/affiliates/products`);
-      const result = await response.json();
+      const response = await api.get('/affiliates/products');
+      const result = response.data;
       if (result.code === 1000) {
         setProducts(result.data);
       } else {
@@ -37,44 +36,38 @@ export function ProductProvider({ children }) {
 
   const addProduct = useCallback(async (product) => {
     try {
-      const response = await fetch(`${API_URL}/affiliates/products`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...product, type: 'affiliate' }),
-      });
-      const result = await response.json();
+      const response = await api.post('/affiliates/products', { ...product, type: 'affiliate' });
+      const result = response.data;
       if (result.code === 1000) {
         setProducts((prev) => [...prev, result.data]);
-        return result.data;
+        return { success: true, data: result.data };
       }
+      return { success: false, message: result.message };
     } catch (err) {
       console.error('Error adding product:', err);
+      return { success: false, message: err.response?.data?.message || 'Không thể kết nối đến máy chủ' };
     }
   }, []);
 
   const updateProduct = useCallback(async (id, updates) => {
     try {
-      const response = await fetch(`${API_URL}/affiliates/products/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates),
-      });
-      const result = await response.json();
+      const response = await api.put(`/affiliates/products/${id}`, updates);
+      const result = response.data;
       if (result.code === 1000) {
         setProducts((prev) => prev.map((p) => (p.id === id ? result.data : p)));
-        return result.data;
+        return { success: true, data: result.data };
       }
+      return { success: false, message: result.message };
     } catch (err) {
       console.error('Error updating product:', err);
+      return { success: false, message: err.response?.data?.message || 'Không thể kết nối đến máy chủ' };
     }
   }, []);
 
   const deleteProduct = useCallback(async (id) => {
     try {
-      const response = await fetch(`${API_URL}/affiliates/products/${id}`, {
-        method: 'DELETE',
-      });
-      const result = await response.json();
+      const response = await api.delete(`/affiliates/products/${id}`);
+      const result = response.data;
       if (result.code === 1000) {
         setProducts((prev) => prev.filter((p) => p.id !== id));
       }
@@ -92,8 +85,21 @@ export function ProductProvider({ children }) {
    * Generates a secure redirect URL for affiliate links to prevent hijacking and scraping.
    * Instead of exposing the raw Shopee link, we use our backend redirector.
    */
-  const getAffiliateUrl = useCallback((productId) => {
-    return `${API_URL}/affiliates/products/go/${productId}`;
+  const getAffiliateUrl = useCallback(async (productId) => {
+    try {
+      const response = await api.get(`/affiliates/products/${productId}/generate-secure-link`);
+      const result = response.data;
+      if (result.code === 1000) {
+        // Build absolute URL for redirection
+        // api.defaults.baseURL usually is http://localhost:8080/api/v1
+        const baseUrl = new URL(api.defaults.baseURL);
+        return `${baseUrl.origin}${result.data}`;
+      }
+      return null;
+    } catch (err) {
+      console.error('Error generating secure link', err);
+      return null;
+    }
   }, []);
 
   // ──── Query helpers (for public site) ────
