@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
+import org.springframework.validation.FieldError;
 
 /**
  * Base global exception handler.
@@ -37,20 +40,54 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResponse<Void>> handlingValidation(MethodArgumentNotValidException exception) {
-        String message = Objects.requireNonNull(exception.getBindingResult().getFieldError()).getDefaultMessage();
-        ApiResponse<Void> apiResponse = ApiResponse.error(CommonErrorCode.BAD_REQUEST.getCode(), message);
+    public ResponseEntity<ApiResponse<Object>> handlingValidation(MethodArgumentNotValidException exception) {
+        Map<String, String> errors = new HashMap<>();
+        exception.getBindingResult().getAllErrors().forEach(error -> {
+            String fieldName = ((FieldError) error).getField();
+            String errorMessage = error.getDefaultMessage();
+            errors.put(fieldName, errorMessage);
+        });
+
+        ApiResponse<Object> apiResponse = ApiResponse.<Object>builder()
+                .success(false)
+                .code(CommonErrorCode.BAD_REQUEST.getCode())
+                .message("Validation failed")
+                .data(errors)
+                .build();
 
         return ResponseEntity.status(CommonErrorCode.BAD_REQUEST.getHttpStatus()).body(apiResponse);
     }
 
     @ExceptionHandler(value = org.springframework.security.access.AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handlingAccessDeniedException(org.springframework.security.access.AccessDeniedException exception) {
+        log.warn("Access Denied: {}", exception.getMessage());
         ApiResponse<Void> apiResponse = ApiResponse.error(
                 CommonErrorCode.FORBIDDEN.getCode(),
                 CommonErrorCode.FORBIDDEN.getMessage()
         );
 
         return ResponseEntity.status(CommonErrorCode.FORBIDDEN.getHttpStatus()).body(apiResponse);
+    }
+
+    @ExceptionHandler(value = org.springframework.security.core.AuthenticationException.class)
+    public ResponseEntity<ApiResponse<Void>> handlingAuthenticationException(org.springframework.security.core.AuthenticationException exception) {
+        log.warn("Authentication failed: {}", exception.getMessage());
+        ApiResponse<Void> apiResponse = ApiResponse.error(
+                CommonErrorCode.UNAUTHENTICATED.getCode(),
+                CommonErrorCode.UNAUTHENTICATED.getMessage()
+        );
+
+        return ResponseEntity.status(CommonErrorCode.UNAUTHENTICATED.getHttpStatus()).body(apiResponse);
+    }
+
+    @ExceptionHandler(value = jakarta.validation.ConstraintViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handlingConstraintViolationException(jakarta.validation.ConstraintViolationException exception) {
+        log.warn("Constraint Violation: {}", exception.getMessage());
+        ApiResponse<Void> apiResponse = ApiResponse.error(
+                CommonErrorCode.BAD_REQUEST.getCode(),
+                exception.getMessage()
+        );
+
+        return ResponseEntity.status(CommonErrorCode.BAD_REQUEST.getHttpStatus()).body(apiResponse);
     }
 }
