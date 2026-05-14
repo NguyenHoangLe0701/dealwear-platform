@@ -11,8 +11,8 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: AffiliateServicePool
-      maximum-pool-size: 10
-      minimum-idle: 3
+      maximum-pool-size: 3
+      minimum-idle: 1
       idle-timeout: 300000
       max-lifetime: 1800000
       connection-timeout: 30000
