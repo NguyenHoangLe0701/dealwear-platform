@@ -54,6 +54,7 @@ class GatewayApplicationTests {
         @Bean
         @Primary
         ReactiveStringRedisTemplate reactiveStringRedisTemplate() {
+            // Mock chính xác lớp ReactiveStringRedisTemplate mà GatewayRateLimiter yêu cầu
             return mock(ReactiveStringRedisTemplate.class);
         }
     }
