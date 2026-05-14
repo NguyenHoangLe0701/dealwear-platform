@@ -4,6 +4,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.redisson.api.RedissonClient;
+import static org.mockito.Mockito.mock;
 
 /**
  * Integration Test — Kiểm tra toàn bộ Spring Context khởi động thành công.
@@ -27,5 +34,26 @@ class AuthServiceApplicationTests {
     @DisplayName("Spring Context khởi động thành công")
     void contextLoads() {
         // Nếu test này PASS → toàn bộ Bean, Config, Security đã wire đúng
+    }
+
+    @TestConfiguration
+    static class RedisTestConfig {
+        @Bean
+        @Primary
+        public RedisConnectionFactory redisConnectionFactory() {
+            return mock(RedisConnectionFactory.class);
+        }
+
+        @Bean
+        @Primary
+        public RedissonClient redissonClient() {
+            return mock(RedissonClient.class);
+        }
+
+        @Bean
+        @Primary
+        public RedisTemplate<String, Object> redisTemplate() {
+            return mock(RedisTemplate.class);
+        }
     }
 }
