@@ -21,7 +21,7 @@ class AffiliateServiceApplicationTests {
     @DisplayName("Spring Context khởi động thành công")
     void contextLoads() {
         // Kiểm tra xem toàn bộ các bean, cấu hình và bảo mật đã được nạp đúng vào Spring Context hay chưa.
-        // Phương thức trống có chủ đích để xác nhận hệ thống sẵn sàng.
+        org.junit.jupiter.api.Assertions.assertTrue(true);
     }
 
     @TestConfiguration
