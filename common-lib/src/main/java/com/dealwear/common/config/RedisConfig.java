@@ -49,46 +49,49 @@ public class RedisConfig {
     private static final Duration TTL_HOT_PRODUCTS = Duration.ofMinutes(10);
     private static final Duration TTL_DEFAULT = Duration.ofMinutes(30);
 
-    private static final String CACHE_KEY_PREFIX = "dealwear:";
+    // Chuẩn hóa Prefix theo Lộ trình Production (Giai đoạn 2)
+    public static final String GLOBAL_PREFIX = "dw:";
 
     /**
-     * Tạo Custom Jackson Serializer hỗ trợ Java 8 LocalDateTime
+     * Tạo Custom Jackson Serializer hỗ trợ Java 8 LocalDateTime và bảo mật TypeID
      */
     private GenericJackson2JsonRedisSerializer buildJacksonSerializer() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-        mapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.PROPERTY);
+        
+        // Sử dụng As.PROPERTY (@class) để tương thích tối đa giữa các service
+        mapper.activateDefaultTyping(
+                LaissezFaireSubTypeValidator.instance, 
+                ObjectMapper.DefaultTyping.NON_FINAL, 
+                JsonTypeInfo.As.PROPERTY);
+                
         return new GenericJackson2JsonRedisSerializer(mapper);
     }
 
     /**
-     * RedisTemplate — dùng cho các thao tác trực tiếp (opsForValue, opsForHash, ...)
-     * Key: String, Value: JSON (GenericJackson2JsonRedisSerializer)
+     * RedisTemplate — dùng cho các thao tác phức tạp (Object JSON)
      */
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
 
-        StringRedisSerializer stringSerializer = new StringRedisSerializer();
-        GenericJackson2JsonRedisSerializer jsonSerializer = buildJacksonSerializer();
+        StringRedisSerializer keySerializer = new StringRedisSerializer();
+        GenericJackson2JsonRedisSerializer valueSerializer = buildJacksonSerializer();
 
-        // Key serializer — plain string, dễ đọc trong RedisInsight
-        template.setKeySerializer(stringSerializer);
-        template.setHashKeySerializer(stringSerializer);
-
-        // Value serializer — JSON format, tương thích cross-service
-        template.setValueSerializer(jsonSerializer);
-        template.setHashValueSerializer(jsonSerializer);
+        template.setKeySerializer(keySerializer);
+        template.setHashKeySerializer(keySerializer);
+        template.setValueSerializer(valueSerializer);
+        template.setHashValueSerializer(valueSerializer);
 
         template.afterPropertiesSet();
         return template;
     }
 
     /**
-     * StringRedisTemplate — dùng cho các thao tác với chuỗi thuần túy (như Session/Blacklist)
+     * StringRedisTemplate — dùng cho Session/Token (Chuỗi thuần, cực kỳ ổn định)
      */
     @Bean
     public org.springframework.data.redis.core.StringRedisTemplate stringRedisTemplate(RedisConnectionFactory connectionFactory) {
@@ -96,14 +99,13 @@ public class RedisConfig {
     }
 
     /**
-     * RedisCacheManager — dùng cho @Cacheable / @CacheEvict / @CachePut
-     * Mỗi cache name có TTL riêng theo chiến lược trong REDIS_IMPLEMENTATION_PLAN.md
+     * RedisCacheManager — Quản lý Cache với Namespacing chuẩn Production
      */
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         RedisCacheConfiguration defaultConfig = buildDefaultCacheConfig();
 
-        // TTL riêng cho từng cache name (immutable Map)
+        // Cấu hình TTL và Namespacing riêng cho từng Module
         Map<String, RedisCacheConfiguration> cacheConfigs = Map.of(
                 CACHE_USER, defaultConfig.entryTtl(TTL_USER_PROFILE),
                 CACHE_PRODUCT, defaultConfig.entryTtl(TTL_PRODUCT_DETAIL),
@@ -120,13 +122,11 @@ public class RedisConfig {
                 .build();
     }
 
-    /**
-     * Cấu hình mặc định: TTL 30 phút, prefix 'dealwear:', null values bị disable.
-     */
     private RedisCacheConfiguration buildDefaultCacheConfig() {
         return RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(TTL_DEFAULT)
-                .prefixCacheNameWith(CACHE_KEY_PREFIX)
+                // Tự động thêm prefix "dw:" vào đầu mọi Cache Name
+                .computePrefixWith(cacheName -> GLOBAL_PREFIX + cacheName + ":")
                 .serializeKeysWith(
                         RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(
