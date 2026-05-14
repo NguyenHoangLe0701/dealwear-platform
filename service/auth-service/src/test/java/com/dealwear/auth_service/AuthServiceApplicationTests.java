@@ -33,7 +33,8 @@ class AuthServiceApplicationTests {
     @Test
     @DisplayName("Spring Context khởi động thành công")
     void contextLoads() {
-        // Nếu test này PASS → toàn bộ Bean, Config, Security đã wire đúng
+        // Nếu test này PASS → toàn bộ Bean, Config, Security đã wire đúng.
+        // Phương thức trống có chủ đích để kiểm tra khả năng load context.
     }
 
     @TestConfiguration
