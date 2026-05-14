@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
+import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.redisson.api.RedissonClient;
 import static org.mockito.Mockito.mock;
@@ -19,7 +20,6 @@ class GatewayApplicationTests {
 	@Test
 	void contextLoads() {
         // Kiểm tra xem Spring Context có khởi chạy thành công hay không.
-        // Thêm assertion để thỏa mãn quy tắc java:S1186 của SonarQube.
         org.junit.jupiter.api.Assertions.assertTrue(true, "Context should load successfully");
 	}
 
@@ -27,26 +27,34 @@ class GatewayApplicationTests {
     static class RedisTestConfig {
         @Bean
         @Primary
-        public RedisConnectionFactory redisConnectionFactory() {
+        RedisConnectionFactory redisConnectionFactory() {
             return mock(RedisConnectionFactory.class);
         }
 
         @Bean
         @Primary
-        public RedissonClient redissonClient() {
+        RedissonClient redissonClient() {
             return mock(RedissonClient.class);
         }
 
         @Bean
         @Primary
-        public RedisTemplate<String, Object> redisTemplate() {
-            return mock(RedisTemplate.class);
+        @SuppressWarnings("unchecked")
+        RedisTemplate<String, Object> redisTemplate() {
+            return (RedisTemplate<String, Object>) mock(RedisTemplate.class);
         }
 
         @Bean
         @Primary
-        public ReactiveRedisTemplate<String, String> reactiveRedisTemplate() {
-            return mock(ReactiveRedisTemplate.class);
+        @SuppressWarnings("unchecked")
+        ReactiveRedisTemplate<String, String> reactiveRedisTemplate() {
+            return (ReactiveRedisTemplate<String, String>) mock(ReactiveRedisTemplate.class);
+        }
+
+        @Bean
+        @Primary
+        ReactiveStringRedisTemplate reactiveStringRedisTemplate() {
+            return mock(ReactiveStringRedisTemplate.class);
         }
     }
 }

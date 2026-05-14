@@ -41,20 +41,21 @@ class AuthServiceApplicationTests {
     static class RedisTestConfig {
         @Bean
         @Primary
-        public RedisConnectionFactory redisConnectionFactory() {
+        RedisConnectionFactory redisConnectionFactory() {
             return mock(RedisConnectionFactory.class);
         }
 
         @Bean
         @Primary
-        public RedissonClient redissonClient() {
+        RedissonClient redissonClient() {
             return mock(RedissonClient.class);
         }
 
         @Bean
         @Primary
-        public RedisTemplate<String, Object> redisTemplate() {
-            return mock(RedisTemplate.class);
+        @SuppressWarnings("unchecked")
+        RedisTemplate<String, Object> redisTemplate() {
+            return (RedisTemplate<String, Object>) mock(RedisTemplate.class);
         }
     }
 }
