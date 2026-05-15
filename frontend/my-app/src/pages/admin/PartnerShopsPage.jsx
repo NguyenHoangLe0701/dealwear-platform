@@ -3,9 +3,12 @@
  * DealWear marks up shop prices, gives discount codes to customers.
  */
 import { useState, useMemo, useCallback } from 'react';
-import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, AlertTriangle, Percent, Tag } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, AlertTriangle, Percent, Tag, Camera, LayoutGrid } from 'lucide-react';
 import { Card, Button, Badge, Modal, Input } from '../../components/ui';
 import { useShops } from '../../store/ShopContext';
+import { crawlerService } from '../../services/crawlerService';
+import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import { shopCategories, productCategories } from '../../constants/partnerShops';
 
@@ -13,6 +16,7 @@ const EMPTY_SHOP = { name:'', description:'', logo:'', coverImage:'', category:'
 const EMPTY_PRODUCT = { name:'', shopPrice:'', dealwearPrice:'', imageUrl:'', description:'', category:'', sizes:'', colors:'', status:'active' };
 
 export default function PartnerShopsPage() {
+  const navigate = useNavigate();
   const { shops, stats, loading, refreshShops, addShop, updateShop, deleteShop, addShopProduct, updateShopProduct, deleteShopProduct } = useShops();
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('Tất cả');
@@ -27,6 +31,20 @@ export default function PartnerShopsPage() {
   const [deletingItem, setDeletingItem] = useState(null);
   const [shopForm, setShopForm] = useState(EMPTY_SHOP);
   const [prodForm, setProdForm] = useState(EMPTY_PRODUCT);
+
+  const handleInstagramCrawl = async (shop) => {
+    // Lấy username từ website hoặc tên shop (giả định username giống tên slug)
+    const target = shop.website?.split('instagram.com/')?.[1]?.replace(/\/$/, '') || shop.slug;
+    
+    try {
+      toast.loading(`Đang khởi động cào cho ${target}...`, { id: 'crawl' });
+      await crawlerService.startCrawl(target, shop.id);
+      toast.success('Yêu cầu cào đã được gửi! Dữ liệu sẽ xuất hiện trong danh sách chờ duyệt sau ít phút.', { id: 'crawl' });
+    } catch (err) {
+      console.error('Crawl error:', err);
+      toast.error('Không thể kết nối tới Crawler Service', { id: 'crawl' });
+    }
+  };
 
   const filtered = useMemo(() => shops.filter(s => {
     const matchSearch = s.name.toLowerCase().includes(search.toLowerCase());
@@ -62,8 +80,9 @@ export default function PartnerShopsPage() {
       if (editingShop) await updateShop(editingShop.id, data);
       else await addShop(data);
       setShopModal(false);
-    } catch { 
-      // Error handled in context
+    } catch (err) { 
+      console.error('Save shop error:', err);
+      // Detailed error handled in context
     }
   };
 
@@ -81,8 +100,9 @@ export default function PartnerShopsPage() {
       if (editingProduct) await updateShopProduct(activeShopId, editingProduct.id, data);
       else await addShopProduct(activeShopId, data);
       setProductModal(false);
-    } catch { 
-      // Error handled in context
+    } catch (err) { 
+      console.error('Save product error:', err);
+      // Detailed error handled in context
     }
   };
 
@@ -94,8 +114,9 @@ export default function PartnerShopsPage() {
       if (deletingItem.type === 'shop') await deleteShop(deletingItem.item.id);
       else await deleteShopProduct(deletingItem.shopId, deletingItem.item.id);
       setDeleteModal(false); setDeletingItem(null);
-    } catch {
-      // Error handled in context
+    } catch (err) {
+      console.error('Delete error:', err);
+      // Detailed error handled in context
     }
   };
 
@@ -184,6 +205,7 @@ export default function PartnerShopsPage() {
               </button>
 
               <div className="flex items-center gap-1 border-l border-surface-700/50 pl-3">
+                <button onClick={() => navigate(`/admin/partner-shops/${shop.id}`)} className="p-2 rounded-lg text-brand-400 hover:bg-brand-500/10 transition-colors" title="Bàn làm việc"><LayoutGrid className="w-4 h-4" /></button>
                 <button onClick={() => openEditShop(shop)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
                 <button onClick={() => openDelete('shop', shop)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
               </div>
@@ -194,7 +216,19 @@ export default function PartnerShopsPage() {
               <div className="border-t border-surface-700/50 p-4">
                 <div className="flex items-center justify-between mb-4">
                   <h4 className="text-sm font-semibold text-surface-300">Sản phẩm của {shop.name}</h4>
-                  <Button size="sm" icon={Plus} onClick={() => openAddProduct(shop.id)}>Thêm SP</Button>
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      icon={Camera} 
+                      className="text-pink-500 hover:text-pink-400 hover:bg-pink-500/10"
+                      onClick={() => handleInstagramCrawl(shop)}
+                      disabled={loading}
+                    >
+                      Instagram Crawl
+                    </Button>
+                    <Button size="sm" icon={Plus} onClick={() => openAddProduct(shop.id)}>Thêm SP</Button>
+                  </div>
                 </div>
                 {shop.products.length === 0 ? (
                   <p className="text-sm text-surface-500 text-center py-8">Chưa có sản phẩm nào. Nhấn &quot;Thêm SP&quot; để bắt đầu.</p>
@@ -205,7 +239,6 @@ export default function PartnerShopsPage() {
                         <th className="text-left px-3 py-2 text-xs font-semibold text-surface-400 uppercase">Sản phẩm</th>
                         <th className="text-right px-3 py-2 text-xs font-semibold text-surface-400 uppercase">Giá Shop</th>
                         <th className="text-right px-3 py-2 text-xs font-semibold text-surface-400 uppercase">Giá DealWear</th>
-                        <th className="text-right px-3 py-2 text-xs font-semibold text-surface-400 uppercase">Giá sau mã</th>
                         <th className="text-right px-3 py-2 text-xs font-semibold text-surface-400 uppercase">Lợi nhuận</th>
                         <th className="text-center px-3 py-2 text-xs font-semibold text-surface-400 uppercase">Trạng thái</th>
                         <th className="text-right px-3 py-2 text-xs font-semibold text-surface-400 uppercase">Thao tác</th>
@@ -219,7 +252,7 @@ export default function PartnerShopsPage() {
                               <td className="px-3 py-2.5">
                                 <div className="flex items-center gap-3">
                                   <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface-700/50 flex-shrink-0">
-                                    {prod.imageUrl ? <img src={prod.imageUrl} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Package className="w-4 h-4 text-surface-500" /></div>}
+                                    {prod.imageUrl ? <img src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Package className="w-4 h-4 text-surface-500" /></div>}
                                   </div>
                                   <div className="min-w-0"><p className="font-medium text-surface-200 truncate max-w-[200px]">{prod.name}</p><p className="text-xs text-surface-500">{prod.category}</p></div>
                                 </div>
@@ -299,7 +332,18 @@ export default function PartnerShopsPage() {
           {prodForm.shopPrice && prodForm.dealwearPrice && Number(prodForm.dealwearPrice) > Number(prodForm.shopPrice) && (
             <div className="p-3 bg-brand-500/10 border border-brand-500/20 rounded-xl text-xs space-y-1">
               <p className="text-brand-300">💰 Lợi nhuận DealWear: <strong className="text-brand-400">{formatCurrency(Number(prodForm.dealwearPrice) - Number(prodForm.shopPrice))}</strong></p>
-              {activeShopId && (() => { const shop = shops.find(s=>s.id===activeShopId); const disc = shop?.discountPercent||0; const discPrice = Math.round(Number(prodForm.dealwearPrice)*(1-disc/100)); return <p className="text-success-300">🎫 Khách trả sau mã: <strong className="text-success-400">{formatCurrency(discPrice)}</strong> (giảm {disc}%)</p>; })()}
+              {activeShopId && shops.find(s => s.id === activeShopId) && (
+                (() => {
+                  const shop = shops.find(s => s.id === activeShopId);
+                  const disc = shop?.discountPercent || 0;
+                  const discPrice = Math.round(Number(prodForm.dealwearPrice) * (1 - disc / 100));
+                  return (
+                    <p className="text-success-300">
+                      🎫 Khách trả sau mã: <strong className="text-success-400">{formatCurrency(discPrice)}</strong> (giảm {disc}%)
+                    </p>
+                  );
+                })()
+              )}
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
