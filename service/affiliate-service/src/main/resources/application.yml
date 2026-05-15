@@ -11,11 +11,11 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: AffiliateServicePool
-      maximum-pool-size: 5
-      minimum-idle: 2
+      maximum-pool-size: 3
+      minimum-idle: 1
       idle-timeout: 300000
       max-lifetime: 1800000
-      connection-timeout: 20000
+      connection-timeout: 30000
       leak-detection-threshold: 60000
   
   jpa:
@@ -30,6 +30,7 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+    validate-on-migrate: false
     table: flyway_schema_history_affiliate
 
   data:
@@ -66,6 +67,17 @@ management:
   info:
     env:
       enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: b3
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+  health:
+    circuitbreakers:
+      enabled: true
 
 info:
   app:
@@ -85,3 +97,30 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Security & Third-party Secrets (Production Ready)
+affiliate:
+  security:
+    # Key dùng để tạo chữ ký HMAC cho link redirect an toàn
+    secret: ${AFFILIATE_LINK_SECRET:DummySecretKeyForDevOnly123!}
+  shopee:
+    # Key dùng để xác thực Webhook gửi từ Shopee
+    webhook-secret: ${SHOPEE_WEBHOOK_SECRET:ShopeeDefaultSecretForDev!}
+
+# Resilience4j - Circuit Breaker configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      shopeeService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 5s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+      externalApi:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+

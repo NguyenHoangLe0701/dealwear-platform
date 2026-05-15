@@ -1,3 +1,5 @@
+import PropTypes from 'prop-types';
+
 /**
  * Status Badge component with predefined color variants.
  */
@@ -48,3 +50,11 @@ export default function Badge({
     </span>
   );
 }
+
+Badge.propTypes = {
+  children: PropTypes.node,
+  variant: PropTypes.string,
+  status: PropTypes.string,
+  className: PropTypes.string,
+  dot: PropTypes.bool,
+};

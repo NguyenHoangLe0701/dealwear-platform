@@ -1,0 +1,218 @@
+package com.dealwear.affiliate_service.service;
+
+import com.dealwear.affiliate_service.dto.request.AffiliateProductRequestDTO;
+import com.dealwear.affiliate_service.dto.response.AffiliateProductResponseDTO;
+import com.dealwear.affiliate_service.entity.AffiliateProduct;
+import com.dealwear.affiliate_service.entity.AffiliateClickLog;
+import com.dealwear.affiliate_service.repository.AffiliateClickLogRepository;
+import com.dealwear.affiliate_service.repository.AffiliateOrderRepository;
+import com.dealwear.affiliate_service.repository.AffiliateProductRepository;
+import com.dealwear.common_lib.exception.AppException;
+import com.dealwear.common_lib.exception.CommonErrorCode;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AffiliateProductService {
+
+    private final AffiliateProductRepository productRepository;
+    private final AffiliateClickLogRepository clickLogRepository;
+    private final AffiliateOrderRepository orderRepository;
+
+    @Value("${affiliate.security.secret}")
+    private String secretKey;
+
+    @Cacheable(value = "affiliate_products", key = "'all'")
+    public List<AffiliateProductResponseDTO> getAllProducts() {
+        return productRepository.findAll().stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    @CacheEvict(value = "affiliate_products", allEntries = true)
+    public AffiliateProductResponseDTO addProduct(AffiliateProductRequestDTO request) {
+        try {
+            log.info("Attempting to save product: {}", request.getName());
+            AffiliateProduct product = mapToEntity(request);
+            AffiliateProduct saved = productRepository.save(product);
+            log.info("Product saved successfully with ID: {}", saved.getId());
+            return mapToResponse(saved);
+        } catch (Exception e) {
+            log.error("CRITICAL ERROR adding product: {}. Reason: {}", request.getName(), e.getMessage(), e);
+            throw new AppException(CommonErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @CacheEvict(value = "affiliate_products", allEntries = true)
+    public AffiliateProductResponseDTO updateProduct(Long id, AffiliateProductRequestDTO request) {
+        AffiliateProduct existing = productRepository.findById(id)
+                .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
+
+        existing.setName(request.getName());
+        existing.setSku(request.getSku());
+        existing.setDescription(request.getDescription());
+        existing.setPrice(request.getPrice());
+        existing.setOriginalPrice(request.getOriginalPrice());
+        existing.setDiscount(request.getDiscount());
+        existing.setCommission(request.getCommission());
+        existing.setCategory(request.getCategory());
+        existing.setBrand(request.getBrand());
+        existing.setStock(request.getStock());
+        existing.setImageUrl(request.getImageUrl());
+        existing.setAffiliateLink(request.getAffiliateLink());
+        existing.setStatus(request.getStatus());
+
+        AffiliateProduct updated = productRepository.save(existing);
+        return mapToResponse(updated);
+    }
+
+    @CacheEvict(value = "affiliate_products", allEntries = true)
+    public void deleteProduct(Long id) {
+        AffiliateProduct existing = productRepository.findById(id)
+                .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
+        productRepository.delete(existing);
+    }
+
+    @Cacheable(value = "affiliate_products", key = "#id")
+    public AffiliateProduct getProductEntityById(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
+    }
+
+    public AffiliateClickLog logClick(Long productId, String ipAddress, String userAgent) {
+        try {
+            AffiliateClickLog clickLog = AffiliateClickLog.builder()
+                    .productId(productId)
+                    .ipAddress(ipAddress)
+                    .userAgent(userAgent)
+                    .clickedAt(LocalDateTime.now())
+                    .build();
+            return clickLogRepository.save(clickLog);
+        } catch (Exception e) {
+            log.error("Failed to log click for product {}: {}", productId, e.getMessage());
+            return null;
+        }
+    }
+
+    public List<com.dealwear.affiliate_service.entity.AffiliateOrder> getRecentOrders() {
+        return orderRepository.findAll(org.springframework.data.domain.PageRequest.of(0, 10, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "orderTime"))).getContent();
+    }
+
+    public List<Map<String, Object>> getTopClickedProducts() {
+        return clickLogRepository.findTopClickedProducts();
+    }
+
+    public Map<String, Object> getDashboardStats() {
+        long totalClicks = clickLogRepository.count();
+        
+        // Tính hoa hồng thật từ bảng affiliate_orders
+        List<com.dealwear.affiliate_service.entity.AffiliateOrder> orders = orderRepository.findAll();
+        double totalCommission = orders.stream()
+                .filter(o -> "COMPLETED".equals(o.getStatus()) && o.getCommission() != null)
+                .mapToDouble(o -> o.getCommission().doubleValue())
+                .sum();
+
+        double epc = totalClicks > 0 ? totalCommission / totalClicks : 0;
+        long conversionCount = orders.stream().filter(o -> !"CANCELLED".equals(o.getStatus())).count();
+        double conversionRate = totalClicks > 0 ? (double) conversionCount / totalClicks * 100 : 0;
+
+        return Map.of(
+            "totalClicks", totalClicks,
+            "totalCommission", totalCommission,
+            "epc", epc,
+            "conversionRate", Math.round(conversionRate * 100.0) / 100.0
+        );
+    }
+
+    public List<AffiliateClickLog> getRecentClicks() {
+        return clickLogRepository.findAll(org.springframework.data.domain.PageRequest.of(0, 10, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "clickedAt"))).getContent();
+    }
+
+    /**
+     * Giả lập gọi API bên ngoài (Shopee) với Circuit Breaker, Retry và Bulkhead.
+     */
+    @CircuitBreaker(name = "shopeeService", fallbackMethod = "shopeeFallback")
+    @Retry(name = "shopeeService")
+    @Bulkhead(name = "shopeeService")
+    public String callExternalShopeeApi() {
+        // Trong thực tế sẽ dùng FeignClient hoặc RestTemplate gọi Shopee
+        // Nếu Shopee lỗi, Circuit Breaker sẽ ngắt và gọi fallback
+        log.info("Calling external Shopee API...");
+        return "Shopee Data Sync Success";
+    }
+
+    public String shopeeFallback(Exception e) {
+        log.error(">>> [CIRCUIT BREAKER] Shopee API is down! Reason: {}. Using fallback.", e.getMessage());
+        return "Dữ liệu tạm thời (Fallback Mode)";
+    }
+
+    public String generateHmac(Long id, long expires, String sessionId) {
+        try {
+            String payload = id + ":" + expires + ":" + sessionId;
+            Mac mac = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKeySpec = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+            mac.init(secretKeySpec);
+            byte[] hash = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+        } catch (Exception e) {
+            log.error("Error generating HMAC for ID {}: {}", id, e.getMessage());
+            throw new AppException(CommonErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private AffiliateProduct mapToEntity(AffiliateProductRequestDTO dto) {
+        return AffiliateProduct.builder()
+                .name(dto.getName())
+                .sku(dto.getSku())
+                .description(dto.getDescription())
+                .price(dto.getPrice())
+                .originalPrice(dto.getOriginalPrice())
+                .discount(dto.getDiscount())
+                .commission(dto.getCommission())
+                .category(dto.getCategory())
+                .brand(dto.getBrand())
+                .stock(dto.getStock())
+                .imageUrl(dto.getImageUrl())
+                .affiliateLink(dto.getAffiliateLink())
+                .status(dto.getStatus())
+                .build();
+    }
+
+    private AffiliateProductResponseDTO mapToResponse(AffiliateProduct entity) {
+        return AffiliateProductResponseDTO.builder()
+                .id(entity.getId() != null ? entity.getId().toString() : null)
+                .name(entity.getName())
+                .sku(entity.getSku())
+                .description(entity.getDescription())
+                .price(entity.getPrice())
+                .originalPrice(entity.getOriginalPrice())
+                .discount(entity.getDiscount())
+                .commission(entity.getCommission())
+                .category(entity.getCategory())
+                .brand(entity.getBrand())
+                .stock(entity.getStock())
+                .imageUrl(entity.getImageUrl())
+                .affiliateLink(entity.getAffiliateLink())
+                .status(entity.getStatus())
+                .build();
+    }
+}

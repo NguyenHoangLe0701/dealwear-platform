@@ -6,7 +6,6 @@ import {
 import { Card, Button, Badge, Modal, Table } from '../../components/ui';
 import { formatCurrency } from '../../utils/formatters';
 
-// Mock Data cho Hệ thống kiểm duyệt
 const MOCK_SECONDHAND_ITEMS = [
   {
     id: 'SH-1001',
@@ -44,7 +43,7 @@ const MOCK_SECONDHAND_ITEMS = [
     originalPrice: 45000000,
     imageUrl: 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=400&q=80',
     description: 'Túi như mới, hàng like auth 1:1 siêu cấp.',
-    status: 'PENDING', // Fraud risk
+    status: 'PENDING',
     submittedAt: '02/05/2026 08:45',
   },
   {
@@ -61,6 +60,12 @@ const MOCK_SECONDHAND_ITEMS = [
     submittedAt: '01/05/2026 14:20',
   },
 ];
+
+const getEmptyMessage = (tab) => {
+  if (tab === 'PENDING') return 'chờ duyệt';
+  if (tab === 'APPROVED') return 'hoạt động';
+  return 'bị từ chối';
+};
 
 export default function SecondhandAdminPage() {
   const [items, setItems] = useState(MOCK_SECONDHAND_ITEMS);
@@ -94,9 +99,11 @@ export default function SecondhandAdminPage() {
     }
     
     // Update state
-    setItems(prev => prev.map(p => 
-      p.id === currentItem.id ? { ...p, status: actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED' } : p
-    ));
+    setItems(prev => prev.map(p => {
+      if (p.id !== currentItem.id) return p;
+      const newStatus = actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+      return { ...p, status: newStatus };
+    }));
     
     setReviewModalOpen(false);
     alert(`Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng: ${currentItem.name}`);
@@ -221,7 +228,7 @@ export default function SecondhandAdminPage() {
         <Table 
           columns={columns} 
           data={filteredItems} 
-          emptyMessage={`Không có tin đăng nào ở trạng thái ${activeTab === 'PENDING' ? 'chờ duyệt' : (activeTab === 'APPROVED' ? 'hoạt động' : 'bị từ chối')}.`}
+          emptyMessage={`Không có tin đăng nào ở trạng thái ${getEmptyMessage(activeTab)}.`}
         />
       </Card>
 
@@ -264,7 +271,6 @@ export default function SecondhandAdminPage() {
           }
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Cột trái: Ảnh */}
             <div className="space-y-4">
               <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface-900 border border-surface-700">
                 <img src={currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
@@ -278,7 +284,6 @@ export default function SecondhandAdminPage() {
               </div>
             </div>
 
-            {/* Cột phải: Thông tin */}
             <div className="space-y-6">
               <div>
                 <div className="flex justify-between items-start gap-4">
@@ -318,11 +323,11 @@ export default function SecondhandAdminPage() {
                 </div>
               </div>
 
-              {/* Vùng nhập lý do từ chối (Chỉ hiện khi chọn Từ chối) */}
               {actionType === 'REJECT' && (
                 <div className="p-4 rounded-xl border border-error-500/30 bg-error-500/5 space-y-3 animate-fade-in">
-                  <label className="text-sm font-bold text-error-400">Lý do từ chối (Gửi cho người bán)</label>
+                  <label htmlFor="reject-reason" className="text-sm font-bold text-error-400">Lý do từ chối (Gửi cho người bán)</label>
                   <textarea 
+                    id="reject-reason"
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                     placeholder="VD: Hình ảnh không rõ nét, nghi ngờ hàng giả, giá quá cao..."
@@ -331,7 +336,6 @@ export default function SecondhandAdminPage() {
                 </div>
               )}
 
-              {/* Thông báo rủi ro */}
               {currentItem.price < currentItem.originalPrice * 0.1 && (
                 <div className="p-3 rounded-lg border border-warning-500/30 bg-warning-500/10 flex items-start gap-3">
                   <AlertTriangle className="w-5 h-5 text-warning-500 flex-shrink-0 mt-0.5" />

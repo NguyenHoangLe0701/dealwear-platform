@@ -54,16 +54,30 @@ public class WebhookLogController {
                 .build();
     }
 
-    // Endpoint giả lập cho Shopee chọc vào
+    // Endpoint nhận Webhook từ Shopee
     @PostMapping("/shopee-receive")
-    public ApiResponse<String> receiveWebhook(@RequestBody Map<String, Object> payload) {
+    public ApiResponse<String> receiveWebhook(
+            @RequestBody Map<String, Object> payload,
+            @RequestHeader(value = "Authorization", required = false) String signature) {
+        
+        String rawPayload = payload.toString();
+        
+        // 1. Kiểm tra chữ ký bảo mật
+        if (!webhookLogService.verifySignature(rawPayload, signature)) {
+            org.slf4j.LoggerFactory.getLogger(WebhookLogController.class)
+                .warn(">>> [SECURITY] Webhook signature invalid! Payload: {}, Signature: {}", rawPayload, signature);
+            // Trả về thông báo lỗi nhưng không tiết lộ quá nhiều thông tin
+            return ApiResponse.<String>builder()
+                    .code(1001) // Error code for invalid signature
+                    .message("Unauthorized: Invalid Signature")
+                    .build();
+        }
+
         String orderSn = (String) payload.getOrDefault("ordersn", "UNKNOWN");
         String status = (String) payload.getOrDefault("status", "ORDER_CREATED");
         
-        webhookLogService.logWebhook(orderSn, status, payload.toString());
+        webhookLogService.logWebhook(orderSn, status, rawPayload);
         
-        return ApiResponse.<String>builder()
-                .data("Received")
-                .build();
+        return ApiResponse.success("Received and Verified");
     }
 }

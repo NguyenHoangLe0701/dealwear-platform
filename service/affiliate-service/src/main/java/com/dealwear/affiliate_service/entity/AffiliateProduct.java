@@ -1,0 +1,70 @@
+package com.dealwear.affiliate_service.entity;
+
+import com.dealwear.common_lib.entity.generator.TsidGenerated;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "affiliate_products")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AffiliateProduct {
+
+    @Id
+    @TsidGenerated
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(unique = true)
+    private String sku;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    private BigDecimal price;
+
+    private BigDecimal originalPrice;
+
+    private Integer discount;
+
+    private Double commission;
+
+    private String category;
+
+    private String brand;
+
+    private Integer stock;
+
+    private String imageUrl;
+
+    @Column(nullable = false)
+    private String affiliateLink;
+
+    private String status; // active, pending, inactive
+
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+        if (status == null) status = "active";
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+}

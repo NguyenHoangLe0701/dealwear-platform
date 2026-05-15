@@ -1,0 +1,90 @@
+# Default values for dealwear.
+# This is a YAML-formatted file.
+
+global:
+  domain: dealwear.local
+  image:
+    registry: ghcr.io/nguyenhoangle0701/dealwear-platform
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  # Shared Environment Variables (Shared Secrets should be in K8s Secrets)
+  env:
+    eurekaServerUrl: "http://discovery-server:8761/eureka/"
+    kafkaServers: "kafka:9092"
+    redisHost: "redis-master"
+    dbUrl: "jdbc:postgresql://postgres-postgresql:5432/dealwear"
+    dbUsername: "postgres"
+
+# Sensitive Information (Should be managed via Secrets)
+secrets:
+  jwtSecret: "change-me-to-a-very-long-and-secure-random-string"
+  dbPassword: "postgres-password"
+  redisPassword: ""
+  mailPassword: ""
+  googleClientSecret: ""
+
+# Microservices Configuration
+services:
+  gateway:
+    enabled: true
+    image: 
+      name: gateway
+    containerPort: 8080
+    replicaCount: 1
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 5
+      targetCPUUtilizationPercentage: 75
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 200m
+        memory: 256Mi
+
+  auth-service:
+    enabled: true
+    image: 
+      name: auth-service
+    containerPort: 8082
+    replicaCount: 1
+    env:
+      serverPort: "8082"
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 200m
+        memory: 256Mi
+
+  discovery-server:
+    enabled: true
+    image:
+      name: discovery-server
+    containerPort: 8761
+    replicaCount: 1
+
+# Ingress Configuration (for Localhost development)
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  hosts:
+    - host: api.dealwear.local
+      paths:
+        - path: /
+          pathType: Prefix
+          serviceName: gateway
+          servicePort: 8080
+    - host: auth.dealwear.local
+      paths:
+        - path: /
+          pathType: Prefix
+          serviceName: auth-service
+          servicePort: 8082

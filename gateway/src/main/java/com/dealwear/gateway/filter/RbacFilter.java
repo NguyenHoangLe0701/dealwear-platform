@@ -33,18 +33,32 @@ public class RbacFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
+        String method = exchange.getRequest().getMethod().name();
         String userRole = exchange.getRequest().getHeaders().getFirst("X-User-Role");
 
-        // Kiểm tra xem đường dẫn hiện tại có yêu cầu quyền Admin không
+        // 1. Kiểm tra các đường dẫn Admin cố định
         boolean isAdminPath = ADMIN_PATHS.stream().anyMatch(path::startsWith);
+        
+        // 2. Kiểm tra các thao tác ghi trên Affiliate Product management
+        // Public được xem (GET), nhưng chỉ Admin mới được Thêm/Sửa/Xóa
+        boolean isAffiliateManagement = path.startsWith("/api/v1/affiliates/products");
+        boolean isAffiliateWrite = isAffiliateManagement && 
+                                 (method.equals("POST") || method.equals("PUT") || method.equals("DELETE"));
 
-        if (isAdminPath) {
-            if (userRole == null || !userRole.equals("ROLE_ADMIN")) {
-                log.warn(">>> [RBAC] Unauthorized access attempt to {}. UserRole: {}", path, userRole);
+        if (isAdminPath || isAffiliateWrite) {
+            boolean hasAdminRole = userRole != null && (userRole.equals("ROLE_ADMIN") || userRole.equals("ADMIN"));
+            if (!hasAdminRole) {
+                log.warn(">>> [RBAC] Unauthorized {} attempt to {}. UserRole: {}", method, path, userRole);
                 exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
-                return exchange.getResponse().setComplete();
+                exchange.getResponse().getHeaders().setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+                
+                String body = "{\"code\": 1007, \"message\": \"Bạn không có quyền thực hiện thao tác này (Yêu cầu Admin)\"}";
+                byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                org.springframework.core.io.buffer.DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
+                
+                return exchange.getResponse().writeWith(reactor.core.publisher.Mono.just(buffer));
             }
-            log.debug(">>> [RBAC] Admin access granted for {}", path);
+            log.debug(">>> [RBAC] Admin access granted for {} {}", method, path);
         }
 
         return chain.filter(exchange);

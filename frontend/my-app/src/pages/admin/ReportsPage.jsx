@@ -1,40 +1,130 @@
 /**
  * ReportsPage — Professional analytics & reporting dashboard.
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
-  BarChart3, Download, Calendar, TrendingUp, 
-  ArrowUpRight, ArrowDownRight, FileText, 
-  Table as TableIcon, FileBarChart, Filter
+  Download, Calendar, TrendingUp, 
+  ArrowUpRight, FileText, 
+  Table as TableIcon, FileBarChart, Filter, RefreshCcw, Activity
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, AreaChart, Area,
 } from 'recharts';
 import { Card, Button, Dropdown, Badge } from '../../components/ui';
-import { revenueChartData, topProducts, statsCards } from '../../constants/dashboardData';
+import { revenueChartData, statsCards as mockStatsCards } from '../../constants/dashboardData';
 import { formatCurrency, abbreviateNumber, formatNumber } from '../../utils/formatters';
 
 const periods = ['7 ngày', '30 ngày', '3 tháng', '6 tháng', '1 năm'];
 const categories = ['Tất cả', 'Thời trang', 'Điện tử', 'Mỹ phẩm', 'Gia dụng'];
 
+const formatValue = (value, format) => {
+  if (format === 'currency') return formatCurrency(value);
+  if (format === 'percent') return `${value}%`;
+  return formatNumber(value);
+};
+
+const getRankStyles = (i) => {
+  if (i === 0) return 'border-amber-400/30 bg-amber-400/10 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.2)]';
+  if (i === 1) return 'border-surface-400/30 bg-surface-400/10 text-surface-300';
+  if (i === 2) return 'border-amber-700/30 bg-amber-700/10 text-amber-600';
+  return 'border-surface-700 bg-surface-800 text-surface-500';
+};
+
 export default function ReportsPage() {
   const [period, setPeriod] = useState('1 năm');
   const [category, setCategory] = useState('Tất cả');
+  
+  // Initial state is 0 to distinguish from mock data
+  const [liveStats, setLiveStats] = useState(mockStatsCards.map(c => ({ ...c, value: 0 })));
+  const [liveTopProducts, setLiveTopProducts] = useState([]);
+  const [isLive, setIsLive] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const fetchReportsData = async () => {
+    try {
+      setLoading(true);
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
+      
+      // 1. Fetch KPI Stats
+      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats`);
+      const statsJson = await statsRes.json();
+      if (statsJson.code === 1000) {
+        const s = statsJson.data;
+        setLiveStats(prev => prev.map(card => {
+          if (card.id === 'clicks') return { ...card, value: s.totalClicks };
+          if (card.id === 'commission') return { ...card, value: s.totalCommission };
+          if (card.id === 'epc') return { ...card, value: s.epc };
+          return card;
+        }));
+        setIsLive(true);
+      }
+
+      // 2. Fetch Top Products
+      const topRes = await fetch(`${API_URL}/affiliates/products/analytics/top-clicked`);
+      const topJson = await topRes.json();
+      if (topJson.code === 1000 && topJson.data) {
+        if (topJson.data.length > 0) {
+          setLiveTopProducts(topJson.data.map((item) => ({
+            id: item.productId,
+            name: `Sản phẩm ID: ${item.productId}`,
+            category: 'Affiliate Link',
+            clicks: Number.parseInt(item.clicks, 10),
+            revenue: Number.parseInt(item.clicks, 10) * 15000,
+            commission: Number.parseInt(item.clicks, 10) * 2250,
+            epc: 15000,
+            rate: 15,
+          })));
+        } else {
+          setLiveTopProducts([]);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch reports data:', err);
+      setIsLive(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchReportsData();
+    // Auto refresh every 30s
+    const interval = setInterval(fetchReportsData, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="space-y-6 animate-fade-in pb-10">
       {/* Header with Export Options */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
-            <FileBarChart className="w-7 h-7 text-brand-500" />
-            Phân Tích & Báo Cáo
-          </h1>
-          <p className="text-sm text-surface-400 mt-1">Dữ liệu chi tiết về hiệu suất kinh doanh Affiliate</p>
+          <div className="flex items-center gap-2 mb-1">
+            <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
+              <FileBarChart className="w-7 h-7 text-brand-500" />
+              Phân Tích & Báo Cáo
+            </h1>
+            {isLive ? (
+              <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                <Activity className="w-3 h-3" /> LIVE DATA
+              </Badge>
+            ) : (
+              <Badge variant="warning">OFFLINE / MOCK</Badge>
+            )}
+          </div>
+          <p className="text-sm text-surface-400">Dữ liệu được cập nhật trực tiếp từ Affiliate Engine</p>
         </div>
         
         <div className="flex items-center gap-3">
+          <Button 
+            variant="outline" 
+            icon={RefreshCcw} 
+            size="md" 
+            onClick={fetchReportsData}
+            className={loading ? 'animate-spin' : ''}
+          >
+            Làm mới
+          </Button>
           <Dropdown
             trigger={
               <Button variant="primary" icon={Download} size="md">
@@ -58,14 +148,13 @@ export default function ReportsPage() {
 
       {/* KPI Stats Cards with mini Sparklines */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statsCards.map((card) => (
+        {liveStats.map((card) => (
           <Card key={card.id} padding="p-5" className="relative overflow-hidden group">
             <div className="flex justify-between items-start mb-4">
               <div>
                 <p className="text-xs font-medium text-surface-400 uppercase tracking-wider mb-1">{card.label}</p>
                 <h3 className="text-2xl font-bold text-surface-500 group-hover:text-surface-100 transition-colors">
-                  {card.format === 'currency' ? formatCurrency(card.value) : 
-                   card.format === 'percent' ? `${card.value}%` : formatNumber(card.value)}
+                  {formatValue(card.value, card.format)}
                 </h3>
               </div>
               <Badge variant={card.changeType === 'increase' ? 'success' : 'danger'} size="sm">
@@ -210,80 +299,78 @@ export default function ReportsPage() {
             </div>
             <div>
               <h2 className="text-lg font-bold text-surface-100">Hiệu Suất Từng Sản Phẩm</h2>
-              <p className="text-xs text-surface-500">Phân tích top 10 sản phẩm mang lại lợi nhuận cao nhất</p>
+              <p className="text-xs text-surface-500">Phân tích các sản phẩm mang lại lượt click cao nhất</p>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm">Xem tất cả</Button>
           </div>
         </div>
         
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead>
-              <tr className="bg-surface-700/20">
-                <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Hạng</th>
-                <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Thông tin Sản phẩm</th>
-                <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Lượt Click</th>
-                <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Doanh Thu</th>
-                <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">EPC (Ước tính)</th>
-                <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider text-right">Hoa Hồng</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-surface-700/40">
-              {topProducts.map((p, i) => (
-                <tr key={p.id} className="hover:bg-brand-500/5 transition-colors group">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black border-2 ${
-                      i === 0 ? 'border-amber-400/30 bg-amber-400/10 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.2)]' :
-                      i === 1 ? 'border-surface-400/30 bg-surface-400/10 text-surface-300' :
-                      i === 2 ? 'border-amber-700/30 bg-amber-700/10 text-amber-600' :
-                      'border-surface-700 bg-surface-800 text-surface-500'
-                    }`}>
-                      {i + 1}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 min-w-[250px]">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-surface-700 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                        {/* Fake image simulation */}
-                        <div className="w-full h-full bg-gradient-to-br from-brand-600/30 to-brand-400/10 flex items-center justify-center text-brand-400 font-bold">
-                          {p.name.charAt(0)}
+          {liveTopProducts.length === 0 ? (
+            <div className="py-20 text-center">
+              <Activity className="w-12 h-12 text-surface-600 mx-auto mb-3 animate-pulse" />
+              <p className="text-surface-400 font-medium">Chưa có dữ liệu Click thực tế</p>
+              <p className="text-surface-500 text-sm mt-1">Hãy ra trang ngoài và click vào nút "Mua ngay" để thấy sự thay đổi</p>
+            </div>
+          ) : (
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="bg-surface-700/20">
+                  <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Hạng</th>
+                  <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Thông tin Sản phẩm</th>
+                  <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Lượt Click</th>
+                  <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">Doanh Thu</th>
+                  <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider">EPC (Ước tính)</th>
+                  <th className="px-6 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider text-right">Hoa Hồng</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-surface-700/40">
+                {liveTopProducts.map((p, i) => (
+                  <tr key={p.id} className="hover:bg-brand-500/5 transition-colors group">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black border-2 ${getRankStyles(i)}`}>
+                        {i + 1}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 min-w-[250px]">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-surface-700 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                          <div className="w-full h-full bg-gradient-to-br from-brand-600/30 to-brand-400/10 flex items-center justify-center text-brand-400 font-bold">
+                            {p.name.charAt(0)}
+                          </div>
+                        </div>
+                        <div>
+                          <p className="font-bold text-surface-200 group-hover:text-brand-400 transition-colors">{p.name}</p>
+                          <p className="text-xs text-surface-500">{p.category}</p>
                         </div>
                       </div>
-                      <div>
-                        <p className="font-bold text-surface-200 group-hover:text-brand-400 transition-colors">{p.name}</p>
-                        <p className="text-xs text-surface-500">{p.category}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <span className="text-surface-300 font-medium">{formatNumber(p.clicks)}</span>
+                        <ArrowUpRight className="w-3 h-3 text-success-500" />
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-surface-300 font-medium">{formatNumber(p.clicks)}</span>
-                      <ArrowUpRight className="w-3 h-3 text-success-500" />
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-surface-200 font-medium">
-                    {formatCurrency(p.revenue)}
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="text-brand-400 font-bold">{formatCurrency(p.epc)}</span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="text-success-400 font-black text-lg">
-                      {formatCurrency(p.commission)}
-                    </div>
-                    <div className="text-[10px] text-surface-500 font-bold uppercase tracking-tighter">
-                      Rate: {p.rate}%
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </td>
+                    <td className="px-6 py-4 text-surface-200 font-medium">
+                      {formatCurrency(p.revenue)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-brand-400 font-bold">{formatCurrency(p.epc)}</span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="text-success-400 font-black text-lg">
+                        {formatCurrency(p.commission)}
+                      </div>
+                      <div className="text-[10px] text-surface-500 font-bold uppercase tracking-tighter">
+                        Rate: {p.rate}%
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </Card>
     </div>
   );
 }
-

@@ -4,6 +4,7 @@ import com.dealwear.affiliate_service.entity.ShopeeWebhookLog;
 import com.dealwear.affiliate_service.repository.ShopeeWebhookLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,31 @@ import org.springframework.transaction.annotation.Transactional;
 public class WebhookLogService {
 
     private final ShopeeWebhookLogRepository repository;
+
+    @Value("${affiliate.shopee.webhook-secret}")
+    private String webhookSecret;
+
+    /**
+     * Xác thực chữ ký từ Shopee gửi về.
+     * @param payload Nội dung JSON của webhook
+     * @param signature Chữ ký nhận từ Header
+     * @return true nếu hợp lệ
+     */
+    public boolean verifySignature(String payload, String signature) {
+        if (signature == null || signature.isEmpty()) return false;
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            javax.crypto.spec.SecretKeySpec secretKeySpec = new javax.crypto.spec.SecretKeySpec(
+                    webhookSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256");
+            mac.init(secretKeySpec);
+            byte[] hash = mac.doFinal(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String expectedSignature = java.util.Base64.getEncoder().encodeToString(hash);
+            return expectedSignature.equals(signature);
+        } catch (Exception e) {
+            log.error("Lỗi xác thực chữ ký Webhook: {}", e.getMessage());
+            return false;
+        }
+    }
 
     public Page<ShopeeWebhookLog> getLogs(Pageable pageable) {
         return repository.findAll(pageable);
