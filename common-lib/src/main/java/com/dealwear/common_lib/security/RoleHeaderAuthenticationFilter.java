@@ -1,4 +1,4 @@
-package com.dealwear.affiliate_service.config;
+package com.dealwear.common_lib.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,8 +15,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Filter để trích xuất thông tin định danh và quyền hạn từ HTTP Headers.
- * Gateway sẽ chịu trách nhiệm xác thực JWT và truyền Role xuống qua Header "X-User-Role".
+ * Shared filter to extract identity and authorities from HTTP Headers.
+ * The Gateway is responsible for JWT validation and passing roles via "X-User-Role".
  */
 public class RoleHeaderAuthenticationFilter extends OncePerRequestFilter {
 
@@ -25,16 +25,15 @@ public class RoleHeaderAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String userId = request.getHeader("X-User-Id");
-        String userEmail = request.getHeader("X-User-Email");
         String userRole = request.getHeader("X-User-Role");
 
         if (userId != null && userRole != null && !userRole.isEmpty()) {
-            // Chuẩn hóa role (đảm bảo có tiền tố ROLE_)
+            // Standardize role prefix
             String authority = userRole.startsWith("ROLE_") ? userRole : "ROLE_" + userRole;
             List<SimpleGrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority(authority));
 
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                    userId, // Principal có thể là ID hoặc Email
+                    userId,
                     null,
                     authorities
             );
