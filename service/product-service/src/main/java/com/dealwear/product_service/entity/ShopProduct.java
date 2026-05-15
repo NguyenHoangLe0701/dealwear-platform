@@ -37,7 +37,11 @@ public class ShopProduct {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(columnDefinition = "TEXT")
     private String imageUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String gallery;
 
     @Column(nullable = false)
     private BigDecimal shopPrice;
