@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import java.io.Serializable;
+
 /**
  * Response DTO for Partner Shop — safe to expose to clients.
  */
@@ -14,8 +16,9 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PartnerShopResponse {
+public class PartnerShopResponse implements Serializable {
 
+    @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
     private Long id;
     private String slug;
     private String name;

@@ -4,6 +4,8 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+import java.io.Serializable;
+
 /**
  * Response DTO cho Admin Moderation — thông tin sản phẩm sau khi duyệt/từ chối.
  */
@@ -12,7 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ModerationResponse {
+public class ModerationResponse implements Serializable {
 
     private Long productId;
     private Long shopId;

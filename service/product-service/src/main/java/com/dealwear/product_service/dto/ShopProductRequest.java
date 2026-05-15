@@ -23,8 +23,10 @@ public class ShopProductRequest {
     @Size(max = 5000)
     private String description;
 
-    @Size(max = 500)
+    @Size(max = 5000)
     private String imageUrl;
+
+    private List<String> gallery;
 
     @NotNull(message = "Giá shop không được để trống")
     @DecimalMin(value = "0.0", message = "Giá phải >= 0")

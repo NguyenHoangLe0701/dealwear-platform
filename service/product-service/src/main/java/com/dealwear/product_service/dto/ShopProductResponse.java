@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import java.io.Serializable;
+
 /**
  * Response DTO for Shop Product.
  */
@@ -14,13 +16,17 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ShopProductResponse {
+public class ShopProductResponse implements Serializable {
 
+    @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
     private Long id;
+    
+    @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
     private Long shopId;
     private String name;
     private String description;
     private String imageUrl;
+    private List<String> gallery;
     private BigDecimal shopPrice;
     private BigDecimal dealwearPrice;
     private String category;
