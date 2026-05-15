@@ -1,0 +1,55 @@
+{
+  "name": "instagram-production-crawler",
+  "version": "1.0.0",
+  "description": "Production-ready Instagram Crawler with Playwright, BullMQ, and Prisma",
+  "main": "dist/interfaces/worker.js",
+  "scripts": {
+    "start": "node dist/interfaces/worker.js",
+    "dev:worker": "nodemon --watch src/**/*.ts --exec node_modules/.bin/ts-node src/interfaces/worker.ts",
+    "dev:api": "nodemon --watch src/**/*.ts --exec node_modules/.bin/ts-node src/interfaces/http/api.ts",
+    "build": "tsc",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio"
+  },
+  "keywords": [
+    "instagram",
+    "crawler",
+    "scraper",
+    "playwright",
+    "bullmq",
+    "prisma"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@prisma/client": "^5.0.0",
+    "@supabase/supabase-js": "^2.105.4",
+    "@types/express": "^5.0.6",
+    "axios": "^1.6.0",
+    "bullmq": "^5.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.0",
+    "eureka-js-client": "^4.5.0",
+    "express": "^5.2.1",
+    "ioredis": "^5.3.0",
+    "js-yaml": "^4.1.1",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.20.0",
+    "playwright": "latest",
+    "playwright-extra": "latest",
+    "puppeteer-extra-plugin-stealth": "latest",
+    "winston": "^3.11.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/eureka-js-client": "^4.5.9",
+    "@types/node": "^20.8.0",
+    "nodemon": "^3.0.1",
+    "prisma": "^5.0.0",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2"
+  }
+}

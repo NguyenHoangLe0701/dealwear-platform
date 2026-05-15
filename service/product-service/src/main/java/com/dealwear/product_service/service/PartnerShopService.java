@@ -2,6 +2,7 @@ package com.dealwear.product_service.service;
 
 import com.dealwear.product_service.dto.PartnerShopRequest;
 import com.dealwear.product_service.dto.PartnerShopResponse;
+import com.dealwear.product_service.dto.PagedResponse;
 import com.dealwear.product_service.dto.ShopProductRequest;
 import com.dealwear.product_service.dto.ShopProductResponse;
 import com.dealwear.product_service.entity.PartnerShop;
@@ -49,9 +50,10 @@ public class PartnerShopService {
     @Transactional(readOnly = true)
     @Cacheable(value = RedisConfig.CACHE_HOT_PRODUCTS, 
                key = "'search:' + #keyword + ':' + #category + ':' + #status + ':' + #pageable.pageNumber")
-    public Page<PartnerShopResponse> searchShops(String keyword, String category, String status, Pageable pageable) {
-        return partnerShopRepository.searchShops(keyword, category, status, pageable)
+    public PagedResponse<PartnerShopResponse> searchShops(String keyword, String category, String status, Pageable pageable) {
+        Page<PartnerShopResponse> page = partnerShopRepository.searchShops(keyword, category, status, pageable)
                 .map(this::mapToPartnerShopResponse);
+        return PagedResponse.fromPage(page);
     }
 
     @Transactional(readOnly = true)
@@ -135,12 +137,13 @@ public class PartnerShopService {
     @Transactional(readOnly = true)
     @Cacheable(value = RedisConfig.CACHE_PRODUCTS, 
                key = "'shop:' + #shopId + ':' + #keyword + ':' + #category + ':' + #status + ':' + #pageable.pageNumber")
-    public Page<ShopProductResponse> searchShopProducts(Long shopId, String keyword, String category, String status, Pageable pageable) {
+    public PagedResponse<ShopProductResponse> searchShopProducts(Long shopId, String keyword, String category, String status, Pageable pageable) {
         if (!partnerShopRepository.existsById(shopId)) {
             throw new ResourceNotFoundException(SHOP_NOT_FOUND_MSG + shopId);
         }
-        return shopProductRepository.searchProductsByShop(shopId, keyword, category, status, pageable)
+        Page<ShopProductResponse> page = shopProductRepository.searchProductsByShop(shopId, keyword, category, status, pageable)
                 .map(this::mapToShopProductResponse);
+        return PagedResponse.fromPage(page);
     }
 
     @Transactional
@@ -150,7 +153,12 @@ public class PartnerShopService {
 
         ShopProduct product = new ShopProduct();
         updateProductFromRequest(product, request);
-        if (product.getStatus() == null) product.setStatus("ACTIVE");
+        
+        if (request.getStatus() != null) {
+            product.setStatus(request.getStatus().toUpperCase());
+        } else {
+            product.setStatus("APPROVED");
+        }
 
         shop.addProduct(product);
         shop = partnerShopRepository.save(shop); // Cascade saves the product
@@ -196,7 +204,11 @@ public class PartnerShopService {
         evictProductCaches(shopId);
     }
 
-    @CacheEvict(value = RedisConfig.CACHE_PRODUCTS, allEntries = true)
+    @Caching(evict = {
+        @CacheEvict(value = RedisConfig.CACHE_PRODUCTS, allEntries = true),
+        @CacheEvict(value = RedisConfig.CACHE_HOT_PRODUCTS, allEntries = true),
+        @CacheEvict(value = RedisConfig.CACHE_PRODUCT, key = "#shopId")
+    })
     public void evictProductCaches(Long shopId) {
         log.info("Evicting product caches for shop: {}", shopId);
     }
@@ -233,10 +245,12 @@ public class PartnerShopService {
         try {
             product.setSizes(request.getSizes() != null ? objectMapper.writeValueAsString(request.getSizes()) : "[]");
             product.setColors(request.getColors() != null ? objectMapper.writeValueAsString(request.getColors()) : "[]");
+            product.setGallery(request.getGallery() != null ? objectMapper.writeValueAsString(request.getGallery()) : "[]");
         } catch (JsonProcessingException e) {
-            log.error("Error serializing sizes/colors", e);
+            log.error("Error serializing sizes/colors/gallery", e);
             product.setSizes("[]");
             product.setColors("[]");
+            product.setGallery("[]");
         }
     }
 
@@ -276,6 +290,7 @@ public class PartnerShopService {
     private ShopProductResponse mapToShopProductResponse(ShopProduct product) {
         List<String> sizesList = new ArrayList<>();
         List<String> colorsList = new ArrayList<>();
+        List<String> galleryList = new ArrayList<>();
         
         try {
             if (product.getSizes() != null && !product.getSizes().isEmpty()) {
@@ -284,8 +299,11 @@ public class PartnerShopService {
             if (product.getColors() != null && !product.getColors().isEmpty()) {
                 colorsList = objectMapper.readValue(product.getColors(), new TypeReference<List<String>>() {});
             }
+            if (product.getGallery() != null && !product.getGallery().isEmpty()) {
+                galleryList = objectMapper.readValue(product.getGallery(), new TypeReference<List<String>>() {});
+            }
         } catch (JsonProcessingException e) {
-            log.error("Error deserializing sizes/colors for product " + product.getId(), e);
+            log.error("Error deserializing sizes/colors/gallery for product " + product.getId(), e);
         }
 
         return ShopProductResponse.builder()
@@ -294,6 +312,7 @@ public class PartnerShopService {
                 .name(product.getName())
                 .description(product.getDescription())
                 .imageUrl(product.getImageUrl())
+                .gallery(galleryList)
                 .shopPrice(product.getShopPrice())
                 .dealwearPrice(product.getDealwearPrice())
                 .category(product.getCategory())

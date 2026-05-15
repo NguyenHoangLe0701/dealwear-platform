@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model InstagramAccount {
+  id            String    @id @default(uuid())
+  username      String    @unique
+  password      String
+  cookies       Json?     // Saved session
+  lastUsed      DateTime?
+  status        AccountStatus @default(ACTIVE)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  tasks         CrawlTask[]
+}
+
+enum AccountStatus {
+  ACTIVE
+  LOCKED
+  CHALLENGE
+  BANNED
+}
+
+model Proxy {
+  id        String   @id @default(uuid())
+  host      String
+  port      Int
+  username  String?
+  password  String?
+  protocol  String   @default("http")
+  lastUsed  DateTime?
+  status    Boolean  @default(true)
+}
+
+model InstagramPost {
+  id              String   @id @default(uuid())
+  shortcode       String   @unique
+  instagramId     String   @unique
+  caption         String?  @db.Text
+  timestamp       DateTime
+  likeCount       Int      @default(0)
+  commentCount    Int      @default(0)
+  ownerUsername   String
+  ownerId         String
+  url             String
+  media           InstagramMedia[]
+  rawJson         Json?    // For debugging or extra fields
+  createdAt       DateTime @default(now())
+}
+
+model InstagramMedia {
+  id              String   @id @default(uuid())
+  postId          String
+  post            InstagramPost @relation(fields: [postId], references: [id])
+  type            MediaType
+  displayUrl      String   @db.Text // Original URL
+  localPath       String?  // If downloaded locally
+  s3Url           String?  // If uploaded to R2/S3
+  width           Int?
+  height          Int?
+  createdAt       DateTime @default(now())
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  CAROUSEL_ITEM
+}
+
+model CrawlTask {
+  id            String      @id @default(uuid())
+  target        String      // username or hashtag
+  type          TaskType
+  status        TaskStatus  @default(PENDING)
+  accountId     String?
+  account       InstagramAccount? @relation(fields: [accountId], references: [id])
+  error         String?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  createdAt     DateTime    @default(now())
+}
+
+enum TaskType {
+  USER_POSTS
+  HASHTAG
+  REELS
+}
+
+enum TaskStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}

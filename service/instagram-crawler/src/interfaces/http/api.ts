@@ -1,0 +1,78 @@
+import express from 'express';
+import cors from 'cors';
+import path from 'node:path';
+import { QueueService } from '../../infrastructure/queue/QueueService';
+import { startEureka } from '../../infrastructure/eureka/EurekaClient';
+import { Logger } from '../../infrastructure/logger/Logger';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const app = express();
+app.disable('x-powered-by');
+const logger = new Logger('CrawlerAPI');
+
+const allowedOrigins = new Set(
+  (process.env.CORS_ALLOWED_ORIGINS || 'http://localhost:3000').split(',')
+);
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (server-to-server) or from the allowlist
+    if (!origin || allowedOrigins.has(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+app.use(express.json());
+
+// Phục vụ ảnh từ thư mục uploads cục bộ
+app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')));
+
+const queue = new QueueService('instagram-tasks');
+
+// Eureka & Microservices Endpoints
+app.get('/health', (req, res) => res.json({ status: 'UP' }));
+app.get('/info', (req, res) => res.json({ 
+  app: 'crawler-service', 
+  version: '1.0.0',
+  description: 'Instagram Crawler for DealWear Platform' 
+}));
+
+// Main Crawl Endpoint
+app.post('/crawl', async (req, res) => {
+  const { target, type, limit, shopId } = req.body;
+
+  if (!target) {
+    return res.status(400).json({ error: 'Target is required' });
+  }
+
+  try {
+    await queue.addJob('crawl', {
+      target,
+      shopId,
+      type: type || 'USER_POSTS',
+      limit: limit || 20,
+      webhookUrl: req.body.webhookUrl || process.env.N8N_WEBHOOK_URL // Gửi lại kết quả cho n8n
+    });
+
+    logger.info(`Job queued for ${target} from external request`);
+    res.json({ message: `Task for ${target} has been queued!`, status: 'PENDING' });
+  } catch (error) {
+    logger.error('Failed to add task to queue', error);
+    res.status(500).json({ error: 'Failed to add task to queue' });
+  }
+});
+
+const PORT: number = Number.parseInt(process.env.PORT || '3000', 10);
+app.listen(PORT, '0.0.0.0', () => {
+  logger.info(`Crawler API for n8n/Gateway is running on port ${PORT}`);
+  
+  // Khởi động Eureka để đăng ký với Discovery Server
+  if (process.env.ENABLE_EUREKA === 'true') {
+    startEureka();
+  }
+});

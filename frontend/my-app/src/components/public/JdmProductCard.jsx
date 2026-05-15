@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { motion as Motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Heart } from 'lucide-react';
 import PropTypes from 'prop-types';
+
+const MotionDiv = motion.div;
 
 const JdmProductCard = ({ product, isDark }) => {
   const [hovered, setHovered] = useState(false);
@@ -23,7 +25,7 @@ const JdmProductCard = ({ product, isDark }) => {
 
   return (
     <Link to={`/jdm-prints/${product.id}`} className="block">
-      <Motion.div 
+      <MotionDiv 
         className="group cursor-pointer"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -41,7 +43,7 @@ const JdmProductCard = ({ product, isDark }) => {
           }}
         >
           <img 
-            src={product.image} 
+            src={product.image || product.imageUrl || 'https://placehold.co/400x600?text=No+Image'} 
             alt={product.name} 
             className="w-full h-full object-cover transition-transform duration-1000 ease-out"
             style={{ transform: hovered ? 'scale(1.08)' : 'scale(1)' }}
@@ -67,29 +69,31 @@ const JdmProductCard = ({ product, isDark }) => {
         {/* Info Section */}
         <div className="px-1 text-center">
           <p className="text-[9px] font-black uppercase tracking-[0.3em] mb-2" style={{ color: theme.textMuted }}>
-            {product.category}
+            {product.category || 'CATEGORY'}
           </p>
-          <h3 className="text-sm lg:text-base font-black uppercase tracking-tight leading-tight mb-2 group-hover:text-brand-500 transition-colors" style={{ color: theme.textPrimary }}>
+          <h3 className="text-sm lg:text-base font-black uppercase tracking-tight leading-tight mb-2 group-hover:text-brand-500 transition-colors line-clamp-2" style={{ color: theme.textPrimary }}>
             {product.name}
           </h3>
           <div className="flex items-center justify-center gap-2">
             <span className="text-xs font-bold" style={{ color: theme.textPrimary }}>
-              ${product.price.toFixed(2)}
+              {Number(product.dealwearPrice || product.price || 0).toLocaleString('vi-VN')} VND
             </span>
           </div>
         </div>
-      </Motion.div>
+      </MotionDiv>
     </Link>
   );
 };
 
 JdmProductCard.propTypes = {
   product: PropTypes.shape({
-    id: PropTypes.string.isRequired,
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
     name: PropTypes.string.isRequired,
-    price: PropTypes.number.isRequired,
-    image: PropTypes.string.isRequired,
-    category: PropTypes.string.isRequired,
+    price: PropTypes.number,
+    dealwearPrice: PropTypes.number,
+    image: PropTypes.string,
+    imageUrl: PropTypes.string,
+    category: PropTypes.string,
   }).isRequired,
   isDark: PropTypes.bool.isRequired,
 };

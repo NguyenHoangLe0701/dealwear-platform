@@ -7,7 +7,6 @@ import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { Search, ExternalLink } from 'lucide-react';
 import JdmProductCard from '../../components/public/JdmProductCard';
-import { JDM_PRINTS_PRODUCTS } from '../../constants/mockProducts';
 import { shopCategories } from '../../constants/partnerShops';
 import AristideGallery from '../../components/public/AristideGallery';
 import ShopsHero from '../../components/public/ShopsHero';
@@ -16,7 +15,9 @@ import { useTheme } from '../../store/ThemeContext';
 import { partnerShopService } from '../../services/partnerShopService';
 
 /* ── Trending Prints Section ── */
-function TrendingPrints({ isDark, textPrimary }) {
+function TrendingPrints({ isDark, textPrimary, products = [], featuredShopName = '@dealwear_partners' }) {
+  if (!products || products.length === 0) return null;
+
   return (
     <section className="py-20 bg-transparent">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,16 +25,16 @@ function TrendingPrints({ isDark, textPrimary }) {
           <div className="max-w-xl">
             <p className="text-[10px] font-black uppercase tracking-[0.4em] mb-4" style={{ color: 'var(--color-brand-400)' }}>Social Partner</p>
             <h2 className="text-4xl lg:text-6xl font-black uppercase tracking-tighter leading-none" style={{ color: textPrimary }}>
-              @aphiau_garments
+              {featuredShopName}
             </h2>
           </div>
-          <button className="text-[10px] font-black uppercase tracking-[0.2em] pb-2 border-b-2 border-current transition-opacity hover:opacity-50" style={{ color: textPrimary }}>
+          <Link to="/shops" className="text-[10px] font-black uppercase tracking-[0.2em] pb-2 border-b-2 border-current transition-opacity hover:opacity-50" style={{ color: textPrimary }}>
             View All Collection
-          </button>
+          </Link>
         </div>
         
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 lg:gap-x-10 lg:gap-y-16">
-          {JDM_PRINTS_PRODUCTS.map((product) => (
+          {products.map((product) => (
             <JdmProductCard key={product.id} product={product} isDark={isDark} />
           ))}
         </div>
@@ -45,6 +46,8 @@ function TrendingPrints({ isDark, textPrimary }) {
 TrendingPrints.propTypes = {
   isDark: PropTypes.bool.isRequired,
   textPrimary: PropTypes.string.isRequired,
+  products: PropTypes.arrayOf(PropTypes.object),
+  featuredShopName: PropTypes.string,
 };
 
 /* ── Shop Card (Redesigned) ── */
@@ -159,7 +162,7 @@ function ShopGrid({ shops = [], loading, hasMore, loadMore, totalElements, textM
           <div className="h-px flex-1 opacity-10" style={{ background: textPrimary }} />
         </div>
         <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-center mb-12" style={{ color: textPrimary }}>
-          @aphiau_garments
+          Our Social Partners
         </h2>
         <div className="flex items-center justify-between">
           <p className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: textMuted }}>{totalElements} PARTNER SHOPS</p>
@@ -369,8 +372,6 @@ export default function ShopsPage() {
           loadMore={loadMore} 
           totalElements={totalElements} 
           textMuted={textMuted} 
-          borderColor={borderColor} 
-          bg={bg} 
           isDark={isDark} 
           textPrimary={textPrimary}
         />
@@ -379,7 +380,10 @@ export default function ShopsPage() {
       <TrendingPrints 
         isDark={isDark} 
         textPrimary={textPrimary} 
-        textMuted={textMuted} 
+        products={shops?.find?.(s => s.featured)?.products?.slice(0, 4) || shops?.[0]?.products?.slice(0, 4)}
+        featuredShopName={shops?.find?.(s => s.featured)?.name 
+          ? `@${shops.find(s => s.featured).name.toLowerCase().replace(/\s+/g, '_')}` 
+          : '@dealwear_partners'}
       />
 
       {/* Bottom CTA */}

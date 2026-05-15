@@ -2,35 +2,71 @@ import React, { useState, useEffect } from 'react';
 import { motion as Motion } from 'framer-motion';
 import { ChevronRight, Truck, MessageCircle } from 'lucide-react';
 import { useParams, Link } from 'react-router-dom';
-import { JDM_PRINTS_PRODUCTS } from '../../constants/mockProducts';
+import { useShops } from '../../store/ShopContext';
+
+const MotionDiv = Motion.div;
+const MotionImg = Motion.img;
 
 const JdmProductDetailPage = () => {
   const { id } = useParams();
+  const { shops } = useShops();
   
   // Force scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  const product = JDM_PRINTS_PRODUCTS.find(p => p.id === id) || JDM_PRINTS_PRODUCTS[0];
+  // Find product across all partner shops
+  const product = React.useMemo(() => {
+    for (const shop of shops) {
+      const found = shop.products?.find(p => p.id.toString() === id);
+      if (found) return { ...found, shopName: shop.name, shopSlug: shop.slug };
+    }
+    return null;
+  }, [shops, id]);
   
   // Gallery State
-  const [mainImage, setMainImage] = useState(product.image);
-  const [prevProductImage, setPrevProductImage] = useState(product.image);
+  const [mainImage, setMainImage] = useState(null);
+  const [prevProductImage, setPrevProductImage] = useState(null);
   
-  // Reset main image when product changes (Adjusting state during render)
-  if (product.image !== prevProductImage) {
-    setMainImage(product.image);
-    setPrevProductImage(product.image);
+  // Reset main image when product changes
+  if (product && (product.imageUrl || product.image) !== prevProductImage) {
+    const img = product.imageUrl || product.image;
+    setMainImage(img);
+    setPrevProductImage(img);
   }
-  
-  const thumbnails = product.gallery || [product.image];
-  
-  const [selectedType, setSelectedType] = useState('Hàng chính hãng');
-  const [selectedSize, setSelectedSize] = useState('XL');
 
-  const artTypes = ['Hàng chính hãng', 'Hàng nhập khẩu'];
-  const sizes = ['XL'];
+  const [selectedType, setSelectedType] = useState('Hàng chính hãng');
+  const [selectedSize, setSelectedSize] = useState('');
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-[#F0EDE8] pt-36 pb-10 flex items-center justify-center">
+        <p className="text-xl font-bold">Đang tải hoặc không tìm thấy sản phẩm...</p>
+      </div>
+    );
+  }
+
+  const thumbnails = (product.gallery && product.gallery.length > 0) ? product.gallery : [mainImage];
+  const artTypes = ['Hàng chính hãng'];
+  
+  // Parse sizes if it's a JSON string, otherwise use default
+  let sizes = ['XL'];
+  try {
+    if (typeof product.sizes === 'string') {
+      const parsed = JSON.parse(product.sizes);
+      if (Array.isArray(parsed) && parsed.length > 0) sizes = parsed;
+    } else if (Array.isArray(product.sizes) && product.sizes.length > 0) {
+      sizes = product.sizes;
+    }
+  } catch(e) {
+    console.error('Parse sizes error:', e);
+  }
+
+  // Set default size
+  if (!selectedSize && sizes.length > 0) {
+    setSelectedSize(sizes[0]);
+  }
 
   return (
     <div className="min-h-screen bg-[#F0EDE8] pt-36 pb-10">
@@ -42,13 +78,15 @@ const JdmProductDetailPage = () => {
           <ChevronRight size={10} />
           <Link to="/shops" className="hover:text-black transition-colors">Cửa hàng</Link>
           <ChevronRight size={10} />
-          <span className="text-black">{product.name}</span>
+          <Link to={`/shops/${product.shopSlug || ''}`} className="hover:text-black transition-colors">{product.shopName || 'Shop'}</Link>
+          <ChevronRight size={10} />
+          <span className="text-black line-clamp-1">{product.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left: Product Gallery (Thumbnails + Main Image) */}
-          <Motion.div 
+          <MotionDiv 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="lg:col-span-7 flex gap-4"
@@ -70,7 +108,7 @@ const JdmProductDetailPage = () => {
 
             {/* Main Image View */}
             <div className="flex-1 overflow-hidden">
-              <Motion.img 
+              <MotionImg 
                 key={mainImage}
                 initial={{ opacity: 0.5 }}
                 animate={{ opacity: 1 }}
@@ -79,10 +117,10 @@ const JdmProductDetailPage = () => {
                 className="w-full h-auto object-contain max-h-[80vh] rounded-xl"
               />
             </div>
-          </Motion.div>
+          </MotionDiv>
 
           {/* Right: Product Info */}
-          <Motion.div 
+          <MotionDiv 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             className="lg:col-span-5 flex flex-col pt-0"
@@ -92,14 +130,14 @@ const JdmProductDetailPage = () => {
             </h1>
             
             <p className="text-xl font-bold mb-6 text-gray-900">
-              1.680.000 VND <span className="text-sm text-gray-500 font-normal ml-2">(~$63,86)</span>
+              {Number(product.dealwearPrice || product.price || 0).toLocaleString('vi-VN')} VND 
             </p>
 
             {/* Selection Options */}
             <div className="space-y-6 mb-6">
               {/* Type Selection */}
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600">Chọn loại sản phẩm</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600">Phân loại</p>
                 <div className="grid grid-cols-2 gap-2">
                   {artTypes.map(type => (
                     <button
@@ -120,7 +158,7 @@ const JdmProductDetailPage = () => {
               {/* Size Selection */}
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600">Chọn kích thước</p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-4 gap-2">
                   {sizes.map(size => (
                     <button
                       key={size}
@@ -136,7 +174,7 @@ const JdmProductDetailPage = () => {
                   ))}
                 </div>
                 <p className="mt-3 text-[10px] text-gray-500 italic">
-                  * Bạn cần kích thước khác? Hãy <span className="font-bold text-black border-b border-black cursor-pointer">liên hệ ngay</span> để được hỗ trợ.
+                  * Bạn cần tư vấn size? Hãy <span className="font-bold text-black border-b border-black cursor-pointer">liên hệ ngay</span> để được hỗ trợ.
                 </p>
               </div>
             </div>
@@ -157,11 +195,11 @@ const JdmProductDetailPage = () => {
 
             {/* Product Description */}
             <div className="mt-12">
-              <p className="text-sm leading-relaxed text-gray-700 italic">
-                {product.description}
+              <p className="text-sm leading-relaxed text-gray-700 whitespace-pre-wrap">
+                {product.description || 'Sản phẩm này chưa có mô tả.'}
               </p>
             </div>
-          </Motion.div>
+          </MotionDiv>
         </div>
       </div>
     </div>

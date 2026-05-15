@@ -17,10 +17,11 @@ public interface PartnerShopRepository extends JpaRepository<PartnerShop, Long> 
 
     boolean existsBySlug(String slug);
 
-    @Query("SELECT s FROM PartnerShop s WHERE " +
-           "(:keyword IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(s.description) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
-           "(:category IS NULL OR s.category = :category) AND " +
-           "(:status IS NULL OR s.status = :status)")
+    @Query(value = "SELECT * FROM partner_shops WHERE " +
+           "(:keyword IS NULL OR name ILIKE '%' || CAST(:keyword AS text) || '%' OR description ILIKE '%' || CAST(:keyword AS text) || '%') AND " +
+           "(:category IS NULL OR category = CAST(:category AS text)) AND " +
+           "(:status IS NULL OR status = CAST(:status AS text))", 
+           nativeQuery = true)
     Page<PartnerShop> searchShops(@Param("keyword") String keyword, 
                                   @Param("category") String category, 
                                   @Param("status") String status, 

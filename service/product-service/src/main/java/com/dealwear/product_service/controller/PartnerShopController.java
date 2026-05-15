@@ -4,6 +4,7 @@ import com.dealwear.product_service.dto.PartnerShopRequest;
 import com.dealwear.product_service.dto.PartnerShopResponse;
 import com.dealwear.product_service.dto.ShopProductRequest;
 import com.dealwear.product_service.dto.ShopProductResponse;
+import com.dealwear.product_service.dto.PagedResponse;
 import com.dealwear.product_service.service.PartnerShopService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/products/partner-shops")
+@RequestMapping("/products/partner-shops")
 @RequiredArgsConstructor
 public class PartnerShopController {
 
@@ -28,7 +29,7 @@ public class PartnerShopController {
     // ==========================================
 
     @GetMapping
-    public ResponseEntity<Page<PartnerShopResponse>> searchShops(
+    public ResponseEntity<PagedResponse<PartnerShopResponse>> searchShops(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String status,
@@ -70,7 +71,7 @@ public class PartnerShopController {
     // ==========================================
 
     @GetMapping("/{shopId}/products")
-    public ResponseEntity<Page<ShopProductResponse>> searchShopProducts(
+    public ResponseEntity<PagedResponse<ShopProductResponse>> searchShopProducts(
             @PathVariable Long shopId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category,

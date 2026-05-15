@@ -11,10 +11,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> {
 
-    @Query("SELECT p FROM ShopProduct p WHERE p.shop.id = :shopId AND " +
-           "(:keyword IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
-           "(:category IS NULL OR p.category = :category) AND " +
-           "(:status IS NULL OR p.status = :status)")
+    @Query(value = "SELECT * FROM shop_products WHERE shop_id = :shopId AND " +
+           "(:keyword IS NULL OR name ILIKE '%' || CAST(:keyword AS text) || '%' OR description ILIKE '%' || CAST(:keyword AS text) || '%') AND " +
+           "(:category IS NULL OR category = CAST(:category AS text)) AND " +
+           "(:status IS NULL OR status = CAST(:status AS text)) " +
+           "ORDER BY created_at DESC", 
+           nativeQuery = true)
     Page<ShopProduct> searchProductsByShop(@Param("shopId") Long shopId,
                                            @Param("keyword") String keyword,
                                            @Param("category") String category,
