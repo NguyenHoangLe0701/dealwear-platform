@@ -6,15 +6,14 @@ Tài liệu này giúp bạn quản lý các thay đổi mã nguồn hiện tạ
 
 ## 1. Danh Sách Commit Khuyến Nghị (Git Commits)
 
-Để quản lý code tốt, bạn nên chia các thay đổi thành các commit nhỏ theo đúng chức năng:
+Dưới đây là các thay đổi quan trọng vừa thực hiện để đưa hệ thống lên chuẩn Production. Bạn nên commit theo thứ tự này:
 
-| File Thay Đổi | Loại Commit | Nội dung Commit Message (Tiếng Việt) |
-| :--- | :--- | :--- |
-| `ProductsPage.jsx` | `feat(ui)` | Cập nhật logic nhập liệu giá tiền và kiểm tra dữ liệu đầu vào (hỗ trợ định dạng VN) |
-| `application.yml`, `ShopeeSimulationJob.java` | `perf(affiliate)` | Tối ưu hóa số lượng kết nối Database và tạm tắt Job giả lập đơn hàng mặc định |
-| `AffiliateProductService.java`, `AffiliateProductController.java` | `refactor(sonar)` | Sửa các lỗi SonarQube (S112, S1452, S6204) và bổ sung log lỗi chi tiết |
-| `RbacFilter.java` (Gateway) | `fix(auth)` | Cải tiến bộ lọc phân quyền Admin/User linh hoạt hơn (hỗ trợ cả ADMIN và ROLE_ADMIN) |
-| `application.properties` (Auth) | `config(dev)` | Tăng thời gian sống của Token lên 24 giờ để thuận tiện cho việc lập trình |
+| Phạm vi | Loại Commit | Nội dung Commit Message (Tiếng Việt) | Các file cụ thể |
+| :--- | :--- | :--- | :--- |
+| **Hạ tầng & Common** | `feat(infra)` | Củng cố hạ tầng: Cập nhật thư viện dùng chung, xử lý lỗi tập trung và cấu hình Gateway | `docker-compose.yml`, `common-lib/pom.xml`, `AuditLog.java`, `AuditLogAspect.java`, `GlobalExceptionHandler.java`, `gateway/application.properties`, `auth-service/pom.xml`, `search-service/application.yml`, `datasource.yml` |
+| **Nghiệp vụ Affiliate** | `feat(affiliate)` | Hệ thống Affiliate: Triển khai toàn diện tính năng quản lý sản phẩm, đơn hàng và đối soát | `affiliate-service/pom.xml`, `AffiliateProductController.java`, `AffiliateProductService.java`, `ReconciliationService.java`, `AffiliateOrder.java`, `AffiliateClickLog.java`, `AffiliateSyncJob.java`, `ShopeeSimulationJob.java`, `AffiliateProductRequestDTO.java`, `db/migration/` (V1, V2, V3, V4) |
+| **Bảo mật (Security)** | `sec(security)` | Bảo mật: Tích hợp phân quyền RBAC và cơ chế xác thực nội bộ giữa các service | `RbacFilter.java`, `AffiliateConfig.java`, `DatabaseHealthFixer.java`, `InternalSecurityConfig.java`, `RoleHeaderAuthenticationFilter.java`, `SecurityConfig.java`, `WebhookLogController.java`, `WebhookLogService.java` |
+| **Giao diện (Frontend)** | `feat(frontend)` | Giao diện: Hoàn thiện bảng điều khiển Admin, quản lý sản phẩm và báo cáo hoa hồng | `App.jsx`, `ProductCard.jsx`, `CommissionsPage.jsx`, `DashboardPage.jsx`, `ProductsPage.jsx`, `ReportsPage.jsx`, `ProductDetailPage.jsx`, `ProductContext.jsx` |
 
 ---
 
