@@ -6,7 +6,7 @@ WORKDIR /app
 COPY . .
 
 # Build service
-RUN mvn package -DskipTests -pl service/config-server -am
+RUN mvn package -DskipTests -pl service/config-server -am --settings settings.xml
 
 # Run stage
 FROM eclipse-temurin:21-jre-alpine
