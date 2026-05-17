@@ -18,7 +18,7 @@ public class KafkaConsumerConfig {
      * Nếu vẫn lỗi thì đẩy vào DLQ.
      */
     @Bean
-    public DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
+    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<Object, Object> template) {
         ExponentialBackOff backOff = new ExponentialBackOff(1000L, 2.0);
         backOff.setMaxInterval(30000L);
 

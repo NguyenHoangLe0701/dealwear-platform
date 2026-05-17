@@ -18,7 +18,7 @@ import org.springframework.util.backoff.FixedBackOff;
 public class KafkaConfig {
 
     @Bean
-    public DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
+    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<Object, Object> template) {
         // Cấu hình Recoverer để đẩy vào topic Dead Letter (topic-name.DLT)
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(template);
 
