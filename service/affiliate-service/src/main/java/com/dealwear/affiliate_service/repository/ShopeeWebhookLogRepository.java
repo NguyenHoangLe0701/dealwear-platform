@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface ShopeeWebhookLogRepository extends JpaRepository<ShopeeWebhookLog, Long> {
     Optional<ShopeeWebhookLog> findByOrderSn(String orderSn);
+    java.util.List<ShopeeWebhookLog> findByProcessStatus(String processStatus);
 }
