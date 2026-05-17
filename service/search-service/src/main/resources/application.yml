@@ -27,7 +27,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serialization.JsonDeserializer
       properties:
-        spring.json.trusted.packages: "com.dealwear.common.dto,com.dealwear.product.event"
+        spring.json.trusted.packages: "*"
 
 eureka:
   client:
