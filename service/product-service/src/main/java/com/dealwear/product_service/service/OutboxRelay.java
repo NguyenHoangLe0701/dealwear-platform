@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Component
 @Slf4j
@@ -37,22 +38,19 @@ public class OutboxRelay {
             try {
                 ProductEvent event = objectMapper.readValue(outbox.getPayload(), ProductEvent.class);
                 
-                // Gửi lên Kafka
-                kafkaTemplate.send(TOPIC, outbox.getAggregateId(), event)
-                    .whenComplete((result, ex) -> {
-                        if (ex == null) {
-                            log.info("Successfully sent event {} to Kafka", outbox.getAggregateId());
-                        } else {
-                            log.error("Failed to send event {} to Kafka", outbox.getAggregateId(), ex);
-                        }
-                    });
+                // Gửi đồng bộ lên Kafka và đợi tối đa 5 giây
+                kafkaTemplate.send(TOPIC, outbox.getAggregateId(), event).get(5, TimeUnit.SECONDS);
 
                 // Đánh dấu đã xử lý (hoặc xóa đi để tiết kiệm dung lượng DB)
                 outbox.setProcessed(true);
                 outboxRepository.save(outbox);
+                log.info("Successfully synced outbox event {} to Kafka", outbox.getAggregateId());
 
             } catch (JsonProcessingException e) {
                 log.error("Failed to parse event payload from outbox ID: {}", outbox.getId(), e);
+            } catch (Exception e) {
+                log.error("Failed to send outbox event {} to Kafka: {}", outbox.getAggregateId(), e.getMessage());
+                // Không set processed = true để giao dịch sau quét lại và retry
             }
         }
     }
