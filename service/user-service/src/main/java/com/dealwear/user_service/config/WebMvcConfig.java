@@ -20,6 +20,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // Chỉ chặn DELETE endpoint — cần role ADMIN
         registry.addInterceptor(adminRoleInterceptor)
                 .addPathPatterns("/users/**")    // DELETE /users/{id}
-                .excludePathPatterns("/actuator/**", "/swagger-ui/**", "/api-docs/**");
+                .excludePathPatterns("/actuator/**", "/swagger-ui/**", "/api-docs/**", "/users/public/**");
     }
 }
