@@ -1,6 +1,10 @@
 package com.dealwear.notification.handler;
 
 import com.dealwear.notification.dto.NotificationRequest;
+import com.dealwear.notification.entity.FailedEmail;
+import com.dealwear.notification.repository.FailedEmailRepository;
+import com.dealwear.notification.util.MaskingUtils;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,8 +14,6 @@ import org.springframework.stereotype.Component;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import com.dealwear.notification.util.MaskingUtils;
-
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -19,6 +21,8 @@ public class EmailHandler implements NotificationHandler {
 
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
+    private final FailedEmailRepository failedEmailRepository;
+    private final ObjectMapper objectMapper;
 
     @Override
     public void handle(NotificationRequest request) {
@@ -52,8 +56,32 @@ public class EmailHandler implements NotificationHandler {
             mailSender.send(mimeMessage);
             log.info(">>> HTML Email ({}) sent successfully to {}", templateName, MaskingUtils.maskEmail(request.getRecipient()));
         } catch (Exception e) {
-            log.error(">>> Email delivery failed to {}: {}", MaskingUtils.maskEmail(request.getRecipient()), e.getMessage());
-            throw new IllegalStateException("Could not send email to " + MaskingUtils.maskEmail(request.getRecipient()), e);
+            log.error(">>> Email delivery failed to {}: {}. Saving to retry queue.", MaskingUtils.maskEmail(request.getRecipient()), e.getMessage());
+            saveToFailedQueue(request, e.getMessage());
+            throw new IllegalStateException("Could not send email to " + MaskingUtils.maskEmail(request.getRecipient()) + ", queued for retry.", e);
+        }
+    }
+
+    private void saveToFailedQueue(NotificationRequest request, String errorMessage) {
+        try {
+            String metadataJson = null;
+            if (request.getMetadata() != null) {
+                metadataJson = objectMapper.writeValueAsString(request.getMetadata());
+            }
+
+            FailedEmail failedEmail = FailedEmail.builder()
+                    .recipient(request.getRecipient())
+                    .subject(request.getSubject())
+                    .message(request.getMessage())
+                    .metadataJson(metadataJson)
+                    .retryCount(0)
+                    .lastError(errorMessage)
+                    .build();
+
+            failedEmailRepository.save(failedEmail);
+            log.info("💾 Saved failed email to [failed_emails] for recipient: {}", MaskingUtils.maskEmail(request.getRecipient()));
+        } catch (Exception ex) {
+            log.error("❌ Critical: Failed to save email to failed queue database: {}", ex.getMessage(), ex);
         }
     }
 
