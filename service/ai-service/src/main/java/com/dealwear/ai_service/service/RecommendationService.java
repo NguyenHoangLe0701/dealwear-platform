@@ -2,37 +2,48 @@ package com.dealwear.ai_service.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
 
 /**
  * RecommendationService — Gợi ý sản phẩm cá nhân hóa
- *
- * TODO Sprint 2:
- *  - getRecommendations(String userId) → dựa trên lịch sử xem + đã lưu
- *  - getTrending() → top sản phẩm được xem nhiều nhất 24h
- *  - getSimilar(String productId) → sản phẩm tương tự (content-based)
- *
- * Data sources:
- *  - Kafka events: product-viewed, product-saved
- *  - Redis: đếm click/view theo sliding window
- *  - product-service: lấy chi tiết sản phẩm
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class RecommendationService {
 
-    // TODO: inject RedisTemplate, ProductServiceClient (Feign)
+    private final StringRedisTemplate redisTemplate;
+    
+    private static final String RECOMMENDATION_SCORE_KEY = "dealwear:recommendation:product-scores";
+
+    public void incrementProductScore(String productId, double score) {
+        try {
+            redisTemplate.opsForZSet().incrementScore(RECOMMENDATION_SCORE_KEY, productId, score);
+            log.info("🚀 Incremented interaction score for product: {} by {} in Redis", productId, score);
+        } catch (Exception e) {
+            log.error("❌ Failed to increment product score in Redis: {}", e.getMessage(), e);
+        }
+    }
+
+    public Set<String> getTrendingProducts(int limit) {
+        try {
+            return redisTemplate.opsForZSet().reverseRange(RECOMMENDATION_SCORE_KEY, 0, limit - 1);
+        } catch (Exception e) {
+            log.error("❌ Failed to get trending products from Redis: {}", e.getMessage(), e);
+            return Set.of();
+        }
+    }
 
     public Object getRecommendations(String userId) {
         log.info("[AI Recommend] Getting recommendations for userId={}", userId);
-        // TODO: implement
-        return null;
+        return getTrendingProducts(10);
     }
 
     public Object getTrending() {
         log.info("[AI Recommend] Getting trending products");
-        // TODO: implement
-        return null;
+        return getTrendingProducts(10);
     }
 }

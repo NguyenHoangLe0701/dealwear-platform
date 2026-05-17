@@ -1,42 +1,35 @@
 package com.dealwear.ai_service.kafka;
 
+import com.dealwear.common_lib.event.ProductEvent;
+import com.dealwear.ai_service.service.RecommendationService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 /**
  * ProductEventConsumer — Lắng nghe sự kiện từ product-service qua Kafka
- *
- * Topics:
- *  - product-viewed : user xem một sản phẩm → cập nhật recommendation engine
- *  - product-saved  : user lưu sản phẩm → theo dõi giá (Deal Hunter)
- *  - product-updated: giá sản phẩm thay đổi → kiểm tra deal
- *
- * TODO Sprint 2:
- *  - Implement các listener thực sự
- *  - Lưu view count vào Redis sorted set (ZADD)
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class ProductEventConsumer {
 
-    // TODO: inject RecommendationService, DealHunterService, RedisTemplate
+    private final RecommendationService recommendationService;
 
-    @KafkaListener(topics = "product-viewed", groupId = "ai-service-group")
-    public void onProductViewed(String event) {
-        log.info("[Kafka] product-viewed event received: {}", event);
-        // TODO: parse event, cập nhật Redis sorted set cho recommendation
-    }
+    @KafkaListener(topics = "product-events", groupId = "ai-service-group")
+    public void handleProductEvent(ProductEvent event) {
+        log.info("[Kafka] ProductEvent received: {} for product ID: {}", event.getEventType(), event.getId());
 
-    @KafkaListener(topics = "product-saved", groupId = "ai-service-group")
-    public void onProductSaved(String event) {
-        log.info("[Kafka] product-saved event received: {}", event);
-        // TODO: đăng ký theo dõi giá cho DealHunter
-    }
+        if (event.getId() == null) {
+            log.warn("[Kafka] Event product ID is null, skipping score update.");
+            return;
+        }
 
-    @KafkaListener(topics = "product-updated", groupId = "ai-service-group")
-    public void onProductUpdated(String event) {
-        log.info("[Kafka] product-updated event received: {}", event);
-        // TODO: kiểm tra biến động giá, kích hoạt DealHunter nếu cần
+        // Khi nhận được event loại CREATE hoặc VIEW (sự kiện xem sản phẩm)
+        if ("CREATE".equalsIgnoreCase(event.getEventType()) || "VIEW".equalsIgnoreCase(event.getEventType())) {
+            // Tăng điểm tương tác của sản phẩm phục vụ Recommendation Engine
+            recommendationService.incrementProductScore(event.getId(), 1.0);
+        }
     }
 }
