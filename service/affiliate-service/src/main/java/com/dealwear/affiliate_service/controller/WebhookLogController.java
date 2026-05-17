@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 @RestController
@@ -18,6 +19,7 @@ import java.util.Map;
 public class WebhookLogController {
 
     private final WebhookLogService webhookLogService;
+    private final ObjectMapper objectMapper;
 
     @GetMapping
     public ApiResponse<PageResponse<ShopeeWebhookLog>> getLogs(
@@ -57,15 +59,13 @@ public class WebhookLogController {
     // Endpoint nhận Webhook từ Shopee
     @PostMapping("/shopee-receive")
     public ApiResponse<String> receiveWebhook(
-            @RequestBody Map<String, Object> payload,
+            @RequestBody String rawPayload,
             @RequestHeader(value = "Authorization", required = false) String signature) {
         
-        String rawPayload = payload.toString();
-        
-        // 1. Kiểm tra chữ ký bảo mật
+        // 1. Kiểm tra chữ ký bảo mật với chuỗi JSON thô ban đầu
         if (!webhookLogService.verifySignature(rawPayload, signature)) {
             org.slf4j.LoggerFactory.getLogger(WebhookLogController.class)
-                .warn(">>> [SECURITY] Webhook signature invalid! Payload: {}, Signature: {}", rawPayload, signature);
+                .warn(">>> [SECURITY] Webhook signature invalid! Signature: {}", signature);
             // Trả về thông báo lỗi nhưng không tiết lộ quá nhiều thông tin
             return ApiResponse.<String>builder()
                     .code(1001) // Error code for invalid signature
@@ -73,11 +73,22 @@ public class WebhookLogController {
                     .build();
         }
 
-        String orderSn = (String) payload.getOrDefault("ordersn", "UNKNOWN");
-        String status = (String) payload.getOrDefault("status", "ORDER_CREATED");
-        
-        webhookLogService.logWebhook(orderSn, status, rawPayload);
-        
-        return ApiResponse.success("Received and Verified");
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> payload = objectMapper.readValue(rawPayload, Map.class);
+            String orderSn = (String) payload.getOrDefault("ordersn", "UNKNOWN");
+            String status = (String) payload.getOrDefault("status", "ORDER_CREATED");
+            
+            webhookLogService.logWebhook(orderSn, status, rawPayload);
+            
+            return ApiResponse.success("Received and Verified");
+        } catch (Exception e) {
+            org.slf4j.LoggerFactory.getLogger(WebhookLogController.class)
+                .error("Lỗi giải mã payload Webhook JSON: {}", e.getMessage());
+            return ApiResponse.<String>builder()
+                    .code(400)
+                    .message("Bad Request: JSON parse error")
+                    .build();
+        }
     }
 }
