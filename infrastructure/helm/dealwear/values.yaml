@@ -16,27 +16,64 @@ global:
     dbUrl: "jdbc:postgresql://postgres-postgresql:5432/dealwear"
     dbUsername: "postgres"
 
-# Sensitive Information (Should be managed via Secrets)
+# Sensitive Information (Should be managed via Secrets in production)
 secrets:
   jwtSecret: "change-me-to-a-very-long-and-secure-random-string"
   dbPassword: "postgres-password"
   redisPassword: ""
   mailPassword: ""
   googleClientSecret: ""
+  awsAccessKeyId: "change-me-to-your-s3-access-key-id"
+  awsSecretAccessKey: "change-me-to-your-s3-secret-access-key"
 
-# Microservices Configuration
+# Backup configuration (Task D.3: Supabase S3 / Cloudflare R2 backup)
+backup:
+  enabled: true
+  schedule: "0 2 * * *" # 2:00 AM every night
+  s3BucketName: "dealwear-db-backups"
+  awsRegion: "ap-southeast-1"
+
+# Microservices Configuration (Task D.1: Production-Ready Resources & HPAs)
 services:
   gateway:
     enabled: true
     image: 
       name: gateway
     containerPort: 8080
-    replicaCount: 1
+    replicaCount: 2 # Standard active-active setup
     hpa:
       enabled: true
-      minReplicas: 1
-      maxReplicas: 5
-      targetCPUUtilizationPercentage: 75
+      minReplicas: 2
+      maxReplicas: 10
+      targetCPUUtilizationPercentage: 70
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+  discovery-server:
+    enabled: true
+    image:
+      name: discovery-server
+    containerPort: 8761
+    replicaCount: 1
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 200m
+        memory: 256Mi
+
+  config-server:
+    enabled: true
+    image:
+      name: config-server
+    containerPort: 8888
+    replicaCount: 1
     resources:
       limits:
         cpu: 500m
@@ -50,9 +87,71 @@ services:
     image: 
       name: auth-service
     containerPort: 8082
-    replicaCount: 1
+    replicaCount: 2
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 8
+      targetCPUUtilizationPercentage: 70
     env:
       serverPort: "8082"
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+  product-service:
+    enabled: true
+    image:
+      name: product-service
+    containerPort: 8081
+    replicaCount: 2
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 8
+      targetCPUUtilizationPercentage: 70
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+  search-service:
+    enabled: true
+    image:
+      name: search-service
+    containerPort: 8083
+    replicaCount: 2
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 8
+      targetCPUUtilizationPercentage: 70
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+  notification-service:
+    enabled: true
+    image:
+      name: notification-service
+    containerPort: 8084
+    replicaCount: 2
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 6
+      targetCPUUtilizationPercentage: 75
     resources:
       limits:
         cpu: 500m
@@ -61,14 +160,45 @@ services:
         cpu: 200m
         memory: 256Mi
 
-  discovery-server:
+  ai-service:
     enabled: true
     image:
-      name: discovery-server
-    containerPort: 8761
+      name: ai-service
+    containerPort: 8085
     replicaCount: 1
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 4
+      targetCPUUtilizationPercentage: 75
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 200m
+        memory: 256Mi
 
-# Ingress Configuration (for Localhost development)
+  affiliate-service:
+    enabled: true
+    image:
+      name: affiliate-service
+    containerPort: 8086
+    replicaCount: 1
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 4
+      targetCPUUtilizationPercentage: 75
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 200m
+        memory: 256Mi
+
+# Ingress Configuration (for Localhost & Production-Ready exposure)
 ingress:
   enabled: true
   className: "nginx"
@@ -82,9 +212,3 @@ ingress:
           pathType: Prefix
           serviceName: gateway
           servicePort: 8080
-    - host: auth.dealwear.local
-      paths:
-        - path: /
-          pathType: Prefix
-          serviceName: auth-service
-          servicePort: 8082

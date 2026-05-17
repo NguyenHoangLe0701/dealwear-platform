@@ -330,13 +330,13 @@ Dịch vụ NodeJS/TypeScript thu thập bài đăng thời trang tự động v
 ### ☸️ 3.12. HẠ TẦNG VẬN HÀNH & DEVOPS (infrastructure)
 Cấu hình Kubernetes, Helm chart, ArgoCD GitOps, và Giám sát SRE.
 
-- [ ] **Task D.1: Cấu hình Auto-scale tự động cho cụm K8s (HPA)**
+- [x] **Task D.1: Cấu hình Auto-scale tự động cho cụm K8s (HPA)**
   - Viết file cấu hình `HorizontalPodAutoscaler` (HPA) cho 3 service chịu tải lớn nhất: `auth-service`, `product-service`, và `gateway`.
   - Cấu hình tự động nhân bản số lượng Pod từ `2` lên tối đa `8` Pod khi mức sử dụng CPU vượt quá `70%` hoặc dung lượng RAM vượt quá `80%`.
-- [ ] **Task D.2: Tạo Dashboards giám sát SRE 4 Golden Signals**
+- [x] **Task D.2: Tạo Dashboards giám sát SRE 4 Golden Signals**
   - Thiết lập Dashboard Grafana đọc dữ liệu từ Prometheus.
   - Vẽ đồ thị giám sát 4 tín hiệu vàng: **Latency** (độ trễ), **Traffic** (lưu lượng request/giây), **Errors** (tỷ lệ lỗi HTTP 5xx), và **Saturation** (mức độ quá tải CPU/RAM của server).
-- [ ] **Task D.3: Cấu hình Tự động Sao lưu Cơ sở dữ liệu (Supabase Backups)**
+- [x] **Task D.3: Cấu hình Tự động Sao lưu Cơ sở dữ liệu (Supabase Backups)**
   - Viết một cron job Kubernetes chạy định kỳ lúc 2h sáng hàng ngày để gọi lệnh `pg_dump` sao lưu dữ liệu Supabase PostgreSQL sang Cloud Storage S3 của AWS để đảm bảo an toàn tuyệt đối trước các sự cố phần cứng.
 
 ---
