@@ -1,7 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 COPY . .
-RUN mvn package -DskipTests -pl service/auth-service -am
+RUN mvn package -DskipTests -pl service/auth-service -am --settings settings.xml
 
 FROM eclipse-temurin:21-jre-alpine
 # Create a non-root user to run the app
