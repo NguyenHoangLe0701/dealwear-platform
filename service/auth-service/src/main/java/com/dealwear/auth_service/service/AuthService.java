@@ -304,4 +304,18 @@ public class AuthService {
         }
         return token;
     }
+
+    @Transactional
+    public void revokeAllSessionsForUser(Long userId) {
+        log.info(">>> [SESSION REVOCATION] Revoking all active sessions for banned user ID: {}", userId);
+        List<UserSession> sessions = userSessionRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        for (UserSession session : sessions) {
+            sessionRedisService.ifPresent(s -> s.deactivateSession(session.getSessionId()));
+            if (session.getToken() != null) {
+                sessionRedisService.ifPresent(s -> s.revokeRefreshToken(session.getToken()));
+            }
+        }
+        userSessionRepository.deleteByUserId(userId);
+        log.info(">>> [SESSION REVOCATION] Revocation completed for user ID: {}. Count: {}", userId, sessions.size());
+    }
 }

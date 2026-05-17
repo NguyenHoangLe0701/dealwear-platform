@@ -17,14 +17,19 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
+
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     @Cacheable(value = RedisConfig.CACHE_USER, 
                key = "'list:' + #role + ':' + #status + ':' + #pageable.pageNumber")
@@ -81,6 +86,35 @@ public class UserService {
             throw new AppException(UserErrorCode.CANNOT_DELETE_SELF, "Bạn không thể tự xóa chính mình khi đang đăng nhập");
         }
         userRepository.deleteById(id);
+    }
+
+    @Transactional
+    @CacheEvict(value = RedisConfig.CACHE_USER, allEntries = true)
+    public UserDto updateUserStatus(Long id, String status) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        
+        String oldStatus = user.getStatus();
+        user.setStatus(status.toUpperCase());
+        User savedUser = userRepository.save(user);
+
+        // Phát sự kiện lên Kafka nếu trạng thái thay đổi sang BANNED
+        if ("BANNED".equalsIgnoreCase(status) && !"BANNED".equalsIgnoreCase(oldStatus)) {
+            com.dealwear.common_lib.event.UserEvent event = com.dealwear.common_lib.event.UserEvent.builder()
+                    .userId(user.getId())
+                    .email(user.getEmail())
+                    .status("BANNED")
+                    .source("user-service")
+                    .build();
+            try {
+                kafkaTemplate.send("user-events", user.getId().toString(), event);
+                log.info(">>> [KAFKA] Sent UserEvent to user-events topic for banned user ID: {}", user.getId());
+            } catch (Exception e) {
+                log.error(">>> [KAFKA-ERROR] Failed to send UserEvent to user-events topic: {}", e.getMessage());
+            }
+        }
+
+        return userMapper.toDto(savedUser);
     }
 }
 

@@ -66,5 +66,15 @@ public class UserController {
         // Hàm này gọi userService.getUserById, sẽ tự động dùng Redis Cache
         return ApiResponse.success(userService.getUserById(userId));
     }
+
+    @PutMapping("/{id}/status")
+    public ApiResponse<UserDto> updateUserStatus(
+            @PathVariable Long id,
+            @RequestParam String status,
+            @RequestHeader(value = "X-User-Id", required = false) String xUserId) {
+        log.info(">>> [USER-SERVICE] Request to update status for user id: {} to: {}, by admin id: {}", id, status, xUserId);
+        UserDto updatedUser = userService.updateUserStatus(id, status);
+        return ApiResponse.success(updatedUser);
+    }
 }
 
