@@ -21,6 +21,11 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import org.springframework.cache.Cache;
+import org.springframework.cache.annotation.CachingConfigurer;
+import org.springframework.cache.interceptor.CacheErrorHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.time.Duration;
 import java.util.Map;
 
@@ -30,12 +35,12 @@ import java.util.Map;
 @Configuration
 @EnableCaching
 @ConditionalOnClass(RedisTemplate.class)
-public class RedisConfig {
+public class RedisConfig implements CachingConfigurer {
 
     // ═══ Cache Names — dùng constants tránh typo ═══
-    public static final String CACHE_USER = "user";
-    public static final String CACHE_PRODUCT = "product";
-    public static final String CACHE_PRODUCTS = "products";
+    public static final String CACHE_USER = "user_v1";
+    public static final String CACHE_PRODUCT = "product_v1";
+    public static final String CACHE_PRODUCTS = "products_v1";
     public static final String CACHE_COMMISSION_RATE = "commission-rate";
     public static final String CACHE_AI_RESPONSE = "ai-response";
     public static final String CACHE_HOT_PRODUCTS = "hot-products";
@@ -132,5 +137,42 @@ public class RedisConfig {
                 .serializeValuesWith(
                         RedisSerializationContext.SerializationPair.fromSerializer(buildJacksonSerializer()))
                 .disableCachingNullValues();
+    }
+
+    /**
+     * Custom CacheErrorHandler — Fallback down to DB query when Redis is unavailable or deserialization fails
+     */
+    @Override
+    @Bean
+    public CacheErrorHandler errorHandler() {
+        return new CustomCacheErrorHandler();
+    }
+
+    public static class CustomCacheErrorHandler implements CacheErrorHandler {
+        private static final Logger log = LoggerFactory.getLogger(CustomCacheErrorHandler.class);
+
+        @Override
+        public void handleCacheGetError(RuntimeException exception, Cache cache, Object key) {
+            log.warn(">>> [REDIS CACHE] Get error for key '{}' in cache '{}': {}. Fallback to DB query.", 
+                    key, cache.getName(), exception.getMessage());
+        }
+
+        @Override
+        public void handleCachePutError(RuntimeException exception, Cache cache, Object key, Object value) {
+            log.error(">>> [REDIS CACHE] Put error for key '{}' in cache '{}': {}", 
+                    key, cache.getName(), exception.getMessage());
+        }
+
+        @Override
+        public void handleCacheEvictError(RuntimeException exception, Cache cache, Object key) {
+            log.error(">>> [REDIS CACHE] Evict error for key '{}' in cache '{}': {}", 
+                    key, cache.getName(), exception.getMessage());
+        }
+
+        @Override
+        public void handleCacheClearError(RuntimeException exception, Cache cache) {
+            log.error(">>> [REDIS CACHE] Clear error for cache '{}': {}", 
+                    cache.getName(), exception.getMessage());
+        }
     }
 }
