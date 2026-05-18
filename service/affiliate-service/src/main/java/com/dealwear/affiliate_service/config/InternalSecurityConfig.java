@@ -28,6 +28,7 @@ public class InternalSecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/**", "/health", "/api-docs/**", "/swagger-ui/**").permitAll()
                 .requestMatchers("/webhook-logs/shopee-receive").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/affiliates/products").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(new RoleHeaderAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);

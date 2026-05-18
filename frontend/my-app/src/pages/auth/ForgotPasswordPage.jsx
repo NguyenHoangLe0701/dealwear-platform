@@ -22,7 +22,7 @@ export default function ForgotPasswordPage() {
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState(null); // Bật lại Captcha thực tế
+  const [captchaValue, setCaptchaValue] = useState(null);
   const [countdown, setCountdown] = useState(0);
 
   // Countdown timer for Resend OTP
@@ -208,7 +208,7 @@ export default function ForgotPasswordPage() {
             autoComplete="email"
           />
 
-          <div className="flex justify-center">
+          <div className="flex justify-center mb-4">
             <ReCAPTCHA
               sitekey={RECAPTCHA_SITE_KEY}
               onChange={(v) => setCaptchaValue(v)}

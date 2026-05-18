@@ -169,7 +169,7 @@ Quản lý đăng ký, đăng nhập, bảo mật JWT, phiên làm việc (Sessi
   - Cập nhật logic trong `AuthService.java` khi người dùng gọi endpoint `/api/auth/refresh`.
   - Khi một Refresh Token cũ được sử dụng để lấy Access Token mới, hãy **hủy bỏ ngay lập tức Refresh Token cũ đó** và cấp một Refresh Token mới (RTR).
   - Lưu Refresh Token cũ vào Redis Blacklist với TTL tương ứng. Nếu phát hiện một Refresh Token đã bị cho vào Blacklist lại được gửi lên, ngay lập tức hủy toàn bộ các session hoạt động của User đó (chống rò rỉ token).
-- [ ] **Task A.2: Tích hợp Google ReCAPTCHA Enterprise cấp độ Controller**
+- [X] **Task A.2: Tích hợp Google ReCAPTCHA Enterprise cấp độ Controller**
   - Mở class `AuthController.java`.
   - Thêm logic gọi tới `CaptchaService` để xác thực reCAPTCHA token gửi từ Frontend đối với 2 endpoint nhạy cảm: Đăng ký (`/register`) và Quên mật khẩu (`/forgot-password`).
 - [x] **Task A.3: Tách biệt dải dữ liệu Flyway Schema**

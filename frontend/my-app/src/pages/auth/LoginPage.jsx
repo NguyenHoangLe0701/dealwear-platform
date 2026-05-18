@@ -20,7 +20,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
-  const [captchaValue, setCaptchaValue] = useState(null); // Bật lại Captcha ở UI
+  const [captchaValue, setCaptchaValue] = useState(null);
   const recaptchaRef = useRef();
 
   // Auto-redirect if already logged in
@@ -128,7 +128,7 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="flex justify-center">
+        <div className="flex justify-center mb-4">
           <ReCAPTCHA
             ref={recaptchaRef}
             sitekey={RECAPTCHA_SITE_KEY}

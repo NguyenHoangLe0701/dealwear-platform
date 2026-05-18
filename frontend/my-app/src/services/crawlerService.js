@@ -1,4 +1,3 @@
-import axios from 'axios';
 import api from './api';
 
 export const crawlerService = {
@@ -9,11 +8,11 @@ export const crawlerService = {
    * @param {string} webhookUrl - URL n8n để nhận thông báo khi xong
    */
   startCrawl: async (target, shopId = null, limit = 500) => {
-    // Webhook trỏ về product-service (thông qua Gateway)
-    const webhookUrl = `http://localhost:8080/api/v1/products/partner-shops/crawl-webhook`;
+    // Webhook trỏ về product-service lấy domain động
+    const webhookUrl = `${globalThis.location.origin}/api/v1/products/partner-shops/crawl-webhook`;
     
-    // Sử dụng đường dẫn tương đối để Vite Proxy xử lý (giải quyết triệt để CORS/Redirect)
-    const { data } = await axios.post('http://127.0.0.1:3000/crawl', {
+    // Gọi qua Gateway thay vì gọi trực tiếp
+    const { data } = await api.post('/crawler/crawl', {
       target,
       limit,
       shopId,

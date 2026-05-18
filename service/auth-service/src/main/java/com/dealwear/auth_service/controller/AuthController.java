@@ -50,6 +50,7 @@ public class AuthController {
     private final Optional<TokenBlacklistService> tokenBlacklistService;
     private final JwtService jwtService;
     private final com.dealwear.auth_service.service.OtpService otpService;
+    private final com.dealwear.auth_service.service.CaptchaService captchaService;
     
     @Value("${jwt.expiration}")
     private long jwtExpiration;
@@ -65,6 +66,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ApiResponse<AuthResponse> register(@Valid @RequestBody AuthRequest request, HttpServletResponse response) {
+        captchaService.verifyCaptcha(request.getCaptchaToken());
         AuthResponse authResponse = authService.register(request);
         
         CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
@@ -78,6 +80,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest request, HttpServletRequest servletRequest, HttpServletResponse response) {
+        captchaService.verifyCaptcha(request.getCaptchaToken());
         String ipAddress = servletRequest.getRemoteAddr();
         String userAgent = servletRequest.getHeader("User-Agent");
         AuthResponse authResponse = authService.login(request, ipAddress, userAgent);
@@ -92,8 +95,10 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ApiResponse<AuthResponse> refreshToken(@CookieValue(name = REFRESH_TOKEN_COOKIE) String refreshToken, HttpServletResponse response) {
-        AuthResponse authResponse = authService.refreshTokenWithRotation(refreshToken);
+    public ApiResponse<AuthResponse> refreshToken(@CookieValue(name = REFRESH_TOKEN_COOKIE) String refreshToken, HttpServletRequest request, HttpServletResponse response) {
+        String ipAddress = request.getRemoteAddr();
+        String userAgent = request.getHeader("User-Agent");
+        AuthResponse authResponse = authService.refreshTokenWithRotation(refreshToken, ipAddress, userAgent);
         
         // Set cả access token và refresh token mới (rotation)
         CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
@@ -127,6 +132,7 @@ public class AuthController {
 
     @PostMapping("/forgot-password")
     public ApiResponse<String> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        captchaService.verifyCaptcha(request.getCaptchaToken());
         authService.forgotPassword(request);
         return ApiResponse.success("Nếu email tồn tại trong hệ thống, thư khôi phục mật khẩu sẽ được gửi đến bạn.");
     }

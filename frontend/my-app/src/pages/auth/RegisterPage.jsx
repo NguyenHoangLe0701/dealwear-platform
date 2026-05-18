@@ -36,7 +36,7 @@ export default function RegisterPage() {
   const [agreed, setAgreed] = useState(false);
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [captchaValue, setCaptchaValue] = useState(null); // Bật lại Captcha ở UI
+  const [captchaValue, setCaptchaValue] = useState(null);
   const [countdown, setCountdown] = useState(0);
   const [otpSuccess, setOtpSuccess] = useState(false);
 
@@ -293,7 +293,7 @@ export default function RegisterPage() {
               </span>
             </label>
 
-            <div className="flex justify-center">
+            <div className="flex justify-center mb-4">
               <ReCAPTCHA
                 sitekey={RECAPTCHA_SITE_KEY}
                 onChange={(value) => setCaptchaValue(value)}
