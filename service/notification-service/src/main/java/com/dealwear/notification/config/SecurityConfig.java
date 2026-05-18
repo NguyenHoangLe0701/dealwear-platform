@@ -1,5 +1,7 @@
 package com.dealwear.notification.config;
 
+import com.dealwear.common_lib.security.InternalTokenValidationFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -7,14 +9,18 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * SecurityConfig — Cấu hình bảo mật cho Notification Service.
- * Cho phép tất cả request vì Gateway đã đảm nhận việc xác thực.
+ * Cho phép các request đã đi qua Gateway (có Internal Token).
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Value("${internal.token}")
+    private String internalToken;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -27,7 +33,8 @@ public class SecurityConfig {
             )
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            );
+            )
+            .addFilterBefore(new InternalTokenValidationFilter(internalToken), UsernamePasswordAuthenticationFilter.class);
         
         return http.build();
     }

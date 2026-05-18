@@ -1,6 +1,8 @@
 package com.dealwear.search.config;
 
+import com.dealwear.common_lib.security.InternalTokenValidationFilter;
 import com.dealwear.common_lib.security.RoleHeaderAuthenticationFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -15,6 +17,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    @Value("${internal.token}")
+    private String internalToken;
+
     @Bean
     @SuppressWarnings("java:S4502") // CSRF is disabled because this is a stateless REST API using JWT
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -26,6 +31,7 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/**", "/health", "/api-docs/**", "/swagger-ui/**").permitAll()
                 .anyRequest().authenticated()
             )
+            .addFilterBefore(new InternalTokenValidationFilter(internalToken), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new RoleHeaderAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
         
         return http.build();
