@@ -1,4 +1,7 @@
 # Common configurations for all services
+internal:
+  token: ${INTERNAL_TOKEN:dealwear-internal-default-secret-key-2026}
+
 eureka:
   client:
     serviceUrl:

@@ -98,6 +98,10 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
+internal:
+  token: ${INTERNAL_TOKEN:dealwear-internal-default-secret-key-2026}
+
+
 # Security & Third-party Secrets (Production Ready)
 affiliate:
   security:

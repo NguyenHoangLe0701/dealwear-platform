@@ -35,6 +35,10 @@ eureka:
   instance:
     prefer-ip-address: true
 
+internal:
+  token: ${INTERNAL_TOKEN:dealwear-internal-default-secret-key-2026}
+
+
 # ═══ AI Provider Config ═══
 ai:
   gemini:

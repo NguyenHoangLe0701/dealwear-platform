@@ -262,6 +262,7 @@ services:
       JAVA_OPTS: "-Xmx384m -Xms384m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
         limits:
@@ -293,6 +294,7 @@ services:
       JAVA_OPTS: "-Xmx384m -Xms384m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
         limits:
@@ -320,6 +322,7 @@ services:
       JAVA_OPTS: "-Xmx384m -Xms384m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
         limits:
@@ -344,6 +347,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx384m -Xms384m"
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
         limits:
@@ -366,6 +370,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx320m -Xms320m"
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
         limits:
@@ -390,6 +395,7 @@ services:
       JAVA_OPTS: "-Xmx320m -Xms320m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
         limits:
