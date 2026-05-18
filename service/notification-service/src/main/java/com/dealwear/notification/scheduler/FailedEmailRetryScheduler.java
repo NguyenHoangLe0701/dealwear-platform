@@ -29,7 +29,7 @@ public class FailedEmailRetryScheduler {
     private final TemplateEngine templateEngine;
     private final ObjectMapper objectMapper;
 
-    @Scheduled(fixedDelay = 60000) // Run every 1 minute
+    // @Scheduled(fixedDelay = 60000) // Run every 1 minute (Disabled in favor of Kafka email-retry-events)
     public void retryFailedEmails() {
         List<FailedEmail> failedEmails = failedEmailRepository.findByRetryCountLessThan(3);
         if (failedEmails.isEmpty()) {

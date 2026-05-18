@@ -23,6 +23,7 @@ public class EmailHandler implements NotificationHandler {
     private final TemplateEngine templateEngine;
     private final FailedEmailRepository failedEmailRepository;
     private final ObjectMapper objectMapper;
+    private final org.springframework.kafka.core.KafkaTemplate<String, Object> kafkaTemplate;
 
     @Override
     public void handle(NotificationRequest request) {
@@ -80,6 +81,11 @@ public class EmailHandler implements NotificationHandler {
 
             failedEmailRepository.save(failedEmail);
             log.info("💾 Saved failed email to [failed_emails] for recipient: {}", MaskingUtils.maskEmail(request.getRecipient()));
+            
+            // Push to Kafka retry topic (Task N.2)
+            kafkaTemplate.send("email-retry-events", request);
+            log.info("📤 Pushed failed email to Kafka topic [email-retry-events] for retry");
+            
         } catch (Exception ex) {
             log.error("❌ Critical: Failed to save email to failed queue database: {}", ex.getMessage(), ex);
         }
