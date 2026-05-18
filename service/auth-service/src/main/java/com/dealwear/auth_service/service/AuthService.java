@@ -147,7 +147,7 @@ public class AuthService {
      * 4. Trả về cặp (accessToken, refreshToken) mới
      */
     @Transactional
-    public AuthResponse refreshTokenWithRotation(String token) {
+    public AuthResponse refreshTokenWithRotation(String token, String ipAddress, String userAgent) {
         RefreshToken existingToken = refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_TOKEN));
 
@@ -180,6 +180,9 @@ public class AuthService {
 
         String sessionId = TSID.fast().toString();
         String newAccessToken = jwtService.generateToken(new CustomUserDetails(user), sessionId);
+        
+        // Cực kỳ quan trọng: Phải record lại Session mới vào Redis để Gateway không chặn token mới
+        self.recordSession(user, ipAddress, userAgent, sessionId);
 
         log.info("Token rotated successfully for user: {}", user.getEmail());
 
@@ -212,7 +215,7 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
 
-        // Use 6-digit OTP instead of UUID token
+        // Use 6-digit OTP instead of TSID token
         otpService.generateAndSendOtp(user.getEmail(), "Mã xác thực khôi phục mật khẩu DealWear");
         log.info("Password reset OTP sent to user: {}", user.getEmail());
     }

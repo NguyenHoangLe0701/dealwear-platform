@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.List;
-import java.util.UUID;
+import io.hypersistence.tsid.TSID;
 
 /**
  * Job mô phỏng việc nhận dữ liệu đơn hàng từ Shopee.
@@ -48,7 +48,7 @@ public class ShopeeSimulationJob {
         for (int i = 0; i < ordersToCreate && i < recentClicks.size(); i++) {
             AffiliateClickLog click = recentClicks.get(i);
             
-            String orderSn = "SHP-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            String orderSn = "SHP-" + TSID.fast().toString().substring(0, 8).toUpperCase();
             String subId = String.valueOf(click.getId());
             
             // Giá trị đơn hàng từ 100k - 2tr
