@@ -126,16 +126,16 @@ Dưới đây là bảng phân rã nhiệm vụ (Task Breakdown) chi tiết nh�
 **Mục tiêu:** Xây dựng "Pháo đài" bảo mật và quản lý luồng dữ liệu hệ thống.
 
 - **Giai đoạn 1: Security Hardening**
-  - [ ] Thiết lập `spring-security` tại mọi service con, đọc định danh từ Header `X-User-Role`.
-  - [ ] Xây dựng bộ Filter kiểm tra tính toàn vẹn của request giữa các service (Internal Token).
+  - [x] Thiết lập `spring-security` tại mọi service con, đọc định danh từ Header `X-User-Role`.
+  - [x] Xây dựng bộ Filter kiểm tra tính toàn vẹn của request giữa các service (Internal Token).
   - [ ] Cấu hình **Jasypt** để mã hóa toàn bộ mật khẩu Database/Redis trong file cấu hình.
 - **Giai đoạn 2: Gateway & Identity**
-  - [ ] Cấu hình **Rate Limiting** theo từng API (dùng Redis làm back-end) để chống spam.
+  - [x] Cấu hình **Rate Limiting** theo từng API (dùng Redis làm back-end) để chống spam.
   - [ ] Tích hợp **OAuth2/OIDC** (Keycloak hoặc Auth0) thay vì chỉ dùng JWT tự sinh đơn giản.
   - [ ] Thiết lập **Sticky Session** hoặc quản lý Session tập trung cho các ứng dụng Stateful nếu có.
 - **Giai đoạn 3: Network & Secrets**
   - [ ] Tách biệt Docker Network: `frontend-nw` (Internet) và `backend-nw` (Internal only).
-  - [ ] Cấu hình SSL/TLS cho Nginx Entry-point và các endpoint nhạy cảm.
+  - [x] Cấu hình SSL/TLS cho Nginx Entry-point và các endpoint nhạy cảm.
 
 ### 👤 Duy Cường: Backend Developer & Data Consistency
 
