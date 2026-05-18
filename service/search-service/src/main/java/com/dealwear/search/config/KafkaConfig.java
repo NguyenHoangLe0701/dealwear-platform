@@ -28,10 +28,8 @@ public class KafkaConfig {
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, backOff);
         
         // Log thông tin khi xảy ra lỗi
-        errorHandler.setRetryListeners((record, ex, deliveryAttempt) -> {
-            log.warn("Retry attempt {} for message: {}, error: {}", 
-                    deliveryAttempt, record.value(), ex.getMessage());
-        });
+        errorHandler.setRetryListeners((consumerRecord, ex, deliveryAttempt) -> log.warn("Retry attempt {} for message: {}, error: {}", 
+                deliveryAttempt, consumerRecord.value(), ex.getMessage()));
 
         return errorHandler;
     }
