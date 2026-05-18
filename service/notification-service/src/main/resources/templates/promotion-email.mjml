@@ -1,0 +1,195 @@
+<mjml>
+  <mj-head>
+    <mj-title>DealWear - Sản Phẩm Mới & Chương Trình Khuyến Mãi</mj-title>
+    <mj-preview>Khám phá những deal thời trang hot nhất tuần này từ DealWear Affiliate!</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" />
+      <mj-text font-weight="400" font-size="16px" color="#334155" line-height="24px" />
+      <mj-section padding="0px" />
+    </mj-attributes>
+    <mj-style>
+      .premium-shadow {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+      .hover-scale {
+        transition: transform 0.2s ease-in-out;
+      }
+      .hover-scale:hover {
+        transform: scale(1.02);
+      }
+      .text-truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#f8fafc">
+    
+    <!-- Header Section -->
+    <mj-section background-color="#0f172a" padding="20px 0">
+      <mj-column>
+        <mj-image src="https://i.imgur.com/G9o45Yx.png" alt="DealWear Logo" width="150px" align="center" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Hero / Main Campaign Banner -->
+    <mj-section background-color="#ffffff" padding="40px 20px 20px 20px">
+      <mj-column>
+        <mj-text align="center" font-size="14px" font-weight="700" color="#3b82f6" letter-spacing="2px" text-transform="uppercase">
+          HOT DEALS TUẦN NÀY
+        </mj-text>
+        <mj-text align="center" font-size="28px" font-weight="800" color="#0f172a" line-height="36px" padding-top="10px">
+          <span th:text="${campaignTitle}">Khám Phá Các Bộ Sưu Tập Mới Nhất</span>
+        </mj-text>
+        <mj-text align="center" padding-top="15px" color="#64748b">
+          <span th:text="${campaignDescription}">Đừng bỏ lỡ cơ hội nhận hoa hồng cực cao với những sản phẩm đang hot rần rần trên Shopee và Lazada.</span>
+        </mj-text>
+        
+        <!-- Hero Image (Optional based on data) -->
+        <mj-image src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop" 
+                  alt="Campaign Banner" 
+                  border-radius="12px" 
+                  padding-top="25px" 
+                  css-class="premium-shadow" />
+                  
+        <mj-button background-color="#3b82f6" color="#ffffff" font-weight="600" font-size="16px" border-radius="8px" href="${campaignUrl}" padding-top="30px">
+          Xem Toàn Bộ Chương Trình
+        </mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="20px"><mj-column><mj-divider border-width="1px" border-color="#e2e8f0" /></mj-column></mj-section>
+
+    <!-- Products Grid Section -->
+    <mj-section background-color="#ffffff" padding="10px 20px">
+      <mj-column width="100%">
+        <mj-text font-size="20px" font-weight="700" color="#0f172a" padding-bottom="20px">
+          🔥 Sản Phẩm Nổi Bật
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- ThymeLeaf iteration for products (Mocking 2 columns with MJML is tricky with raw thymeleaf in mj-section, so we will use a raw HTML block or structure it so Thymeleaf repeats the columns) -->
+    <!-- Due to MJML compiling to tables, iterating columns directly with Thymeleaf requires putting the th:each on the mj-column or a wrapper. We will put it inside an mj-raw so it's clean HTML -->
+    
+    <mj-raw>
+      <!--[if mso | IE]>
+      <table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" bgcolor="#ffffff" >
+        <tr>
+          <td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;">
+      <![endif]-->
+      <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
+        <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
+          <tbody>
+            <tr>
+              <td style="direction:ltr;font-size:0px;padding:0 20px 20px 20px;text-align:center;">
+                <!--[if mso | IE]>
+                  <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                <![endif]-->
+                
+                <!-- Thymeleaf Loop Starts Here -->
+                <th:block th:each="product : ${products}">
+                  <!--[if mso | IE]>
+                    <td class="" style="vertical-align:top;width:280px;" >
+                  <![endif]-->
+                  <div class="mj-column-per-50 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
+                    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
+                      <tbody>
+                        <tr>
+                          <td align="center" style="font-size:0px;padding:10px;word-break:break-word;">
+                            <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
+                              <tbody>
+                                <tr>
+                                  <td style="width:260px;">
+                                    <a th:href="${product.affiliateUrl}" target="_blank">
+                                      <img th:src="${product.imageUrl}" alt="Product Image" style="border:0;border-radius:8px;display:block;outline:none;text-decoration:none;height:200px;width:100%;font-size:13px;object-fit:cover;" width="260" height="200" />
+                                    </a>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td align="left" style="font-size:0px;padding:0 10px;word-break:break-word;">
+                            <div style="font-family:Inter, sans-serif;font-size:16px;font-weight:700;line-height:24px;text-align:left;color:#0f172a;height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;" th:text="${product.name}">Product Name</div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td align="left" style="font-size:0px;padding:4px 10px;word-break:break-word;">
+                            <div style="font-family:Inter, sans-serif;font-size:14px;font-weight:400;line-height:20px;text-align:left;color:#64748b;height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" th:text="${product.description}">Short description of the product...</div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td align="left" style="font-size:0px;padding:10px;word-break:break-word;">
+                            <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
+                              <tr>
+                                <td align="center" bgcolor="#f1f5f9" role="presentation" style="border:none;border-radius:6px;cursor:auto;mso-padding-alt:8px 16px;background:#f1f5f9;" valign="middle">
+                                  <a th:href="${product.affiliateUrl}" style="display:inline-block;background:#f1f5f9;color:#3b82f6;font-family:Inter, sans-serif;font-size:14px;font-weight:600;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:8px 16px;mso-padding-alt:0px;border-radius:6px;" target="_blank">Lấy Link Affiliate</a>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <!--[if mso | IE]>
+                    </td>
+                  <![endif]-->
+                </th:block>
+                <!-- Thymeleaf Loop Ends Here -->
+
+                <!--[if mso | IE]>
+                  </table>
+                <![endif]-->
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!--[if mso | IE]>
+          </td>
+        </tr>
+      </table>
+      <![endif]-->
+    </mj-raw>
+
+    <mj-section background-color="#ffffff" padding="20px"><mj-column><mj-divider border-width="1px" border-color="#e2e8f0" /></mj-column></mj-section>
+
+    <!-- Footer -->
+    <mj-section background-color="#0f172a" padding="40px 20px">
+      <mj-column width="100%">
+        <mj-text align="center" color="#94a3b8" font-size="14px">
+          Tải ứng dụng DealWear để quản lý doanh thu dễ dàng hơn
+        </mj-text>
+      </mj-column>
+      
+      <mj-column width="50%" padding-top="20px">
+        <mj-text align="right">
+          <a href="#" style="color: #3b82f6; text-decoration: none; font-weight: 600;">TẢI TRÊN APP STORE</a>
+        </mj-text>
+      </mj-column>
+      <mj-column width="50%" padding-top="20px">
+        <mj-text align="left">
+          <a href="#" style="color: #3b82f6; text-decoration: none; font-weight: 600;">TẢI TRÊN GOOGLE PLAY</a>
+        </mj-text>
+      </mj-column>
+
+      <mj-column width="100%" padding-top="30px">
+        <mj-divider border-width="1px" border-color="#1e293b" width="100%" />
+      </mj-column>
+
+      <mj-column width="100%" padding-top="20px">
+        <mj-text align="center" color="#64748b" font-size="12px" line-height="18px">
+          Bạn nhận được email này vì bạn đã đăng ký nhận thông báo từ DealWear Affiliate.<br/>
+          Nếu không muốn nhận email nữa, bạn có thể <a href="#" style="color: #94a3b8; text-decoration: underline;">Hủy đăng ký</a>.
+          <br/><br/>
+          © 2026 DealWear Affiliate Vietnam. All rights reserved.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>
