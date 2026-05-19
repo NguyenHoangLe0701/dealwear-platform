@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "02 - User Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Users List",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/users?page=0&size=10&sortBy=createdAt&direction=desc",
+          "host": ["{{BASE_URL}}"],
+          "path": ["users"],
+          "query": [
+            {"key": "role", "value": "user", "disabled": true},
+            {"key": "status", "value": "ACTIVE", "disabled": true},
+            {"key": "page", "value": "0"},
+            {"key": "size", "value": "10"},
+            {"key": "sortBy", "value": "createdAt"},
+            {"key": "direction", "value": "desc"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get My Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "X-User-Id", "value": "{{user_id}}"}
+        ],
+        "url": {"raw": "{{BASE_URL}}/users/profile", "host": ["{{BASE_URL}}"], "path": ["users", "profile"]}
+      }
+    },
+    {
+      "name": "Update User Status (Admin)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {"key": "X-User-Id", "value": "1"}
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/users/{{user_id}}/status?status=INACTIVE",
+          "host": ["{{BASE_URL}}"],
+          "path": ["users", "{{user_id}}", "status"],
+          "query": [{"key": "status", "value": "INACTIVE"}]
+        }
+      }
+    },
+    {
+      "name": "Delete User (Admin)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {"key": "X-User-Id", "value": "1"}
+        ],
+        "url": {"raw": "{{BASE_URL}}/users/{{user_id}}", "host": ["{{BASE_URL}}"], "path": ["users", "{{user_id}}"]}
+      }
+    },
+    {
+      "name": "Batch Delete Users (Admin)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {"key": "X-User-Id", "value": "1"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  2, 3, 4\n]"
+        },
+        "url": {"raw": "{{BASE_URL}}/users", "host": ["{{BASE_URL}}"], "path": ["users"]}
+      }
+    }
+  ]
+}

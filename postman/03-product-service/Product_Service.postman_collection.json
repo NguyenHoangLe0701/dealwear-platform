@@ -1,0 +1,221 @@
+{
+  "info": {
+    "name": "03 - Product Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Partner Shops",
+      "item": [
+        {
+          "name": "Create Shop",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"shop_id\", jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Shopee Official Shop\",\n  \"description\": \"Chuyên hàng chính hãng\",\n  \"category\": \"FASHION\",\n  \"commissionRate\": 10.5,\n  \"discountPercent\": 5.0,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops"]}
+          }
+        },
+        {
+          "name": "Get All Shops",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/products/partner-shops?page=0&size=12",
+              "host": ["{{BASE_URL}}"],
+              "path": ["products", "partner-shops"],
+              "query": [
+                {"key": "keyword", "value": "Shopee", "disabled": true},
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "12"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Shop by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/{{shop_id}}", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "{{shop_id}}"]}
+          }
+        },
+        {
+          "name": "Update Shop",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Shopee Official Shop Updated\",\n  \"description\": \"Cập nhật mô tả mới\",\n  \"category\": \"FASHION\",\n  \"commissionRate\": 12.0,\n  \"discountPercent\": 10.0,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/{{shop_id}}", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "{{shop_id}}"]}
+          }
+        },
+        {
+          "name": "Delete Shop",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/{{shop_id}}", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "{{shop_id}}"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Shop Products",
+      "item": [
+        {
+          "name": "Add Product to Shop",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"product_id\", jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Áo Thun Nam Cao Cấp\",\n  \"description\": \"Chất liệu cotton thoáng mát\",\n  \"shopPrice\": 150000,\n  \"dealwearPrice\": 145000,\n  \"category\": \"SHIRT\",\n  \"status\": \"PENDING\"\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/{{shop_id}}/products", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "{{shop_id}}", "products"]}
+          }
+        },
+        {
+          "name": "Get Products by Shop",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/{{shop_id}}/products", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "{{shop_id}}", "products"]}
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Áo Thun Nam Cao Cấp Updated\",\n  \"description\": \"Chất liệu cotton thoáng mát\",\n  \"shopPrice\": 160000,\n  \"dealwearPrice\": 155000,\n  \"category\": \"SHIRT\",\n  \"status\": \"PENDING\"\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/{{shop_id}}/products/{{product_id}}", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "{{shop_id}}", "products", "{{product_id}}"]}
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/{{shop_id}}/products/{{product_id}}", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "{{shop_id}}", "products", "{{product_id}}"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin Moderation",
+      "item": [
+        {
+          "name": "Get Pending Products",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "X-User-Role", "value": "ADMIN"}],
+            "url": {"raw": "{{BASE_URL}}/api/products/admin/moderation/pending", "host": ["{{BASE_URL}}"], "path": ["api", "products", "admin", "moderation", "pending"]}
+          }
+        },
+        {
+          "name": "Get Products By Status",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "X-User-Role", "value": "ADMIN"}],
+            "url": {
+              "raw": "{{BASE_URL}}/api/products/admin/moderation/products?status=APPROVED",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "products", "admin", "moderation", "products"],
+              "query": [{"key": "status", "value": "APPROVED"}]
+            }
+          }
+        },
+        {
+          "name": "Get Moderation Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "X-User-Role", "value": "ADMIN"}],
+            "url": {"raw": "{{BASE_URL}}/api/products/admin/moderation/stats", "host": ["{{BASE_URL}}"], "path": ["api", "products", "admin", "moderation", "stats"]}
+          }
+        },
+        {
+          "name": "Approve Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "X-User-Role", "value": "ADMIN"},
+              {"key": "X-User-Id", "value": "1"}
+            ],
+            "url": {"raw": "{{BASE_URL}}/api/products/admin/moderation/{{product_id}}/approve", "host": ["{{BASE_URL}}"], "path": ["api", "products", "admin", "moderation", "{{product_id}}", "approve"]}
+          }
+        },
+        {
+          "name": "Reject Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "X-User-Role", "value": "ADMIN"},
+              {"key": "X-User-Id", "value": "1"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Hình ảnh không rõ nét, sai chuyên mục\"\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/api/products/admin/moderation/{{product_id}}/reject", "host": ["{{BASE_URL}}"], "path": ["api", "products", "admin", "moderation", "{{product_id}}", "reject"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Webhooks",
+      "item": [
+        {
+          "name": "Receive Crawl Webhook",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopId\": {{shop_id}},\n  \"target\": \"SHOPEE\",\n  \"count\": 1,\n  \"data\": [\n    {\n      \"name\": \"Áo Thun Shopee Crawl\",\n      \"price\": 100000,\n      \"url\": \"https://shopee.vn/product/1/1\"\n    }\n  ]\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/products/partner-shops/crawl-webhook", "host": ["{{BASE_URL}}"], "path": ["products", "partner-shops", "crawl-webhook"]}
+          }
+        }
+      ]
+    }
+  ]
+}

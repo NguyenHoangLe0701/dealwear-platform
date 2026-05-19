@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "06 - Notification Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. User Notifications",
+      "item": [
+        {
+          "name": "Get User Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/v1/notifications/{{user_id}}?page=0&size=20",
+              "host": ["{{BASE_URL}}"],
+              "path": ["v1", "notifications", "{{user_id}}"],
+              "query": [
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/v1/notifications/{{user_id}}/unread-count", "host": ["{{BASE_URL}}"], "path": ["v1", "notifications", "{{user_id}}", "unread-count"]}
+          }
+        },
+        {
+          "name": "Mark as Read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/v1/notifications/read/1", "host": ["{{BASE_URL}}"], "path": ["v1", "notifications", "read", "1"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Admin Trigger",
+      "item": [
+        {
+          "name": "Send Notification (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"TEST-EVENT-001\",\n  \"recipient\": \"{{user_id}}\",\n  \"type\": \"SYSTEM\",\n  \"subject\": \"Thông báo hệ thống\",\n  \"message\": \"Chào mừng bạn đến với DealWear!\"\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/v1/admin/notifications/send", "host": ["{{BASE_URL}}"], "path": ["v1", "admin", "notifications", "send"]}
+          }
+        },
+        {
+          "name": "Send Campaign (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Siêu Sale 5/5\",\n  \"message\": \"Giảm giá lên đến 50%\",\n  \"campaignUrl\": \"https://dealwear.vn/sale-5-5\",\n  \"recipients\": [\n    {\"userId\": \"1\", \"email\": \"user1@example.com\"}\n  ],\n  \"products\": []\n}"
+            },
+            "url": {"raw": "{{BASE_URL}}/v1/admin/notifications/campaign", "host": ["{{BASE_URL}}"], "path": ["v1", "admin", "notifications", "campaign"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Shopee Crawler",
+      "item": [
+        {
+          "name": "Trigger Manual Scan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/v1/shopee/scan", "host": ["{{BASE_URL}}"], "path": ["v1", "shopee", "scan"]}
+          }
+        },
+        {
+          "name": "Get Latest Deals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {"raw": "{{BASE_URL}}/v1/shopee/latest-deals", "host": ["{{BASE_URL}}"], "path": ["v1", "shopee", "latest-deals"]}
+          }
+        }
+      ]
+    }
+  ]
+}

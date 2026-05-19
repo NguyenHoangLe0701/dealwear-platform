@@ -1,0 +1,199 @@
+{
+  "info": {
+    "_postman_id": "bva-auth-001",
+    "name": "01 - Auth Service BVA",
+    "description": "Boundary Value Analysis for Auth Service (Production Grade)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "BVA - Register",
+      "item": [
+        {
+          "name": "Register - Password too short (7 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response has validation error message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.include(\"Mật khẩu phải có độ dài\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"testbva@example.com\",\n    \"password\": \"Short1!\",\n    \"fullName\": \"Test User\",\n    \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/v1/auth/register",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register - Password too long (41 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response has validation error message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.include(\"Mật khẩu phải có độ dài\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"testbva@example.com\",\n    \"password\": \"VeryLongPasswordVeryLongPasswordVeryLong1!\",\n    \"fullName\": \"Test User\",\n    \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/v1/auth/register",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register - Password exactly max (40 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is not 400 for password length\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (pm.response.code === 400) {",
+                  "        pm.expect(jsonData.message).to.not.include(\"Mật khẩu phải có độ dài\");",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"testbva_max@example.com\",\n    \"password\": \"VeryLongPasswordVeryLongPasswordVeryLong\",\n    \"fullName\": \"Test User\",\n    \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/v1/auth/register",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BVA - Profile Update",
+      "item": [
+        {
+          "name": "Update Profile - Name too long (101 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"fullName\": \"ThisIsAVeryLongNameThatExceedsOneHundredCharactersThisIsAVeryLongNameThatExceedsOneHundredCharactersA\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/v1/auth/me",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

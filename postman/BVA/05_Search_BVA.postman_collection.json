@@ -1,0 +1,179 @@
+{
+  "info": {
+    "_postman_id": "bva-search-001",
+    "name": "05 - Search Service BVA",
+    "description": "Boundary Value Analysis for Search Service (Production Grade)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "BVA - Text Search Extreme",
+      "item": [
+        {
+          "name": "Search - Empty Query",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{SEARCH_URL}}/api/v1/search/products?q=",
+              "host": [
+                "{{SEARCH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search - Very Long Query (1000 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 or 400 (if max length enforced)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400, 414]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{SEARCH_URL}}/api/v1/search/products?q=a".repeat(1000),
+              "host": [
+                "{{SEARCH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search - XSS Payload Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 and handles XSS gracefully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.not.have.property('error');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{SEARCH_URL}}/api/v1/search/products?q=<script>alert('xss')</script>",
+              "host": [
+                "{{SEARCH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "<script>alert('xss')</script>"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BVA - Category Pagination",
+      "item": [
+        {
+          "name": "Category Search - Negative Page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request or handled gracefully\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 200]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{SEARCH_URL}}/api/v1/search/category/electronics?page=-5&size=10",
+              "host": [
+                "{{SEARCH_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "category",
+                "electronics"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "-5"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

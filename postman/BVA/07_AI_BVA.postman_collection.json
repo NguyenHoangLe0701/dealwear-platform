@@ -1,0 +1,107 @@
+{
+  "info": {
+    "_postman_id": "bva-ai-001",
+    "name": "07 - AI Service BVA",
+    "description": "Boundary Value Analysis for AI Service (Production Grade)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "BVA - Chat Message",
+      "item": [
+        {
+          "name": "Send Message - Empty Prompt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{AI_URL}}/api/v1/ai/chat/message",
+              "host": [
+                "{{AI_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "chat",
+                "message"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send Message - Extremely Long Prompt (Context Limit)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 or handled correctly by AI\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 200]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"{{$randomLoremIpsum}}{{$randomLoremIpsum}}{{$randomLoremIpsum}}{{$randomLoremIpsum}}{{$randomLoremIpsum}}\"\n}"
+            },
+            "url": {
+              "raw": "{{AI_URL}}/api/v1/ai/chat/message",
+              "host": [
+                "{{AI_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "chat",
+                "message"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
