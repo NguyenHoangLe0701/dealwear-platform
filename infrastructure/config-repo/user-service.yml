@@ -2,7 +2,7 @@ spring:
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:root}
+    password: ENC(dVk7aBseJuEWRJNQcrwzUo+f7H459YWv/mrpal0u1re0BdGAYZQAcvdEzmm7zOcWSswztd77gNzQ0ZWsbPemng==)
   jpa:
     hibernate:
       ddl-auto: none

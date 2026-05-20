@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: affiliate-service
@@ -7,7 +8,7 @@ spring:
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    password: ENC(dVk7aBseJuEWRJNQcrwzUo+f7H459YWv/mrpal0u1re0BdGAYZQAcvdEzmm7zOcWSswztd77gNzQ0ZWsbPemng==)
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: AffiliateServicePool
@@ -37,7 +38,7 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
+      password: ENC(J2AOouDLflv6S+H+vaAr5Xp3RfST0sSL2ZMMEcGZIa3AzRuyEWLqPmx2LPJFNnt5)
       timeout: 5000ms
       lettuce:
         pool:

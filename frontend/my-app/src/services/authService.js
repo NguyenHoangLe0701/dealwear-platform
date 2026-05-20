@@ -86,5 +86,6 @@ export const revokeSession = (sessionId) => api.delete(`/auth/sessions/${session
  * These URLs are used to redirect the user to the Spring Boot OAuth2 Login endpoints
  */
 export const OAUTH2_REDIRECT_URI = import.meta.env.VITE_OAUTH2_REDIRECT_URI || 'http://localhost:5173/oauth2/redirect';
-export const GOOGLE_AUTH_URL = API_BASE_URL + '/oauth2/authorization/google?redirect_uri=' + encodeURIComponent(OAUTH2_REDIRECT_URI);
-export const FACEBOOK_AUTH_URL = API_BASE_URL + '/oauth2/authorization/facebook?redirect_uri=' + encodeURIComponent(OAUTH2_REDIRECT_URI);
+const OAUTH2_BASE_URL = API_BASE_URL.replace(/\/v1$/, '');
+export const GOOGLE_AUTH_URL = OAUTH2_BASE_URL + '/oauth2/authorization/google?redirect_uri=' + encodeURIComponent(OAUTH2_REDIRECT_URI);
+export const FACEBOOK_AUTH_URL = OAUTH2_BASE_URL + '/oauth2/authorization/facebook?redirect_uri=' + encodeURIComponent(OAUTH2_REDIRECT_URI);

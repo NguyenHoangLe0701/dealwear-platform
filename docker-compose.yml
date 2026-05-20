@@ -209,6 +209,7 @@ services:
     profiles: ["platform", "testing"]
     environment:
       JAVA_OPTS: "-Xmx256m -Xms256m -XX:+UseSerialGC"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
     deploy:
       resources:
         limits:
@@ -232,6 +233,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx256m -Xms256m -XX:+UseSerialGC"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
     deploy:
       resources:
         limits:
@@ -260,6 +262,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx384m -Xms384m"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -292,6 +295,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx384m -Xms384m"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -320,6 +324,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx384m -Xms384m"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -347,6 +352,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx384m -Xms384m"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
@@ -370,6 +376,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx320m -Xms320m"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
@@ -393,6 +400,7 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8888
       EUREKA_SERVER: discovery-server
       JAVA_OPTS: "-Xmx320m -Xms320m"
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
