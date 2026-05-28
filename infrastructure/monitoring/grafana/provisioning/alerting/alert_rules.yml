@@ -1,0 +1,41 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: "Backend Health Checks"
+    folder: "Dealwear Production Alerts"
+    interval: 1m
+    rules:
+      # Lôgic 1: Bắt lỗi API 500 (Server Error)
+      - uid: "api_500_error_spike"
+        title: "[CRITICAL] Bùng phát lỗi API 500"
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            model:
+              # Đoạn mã PromQL (Logic cốt lõi): Tính tổng lượng lỗi 500 trong 1 phút, nếu > 5 thì báo động.
+              expr: sum(rate(http_server_requests_seconds_count{status="500"}[1m])) > 5
+        for: 1m
+        annotations:
+          summary: "Hệ thống phát sinh lỗi 500 hàng loạt"
+          description: "Có hơn 5 lỗi HTTP 500 xảy ra trong 1 phút qua. Đề nghị team Backend vào kiểm tra Loki Server Log ngay lập tức."
+        labels:
+          severity: critical
+
+      # Lôgic 2: Cảnh báo sập Database
+      - uid: "database_down"
+        title: "[EMERGENCY] PostgreSQL Database ngừng hoạt động"
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            model:
+              # Nếu chỉ số sức khỏe của DB rớt xuống 0 (sập)
+              expr: up{job="postgres"} == 0
+        for: 1m
+        annotations:
+          summary: "Database PostgreSQL đã sập!"
+          description: "Không thể kết nối tới cơ sở dữ liệu. Toàn bộ tính năng mua hàng có thể đã bị tê liệt."
+        labels:
+          severity: critical
