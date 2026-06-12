@@ -1,7 +1,7 @@
 /**
  * HomePage — Public homepage with hero, featured products, categories, value props.
  */
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Star, TrendingUp, Zap } from 'lucide-react';
 import HeroBanner from '../../components/public/HeroBanner';
@@ -17,8 +17,18 @@ import { useProducts } from '../../store/ProductContext';
 export default function HomePage() {
   const { activeProducts, getCategories } = useProducts();
 
-  const products = useMemo(() => activeProducts.slice(0, 8), [activeProducts]);
   const categories = useMemo(() => getCategories(), [getCategories]);
+
+  // Defer product rendering slightly to prioritize Hero section painting
+  const [isDeferred, setIsDeferred] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsDeferred(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const products = useMemo(() => {
+    return isDeferred ? activeProducts.slice(0, 0) : activeProducts.slice(0, 8);
+  }, [activeProducts, isDeferred]);
 
   return (
     <div>

@@ -10,7 +10,7 @@ export default function PublicLayout() {
   return (
     <div className="min-h-screen bg-white flex flex-col overflow-x-hidden public-site-root">
       <PublicNavbar />
-      <main className="flex-1 bg-white">
+      <main className="flex-1 bg-white animate-page-enter">
         <Outlet />
       </main>
       <PublicFooter />

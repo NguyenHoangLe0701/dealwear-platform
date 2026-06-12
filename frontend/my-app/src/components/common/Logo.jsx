@@ -1,20 +1,31 @@
 import PropTypes from 'prop-types';
-import { Zap } from 'lucide-react';
 
-export default function Logo({ collapsed = false, className = '', role = 'Affiliate' }) {
-  const displayRole = role?.replace('ROLE_', '') || 'Affiliate';
+import logoLight from '../../assets/logo DW-05.png';
+import logoDark from '../../assets/logo DW-04.png';
+import { useTheme } from '../../store/ThemeContext';
+
+export default function Logo({ collapsed = false, className = '', role = 'Affiliate', isDarkTheme }) {
+  const { themeMode } = useTheme();
   
+  // Nếu prop isDarkTheme được truyền cụ thể, ưu tiên dùng nó.
+  // Nếu không, tự động lấy theo giao diện Sáng/Tối của hệ thống (themeMode).
+  const effectivelyDark = isDarkTheme !== undefined ? isDarkTheme : themeMode === 'dark';
+  const logoSrc = effectivelyDark ? logoDark : logoLight;
+  const displayRole = role?.replace('ROLE_', '') || 'Affiliate';
+
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/25">
-        <Zap className="w-5 h-5 text-white" />
-      </div>
+      <img 
+        src={logoSrc} 
+        alt="DealWear Logo" 
+        className={`object-contain transition-all duration-300 ${collapsed ? 'h-10' : 'h-[60px]'}`}
+      />
       {!collapsed && (
-        <div className="flex flex-col">
-          <span className="text-[17px] font-bold text-surface-100 tracking-tight leading-none">
+        <div className="flex flex-col justify-center pt-1">
+          <span className="text-[20px] font-black text-surface-100 tracking-tight leading-none">
             DealWear
           </span>
-          <span className={`text-[10px] font-semibold uppercase tracking-widest mt-0.5 ${
+          <span className={`text-[11px] font-bold uppercase tracking-widest mt-1 ${
             displayRole === 'ADMIN' ? 'text-warning-400' : 'text-brand-400'
           }`}>
             {displayRole}
@@ -29,4 +40,5 @@ Logo.propTypes = {
   collapsed: PropTypes.bool,
   className: PropTypes.string,
   role: PropTypes.string,
+  isDarkTheme: PropTypes.bool,
 };

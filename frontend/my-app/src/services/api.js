@@ -33,7 +33,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       
       // If the 401 is from login or reset-password, just reject immediately without refreshing
-      if (originalRequest.url.includes('/auth/login') || originalRequest.url.includes('/auth/reset-password')) {
+      if (originalRequest.url.includes('/auth/login') || originalRequest.url.includes('/auth/reset-password') || originalRequest.url.includes('/auth/verify-2fa')) {
          throw error;
       }
 

@@ -4,10 +4,14 @@ import {
   Lock, Key, Smartphone, Monitor, Globe,
   LogOut, AlertTriangle, Check,
   AppWindow, Wifi, MapPin, Clock, ShieldCheck, ShieldAlert,
-  QrCode, Copy, CheckCircle2
+  QrCode, Copy, CheckCircle2, Mail, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { Card, Button, Badge, Input } from '../../../components/ui';
+import { Card, Button, Badge, Input, Modal } from '../../../components/ui';
 import * as authService from '../../../services/authService';
+import useAuth from '../../../hooks/useAuth';
+import { toast } from 'react-hot-toast';
+import logoLightMode from '../../../assets/logo DW-04.png';
+import logoDarkMode from '../../../assets/logo DW-05.png';
 
 /* ── Toggle Switch ───────────────────────────────────────── */
 function ToggleSwitch({ checked, onChange, id }) {
@@ -89,8 +93,165 @@ export default function SecuritySettings() {
   const [loading, setLoading] = useState(true);
   const [twoFA, setTwoFA] = useState(false);
   const [showSetup2FA, setShowSetup2FA] = useState(false);
+  const [mfaType, setMfaType] = useState('EMAIL');
+  const [mfaSetupData, setMfaSetupData] = useState(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const [savingMfa, setSavingMfa] = useState(false);
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [disablingMfa, setDisablingMfa] = useState(false);
+  const [showAllDevices, setShowAllDevices] = useState(false);
+  const { user, updateUserLocal } = useAuth();
+
+  useEffect(() => {
+    if (user?.mfaEnabled) {
+      setTwoFA(true);
+      setMfaType(user.mfaType || 'EMAIL');
+    }
+  }, [user]);
+
+  const handleSetupApp = async () => {
+    try {
+      const res = await authService.setupMfaApp();
+      setMfaSetupData(res.data.data);
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Không thể tải mã QR' });
+    }
+  };
+
+  const handleSetupEmail = async () => {
+    try {
+      await authService.setupMfaEmail();
+      setEmailOtpSent(true);
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã gửi mã xác nhận đến email của bạn.' });
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Gửi email thất bại' });
+    }
+  };
+
+  const handleEnable2FA = async () => {
+    if ((mfaType === 'APP' || mfaType === 'EMAIL') && (!mfaCode || mfaCode.length !== 6)) {
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Vui lòng nhập mã 6 số' });
+      return;
+    }
+    setSavingMfa(true);
+    try {
+      await authService.enableMfa({
+        type: mfaType,
+        secret: mfaType === 'APP' ? mfaSetupData?.secret : null,
+        code: mfaCode
+      });
+      setTwoFA(true);
+      setShowSetup2FA(false);
+      setMfaCode('');
+      setEmailOtpSent(false);
+      updateUserLocal({ mfaEnabled: true, mfaType: mfaType });
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã bật xác thực 2 lớp thành công!' });
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: e.response?.data?.message || 'Kích hoạt thất bại' });
+    } finally {
+      setSavingMfa(false);
+    }
+  };
+
+  const handleDisable2FA = async () => {
+    setDisablingMfa(true);
+    try {
+      await authService.disableMfa();
+      setTwoFA(false);
+      setShowSetup2FA(false);
+      updateUserLocal({ mfaEnabled: false, mfaType: null });
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã tắt xác thực 2 lớp.' });
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Tắt xác thực thất bại' });
+    } finally {
+      setDisablingMfa(false);
+    }
+  };
+
+  const showAlertModal = ({ id, type = 'success', title, description }) => {
+    toast.custom((t) => (
+      <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} flex flex-col items-center bg-surface-900 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] pointer-events-auto p-8 w-[420px] mt-[20vh] border border-surface-700 text-surface-100`}>
+        <div className={`w-[84px] h-[84px] rounded-full border-[4px] flex items-center justify-center mb-5 mt-2 ${type === 'success' ? 'border-green-100' : 'border-red-100'}`}>
+          {type === 'success' ? (
+            <Check className="w-12 h-12 text-green-500" strokeWidth={2.5} />
+          ) : (
+            <AlertTriangle className="w-10 h-10 text-red-500" strokeWidth={2.5} />
+          )}
+        </div>
+        <h2 className="text-[26px] font-semibold mb-3 text-center tracking-tight text-surface-50">
+          {title}
+        </h2>
+        {description && (
+          <p className="text-[15px] text-center mb-8 px-4 leading-relaxed text-surface-400">
+            {description}
+          </p>
+        )}
+        <div className="flex gap-3 justify-center w-full mt-2">
+          <Button 
+            className={`px-10 py-2.5 text-white font-medium text-[15px] rounded-md shadow-sm transition-colors ${type === 'success' ? 'bg-blue-500 hover:bg-blue-600' : 'bg-red-500 hover:bg-red-600'}`} 
+            onClick={() => toast.dismiss(t.id)}
+          >
+            OK
+          </Button>
+        </div>
+      </div>
+    ), { id: id || `alert-${Date.now()}`, duration: 5000, position: 'top-center' });
+  };
+
+  const showConfirmModal = ({ id, title, description, confirmText, onConfirm }) => {
+    toast.custom((t) => (
+      <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} flex flex-col items-center bg-surface-900 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] pointer-events-auto p-8 w-[420px] mt-[20vh] border border-surface-700 text-surface-100`}>
+        <div className="w-[84px] h-[84px] rounded-full border-[4px] border-red-100 flex items-center justify-center mb-5 mt-2">
+          <AlertTriangle className="w-10 h-10 text-red-500" strokeWidth={2.5} />
+        </div>
+        <h2 className="text-[26px] font-semibold mb-3 text-center tracking-tight text-surface-50">
+          {title}
+        </h2>
+        <p className="text-[15px] text-center mb-8 px-4 leading-relaxed text-surface-400">
+          {description}
+        </p>
+        <div className="flex gap-3 justify-center w-full">
+          <Button 
+            variant="ghost" 
+            className="px-8 py-2.5 bg-surface-800 hover:bg-surface-700 text-surface-200 font-medium text-[15px] rounded-md transition-colors" 
+            onClick={() => toast.dismiss(t.id)}
+          >
+            Hủy bỏ
+          </Button>
+          <Button 
+            variant="danger" 
+            className="px-8 py-2.5 bg-red-500 hover:bg-red-600 text-white font-medium text-[15px] rounded-md shadow-sm transition-colors" 
+            onClick={() => {
+              toast.dismiss(t.id);
+              onConfirm();
+            }}
+          >
+            {confirmText || 'Xác nhận'}
+          </Button>
+        </div>
+      </div>
+    ), { 
+      id: id || 'confirm-toast',
+      duration: 15000,
+      position: 'top-center'
+    });
+  };
+
+  const confirmDisable2FA = () => {
+    showConfirmModal({
+      id: 'disable-2fa-toast',
+      title: 'Tắt xác thực 2 lớp?',
+      description: 'Tài khoản của bạn sẽ bị giảm mức độ bảo vệ. Đảm bảo rằng bạn thực sự muốn tiếp tục thao tác này!',
+      confirmText: 'Vẫn tắt',
+      onConfirm: handleDisable2FA
+    });
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -101,14 +262,14 @@ export default function SecuritySettings() {
         if (isMounted) {
           const sessions = res.data.data;
           const formattedSessions = sessions.map(s => ({
-            id: s.id,
-            browser: s.deviceName.split(' — ')[0],
-            os: s.deviceName.split(' — ')[1] || s.osName,
+            id: s.id || s.sessionId,
+            browser: s.deviceName ? s.deviceName.split(' — ')[0] : 'Unknown',
+            os: s.deviceName && s.deviceName.includes(' — ') ? s.deviceName.split(' — ')[1] : (s.osName || 'Unknown'),
             ip: s.ipAddress,
-            location: s.location,
-            time: new Date(s.loginTime).toLocaleString('vi-VN'),
-            current: s.isCurrent,
-            icon: getDeviceIcon(s.deviceName)
+            location: s.location || 'Unknown',
+            time: s.createdAt ? new Date(s.createdAt).toLocaleString('vi-VN') : 'Unknown',
+            current: s.current === true || s.isCurrent === true,
+            icon: getDeviceIcon(s.deviceName || '')
           }));
           setDevices(formattedSessions);
         }
@@ -170,7 +331,7 @@ export default function SecuritySettings() {
     await new Promise((r) => setTimeout(r, 1000));
     setSavingPassword(false);
     setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    alert('Đã cập nhật mật khẩu thành công!');
+    showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã cập nhật mật khẩu thành công!' });
   };
 
   const handleLogoutDevice = async (id) => {
@@ -179,24 +340,29 @@ export default function SecuritySettings() {
       setDevices((prev) => prev.filter((d) => d.id !== id));
     } catch (err) {
       console.error('Failed to revoke session:', err);
-      alert('Không thể đăng xuất thiết bị này. Vui lòng thử lại.');
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Không thể đăng xuất thiết bị này. Vui lòng thử lại.' });
     }
   };
 
   const handleLogoutAll = async () => {
     const otherDevices = devices.filter((d) => !d.current);
     try {
-      await Promise.all(otherDevices.map(d => authService.revokeSession(d.id)));
+      setLoading(true);
+      for (const d of otherDevices) {
+        await authService.revokeSession(d.id);
+      }
       setDevices((prev) => prev.filter((d) => d.current));
-      alert('Đã đăng xuất tất cả thiết bị khác!');
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã đăng xuất tất cả thiết bị khác!' });
     } catch (err) {
       console.error('Failed to revoke sessions:', err);
-      alert('Có lỗi xảy ra khi đăng xuất các thiết bị.');
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Có lỗi xảy ra khi đăng xuất các thiết bị.' });
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleCopyCode = () => {
-    navigator.clipboard?.writeText('DEALWEAR-2FA-XYZABC123');
+  const handleCopyCode = (code) => {
+    navigator.clipboard?.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -298,11 +464,10 @@ export default function SecuritySettings() {
                 checked={twoFA}
                 onChange={() => {
                   if (twoFA) {
-                    setShowSetup2FA(false);
+                    confirmDisable2FA();
                   } else {
                     setShowSetup2FA(true);
                   }
-                  setTwoFA(!twoFA);
                 }}
               />
             </div>
@@ -310,76 +475,115 @@ export default function SecuritySettings() {
         </div>
 
         {/* 2FA Setup Guide */}
-        {showSetup2FA && twoFA && (
-          <div className="p-6 animate-slide-up">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* QR Code area */}
-              <div className="flex flex-col items-center gap-4 p-6 bg-surface-700/20 rounded-xl border border-surface-700/30">
-                <div className="w-40 h-40 bg-white rounded-2xl flex items-center justify-center shadow-lg">
-                  <QrCode className="w-28 h-28 text-surface-900" aria-label="QR Code setup" />
-                </div>
-                <p className="text-xs text-surface-400 text-center">
-                  Quét mã QR bằng ứng dụng <span className="font-bold text-surface-200">Google Authenticator</span> hoặc <span className="font-bold text-surface-200">Authy</span>
-                </p>
+        {showSetup2FA && !twoFA && (
+          <div className="p-6 animate-slide-up space-y-6">
+            <div>
+              <h4 className="text-sm font-bold text-surface-100 mb-3">Chọn phương thức xác thực</h4>
+              <div className="flex gap-4">
+                <label className={`flex-1 flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-colors ${mfaType === 'EMAIL' ? 'border-brand-500 bg-brand-500/10' : 'border-surface-600 bg-surface-800'}`}>
+                  <input type="radio" name="mfaType" value="EMAIL" checked={mfaType === 'EMAIL'} onChange={() => { setMfaType('EMAIL'); setEmailOtpSent(false); }} className="hidden" />
+                  <Mail className={`w-5 h-5 ${mfaType === 'EMAIL' ? 'text-brand-400' : 'text-surface-400'}`} />
+                  <div>
+                    <p className="text-sm font-medium text-surface-100">Email OTP</p>
+                    <p className="text-xs text-surface-400">Nhận mã xác thực qua email</p>
+                  </div>
+                </label>
+                <label className={`flex-1 flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-colors ${mfaType === 'APP' ? 'border-brand-500 bg-brand-500/10' : 'border-surface-600 bg-surface-800'}`}>
+                  <input type="radio" name="mfaType" value="APP" checked={mfaType === 'APP'} onChange={() => { setMfaType('APP'); handleSetupApp(); }} className="hidden" />
+                  <QrCode className={`w-5 h-5 ${mfaType === 'APP' ? 'text-brand-400' : 'text-surface-400'}`} />
+                  <div>
+                    <p className="text-sm font-medium text-surface-100">Ứng dụng</p>
+                    <p className="text-xs text-surface-400">Google Authenticator, Authy</p>
+                  </div>
+                </label>
               </div>
+            </div>
 
-              {/* Setup instructions */}
-              <div className="space-y-4">
-                <h4 className="text-sm font-bold text-surface-100">Hướng dẫn cài đặt</h4>
-                <ol className="space-y-3">
-                  {[
-                    'Tải ứng dụng Google Authenticator hoặc Authy trên điện thoại',
-                    'Mở ứng dụng và chọn "Thêm tài khoản mới"',
-                    'Quét mã QR bên cạnh hoặc nhập mã khóa bí mật bên dưới',
-                    'Nhập mã 6 chữ số từ ứng dụng để xác nhận',
-                  ].map((step, i) => (
-                    <li key={`step-${step}`} className="flex items-start gap-3">
-                      <span className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
-                        {i + 1}
-                      </span>
-                      <span className="text-xs text-surface-300 leading-relaxed">{step}</span>
-                    </li>
-                  ))}
-                </ol>
+            {mfaType === 'EMAIL' && !emailOtpSent && (
+              <div className="pt-4 border-t border-surface-700/40">
+                <Button variant="outline" onClick={handleSetupEmail}>Gửi mã OTP qua Email để xác nhận</Button>
+              </div>
+            )}
 
-                {/* Secret key */}
-                <div className="p-3 bg-surface-800 rounded-lg border border-surface-700">
-                  <p className="text-[10px] font-bold text-surface-500 uppercase tracking-wider block mb-1.5">
-                    Mã khóa bí mật
+            {mfaType === 'APP' && mfaSetupData && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-surface-700/40">
+                {/* QR Code area */}
+                <div className="flex flex-col items-center gap-4 p-6 bg-surface-700/20 rounded-xl border border-surface-700/30">
+                  <div className="w-40 h-40 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2">
+                    <img src={mfaSetupData.qrCodeImageUri} alt="QR Code" className="w-full h-full object-contain" />
+                  </div>
+                  <p className="text-xs text-surface-400 text-center">
+                    Quét mã QR bằng ứng dụng <span className="font-bold text-surface-200">Google Authenticator</span> hoặc <span className="font-bold text-surface-200">Authy</span>
                   </p>
-                  <div className="flex items-center gap-2">
-                    <code className="text-xs font-mono text-brand-400 bg-brand-500/10 px-2.5 py-1.5 rounded-md flex-1">
-                      DEALWEAR-2FA-XYZABC123
-                    </code>
-                    <button
-                      type="button"
-                      onClick={handleCopyCode}
-                      aria-label="Copy secret key"
-                      className="p-1.5 rounded-md bg-surface-700 hover:bg-surface-600 text-surface-400 hover:text-surface-200 transition-colors cursor-pointer"
-                    >
-                      {copied
-                        ? <CheckCircle2 className="w-3.5 h-3.5 text-success-400" />
-                        : <Copy className="w-3.5 h-3.5" />}
-                    </button>
+                </div>
+
+                {/* Setup instructions */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-bold text-surface-100">Hướng dẫn cài đặt</h4>
+                  <ol className="space-y-3">
+                    {[
+                      'Tải ứng dụng Google Authenticator hoặc Authy trên điện thoại',
+                      'Mở ứng dụng và chọn "Thêm tài khoản mới"',
+                      'Quét mã QR bên cạnh hoặc nhập mã khóa bí mật bên dưới',
+                      'Nhập mã 6 chữ số từ ứng dụng để xác nhận',
+                    ].map((step, i) => (
+                      <li key={`step-${step}`} className="flex items-start gap-3">
+                        <span className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                          {i + 1}
+                        </span>
+                        <span className="text-xs text-surface-300 leading-relaxed">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+
+                  {/* Secret key */}
+                  <div className="p-3 bg-surface-800 rounded-lg border border-surface-700">
+                    <p className="text-[10px] font-bold text-surface-500 uppercase tracking-wider block mb-1.5">
+                      Mã khóa bí mật
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <code className="text-xs font-mono text-brand-400 bg-brand-500/10 px-2.5 py-1.5 rounded-md flex-1 break-all">
+                        {mfaSetupData.secret}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCode(mfaSetupData.secret)}
+                        aria-label="Copy secret key"
+                        className="p-1.5 rounded-md bg-surface-700 hover:bg-surface-600 text-surface-400 hover:text-surface-200 transition-colors cursor-pointer"
+                      >
+                        {copied
+                          ? <CheckCircle2 className="w-3.5 h-3.5 text-success-400" />
+                          : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
 
-            <div className="mt-5 pt-4 border-t border-surface-700/40 flex justify-end">
-              <Button
-                variant="primary"
-                icon={Check}
-                onClick={() => setShowSetup2FA(false)}
-                className="px-6"
-              >
-                Hoàn tất cài đặt
-              </Button>
-            </div>
+            {((mfaType === 'APP' && mfaSetupData) || (mfaType === 'EMAIL' && emailOtpSent)) && (
+              <div className="space-y-3 pt-4 border-t border-surface-700/40">
+                <Input
+                  id="mfa-verify-code"
+                  name="mfaCode"
+                  label="Mã xác nhận"
+                  placeholder={mfaType === 'EMAIL' ? 'Nhập mã gồm 6 số được gửi về email' : 'Nhập mã 6 chữ số từ ứng dụng'}
+                  value={mfaCode}
+                  onChange={(e) => setMfaCode(e.target.value)}
+                  maxLength={6}
+                />
+                <div className="flex justify-end gap-3">
+                  <Button variant="ghost" onClick={() => setShowSetup2FA(false)}>Hủy</Button>
+                  <Button variant="primary" loading={savingMfa} onClick={handleEnable2FA} icon={Check}>
+                    Kích hoạt 2FA
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {!twoFA && (
+        {!twoFA && !showSetup2FA && (
           <div className="p-6">
             <div className="p-4 rounded-xl bg-warning-500/5 border border-warning-500/20">
               <div className="flex items-start gap-3">
@@ -413,20 +617,26 @@ export default function SecuritySettings() {
               variant="danger"
               size="sm"
               icon={LogOut}
-              onClick={handleLogoutAll}
+              onClick={() => showConfirmModal({
+                id: 'logout-all-toast',
+                title: 'Đăng xuất tất cả?',
+                description: 'Bạn sẽ bị đăng xuất khỏi tất cả các thiết bị khác ngoại trừ thiết bị hiện tại.',
+                confirmText: 'Đăng xuất',
+                onConfirm: handleLogoutAll
+              })}
             >
               Đăng xuất tất cả
             </Button>
           )}
         </div>
 
-        <div className="divide-y divide-surface-700/25">
+        <div className={`divide-y divide-surface-700/25 ${showAllDevices ? 'max-h-[720px] overflow-y-auto custom-scrollbar' : ''}`}>
           {loading ? (
             <div className="px-6 py-12 text-center">
               <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
               <p className="text-sm text-surface-400">Đang tải danh sách thiết bị...</p>
             </div>
-          ) : devices.map((device) => {
+          ) : (showAllDevices ? devices : devices.slice(0, 3)).map((device) => {
             const DeviceIcon = device.icon;
             return (
               <div
@@ -477,7 +687,13 @@ export default function SecuritySettings() {
                     variant="ghost"
                     size="sm"
                     icon={LogOut}
-                    onClick={() => handleLogoutDevice(device.id)}
+                    onClick={() => showConfirmModal({
+                      id: `logout-device-${device.id}`,
+                      title: 'Đăng xuất thiết bị?',
+                      description: 'Bạn có chắc chắn muốn đăng xuất khỏi thiết bị này không?',
+                      confirmText: 'Đăng xuất',
+                      onConfirm: () => handleLogoutDevice(device.id)
+                    })}
                     className="text-danger-400 hover:text-danger-400 hover:bg-danger-500/10 flex-shrink-0"
                   >
                     Đăng xuất
@@ -494,6 +710,20 @@ export default function SecuritySettings() {
             </div>
           )}
         </div>
+
+        {!loading && devices.length > 3 && (
+          <div className="px-6 py-4 border-t border-surface-700/25 flex justify-center bg-surface-50/30 dark:bg-surface-800/20">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full sm:w-auto font-medium transition-colors text-surface-500 hover:text-surface-800 dark:hover:text-surface-200"
+              icon={showAllDevices ? ChevronUp : ChevronDown}
+              onClick={() => setShowAllDevices(!showAllDevices)}
+            >
+              {showAllDevices ? 'Thu gọn danh sách' : `Hiển thị thêm ${devices.length - 3} thiết bị`}
+            </Button>
+          </div>
+        )}
       </Card>
     </div>
   );

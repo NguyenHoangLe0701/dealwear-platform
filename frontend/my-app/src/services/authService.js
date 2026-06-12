@@ -81,6 +81,12 @@ export const getSessions = () => api.get('/auth/sessions');
 
 export const revokeSession = (sessionId) => api.delete(`/auth/sessions/${sessionId}`);
 
+export const verifyMfa = (data) => api.post('/auth/verify-2fa', data);
+export const setupMfaApp = () => api.post('/auth/mfa/setup-app');
+export const setupMfaEmail = () => api.post('/auth/mfa/setup-email');
+export const enableMfa = (data) => api.post('/auth/mfa/enable', data);
+export const disableMfa = () => api.post('/auth/mfa/disable');
+
 /**
  * OAuth2 Constants
  * These URLs are used to redirect the user to the Spring Boot OAuth2 Login endpoints

@@ -4,23 +4,18 @@
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
-import { Loader2 } from 'lucide-react';
 import { getCurrentUser } from '../../services/authService';
 
 export default function OAuth2RedirectHandler() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { handleOAuth2Login } = useAuth();
+  const { handleOAuth2Login, setGlobalLoading } = useAuth();
   const [error, setError] = useState(() => {
     return new URLSearchParams(location.search).get('error') || '';
   });
   const isFetching = useRef(false);
 
   useEffect(() => {
-    // Parse URL query parameters
-
-
-
     let timeoutId;
 
     if (error) {
@@ -28,12 +23,11 @@ export default function OAuth2RedirectHandler() {
       return () => clearTimeout(timeoutId);
     }
 
-    // Prevent duplicate calls in React 18 Strict Mode
     if (isFetching.current) return;
     isFetching.current = true;
 
-    // Since we are using HttpOnly cookies, the token is automatically sent.
-    // We just need to call getCurrentUser() to verify if the login was successful.
+    setGlobalLoading(true);
+
     getCurrentUser()
       .then(res => {
         const userObj = res.data.data;
@@ -43,17 +37,19 @@ export default function OAuth2RedirectHandler() {
         } else {
           navigate('/', { replace: true });
         }
+        setTimeout(() => setGlobalLoading(false), 500);
       })
       .catch(e => {
         console.error('Failed to fetch user data after OAuth2 login:', e);
         setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
+        setGlobalLoading(false);
         timeoutId = setTimeout(() => navigate('/login'), 3000);
       });
 
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [location.search, navigate, handleOAuth2Login, error]);
+  }, [location.search, navigate, handleOAuth2Login, setGlobalLoading, error]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] animate-fade-in">
@@ -68,13 +64,7 @@ export default function OAuth2RedirectHandler() {
           <p className="text-surface-400">{error}</p>
           <p className="text-sm text-surface-500 mt-4">Đang chuyển hướng về trang đăng nhập...</p>
         </div>
-      ) : (
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 text-brand-500 animate-spin mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-surface-100 mb-2">Đang xác thực thông tin...</h2>
-          <p className="text-surface-400">Vui lòng đợi trong giây lát</p>
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

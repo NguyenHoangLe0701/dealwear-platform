@@ -20,7 +20,7 @@ const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, setGlobalLoading } = useAuth();
 
   const [step, setStep] = useState(1); // 1: Info, 2: OTP Verification
   const [form, setForm] = useState({
@@ -366,7 +366,10 @@ export default function RegisterPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { globalThis.location.href = GOOGLE_AUTH_URL; }}
+          onClick={() => { 
+            setGlobalLoading(true);
+            globalThis.location.href = GOOGLE_AUTH_URL; 
+          }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -381,7 +384,10 @@ export default function RegisterPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { globalThis.location.href = FACEBOOK_AUTH_URL; }}
+          onClick={() => { 
+            setGlobalLoading(true);
+            globalThis.location.href = FACEBOOK_AUTH_URL; 
+          }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#1877F2">

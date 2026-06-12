@@ -9,14 +9,19 @@ import useAuth from '../../hooks/useAuth';
 import { validateEmail, validatePassword } from '../../utils/validators';
 import { GOOGLE_AUTH_URL, FACEBOOK_AUTH_URL } from '../../services/authService';
 import ReCAPTCHA from 'react-google-recaptcha';
+import { useTheme } from '../../store/ThemeContext';
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login, isAuthenticated, user } = useAuth();
+  const [step, setStep] = useState(1);
+  const [mfaInfo, setMfaInfo] = useState(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const { login, verifyMfa, isAuthenticated, user, setGlobalLoading } = useAuth();
+  const { themeMode } = useTheme();
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: '', password: '', rememberMe: false });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -35,8 +40,8 @@ export default function LoginPage() {
   }, [isAuthenticated, user, navigate]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((p) => ({ ...p, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setForm((p) => ({ ...p, [name]: type === 'checkbox' ? checked : value }));
     if (errors[name]) {
       setErrors((p) => ({ ...p, [name]: '' }));
     }
@@ -61,10 +66,15 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const u = await login({ ...form, captchaToken: captchaValue });
-      if (u.role === 'ROLE_ADMIN') {
-        navigate('/admin/dashboard');
+      if (u?.requiresMfa) {
+        setMfaInfo(u);
+        setStep(2);
       } else {
-        navigate('/');
+        if (u.role === 'ROLE_ADMIN') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/');
+        }
       }
     } catch (err) {
       setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Email hoặc mật khẩu không chính xác.');
@@ -74,6 +84,73 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  const handleVerifyMfa = async (e) => {
+    e.preventDefault();
+    if (!mfaCode || mfaCode.length !== 6) {
+      setServerError('Mã xác thực phải gồm 6 chữ số');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const u = await verifyMfa({
+        tempToken: mfaInfo.tempToken,
+        code: mfaCode,
+        rememberMe: form.rememberMe,
+      });
+      if (u.role === 'ROLE_ADMIN') {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/');
+      }
+    } catch (err) {
+      setServerError(err.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (step === 2) {
+    return (
+      <div className="animate-fade-in">
+        <h2 className="text-2xl font-bold text-surface-100 mb-2">Xác thực 2 bước</h2>
+        <p className="text-surface-400 mb-8">
+          {mfaInfo?.mfaType === 'EMAIL' 
+            ? 'Vui lòng kiểm tra email và nhập mã xác thực gồm 6 chữ số để tiếp tục.' 
+            : 'Vui lòng mở ứng dụng Google Authenticator và nhập mã xác thực gồm 6 chữ số để tiếp tục.'}
+        </p>
+
+        {serverError && (
+          <div className="mb-6 px-4 py-3 rounded-xl bg-danger-500/10 border border-danger-500/20 text-sm text-danger-400 font-medium">
+            {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleVerifyMfa} className="space-y-5">
+          <Input
+            id="mfa-code"
+            name="mfaCode"
+            label="Mã xác thực"
+            type="text"
+            placeholder="Ví dụ: 123456"
+            maxLength={6}
+            value={mfaCode}
+            onChange={(e) => setMfaCode(e.target.value)}
+            autoComplete="one-time-code"
+          />
+
+          <Button type="submit" loading={loading} className="w-full" size="lg">
+            Xác thực
+          </Button>
+
+          <Button type="button" variant="ghost" onClick={() => { setStep(1); setServerError(''); setMfaCode(''); }} className="w-full mt-2" size="sm">
+            Quay lại đăng nhập
+          </Button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-in">
@@ -119,6 +196,9 @@ export default function LoginPage() {
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
+              name="rememberMe"
+              checked={form.rememberMe}
+              onChange={handleChange}
               className="w-4 h-4 rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50 transition-all cursor-pointer"
             />
             <span className="text-sm text-surface-400">Ghi nhớ đăng nhập</span>
@@ -134,7 +214,7 @@ export default function LoginPage() {
             sitekey={RECAPTCHA_SITE_KEY}
             onChange={(value) => setCaptchaValue(value)}
             onExpired={() => setCaptchaValue(null)}
-            theme="dark"
+            theme={themeMode === 'light' ? 'light' : 'dark'}
           />
         </div>
 
@@ -156,7 +236,10 @@ export default function LoginPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { globalThis.location.href = GOOGLE_AUTH_URL; }}
+          onClick={() => { 
+            setGlobalLoading(true);
+            globalThis.location.href = GOOGLE_AUTH_URL; 
+          }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -171,7 +254,10 @@ export default function LoginPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { globalThis.location.href = FACEBOOK_AUTH_URL; }}
+          onClick={() => { 
+            setGlobalLoading(true);
+            globalThis.location.href = FACEBOOK_AUTH_URL; 
+          }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#1877F2">

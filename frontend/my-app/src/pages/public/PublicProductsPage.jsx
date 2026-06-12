@@ -1,7 +1,7 @@
 /**
  * PublicProductsPage — Product listing with cinematic category heroes.
  */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SlidersHorizontal, Search, ChevronDown, Package, X } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
@@ -77,6 +77,16 @@ export default function PublicProductsPage() {
     () => getFilteredProducts({ category, search, sort }),
     [getFilteredProducts, category, search, sort],
   );
+
+  // Defer rendering of large lists to prevent main thread blocking
+  const [isDeferred, setIsDeferred] = useState(true);
+  useEffect(() => {
+    setIsDeferred(true);
+    const timer = setTimeout(() => setIsDeferred(false), 300);
+    return () => clearTimeout(timer);
+  }, [category, search, sort]);
+
+  const displayedProducts = isDeferred ? products.slice(0, 12) : products;
 
   const handleCategoryChange = (cat) => {
     setCategory(cat);
@@ -389,7 +399,7 @@ export default function PublicProductsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-16">
-            {products.map((product, i) => (
+            {displayedProducts.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
             ))}
           </div>

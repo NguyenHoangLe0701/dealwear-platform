@@ -4,7 +4,8 @@
  */
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { Zap, Mail, Phone, MapPin, Send } from 'lucide-react';
+import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import logoDark from '../../assets/logo DW-04.png';
 
 // Custom social icons (lucide-react doesn't ship brand icons)
 function FacebookIcon({ className }) {
@@ -83,7 +84,7 @@ const SOCIAL_LINKS = [
 
 export default function PublicFooter() {
   return (
-    <footer className="bg-gray-900 text-gray-400">
+    <footer className="bg-gray-900 text-gray-400 dark:text-surface-500">
       {/* Newsletter Section */}
       <div className="border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -92,7 +93,7 @@ export default function PublicFooter() {
               <h3 className="text-xl font-bold text-white mb-2">
                 Nhận deals độc quyền
               </h3>
-              <p className="text-gray-400 text-sm">
+              <p className="text-gray-400 dark:text-surface-500 text-sm">
                 Đăng ký nhận thông báo ưu đãi mới nhất, giảm giá đến 70%
               </p>
             </div>
@@ -100,7 +101,7 @@ export default function PublicFooter() {
               <input
                 type="email"
                 placeholder="Email của bạn..."
-                className="flex-1 px-5 py-3 bg-gray-800 border border-gray-700 text-white placeholder:text-gray-500 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+                className="flex-1 px-5 py-3 bg-gray-800 border border-gray-700 text-white placeholder:text-gray-500 dark:text-surface-400 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
               />
               <button className="px-6 py-3 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all hover:-translate-y-0.5 flex items-center gap-2">
                 <Send className="w-4 h-4" />
@@ -116,20 +117,22 @@ export default function PublicFooter() {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand Column */}
           <div className="col-span-2 md:col-span-4 lg:col-span-2">
-            <Link to="/" className="flex items-center gap-2.5 mb-5">
-              <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/25">
-                <Zap className="w-5 h-5 text-white" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[17px] font-bold text-white tracking-tight leading-none">
+            <Link to="/" className="inline-flex items-center gap-3 group mb-6">
+              <img 
+                src={logoDark} 
+                alt="DealWear Logo" 
+                className="h-[60px] w-auto object-contain drop-shadow-sm transition-all duration-300 group-hover:scale-110"
+              />
+              <div className="flex flex-col justify-center pt-1">
+                <span className="text-[20px] font-black tracking-tight leading-none text-white">
                   DealWear
                 </span>
-                <span className="text-[10px] font-semibold text-brand-400 uppercase tracking-widest mt-0.5">
+                <span className="text-[11px] font-bold uppercase tracking-widest mt-1 text-brand-500">
                   Deals tốt nhất
                 </span>
               </div>
             </Link>
-            <p className="text-gray-400 text-sm leading-relaxed mb-6 max-w-sm">
+            <p className="text-gray-400 dark:text-surface-500 text-sm leading-relaxed mb-6 max-w-sm">
               Nền tảng mua sắm thông minh với hàng ngàn sản phẩm chất lượng từ các thương hiệu hàng đầu. Giá tốt nhất, giao hàng nhanh chóng.
             </p>
             <div className="space-y-2.5 text-sm">
@@ -157,7 +160,7 @@ export default function PublicFooter() {
                   <li key={link.label}>
                     <Link
                       to={link.path}
-                      className="text-sm text-gray-400 hover:text-brand-400 transition-colors duration-300"
+                      className="text-sm text-gray-400 dark:text-surface-500 hover:text-brand-400 transition-colors duration-300"
                     >
                       {link.label}
                     </Link>
@@ -173,7 +176,7 @@ export default function PublicFooter() {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-surface-400">
               © 2026 DealWear. All rights reserved. Powered by Shopee Affiliate.
             </p>
             <div className="flex items-center gap-3">
@@ -184,7 +187,7 @@ export default function PublicFooter() {
                     key={label}
                     href={href}
                     aria-label={label}
-                    className="w-9 h-9 bg-gray-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-gray-400 hover:text-white transition-all duration-300 hover:-translate-y-1"
+                    className="w-9 h-9 bg-gray-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-gray-400 dark:text-surface-500 hover:text-white transition-all duration-300 hover:-translate-y-1"
                   >
                     <Icon className="w-4 h-4" />
                   </a>

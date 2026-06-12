@@ -21,18 +21,11 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
 
   const navContent = (
     <>
-      {/* Logo & collapse toggle */}
+      {/* Logo */}
       <div className="flex items-center justify-between px-4 pt-6 pb-5">
         <NavLink to="/" className="flex-shrink-0 transition-opacity hover:opacity-80">
           <Logo collapsed={collapsed} role={user?.role} />
         </NavLink>
-        {/* Desktop collapse button */}
-        <button
-          onClick={() => setCollapsed((c) => !c)}
-          className="hidden lg:flex p-1.5 rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-700 transition-colors"
-        >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-        </button>
         {/* Mobile close button */}
         <button
           onClick={() => setMobileOpen(false)}
@@ -100,7 +93,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Sidebar */}
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-screen flex flex-col
+          group fixed top-0 left-0 z-50 h-screen flex flex-col
           bg-surface-850/95 backdrop-blur-xl border-r border-surface-700/40
           transition-all duration-300 ease-in-out
           lg:sticky lg:z-30
@@ -112,6 +105,21 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         `}
       >
         {navContent}
+
+        {/* Desktop floating collapse button */}
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          className={`
+            hidden lg:flex items-center justify-center
+            absolute top-1/2 -translate-y-1/2 -right-3.5 w-7 h-7
+            bg-surface-800 border border-surface-600 rounded-full
+            text-surface-400 hover:text-brand-400 hover:border-brand-500/50
+            transition-all duration-300 shadow-lg z-50
+            opacity-0 group-hover:opacity-100
+          `}
+        >
+          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        </button>
       </aside>
     </>
   );

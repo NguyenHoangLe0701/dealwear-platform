@@ -5,6 +5,7 @@
 import { createContext, useState, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import * as authService from '../services/authService';
+import LoadingOverlay from '../components/common/LoadingOverlay';
 
 export const AuthContext = createContext(null);
 
@@ -21,32 +22,59 @@ export function AuthProvider({ children }) {
     }
     return null;
   });
-  const [loading] = useState(false); // No longer loading since we hydrate synchronously
+  const [loading, setLoading] = useState(false);
 
   const loginAction = useCallback(async (credentials) => {
-    const res = await authService.login(credentials);
-    const u = res.data.data.user;
-    
-    setUser(u);
-    localStorage.setItem('dealwear_user', JSON.stringify(u));
-    
-    return u;
+    setLoading(true);
+    try {
+      const res = await authService.login(credentials);
+      
+      if (res.data.data.requiresMfa) {
+        return {
+          requiresMfa: true,
+          mfaType: res.data.data.mfaType,
+          tempToken: res.data.data.tempToken
+        };
+      }
+
+      const u = res.data.data.user;
+      
+      setUser(u);
+      localStorage.setItem('dealwear_user', JSON.stringify(u));
+      
+      return u;
+    } finally {
+      // Add a slight delay to allow smooth page transitions
+      setTimeout(() => setLoading(false), 500);
+    }
   }, []);
 
   const registerAction = useCallback(async (userData) => {
-    const res = await authService.register(userData);
-    const u = res.data.data.user;
-    
-    setUser(u);
-    localStorage.setItem('dealwear_user', JSON.stringify(u));
-    
-    return u;
+    setLoading(true);
+    try {
+      const res = await authService.register(userData);
+      const u = res.data.data.user;
+      
+      setUser(u);
+      localStorage.setItem('dealwear_user', JSON.stringify(u));
+      
+      return u;
+    } finally {
+      setTimeout(() => setLoading(false), 500);
+    }
   }, []);
 
   const logoutAction = useCallback(async () => {
-    await authService.logout();
-    setUser(null);
-    localStorage.removeItem('dealwear_user');
+    setLoading(true);
+    try {
+      await authService.logout();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setUser(null);
+      localStorage.removeItem('dealwear_user');
+      setTimeout(() => setLoading(false), 500);
+    }
   }, []);
   
   const handleOAuth2LoginAction = useCallback((u) => {
@@ -70,20 +98,56 @@ export function AuthProvider({ children }) {
     return await authService.resetPassword(data);
   }, []);
 
+  const updateUserLocal = useCallback((updates) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const newUser = { ...prev, ...updates };
+      localStorage.setItem('dealwear_user', JSON.stringify(newUser));
+      return newUser;
+    });
+  }, []);
+
+  const verifyMfaAction = useCallback(async (data) => {
+    setLoading(true);
+    try {
+      const res = await authService.verifyMfa(data);
+      const u = res.data.data.user;
+      
+      setUser(u);
+      localStorage.setItem('dealwear_user', JSON.stringify(u));
+      
+      return u;
+    } finally {
+      setTimeout(() => setLoading(false), 500);
+    }
+  }, []);
+
   const value = useMemo(() => ({
     user,
     loading,
+    setGlobalLoading: setLoading,
     isAuthenticated: !!user,
     login: loginAction,
+    verifyMfa: verifyMfaAction,
     register: registerAction,
     logout: logoutAction,
     handleOAuth2Login: handleOAuth2LoginAction,
     updateProfile: updateProfileAction,
+    updateUserLocal,
     forgotPassword: forgotPasswordAction,
-    resetPassword: resetPasswordAction,
-  }), [user, loading, loginAction, registerAction, logoutAction, handleOAuth2LoginAction, updateProfileAction, forgotPasswordAction, resetPasswordAction]);
+    resetPassword: resetPasswordAction
+  }), [
+    user, loading, loginAction, verifyMfaAction, registerAction, logoutAction,
+    handleOAuth2LoginAction, updateProfileAction, updateUserLocal,
+    forgotPasswordAction, resetPasswordAction
+  ]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {loading && <LoadingOverlay />}
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 AuthProvider.propTypes = {

@@ -93,8 +93,8 @@ export default function AdminHeader({ onMenuToggle }) {
       </button>
 
       {/* Search bar — Traditional Dropdown Style */}
-      <div className="flex-1 max-w-xl hidden sm:block" ref={searchRef}>
-        <div className="relative group">
+      <div className="flex-1 hidden sm:block mr-2 lg:mr-8" ref={searchRef}>
+        <div className="relative group max-w-5xl">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-surface-500 group-focus-within:text-brand-400 transition-colors" />
           <input
             type="text"
