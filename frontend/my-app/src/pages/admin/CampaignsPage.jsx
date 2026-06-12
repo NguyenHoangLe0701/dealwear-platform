@@ -2,12 +2,13 @@
  * CampaignsPage — Full CRUD campaign management with product linking.
  * Campaigns created here appear as promotional banners on the public website.
  */
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Plus, Search, Edit2, Trash2, Target, TrendingUp, MousePointerClick,
   CalendarDays, Filter, Eye, Power, PowerOff, AlertTriangle, Megaphone,
-  Link2, Package, ExternalLink, DollarSign, BarChart3,
+  Link2, Package, ExternalLink, DollarSign, BarChart3, Mail, Send, Users
 } from 'lucide-react';
+import api from '../../services/api';
 import { Card, Button, Badge, Modal, Input } from '../../components/ui';
 import { useCampaigns } from '../../store/CampaignContext';
 import { useProducts } from '../../store/ProductContext';
@@ -34,7 +35,21 @@ export default function CampaignsPage() {
   const [editingCampaign, setEditingCampaign] = useState(null);
   const [viewingCampaign, setViewingCampaign] = useState(null);
   const [deletingCampaign, setDeletingCampaign] = useState(null);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [emailingCampaign, setEmailingCampaign] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [selectedUserIds, setSelectedUserIds] = useState([]);
+  const [fetchingUsers, setFetchingUsers] = useState(false);
+  const [emailForm, setEmailForm] = useState({ subject: '', message: '' });
+  const [emailUserSearch, setEmailUserSearch] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [toast, setToast] = useState(null);
+
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 4000);
+  }, []);
 
   const filtered = useMemo(() => {
     return campaigns.filter((c) => {
@@ -43,6 +58,15 @@ export default function CampaignsPage() {
       return matchSearch && matchStatus;
     });
   }, [campaigns, search, statusFilter]);
+
+  const filteredUsersForEmail = useMemo(() => {
+    if (!emailUserSearch) return users;
+    const lower = emailUserSearch.toLowerCase();
+    return users.filter(u => 
+      u.email.toLowerCase().includes(lower) || 
+      (u.fullName && u.fullName.toLowerCase().includes(lower))
+    );
+  }, [users, emailUserSearch]);
 
   const setField = useCallback((k, v) => setForm((p) => ({ ...p, [k]: v })), []);
 
@@ -59,6 +83,75 @@ export default function CampaignsPage() {
   };
   const openDetail = (c) => { setViewingCampaign(c); setDetailModalOpen(true); };
   const openDelete = (c) => { setDeletingCampaign(c); setDeleteModalOpen(true); };
+  const openEmail = async (c) => { 
+    setEmailingCampaign(c); 
+    setEmailForm({
+      subject: `🔥 DEAL HOT: ${c.name} 🔥`,
+      message: c.description || "Đừng bỏ lỡ các sản phẩm nổi bật nhất hôm nay!"
+    });
+    setSelectedUserIds([]);
+    setEmailUserSearch('');
+    setEmailModalOpen(true); 
+    
+    if (users.length === 0) {
+      setFetchingUsers(true);
+      try {
+        const response = await api.get('/users', { params: { size: 1000 } });
+        const fetchedUsers = response.data?.data || [];
+        setUsers(fetchedUsers);
+      } catch (e) {
+        console.error("Failed to fetch users", e);
+      } finally {
+        setFetchingUsers(false);
+      }
+    }
+  };
+
+  const handleSendEmail = async () => {
+    if (selectedUserIds.length === 0) {
+      showToast("Vui lòng chọn ít nhất 1 người dùng để gửi email.", "error");
+      return;
+    }
+
+    try {
+      setSendingEmail(true);
+      const selectedProducts = (emailingCampaign.linkedProducts || []).map(pid => {
+        const p = products.find(pr => pr.id === pid);
+        return p ? {
+          name: p.name,
+          description: p.description || p.name,
+          imageUrl: p.imageUrl || "https://dealwear.vn/placeholder.png",
+          affiliateUrl: `https://dealwear.vn/product/${p.id}`
+        } : null;
+      }).filter(Boolean);
+
+      if (selectedProducts.length === 0) {
+        showToast("Chiến dịch chưa có sản phẩm. Vui lòng thêm sản phẩm trước khi gửi mail.", "error");
+        setSendingEmail(false);
+        return;
+      }
+
+      const recipients = users
+        .filter(u => selectedUserIds.includes(u.id))
+        .map(u => ({ userId: String(u.id), email: u.email }));
+
+      const payload = {
+        subject: emailForm.subject,
+        message: emailForm.message,
+        campaignUrl: `https://dealwear.vn/campaigns/${emailingCampaign.id}`,
+        products: selectedProducts,
+        recipients: recipients
+      };
+
+      await api.post("/admin/notifications/campaign", payload);
+      setEmailModalOpen(false);
+      showToast(`Đã lên lịch gửi Email chiến dịch cho ${recipients.length} người!`);
+    } catch (error) {
+      showToast("Lỗi gửi email: " + (error.response?.data?.message || error.message), "error");
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   const handleSave = () => {
     const data = { ...form, budget: Number(form.budget) || 0, targetConversions: Number(form.targetConversions) || 0 };
@@ -188,6 +281,7 @@ export default function CampaignsPage() {
                             {c.status === 'active' ? <Power className="w-4 h-4" /> : <PowerOff className="w-4 h-4" />}
                           </button>
                           <button onClick={() => openEdit(c)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
+                          <button onClick={() => openEmail(c)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Gửi Email"><Mail className="w-4 h-4" /></button>
                           <button onClick={() => openDelete(c)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </td>
@@ -313,6 +407,114 @@ export default function CampaignsPage() {
           <p className="text-xs text-surface-500">Chiến dịch sẽ bị xóa khỏi hệ thống và website. Không thể hoàn tác.</p>
         </div>
       </Modal>
+
+      {/* ── Email Modal ── */}
+      <Modal isOpen={emailModalOpen} onClose={() => !sendingEmail && setEmailModalOpen(false)} title="Soạn & Gửi Email Chiến Dịch" size="xl"
+        footer={<><Button variant="ghost" onClick={() => setEmailModalOpen(false)} disabled={sendingEmail}>Hủy</Button><button onClick={handleSendEmail} disabled={sendingEmail || selectedUserIds.length === 0} className="px-4 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg flex items-center gap-2 transition-colors">{sendingEmail ? 'Đang gửi...' : <><Send className="w-4 h-4"/> Gửi Email</>}</button></>}>
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* Left: Compose Form */}
+          <div className="flex-1 space-y-4">
+            <div className="p-3 bg-brand-500/10 border border-brand-500/20 rounded-xl mb-2">
+              <p className="text-xs text-brand-300">💡 Giao diện gửi tự động dùng thiết kế "Soft Dark Theme" (Ngoài sáng - Trong tối) với danh sách {(emailingCampaign?.linkedProducts || []).length} sản phẩm liên kết.</p>
+            </div>
+            
+            <Input 
+              id="camp-email-subject" 
+              label="Tiêu đề Email *" 
+              value={emailForm.subject} 
+              onChange={(e) => setEmailForm({...emailForm, subject: e.target.value})} 
+            />
+            
+            <div>
+              <label className="text-sm font-medium text-surface-300 block mb-1.5">Lời nhắn / Lời chào *</label>
+              <textarea value={emailForm.message} onChange={(e) => setEmailForm({...emailForm, message: e.target.value})} rows={3}
+                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 placeholder:text-surface-500 resize-none" />
+            </div>
+            
+            <div className="bg-surface-800/50 rounded-lg p-3">
+              <p className="text-xs font-semibold text-surface-300 mb-2">Sản phẩm sẽ đính kèm:</p>
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {(emailingCampaign?.linkedProducts || []).map(pid => {
+                  const p = products.find(pr => pr.id === pid);
+                  return p ? (
+                    <img key={p.id} src={p.imageUrl} alt="" className="w-12 h-12 rounded bg-surface-700 object-cover flex-shrink-0" title={p.name} />
+                  ) : null;
+                })}
+                {(emailingCampaign?.linkedProducts || []).length === 0 && <span className="text-xs text-danger-400">Chưa có sản phẩm nào!</span>}
+              </div>
+            </div>
+          </div>
+          
+          {/* Right: Select Users */}
+          <div className="w-full lg:w-[280px] flex flex-col h-[400px]">
+            <label className="text-sm font-medium text-surface-300 flex items-center justify-between mb-2">
+              <span>Chọn người nhận</span>
+              <span className="text-xs bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full">{selectedUserIds.length} / {users.length}</span>
+            </label>
+            
+            <div className="relative mb-2">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-surface-500" />
+              <input 
+                type="text" 
+                placeholder="Tìm kiếm email / tên..." 
+                value={emailUserSearch}
+                onChange={(e) => setEmailUserSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition-all"
+              />
+            </div>
+            
+            <div className="flex items-center gap-2 mb-2">
+              <button 
+                onClick={() => setSelectedUserIds(Array.from(new Set([...selectedUserIds, ...filteredUsersForEmail.map(u => u.id)])))}
+                className="flex-1 py-1.5 text-xs font-medium bg-surface-800 hover:bg-surface-700 text-surface-200 rounded transition-colors border border-surface-700">
+                Tất cả
+              </button>
+              <button 
+                onClick={() => setSelectedUserIds(selectedUserIds.filter(id => !filteredUsersForEmail.find(u => u.id === id)))}
+                className="flex-1 py-1.5 text-xs font-medium bg-surface-800 hover:bg-surface-700 text-surface-400 hover:text-surface-200 rounded transition-colors border border-surface-700">
+                Bỏ chọn
+              </button>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto border border-surface-700 rounded-lg bg-surface-800/30 p-2 space-y-1">
+              {fetchingUsers ? (
+                <div className="p-4 text-center text-surface-500 text-xs">Đang tải danh sách...</div>
+              ) : filteredUsersForEmail.length === 0 ? (
+                <div className="p-4 text-center text-surface-500 text-xs">Không tìm thấy người dùng</div>
+              ) : (
+                filteredUsersForEmail.map(u => (
+                  <label key={u.id} className="flex items-center gap-3 p-2 rounded hover:bg-surface-800 cursor-pointer transition-colors group">
+                    <input 
+                      type="checkbox" 
+                      className="rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
+                      checked={selectedUserIds.includes(u.id)}
+                      onChange={(e) => {
+                        if (e.target.checked) setSelectedUserIds([...selectedUserIds, u.id]);
+                        else setSelectedUserIds(selectedUserIds.filter(id => id !== u.id));
+                      }}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-surface-200 truncate group-hover:text-brand-400 transition-colors">{u.email}</p>
+                      <p className="text-[10px] text-surface-500 truncate">{u.fullName || 'Thành viên'}</p>
+                    </div>
+                  </label>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Toast notification */}
+      {toast && (
+        <div className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium transition-all animate-fade-in ${
+          toast.type === 'error'
+            ? 'bg-error-500/90 text-white border border-error-400/30'
+            : 'bg-brand-500/90 text-white border border-brand-400/30'
+        }`}>
+          {toast.message}
+        </div>
+      )}
     </div>
   );
 }

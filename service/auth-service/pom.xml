@@ -152,6 +152,13 @@
             <artifactId>uap-java</artifactId>
             <version>1.6.1</version>
         </dependency>
+
+        <!-- ═══ TOTP (2FA) ═══ -->
+        <dependency>
+            <groupId>dev.samstevens.totp</groupId>
+            <artifactId>totp-spring-boot-starter</artifactId>
+            <version>1.7.1</version>
+        </dependency>
     </dependencies>
 
     <build>

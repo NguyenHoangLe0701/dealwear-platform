@@ -1,0 +1,31 @@
+﻿{
+  "subject": "🔥 DEAL HOT TRONG TUẦN: Top 3 Sản Phẩm Bán Chạy Nhất 🔥",
+  "message": "Đừng bỏ lỡ cơ hội sở hữu những sản phẩm công nghệ bán chạy nhất tuần này. Săn ngay các deal công nghệ giảm sâu, giá hủy diệt duy nhất trong hôm nay tại DealWear!",
+  "campaignUrl": "https://dealwear.vn/hot-sale",
+  "products": [
+    {
+      "name": "Tai nghe Bluetooth Sony WH-1000XM4",
+      "description": "Tai nghe chống ồn chủ động tốt nhất hiện nay. Âm thanh Hi-Res, pin 30h liên tục.",
+      "imageUrl": "https://cdn.vjshop.vn/hightech/tai-nghe/tai-nghe-sony/sony-wh-1000xm4/tai-nghe-sony-wh-1000xm4-silver.jpg",
+      "affiliateUrl": "https://dealwear.vn/product/sony-wh1000xm4"
+    },
+    {
+      "name": "Bàn phím cơ Logitech MX Mechanical",
+      "description": "Bàn phím không dây hiệu suất cao, cảm giác gõ tuyệt vời, switch tactile êm ái.",
+      "imageUrl": "https://resource.logitech.com/w_692,c_limit,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-mechanical/gallery/mx-mechanical-keyboard-top-view-graphite-us.png?v=1",
+      "affiliateUrl": "https://dealwear.vn/product/logitech-mx-mechanical"
+    },
+    {
+      "name": "Chuột Gaming Razer DeathAdder V3 Pro",
+      "description": "Chuột siêu nhẹ dành cho game thủ Esports chuyên nghiệp, mắt đọc quang học siêu nhạy.",
+      "imageUrl": "https://assets2.razerzone.com/images/pnx.assets/95b9a8dcaf37b8d4df7148a04f2db0e1/razer-deathadder-v3-pro-faker-edition-gallery-2.jpg",
+      "affiliateUrl": "https://dealwear.vn/product/razer-deathadder-v3-pro"
+    }
+  ],
+  "recipients": [
+    {
+      "userId": "usr-demo",
+      "email": "dangtruongtuananh0308@gmail.com"
+    }
+  ]
+}

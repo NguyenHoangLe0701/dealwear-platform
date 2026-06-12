@@ -1,0 +1,31 @@
+﻿{
+  "subject": "🔥 Các Sản Phẩm Độc Lạ Vừa Cập Bến DealWear 🔥",
+  "message": "Cùng khám phá những items cực chất, chuẩn style vừa được cập nhật trực tiếp từ hệ thống của chúng tôi (Partner: A Phiẩu Chấm Cơm).",
+  "campaignUrl": "https://dealwear.vn/shop/aphiau",
+  "products": [
+    {
+      "name": "Comme des Garçons Homme Plus",
+      "description": "Bộ sưu tập các items từ Comme des Garçons, Diet Butcher Slim Skin, Arc'teryx Veilance...",
+      "imageUrl": "https://htjumgqexkgjnfplsspm.supabase.co/storage/v1/object/public/instagram-media/instagram/DWgNaOlEy7Q_0.jpg",
+      "affiliateUrl": "https://dealwear.vn/product/842827860998860987"
+    },
+    {
+      "name": "Final Home Survival Coat (1994)",
+      "description": "Chiếc áo khoác survival huyền thoại năm 1994 thiết kế bởi Kosuke Tsumura.",
+      "imageUrl": "https://htjumgqexkgjnfplsspm.supabase.co/storage/v1/object/public/instagram-media/instagram/DMlAz1hP8l-_0.jpg",
+      "affiliateUrl": "https://dealwear.vn/product/842827864274612413"
+    },
+    {
+      "name": "Streetwear HCMC Collection",
+      "description": "Các outfit dạo phố cực ngầu, lên kệ tại 343 Hoang Sa, Quận 1, HCMC.",
+      "imageUrl": "https://htjumgqexkgjnfplsspm.supabase.co/storage/v1/object/public/instagram-media/instagram/DWlToGME8BR_0.jpg",
+      "affiliateUrl": "https://dealwear.vn/product/842827859342110756"
+    }
+  ],
+  "recipients": [
+    {
+      "userId": "usr-demo",
+      "email": "nguyenhoangle070105@gmail.com"
+    }
+  ]
+}
