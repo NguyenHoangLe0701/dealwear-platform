@@ -20,6 +20,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpHeaders;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -82,7 +83,7 @@ public class AuthController {
     public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest request, HttpServletRequest servletRequest, HttpServletResponse response) {
         captchaService.verifyCaptcha(request.getCaptchaToken());
         String ipAddress = servletRequest.getRemoteAddr();
-        String userAgent = servletRequest.getHeader("User-Agent");
+        String userAgent = servletRequest.getHeader(HttpHeaders.USER_AGENT);
         AuthResponse authResponse = authService.login(request, ipAddress, userAgent);
         if (authResponse.getToken() != null) {
             long currentRefreshExp = (request.getRememberMe() != null && request.getRememberMe()) 
@@ -101,7 +102,7 @@ public class AuthController {
     @PostMapping("/verify-2fa")
     public ApiResponse<AuthResponse> verifyMfa(@Valid @RequestBody com.dealwear.auth_service.dto.MfaVerifyRequest request, HttpServletRequest servletRequest, HttpServletResponse response) {
         String ipAddress = servletRequest.getRemoteAddr();
-        String userAgent = servletRequest.getHeader("User-Agent");
+        String userAgent = servletRequest.getHeader(HttpHeaders.USER_AGENT);
         AuthResponse authResponse = authService.verifyMfa(request, ipAddress, userAgent);
         
         long currentRefreshExp = (request.getRememberMe() != null && request.getRememberMe()) 
@@ -120,7 +121,7 @@ public class AuthController {
     @PostMapping("/refresh")
     public ApiResponse<AuthResponse> refreshToken(@CookieValue(name = REFRESH_TOKEN_COOKIE) String refreshToken, HttpServletRequest request, HttpServletResponse response) {
         String ipAddress = request.getRemoteAddr();
-        String userAgent = request.getHeader("User-Agent");
+        String userAgent = request.getHeader(HttpHeaders.USER_AGENT);
         AuthResponse authResponse = authService.refreshTokenWithRotation(refreshToken, ipAddress, userAgent);
         
         // Set cả access token và refresh token mới (rotation)
