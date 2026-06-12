@@ -84,9 +84,32 @@ public class AuthController {
         String ipAddress = servletRequest.getRemoteAddr();
         String userAgent = servletRequest.getHeader("User-Agent");
         AuthResponse authResponse = authService.login(request, ipAddress, userAgent);
+        if (authResponse.getToken() != null) {
+            long currentRefreshExp = (request.getRememberMe() != null && request.getRememberMe()) 
+                ? refreshExpiration / 1000 
+                : -1; // -1 = expire on browser close
+            CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
+            CookieUtils.addCookie(response, REFRESH_TOKEN_COOKIE, authResponse.getRefreshToken(), currentRefreshExp);
+        }
         
+        authResponse.setToken(null);
+        authResponse.setRefreshToken(null);
+        
+        return ApiResponse.success(authResponse);
+    }
+
+    @PostMapping("/verify-2fa")
+    public ApiResponse<AuthResponse> verifyMfa(@Valid @RequestBody com.dealwear.auth_service.dto.MfaVerifyRequest request, HttpServletRequest servletRequest, HttpServletResponse response) {
+        String ipAddress = servletRequest.getRemoteAddr();
+        String userAgent = servletRequest.getHeader("User-Agent");
+        AuthResponse authResponse = authService.verifyMfa(request, ipAddress, userAgent);
+        
+        long currentRefreshExp = (request.getRememberMe() != null && request.getRememberMe()) 
+            ? refreshExpiration / 1000 
+            : -1; // -1 = expire on browser close
+            
         CookieUtils.addCookie(response, ACCESS_TOKEN_COOKIE, authResponse.getToken(), jwtExpiration / 1000);
-        CookieUtils.addCookie(response, REFRESH_TOKEN_COOKIE, authResponse.getRefreshToken(), refreshExpiration / 1000);
+        CookieUtils.addCookie(response, REFRESH_TOKEN_COOKIE, authResponse.getRefreshToken(), currentRefreshExp);
         
         authResponse.setToken(null);
         authResponse.setRefreshToken(null);
@@ -182,12 +205,28 @@ public class AuthController {
     }
 
     @GetMapping("/sessions")
-    public ApiResponse<List<com.dealwear.auth_service.entity.UserSession>> getMySessions() {
+    public ApiResponse<List<com.dealwear.auth_service.entity.UserSession>> getMySessions(HttpServletRequest request) {
         String email = getCurrentUserEmail();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
         
-        return ApiResponse.success(authService.getUserSessions(user.getId()));
+        List<com.dealwear.auth_service.entity.UserSession> sessions = authService.getUserSessions(user.getId());
+        
+        String jwt = extractToken(request);
+        if (jwt != null) {
+            try {
+                String currentSessionId = jwtService.extractClaim(jwt, claims -> claims.get("sessionId", String.class));
+                if (currentSessionId != null) {
+                    for (com.dealwear.auth_service.entity.UserSession session : sessions) {
+                        session.setCurrent(currentSessionId.equals(session.getSessionId()));
+                    }
+                }
+            } catch (Exception e) {
+                // ignore
+            }
+        }
+        
+        return ApiResponse.success(sessions);
     }
 
     @DeleteMapping("/sessions/{id}")
@@ -230,5 +269,32 @@ public class AuthController {
                     }
                     return null;
                 });
+    }
+
+    @PostMapping("/mfa/setup-app")
+    public ApiResponse<com.dealwear.auth_service.dto.MfaSetupResponse> setupMfaApp() {
+        String email = getCurrentUserEmail();
+        return ApiResponse.success(authService.setupMfaApp(email));
+    }
+
+    @PostMapping("/mfa/setup-email")
+    public ApiResponse<String> setupMfaEmail() {
+        String email = getCurrentUserEmail();
+        authService.setupMfaEmail(email);
+        return ApiResponse.success("Mã OTP xác thực đã được gửi đến email của bạn.");
+    }
+
+    @PostMapping("/mfa/enable")
+    public ApiResponse<String> enableMfa(@Valid @RequestBody com.dealwear.auth_service.dto.MfaEnableRequest request) {
+        String email = getCurrentUserEmail();
+        authService.enableMfa(email, request);
+        return ApiResponse.success("Đã bật xác thực 2 lớp thành công.");
+    }
+
+    @PostMapping("/mfa/disable")
+    public ApiResponse<String> disableMfa() {
+        String email = getCurrentUserEmail();
+        authService.disableMfa(email);
+        return ApiResponse.success("Đã tắt xác thực 2 lớp.");
     }
 }

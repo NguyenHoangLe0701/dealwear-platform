@@ -13,11 +13,14 @@ public class AuthResponse {
     private String token;
     private String refreshToken;
     private UserDto user;
+    private boolean requiresMfa;
+    private String mfaType;
+    private String tempToken;
 
-    public AuthResponse(String token, String refreshToken, Long id, String email, String role, String fullName, String status, String avatarUrl, String phoneNumber, String createdAt) {
+    public AuthResponse(String token, String refreshToken, Long id, String email, String role, String fullName, String status, String avatarUrl, String phoneNumber, String createdAt, boolean mfaEnabled, String mfaType) {
         this.token = token;
         this.refreshToken = refreshToken;
-        this.user = new UserDto(id, email, role, fullName, status, avatarUrl, phoneNumber, createdAt);
+        this.user = new UserDto(id, email, role, fullName, status, avatarUrl, phoneNumber, createdAt, mfaEnabled, mfaType);
     }
 
     @Data
@@ -33,5 +36,7 @@ public class AuthResponse {
         private String avatarUrl;
         private String phoneNumber;
         private String createdAt;
+        private boolean mfaEnabled;
+        private String mfaType;
     }
 }

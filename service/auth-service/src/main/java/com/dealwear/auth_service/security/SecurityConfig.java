@@ -66,7 +66,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // NOSONAR — stateless JWT, không dùng cookie
             .authorizeHttpRequests(auth -> auth
                 // Public: đăng ký, đăng nhập, refresh token, logout, forgot/reset password
-                .requestMatchers("/auth/login", "/auth/register", "/auth/send-otp", "/auth/refresh", "/auth/logout", "/auth/forgot-password", "/auth/reset-password", "/auth/verify-reset-otp").permitAll()
+                .requestMatchers("/auth/login", "/auth/register", "/auth/send-otp", "/auth/refresh", "/auth/logout", "/auth/forgot-password", "/auth/reset-password", "/auth/verify-reset-otp", "/auth/verify-2fa").permitAll()
                 // Public: OAuth2, Swagger, Health check, Actuator
                 .requestMatchers("/oauth2/**", "/login/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()

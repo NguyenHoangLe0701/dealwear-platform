@@ -36,4 +36,14 @@ public class User extends BaseEntity {
 
     @Column(name = "avatar_url")
     private String avatarUrl;
+
+    @Builder.Default
+    @Column(name = "mfa_enabled")
+    private boolean mfaEnabled = false;
+
+    @Column(name = "mfa_type")
+    private String mfaType; // "EMAIL" or "APP"
+
+    @Column(name = "mfa_secret")
+    private String mfaSecret;
 }

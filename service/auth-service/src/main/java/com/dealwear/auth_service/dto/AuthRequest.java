@@ -26,4 +26,5 @@ public class AuthRequest {
 
     private String captchaToken;
     private String otp;
+    private Boolean rememberMe;
 }

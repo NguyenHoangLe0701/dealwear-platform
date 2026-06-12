@@ -27,16 +27,18 @@ import java.util.Optional;
 @Slf4j
 public class AuthService {
 
+    private static final String MFA_TYPE_EMAIL = "EMAIL";
+
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserSessionRepository userSessionRepository;
-    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthMapper authMapper;
     private final DeviceService deviceService;
     private final Optional<SessionRedisService> sessionRedisService;
     private final OtpService otpService;
+    private final MfaService mfaService;
     private AuthService self;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -81,11 +83,102 @@ public class AuthService {
             throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
         }
 
+        // --- MFA Check ---
+        if (user.isMfaEnabled()) {
+            String tempSessionId = "TEMP_MFA_" + TSID.fast().toString();
+            // Generate a short-lived token just for MFA verification (e.g. 5 minutes)
+            CustomUserDetails tempDetails = new CustomUserDetails(user);
+            String tempToken = jwtService.generateToken(tempDetails, tempSessionId); // We might need to restrict this token
+
+            if (MFA_TYPE_EMAIL.equals(user.getMfaType())) {
+                otpService.generateAndSendOtp(user.getEmail(), "Mã xác thực 2 bước (2FA) DealWear");
+            }
+
+            return AuthResponse.builder()
+                    .requiresMfa(true)
+                    .mfaType(user.getMfaType())
+                    .tempToken(tempToken) // Temporary token
+                    .build();
+        }
+        // ------------------
+
         String sessionId = TSID.fast().toString();
         self.recordSession(user, ipAddress, userAgent, sessionId);
         
         return self.buildAuthResponse(user, sessionId);
+    }
 
+    @Transactional
+    public AuthResponse verifyMfa(MfaVerifyRequest request, String ipAddress, String userAgent) {
+        String email = jwtService.extractUsername(request.getTempToken());
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+
+        if (MFA_TYPE_EMAIL.equals(user.getMfaType())) {
+            otpService.verifyOtp(user.getEmail(), request.getCode());
+        } else if ("APP".equals(user.getMfaType())) {
+            if (!mfaService.verifyTotpCode(user.getMfaSecret(), request.getCode())) {
+                throw new AppException(AuthErrorCode.INVALID_OTP);
+            }
+        } else {
+            throw new AppException(AuthErrorCode.INVALID_OTP);
+        }
+
+        String sessionId = TSID.fast().toString();
+        self.recordSession(user, ipAddress, userAgent, sessionId);
+        
+        return self.buildAuthResponse(user, sessionId);
+    }
+
+    @Transactional
+    public MfaSetupResponse setupMfaApp(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+        
+        String secret = mfaService.generateSecret();
+        String qrCodeUri = mfaService.generateQrCodeImageUri(secret, user.getEmail());
+        
+        return MfaSetupResponse.builder()
+                .secret(secret)
+                .qrCodeImageUri(qrCodeUri)
+                .build();
+    }
+
+    public void setupMfaEmail(String email) {
+        otpService.generateAndSendOtp(email, "Xác thực cài đặt 2FA - DealWear");
+    }
+
+    @Transactional
+    public void enableMfa(String email, MfaEnableRequest request) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+        
+        if (MFA_TYPE_EMAIL.equals(request.getType())) {
+            if (request.getCode() == null || request.getCode().isBlank()) {
+                throw new AppException(AuthErrorCode.INVALID_OTP);
+            }
+            otpService.verifyOtp(email, request.getCode());
+            user.setMfaEnabled(true);
+            user.setMfaType(MFA_TYPE_EMAIL);
+        } else if ("APP".equals(request.getType())) {
+            if (!mfaService.verifyTotpCode(request.getSecret(), request.getCode())) {
+                throw new AppException(AuthErrorCode.INVALID_OTP);
+            }
+            user.setMfaEnabled(true);
+            user.setMfaType("APP");
+            user.setMfaSecret(request.getSecret());
+        }
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void disableMfa(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+        user.setMfaEnabled(false);
+        user.setMfaType(null);
+        user.setMfaSecret(null);
+        userRepository.save(user);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
