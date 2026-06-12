@@ -1,65 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { 
-  Save, Globe, Percent, Bell, Shield, Palette, Check, User, 
-  Mail, Phone, Link, Lock, 
-  ChevronRight, Camera, Settings
+  Save, Globe, Percent, Bell,
+  Mail, Phone, Link, 
+  ChevronRight, Settings
 } from 'lucide-react';
 import { Card, Button, Input } from '../../components/ui';
-import { useTheme, PRESET_COLORS } from '../../store/ThemeContext';
-import useAuth from '../../hooks/useAuth';
 import CommissionSettings from './settings/CommissionSettings';
 import NotificationSettings from './settings/NotificationSettings';
-import SecuritySettings from './settings/SecuritySettings';
 
 const tabs = [
-  { id: 'profile', label: 'Hồ sơ', icon: User, description: 'Thông tin cá nhân & Ảnh đại diện' },
   { id: 'general', label: 'Cấu hình', icon: Globe, description: 'Thiết lập hệ thống & Liên hệ' },
   { id: 'commission', label: 'Hoa hồng', icon: Percent, description: 'Tỷ lệ chia sẻ doanh thu' },
   { id: 'notifications', label: 'Thông báo', icon: Bell, description: 'Tùy chọn nhận tin nhắn' },
-  { id: 'security', label: 'Bảo mật', icon: Shield, description: 'Mật khẩu & Quyền truy cập' },
-  { id: 'appearance', label: 'Giao diện', icon: Palette, description: 'Màu sắc & Chế độ hiển thị' },
 ];
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState('profile');
-  const { themeMode, setThemeMode, brandColor, setBrandColor } = useTheme();
-  const { user, updateProfile } = useAuth();
-
-  const [profileForm, setProfileForm] = useState({
-    fullName: user?.fullName || '',
-    phoneNumber: user?.phoneNumber || '',
-    avatarUrl: user?.avatarUrl || '',
-  });
-  const [savingProfile, setSavingProfile] = useState(false);
-
-  // Sync form when user data is loaded/updated
-  useEffect(() => {
-    if (user) {
-      setProfileForm({
-        fullName: user.fullName || '',
-        phoneNumber: user.phoneNumber || '',
-        avatarUrl: user.avatarUrl || '',
-      });
-    }
-  }, [user]);
-
-  const handleProfileChange = (e) => {
-    const { name, value } = e.target;
-    setProfileForm(p => ({ ...p, [name]: value }));
-  };
-
-  const handleSaveProfile = async () => {
-    setSavingProfile(true);
-    try {
-      await updateProfile(profileForm);
-      alert('Đã cập nhật hồ sơ cá nhân thành công!');
-    } catch (err) {
-      console.error('Failed to update profile:', err);
-      alert('Cập nhật thất bại. Vui lòng thử lại sau.');
-    } finally {
-      setSavingProfile(false);
-    }
-  };
+  const [activeTab, setActiveTab] = useState('general');
+  // Removed profile state management
 
   const handleSave = () => {
     alert('Cài đặt đã được lưu thành công!');
@@ -120,118 +77,8 @@ export default function SettingsPage() {
           </Card>
         </aside>
 
-        {/* Main Content Area */}
-        <main className="flex-1 min-w-0 w-full space-y-5">
-          {activeTab === 'profile' && (
-            <div className="space-y-5 animate-slide-up">
-              <Card padding="p-0" className="overflow-hidden border-surface-700/40 shadow-2xl">
-                {/* Premium Dark Mesh Banner */}
-                <div className="h-32 bg-surface-900 relative overflow-hidden">
-                  <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_50%_0%,rgba(var(--brand-rgb),0.2),transparent_50%)]" />
-                  <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(at 100% 100%, #1e293b 0px, transparent 50%), radial-gradient(at 0% 0%, #0f172a 0px, transparent 50%)' }} />
-                  <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10" />
-                </div>
-                
-                <div className="px-6 pb-8">
-                  {/* Large Avatar */}
-                  <div className="flex flex-col sm:flex-row items-end gap-6 -mt-10 mb-8 relative z-10">
-                    <div className="relative group cursor-pointer">
-                      <div className="w-28 h-28 rounded-2xl overflow-hidden ring-[5px] ring-surface-900 shadow-2xl bg-surface-800 transition-transform duration-500 group-hover:scale-[1.02]">
-                        {profileForm.avatarUrl ? (
-                          <img src={profileForm.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface-700 to-surface-800">
-                            <User className="w-10 h-10 text-surface-500" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all rounded-2xl">
-                        <Camera className="w-6 h-6 text-white" />
-                      </div>
-                    </div>
-                    
-                    <div className="pb-2">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-xl font-bold text-surface-100">{profileForm.fullName || 'Người dùng DealWear'}</h3>
-                        <div className="px-2 py-0.5 rounded-md bg-brand-500/10 border border-brand-500/20 text-[10px] font-bold text-brand-400 uppercase tracking-wider">Verified</div>
-                      </div>
-                      <p className="text-xs text-surface-400 flex items-center gap-1.5 mt-1 font-medium">
-                        <Mail className="w-3.5 h-3.5 text-surface-500" />
-                        {user?.email}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                    {/* Information Groups */}
-                    <div className="space-y-4">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-surface-500 flex items-center gap-2">
-                        <span className="w-1 h-3 bg-brand-500 rounded-full" />{' '}
-                        Thông tin cá nhân
-                      </h4>
-                      <div className="space-y-4">
-                        <Input 
-                          id="set-fullname" 
-                          name="fullName"
-                          label="Họ và tên" 
-                          placeholder="Họ và tên của bạn"
-                          value={profileForm.fullName} 
-                          onChange={handleProfileChange}
-                        />
-                        <Input 
-                          id="set-phone" 
-                          name="phoneNumber"
-                          label="Số điện thoại" 
-                          icon={Phone}
-                          placeholder="09xx xxx xxx"
-                          value={profileForm.phoneNumber} 
-                          onChange={handleProfileChange}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-surface-500 flex items-center gap-2">
-                        <span className="w-1 h-3 bg-brand-500 rounded-full" />{' '}
-                        Tài khoản & Hình ảnh
-                      </h4>
-                      <div className="space-y-4">
-                        <Input 
-                          id="set-email" 
-                          label="Địa chỉ Email" 
-                          icon={Lock}
-                          defaultValue={user?.email || ''} 
-                          disabled 
-                          className="opacity-70 bg-surface-900/40"
-                        />
-                        <Input 
-                          id="set-avatar" 
-                          name="avatarUrl"
-                          label="Link ảnh đại diện" 
-                          icon={Link}
-                          placeholder="https://..."
-                          value={profileForm.avatarUrl} 
-                          onChange={handleProfileChange}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-8 pt-6 border-t border-surface-700/60 flex justify-end">
-                    <Button 
-                      variant="primary" 
-                      icon={Save} 
-                      onClick={handleSaveProfile} 
-                      loading={savingProfile}
-                      className="px-8 shadow-lg shadow-brand-500/20"
-                    >
-                      Cập nhật hồ sơ
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          )}
+          {/* Main Content Area */}
+          <main className="flex-1 min-w-0 w-full space-y-5">
 
           {activeTab === 'general' && (
             <Card className="animate-slide-up space-y-8 p-6 border-surface-700/40">
@@ -277,87 +124,8 @@ export default function SettingsPage() {
             </Card>
           )}
 
-          {activeTab === 'appearance' && (
-            <div className="space-y-5 animate-slide-up">
-              <Card className="p-6 border-surface-700/40 shadow-xl">
-                <div className="flex items-center gap-2.5 mb-6">
-                  <div className="p-1.5 bg-brand-500/10 rounded-lg">
-                    <Palette className="w-4 h-4 text-brand-400" />
-                  </div>
-                  <h3 className="font-bold text-surface-100">Màu sắc chủ đạo</h3>
-                </div>
-                
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                  {PRESET_COLORS.map((color) => (
-                    <button
-                      key={color.hex}
-                      onClick={() => setBrandColor(color.hex)}
-                      className={`
-                        group relative flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300
-                        ${brandColor === color.hex ? 'bg-surface-700 ring-1 ring-white/10 shadow-lg' : 'hover:bg-surface-700/40'}
-                      `}
-                    >
-                      <div 
-                        className="w-10 h-10 rounded-xl shadow-inner flex items-center justify-center transition-transform group-hover:scale-110"
-                        style={{ backgroundColor: color.hex }}
-                      >
-                        {brandColor === color.hex && <Check className="w-5 h-5 text-white drop-shadow-md" />}
-                      </div>
-                      <span className={`text-[9px] font-bold uppercase tracking-widest ${brandColor === color.hex ? 'text-brand-400' : 'text-surface-500'}`}>
-                        {color.name}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </Card>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {['dark', 'light'].map((mode) => (
-                  <button 
-                    key={mode}
-                    onClick={() => setThemeMode(mode)}
-                    className={`
-                      relative overflow-hidden p-5 rounded-2xl border-2 transition-all duration-300 text-left group
-                      ${themeMode === mode ? 'border-brand-500 bg-surface-800 shadow-xl' : 'border-surface-700 bg-surface-800/40 hover:border-surface-600'}
-                    `}
-                  >
-                    <div className={`h-24 rounded-xl mb-4 shadow-inner overflow-hidden flex flex-col ${mode === 'dark' ? 'bg-surface-900' : 'bg-slate-50'}`}>
-                      <div className={`h-4 w-full ${mode === 'dark' ? 'bg-surface-800' : 'bg-slate-200'} flex items-center px-2 gap-1`}>
-                        <div className="w-1 h-1 rounded-full bg-red-500/30" />
-                        <div className="w-1 h-1 rounded-full bg-green-500/30" />
-                      </div>
-                      <div className="p-3 space-y-2 flex-1">
-                        <div className={`h-2 w-2/3 rounded-full ${mode === 'dark' ? 'bg-brand-500/20' : 'bg-brand-500/10'}`} />
-                        <div className={`h-1.5 w-1/2 rounded-full ${mode === 'dark' ? 'bg-surface-700' : 'bg-slate-300'}`} />
-                        <div className="flex-1" />
-                        <div className="h-4 w-12 bg-brand-500 rounded" />
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className={`font-bold text-sm ${themeMode === mode ? 'text-surface-100' : 'text-surface-400'}`}>
-                          {mode === 'dark' ? 'Chế độ Tối' : 'Chế độ Sáng'}
-                        </p>
-                      </div>
-                      {themeMode === mode && (
-                        <div className="w-5 h-5 rounded-full bg-brand-500 flex items-center justify-center shadow-lg shadow-brand-500/30">
-                          <Check className="w-3 h-3 text-white" />
-                        </div>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-              
-              <div className="flex justify-end pt-2">
-                <Button variant="primary" icon={Save} onClick={handleSave} className="px-8">Lưu giao diện</Button>
-              </div>
-            </div>
-          )}
-
           {activeTab === 'commission' && <CommissionSettings />}
           {activeTab === 'notifications' && <NotificationSettings />}
-          {activeTab === 'security' && <SecuritySettings />}
         </main>
       </div>
     </div>

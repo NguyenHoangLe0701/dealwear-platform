@@ -10,29 +10,44 @@ export default function HomeDifferent() {
   const lottieRef = useRef(null);
 
   useEffect(() => {
-    const anim = lottie.loadAnimation({
-      container: lottieRef.current,
-      renderer: 'svg',
-      loop: false,
-      autoplay: false,
-      path: 'https://cdn.prod.website-files.com/690c7f4a1e4d9a32677b7808/6969dfb6a981c70b42237a9b_Different%20Ribbon.json',
-    });
+    let anim;
 
-    anim.addEventListener('DOMLoaded', () => {
+    const handleUpdate = (self) => {
+      if (anim) {
+        const frame = anim.totalFrames * self.progress;
+        anim.goToAndStop(frame, true);
+      }
+    };
+
+    const handleLoaded = () => {
       ScrollTrigger.create({
         trigger: containerRef.current,
         start: 'top bottom',
         end: 'bottom top',
         scrub: 1,
-        onUpdate: (self) => {
-          const frame = anim.totalFrames * self.progress;
-          anim.goToAndStop(frame, true);
-        },
+        onUpdate: handleUpdate,
       });
-    });
+    };
+
+    const initAnimation = () => {
+      if (!lottieRef.current) return;
+      
+      anim = lottie.loadAnimation({
+        container: lottieRef.current,
+        renderer: 'svg',
+        loop: false,
+        autoplay: false,
+        path: 'https://cdn.prod.website-files.com/690c7f4a1e4d9a32677b7808/6969dfb6a981c70b42237a9b_Different%20Ribbon.json',
+      });
+
+      anim.addEventListener('DOMLoaded', handleLoaded);
+    };
+
+    const timer = setTimeout(initAnimation, 300); // Defer loading by 300ms to ensure page renders instantly first
 
     return () => {
-      anim.destroy();
+      clearTimeout(timer);
+      if (anim) anim.destroy();
       ScrollTrigger.getAll().forEach(t => t.kill());
     };
   }, []);

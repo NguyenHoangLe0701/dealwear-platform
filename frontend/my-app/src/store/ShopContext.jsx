@@ -81,10 +81,11 @@ export function ShopProvider({ children }) {
   const addShopProduct = useCallback(async (shopId, productData) => {
     try {
       const newProduct = await partnerShopService.addShopProduct(shopId, productData);
-      setShops((prev) => prev.map((s) => {
+      const addProductToShop = (s) => {
         if (s.id !== shopId) return s;
         return { ...s, products: [...(s.products || []), newProduct] };
-      }));
+      };
+      setShops((prev) => prev.map(addProductToShop));
       toast.success('Thêm sản phẩm thành công!');
       return newProduct;
     } catch (err) {
@@ -97,13 +98,12 @@ export function ShopProvider({ children }) {
   const updateShopProduct = useCallback(async (shopId, productId, updates) => {
     try {
       const updatedProduct = await partnerShopService.updateShopProduct(shopId, productId, updates);
-      setShops((prev) => prev.map((s) => {
+      const updateProductInShop = (s) => {
         if (s.id !== shopId) return s;
-        return {
-          ...s,
-          products: (s.products || []).map((p) => (p.id === productId ? updatedProduct : p))
-        };
-      }));
+        const newProducts = (s.products || []).map((p) => (p.id === productId ? updatedProduct : p));
+        return { ...s, products: newProducts };
+      };
+      setShops((prev) => prev.map(updateProductInShop));
       toast.success('Cập nhật sản phẩm thành công!');
       return updatedProduct;
     } catch (err) {
@@ -116,13 +116,12 @@ export function ShopProvider({ children }) {
   const deleteShopProduct = useCallback(async (shopId, productId) => {
     try {
       await partnerShopService.deleteShopProduct(shopId, productId);
-      setShops((prev) => prev.map((s) => {
+      const removeProductFromShop = (s) => {
         if (s.id !== shopId) return s;
-        return {
-          ...s,
-          products: (s.products || []).filter((p) => p.id !== productId)
-        };
-      }));
+        const newProducts = (s.products || []).filter((p) => p.id !== productId);
+        return { ...s, products: newProducts };
+      };
+      setShops((prev) => prev.map(removeProductFromShop));
       toast.success('Xóa sản phẩm thành công!');
     } catch (err) {
       const msg = err.response?.data?.message || 'Lỗi khi xóa sản phẩm';

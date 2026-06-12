@@ -65,6 +65,7 @@ export default function HeroBanner() {
                 <LottiePlayer
                   src="https://lottie.host/fdaf2c0d-3037-4661-a1f5-15830d154208/mTJw0XOSqP.lottie"
                   style={{ width: '280px', height: '280px' }}
+                  defer={true}
                 />
               </div>
             </div>
@@ -115,6 +116,7 @@ export default function HeroBanner() {
               <LottiePlayer
                 src="https://lottie.host/e536b1ce-418c-4294-a725-fb567b5847f7/syoUNuoEBA.lottie"
                 style={{ width: '480px', height: '480px' }}
+                defer={true}
               />
             </div>
           </div>

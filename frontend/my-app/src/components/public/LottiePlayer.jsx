@@ -8,8 +8,9 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
-export default function LottiePlayer({ src, style, loop = true, autoplay = true, ...props }) {
+export default function LottiePlayer({ src, style, loop = true, autoplay = true, defer = false, ...props }) {
   const [retryKey, setRetryKey] = useState(0);
+  const [shouldLoad, setShouldLoad] = useState(!defer);
   const dotLottieRef = useRef(null);
   const containerRef = useRef(null);
 
@@ -18,6 +19,13 @@ export default function LottiePlayer({ src, style, loop = true, autoplay = true,
     setRetryKey((k) => (k < 3 ? k + 1 : k)); // max 3 retries
   }, []);
 
+  useEffect(() => {
+    if (defer) {
+      const timer = setTimeout(() => setShouldLoad(true), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [defer]);
+
   // Store dotLottie instance
   const dotLottieRefCallback = useCallback((instance) => {
     dotLottieRef.current = instance;
@@ -25,6 +33,7 @@ export default function LottiePlayer({ src, style, loop = true, autoplay = true,
 
   // Re-play when element scrolls back into view (fixes freeze after off-screen)
   useEffect(() => {
+    if (!shouldLoad) return;
     const el = containerRef.current;
     if (!el) return;
 
@@ -43,21 +52,23 @@ export default function LottiePlayer({ src, style, loop = true, autoplay = true,
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [retryKey]);
+  }, [retryKey, shouldLoad]);
 
   return (
     <div ref={containerRef} style={style}>
-      <DotLottieReact
-        key={retryKey}
-        src={src}
-        loop={loop}
-        autoplay={autoplay}
-        dotLottieRefCallback={dotLottieRefCallback}
-        onLoadError={handleLoadError}
-        renderConfig={{ autoResize: true }}
-        style={{ width: '100%', height: '100%' }}
-        {...props}
-      />
+      {shouldLoad && (
+        <DotLottieReact
+          key={retryKey}
+          src={src}
+          loop={loop}
+          autoplay={autoplay}
+          dotLottieRefCallback={dotLottieRefCallback}
+          onLoadError={handleLoadError}
+          renderConfig={{ autoResize: true }}
+          style={{ width: '100%', height: '100%' }}
+          {...props}
+        />
+      )}
     </div>
   );
 }
@@ -67,4 +78,5 @@ LottiePlayer.propTypes = {
   style: PropTypes.object,
   loop: PropTypes.bool,
   autoplay: PropTypes.bool,
+  defer: PropTypes.bool,
 };

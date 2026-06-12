@@ -4,7 +4,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, ImageOff } from 'lucide-react';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import LottiePlayer from './LottiePlayer';
 import { useCampaigns } from '../../store/CampaignContext';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
@@ -179,20 +179,22 @@ function CampaignCard({ campaign, allProducts }) {
               {(() => {
                 if (campaign.platform === 'TikTok') {
                   return (
-                    <DotLottieReact
+                    <LottiePlayer
                       src="https://lottie.host/06c2da1b-a4f2-4a67-ae95-e46e25aa8e58/jW9TPImGem.lottie"
                       loop
                       autoplay
+                      defer={true}
                       style={{ width: '100%', height: '100%', transform: 'scale(1.3)' }}
                     />
                   );
                 }
                 if (campaign.platform === 'Facebook') {
                   return (
-                    <DotLottieReact
+                    <LottiePlayer
                       src="https://lottie.host/7406b13a-06c0-4b61-8139-40e39369b96d/D6fC4iAhjU.lottie"
                       loop
                       autoplay
+                      defer={true}
                       style={{ width: '100%', height: '100%' }}
                     />
                   );
