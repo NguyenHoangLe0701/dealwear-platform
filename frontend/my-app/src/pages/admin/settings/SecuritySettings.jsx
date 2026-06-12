@@ -10,8 +10,6 @@ import { Card, Button, Badge, Input, Modal } from '../../../components/ui';
 import * as authService from '../../../services/authService';
 import useAuth from '../../../hooks/useAuth';
 import { toast } from 'react-hot-toast';
-import logoLightMode from '../../../assets/logo DW-04.png';
-import logoDarkMode from '../../../assets/logo DW-05.png';
 
 /* ── Toggle Switch ───────────────────────────────────────── */
 function ToggleSwitch({ checked, onChange, id }) {
@@ -100,7 +98,6 @@ export default function SecuritySettings() {
   const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [disablingMfa, setDisablingMfa] = useState(false);
   const [showAllDevices, setShowAllDevices] = useState(false);
   const { user, updateUserLocal } = useAuth();
 
@@ -159,7 +156,6 @@ export default function SecuritySettings() {
   };
 
   const handleDisable2FA = async () => {
-    setDisablingMfa(true);
     try {
       await authService.disableMfa();
       setTwoFA(false);
@@ -169,8 +165,6 @@ export default function SecuritySettings() {
     } catch (e) {
       console.error(e);
       showAlertModal({ type: 'error', title: 'Lỗi', description: 'Tắt xác thực thất bại' });
-    } finally {
-      setDisablingMfa(false);
     }
   };
 
