@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { AnimatePresence } from 'framer-motion';
+// eslint-disable-next-line no-unused-vars
+import { AnimatePresence, motion } from 'framer-motion';
 import { 
   Bell, ShieldCheck, Link as LinkIcon, Megaphone, ShoppingBag, 
   CheckCircle2, Trash2, Search, Filter, Loader2, AlertTriangle
