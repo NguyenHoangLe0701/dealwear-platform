@@ -3,7 +3,7 @@
  * Persists settings to localStorage and applies changes via CSS variables.
  */
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import PropTypes from 'prop-types';
 
 const ThemeContext = createContext();
@@ -112,17 +112,33 @@ export function ThemeProvider({ children }) {
       root.style.setProperty(`--color-brand-${shade}`, hex);
     });
 
-    // Persist
+    // Remove auto-persistence from here
+  }, [themeMode, brandColor]);
+
+  const saveSettings = useCallback(() => {
     localStorage.setItem('themeMode', themeMode);
     localStorage.setItem('brandColor', brandColor);
   }, [themeMode, brandColor]);
+
+  const resetSettings = useCallback(() => {
+    setThemeMode(localStorage.getItem('themeMode') || DEFAULTS.mode);
+    setBrandColor(localStorage.getItem('brandColor') || DEFAULTS.brandColor);
+  }, []);
 
   const value = useMemo(() => ({
     themeMode,
     setThemeMode,
     brandColor,
     setBrandColor,
-    toggleTheme: () => setThemeMode(prev => prev === 'dark' ? 'light' : 'dark'),
+    saveSettings,
+    resetSettings,
+    toggleTheme: () => {
+      setThemeMode(prev => {
+        const next = prev === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('themeMode', next);
+        return next;
+      });
+    },
   }), [themeMode, brandColor]);
 
   return (

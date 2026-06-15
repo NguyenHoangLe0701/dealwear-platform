@@ -30,6 +30,8 @@ import ShopeeDealsPage from '../pages/admin/ShopeeDealsPage';
 import PartnerShopsPage from '../pages/admin/PartnerShopsPage';
 import ShopConsolePage from '../pages/admin/ShopConsolePage';
 import WebhookLogsPage from '../pages/admin/WebhookLogsPage';
+import ComplaintsPage from '../pages/admin/ComplaintsPage';
+import NotificationsPage from '../pages/admin/NotificationsPage';
 
 // Public pages
 import HomePage from '../pages/public/HomePage';
@@ -110,6 +112,8 @@ const router = createBrowserRouter([
       { path: 'partner-shops', element: <PartnerShopsPage /> },
       { path: 'partner-shops/:id', element: <ShopConsolePage /> },
       { path: 'webhook-logs', element: <WebhookLogsPage /> },
+      { path: 'complaints', element: <ComplaintsPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
     ],
   },
 ]);

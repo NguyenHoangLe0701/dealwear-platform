@@ -9,7 +9,6 @@ import useAuth from '../../hooks/useAuth';
 import { validateEmail, validatePassword } from '../../utils/validators';
 import { GOOGLE_AUTH_URL, FACEBOOK_AUTH_URL } from '../../services/authService';
 import ReCAPTCHA from 'react-google-recaptcha';
-import { useTheme } from '../../store/ThemeContext';
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
@@ -19,7 +18,6 @@ export default function LoginPage() {
   const [mfaInfo, setMfaInfo] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
   const { login, verifyMfa, isAuthenticated, user, setGlobalLoading } = useAuth();
-  const { themeMode } = useTheme();
 
   const [form, setForm] = useState({ email: '', password: '', rememberMe: false });
   const [errors, setErrors] = useState({});
@@ -38,6 +36,15 @@ export default function LoginPage() {
       }
     }
   }, [isAuthenticated, user, navigate]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const errorParam = params.get('error');
+    if (errorParam) {
+      setServerError(decodeURIComponent(errorParam));
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -214,7 +221,7 @@ export default function LoginPage() {
             sitekey={RECAPTCHA_SITE_KEY}
             onChange={(value) => setCaptchaValue(value)}
             onExpired={() => setCaptchaValue(null)}
-            theme={themeMode === 'light' ? 'light' : 'dark'}
+            theme="dark"
           />
         </div>
 

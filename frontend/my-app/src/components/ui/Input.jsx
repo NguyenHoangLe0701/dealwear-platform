@@ -12,6 +12,7 @@ export default function Input({
   type = 'text',
   className = '',
   id,
+  rightElement,
   ...props
 }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +21,10 @@ export default function Input({
   if (isPassword) {
     inputType = showPassword ? 'text' : 'password';
   }
+
+  let prClass = 'pr-3.5';
+  if (isPassword && rightElement) prClass = 'pr-[72px]';
+  else if (isPassword || rightElement) prClass = 'pr-10';
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
@@ -39,11 +44,18 @@ export default function Input({
             w-full rounded-lg border bg-surface-800/60 text-surface-100
             placeholder:text-surface-500 transition-all duration-200 text-sm
             focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500
-            ${Icon ? 'pl-10' : 'pl-3.5'} ${isPassword ? 'pr-10' : 'pr-3.5'} py-2.5
+            ${Icon ? 'pl-10' : 'pl-3.5'} 
+            ${prClass} 
+            py-2.5
             ${error ? 'border-danger-500/50' : 'border-surface-700 hover:border-surface-600'}
           `}
           {...props}
         />
+        {rightElement && (
+          <div className={`absolute ${isPassword ? 'right-10' : 'right-3'} top-1/2 -translate-y-1/2 flex items-center`}>
+            {rightElement}
+          </div>
+        )}
         {isPassword && (
           <button
             type="button"
@@ -67,4 +79,5 @@ Input.propTypes = {
   type: PropTypes.string,
   className: PropTypes.string,
   id: PropTypes.string,
+  rightElement: PropTypes.node,
 };

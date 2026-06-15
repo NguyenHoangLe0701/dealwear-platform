@@ -98,7 +98,13 @@ export default function CampaignsPage() {
       try {
         const response = await api.get('/users', { params: { size: 1000 } });
         const fetchedUsers = response.data?.data || [];
-        setUsers(fetchedUsers);
+        // Lọc bỏ tài khoản bị khóa/xóa/cấm
+        const activeUsers = fetchedUsers.filter(u => {
+          if (u.deletedAt) return false;
+          const s = (u.status || '').toUpperCase();
+          return s !== 'DELETED' && s !== 'SUSPENDED' && s !== 'BANNED';
+        });
+        setUsers(activeUsers);
       } catch (e) {
         console.error("Failed to fetch users", e);
       } finally {

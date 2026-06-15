@@ -4,6 +4,7 @@ import {
   Mail, Phone, Link, 
   ChevronRight, Settings
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { Card, Button, Input } from '../../components/ui';
 import CommissionSettings from './settings/CommissionSettings';
 import NotificationSettings from './settings/NotificationSettings';
@@ -16,10 +17,28 @@ const tabs = [
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('general');
-  // Removed profile state management
+  const [generalSettings, setGeneralSettings] = useState(() => {
+    const saved = localStorage.getItem('dealwear_general_settings');
+    return saved ? JSON.parse(saved) : {
+      sitename: 'DealWear',
+      url: 'https://dealwear.vn',
+      bio: 'DealWear - Nền tảng Affiliate Marketing chuyên nghiệp.',
+      email: 'support@dealwear.vn',
+      phone: '0969581049'
+    };
+  });
 
   const handleSave = () => {
-    alert('Cài đặt đã được lưu thành công!');
+    const sitename = document.getElementById('set-sitename').value;
+    const url = document.getElementById('set-url').value;
+    const bio = document.getElementById('set-bio').value;
+    const email = document.getElementById('set-email-contact').value;
+    const phone = document.getElementById('set-phone-hotline').value;
+    
+    const newSettings = { sitename, url, bio, email, phone };
+    setGeneralSettings(newSettings);
+    localStorage.setItem('dealwear_general_settings', JSON.stringify(newSettings));
+    toast.success('Cài đặt đã được lưu thành công!');
   };
 
   return (
@@ -91,11 +110,11 @@ export default function SettingsPage() {
                     <h3 className="font-bold text-surface-100">Hệ thống</h3>
                   </div>
                   <div className="space-y-4">
-                    <Input id="set-sitename" label="Tên nền tảng" defaultValue="DealWear" />
-                    <Input id="set-url" label="Website URL" icon={Link} defaultValue="https://dealwear.vn" />
+                    <Input id="set-sitename" label="Tên nền tảng" defaultValue={generalSettings.sitename} />
+                    <Input id="set-url" label="Website URL" icon={Link} defaultValue={generalSettings.url} />
                     <div>
                       <label htmlFor="set-bio" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">Giới thiệu ngắn</label>
-                      <textarea id="set-bio" rows={3} className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 focus:ring-2 focus:ring-brand-500/40 transition-all outline-none resize-none" defaultValue="DealWear - Nền tảng Affiliate Marketing chuyên nghiệp." />
+                      <textarea id="set-bio" rows={3} className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 focus:ring-2 focus:ring-brand-500/40 transition-all outline-none resize-none" defaultValue={generalSettings.bio} />
                     </div>
                   </div>
                 </div>
@@ -108,8 +127,8 @@ export default function SettingsPage() {
                     <h3 className="font-bold text-surface-100">Liên hệ</h3>
                   </div>
                   <div className="space-y-4">
-                    <Input id="set-email-contact" label="Email hỗ trợ" icon={Mail} defaultValue="support@dealwear.vn" />
-                    <Input id="set-phone-hotline" label="Liên hệ" icon={Phone} defaultValue="0969581049" />
+                    <Input id="set-email-contact" label="Email hỗ trợ" icon={Mail} defaultValue={generalSettings.email} />
+                    <Input id="set-phone-hotline" label="Liên hệ" icon={Phone} defaultValue={generalSettings.phone} />
                     <div className="p-4 rounded-xl bg-surface-700/20 border border-surface-700 border-dashed">
                       <p className="text-[11px] text-surface-500 leading-relaxed italic">
                         Thông tin này sẽ xuất hiện trên trang Landing và nội dung Email.

@@ -3,9 +3,9 @@
  * Left panel: branding + gradient | Right panel: form content.
  * Fully separate from AdminLayout — no CSS conflicts.
  */
-import { Outlet } from 'react-router-dom';
+import { Outlet, Link } from 'react-router-dom';
 import Logo from '../components/common/Logo';
-import { TrendingUp, Shield, Zap } from 'lucide-react';
+import { TrendingUp, Shield, Zap, ArrowLeft } from 'lucide-react';
 
 const features = [
   { icon: TrendingUp, text: 'Kiếm hoa hồng hấp dẫn từ Shopee' },
@@ -25,7 +25,9 @@ export default function AuthLayout() {
 
         {/* Content */}
         <div className="relative z-10 flex flex-col justify-center px-12 xl:px-16 w-full">
-          <Logo className="mb-12" />
+          <Link to="/" className="inline-block hover:opacity-80 transition-opacity w-max">
+            <Logo className="mb-12" />
+          </Link>
 
           <h1 className="text-4xl xl:text-5xl font-bold text-surface-100 leading-tight mb-6">
             Biến mỗi lượt click{' '}
@@ -57,11 +59,21 @@ export default function AuthLayout() {
       </div>
 
       {/* ──── Right Form Panel ──── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12 lg:px-12 bg-surface-950">
-        {/* Mobile logo */}
-        <div className="w-full max-w-md">
-          <div className="lg:hidden mb-8 flex justify-center">
-            <Logo />
+      <div className="flex-1 flex items-center justify-center px-6 py-12 lg:px-12 bg-surface-950 relative">
+        <Link 
+          to="/" 
+          className="absolute top-6 right-6 lg:top-8 lg:right-12 flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-surface-300 hover:text-white bg-surface-800/30 hover:bg-surface-800/80 border border-surface-700/50 hover:border-brand-500/50 rounded-2xl backdrop-blur-md transition-all duration-300 shadow-lg shadow-black/10 hover:shadow-brand-500/10 group uppercase tracking-widest z-50"
+        >
+          <ArrowLeft className="w-4 h-4 text-surface-500 group-hover:text-brand-400 group-hover:-translate-x-1 transition-all duration-300" />
+          Trang chủ Website
+        </Link>
+        
+        {/* Content wrapper */}
+        <div className="w-full max-w-md mt-6 lg:mt-0">
+          <div className="lg:hidden mb-10 flex justify-center">
+            <Link to="/" className="hover:opacity-80 transition-opacity">
+              <Logo />
+            </Link>
           </div>
           <Outlet />
         </div>

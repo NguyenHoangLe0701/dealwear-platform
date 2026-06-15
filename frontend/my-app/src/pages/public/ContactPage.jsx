@@ -70,14 +70,38 @@ const SUPPORT_TOPICS = [
 export default function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', topic: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    const { name, email, topic, message } = formData;
+    
+    setIsSubmitting(true);
+
+    try {
+      // 1. Send email to admin system via secure public endpoint
+      await api.post('/notifications/public/contact', {
+        name,
+        email,
+        topic,
+        message
+      });
+    } catch (err) {
+      console.error('Không thể gửi email hệ thống, nhưng khiếu nại vẫn được lưu cục bộ.', err);
+    }
+    
+    // 2. Save to admin complaints locally
+    const newComplaint = { id: Date.now(), name, email, topic, message, date: new Date().toISOString(), read: false };
+    const complaints = JSON.parse(localStorage.getItem('dealwear_complaints') || '[]');
+    localStorage.setItem('dealwear_complaints', JSON.stringify([newComplaint, ...complaints]));
+    window.dispatchEvent(new Event('complaint_added'));
+
     setSubmitted(true);
+    setIsSubmitting(false);
     setTimeout(() => setSubmitted(false), 5000);
     setFormData({ name: '', email: '', topic: '', message: '' });
   };
@@ -206,10 +230,16 @@ export default function ContactPage() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-500/25 transition-all duration-300 hover:-translate-y-0.5"
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto px-8 py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:shadow-[0_0_30px_rgba(16,185,129,0.4)] flex items-center justify-center gap-2"
                   >
-                    <Send className="w-4 h-4" />
-                    Gửi tin nhắn
+                    {isSubmitting ? (
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        Gửi tin nhắn <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
                 </form>
               )}

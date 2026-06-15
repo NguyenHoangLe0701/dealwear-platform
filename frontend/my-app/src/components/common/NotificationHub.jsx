@@ -9,12 +9,14 @@ import Dropdown from '../ui/Dropdown';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import api from '../../services/api';
+import { useNavigate } from 'react-router-dom';
 
 // Strip /api/v1 or /api suffix to get bare host, then append WebSocket path
 const WS_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1')
   .replace(/\/api(\/v\d+)?$/, '') + '/ws-notifications';
 
 export default function NotificationHub() {
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [user] = useState(() => {
     const userDataStr = localStorage.getItem('dealwear_user');
@@ -57,7 +59,7 @@ export default function NotificationHub() {
         setNotifications(notificationList.map(n => ({
           ...n,
           time: formatTime(n.createdAt),
-          read: n.isRead
+          read: n.read !== undefined ? n.read : n.isRead
         })));
       } catch (error) {
         // Lỗi mạng hoặc chưa có thông báo — không log để tránh spam console
@@ -67,6 +69,14 @@ export default function NotificationHub() {
       }
     };
     fetchNotifications();
+
+    // Listen for cross-component sync events
+    const handleSync = () => fetchNotifications();
+    window.addEventListener('dealwear_notification_read', handleSync);
+
+    return () => {
+      window.removeEventListener('dealwear_notification_read', handleSync);
+    };
   }, [user]);
 
   // Real-time WebSocket connection
@@ -118,6 +128,16 @@ export default function NotificationHub() {
     }
   };
 
+  const handleNotificationClick = (n) => {
+    if (!n.read) handleMarkAsRead(n.id);
+    if (n.actionUrl) {
+      const url = new URL(n.actionUrl, window.location.origin);
+      navigate(url.pathname + url.search + url.hash);
+    } else if (n.title?.includes('Chiến dịch') || n.title?.includes('SALE') || n.title?.includes('DEAL')) {
+      navigate('/admin/campaigns');
+    }
+  };
+
   const deleteNotify = (id) => {
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
@@ -166,26 +186,26 @@ export default function NotificationHub() {
 
           <div className="flex-1 overflow-y-auto custom-scrollbar py-2">
             <AnimatePresence initial={false}>
-              {notifications.length === 0 ? (
+              {notifications.filter(n => !n.read && !n.isRead).length === 0 ? (
                 <div className="py-12 text-center">
                    <Sparkles className="w-8 h-8 text-surface-600 mx-auto mb-2" />
                    <p className="text-surface-500 text-sm">Hộp thư trống</p>
                 </div>
               ) : (
-                notifications.map((n) => (
+                notifications.filter(n => !n.read && !n.isRead).map((n) => (
                   <motion.div
                     key={n.id}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    onClick={() => !n.read && handleMarkAsRead(n.id)}
+                    onClick={() => handleNotificationClick(n)}
                     className={`group relative flex gap-4 px-4 py-3 hover:bg-surface-700/30 transition-all cursor-pointer ${n.read ? '' : 'bg-brand-500/5'}`}
                   >
                     <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getNotificationColor(n.title)}`}>
                       {getNotificationIcon(n.title)}
                     </div>
                     <div className="flex-1 min-w-0">
-                       <div className="flex items-center justify-between gap-2 mb-1">
-                          <p className={`text-sm font-bold truncate ${n.read ? 'text-surface-300' : 'text-surface-100'}`}>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <p className={`text-sm font-bold truncate ${n.read ? 'text-surface-400' : 'text-surface-100'}`}>
                             {n.title}
                           </p>
                           <span className="text-[10px] text-surface-500 whitespace-nowrap">{n.time}</span>
@@ -210,7 +230,10 @@ export default function NotificationHub() {
           </div>
 
           <div className="px-4 py-3 border-t border-surface-700/50 bg-surface-800/30">
-             <button className="w-full flex items-center justify-center gap-2 text-xs font-bold text-surface-400 hover:text-surface-100 transition-colors">
+             <button 
+                onClick={() => navigate('/admin/notifications')}
+                className="w-full flex items-center justify-center gap-2 text-xs font-bold text-surface-400 hover:text-surface-100 transition-colors"
+             >
                 Xem tất cả thông báo
                 <ChevronRight className="w-4 h-4" />
              </button>

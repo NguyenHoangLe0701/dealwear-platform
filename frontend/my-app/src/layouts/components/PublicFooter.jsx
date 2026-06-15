@@ -2,6 +2,7 @@
  * PublicFooter — Professional footer for the public site.
  * Features: site info, links, social icons, newsletter.
  */
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
@@ -83,6 +84,25 @@ const SOCIAL_LINKS = [
 ];
 
 export default function PublicFooter() {
+  const [generalSettings, setGeneralSettings] = useState({
+    sitename: 'DealWear',
+    bio: 'Nền tảng mua sắm thông minh với hàng ngàn sản phẩm chất lượng từ các thương hiệu hàng đầu. Giá tốt nhất, giao hàng nhanh chóng.',
+    email: 'support@dealwear.vn',
+    phone: '0969581049'
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem('dealwear_general_settings');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        setGeneralSettings(prev => ({ ...prev, ...parsed }));
+      } catch (e) {
+        // ignore
+      }
+    }
+  }, []);
+
   return (
     <footer className="bg-gray-900 text-gray-400 dark:text-surface-500">
       {/* Newsletter Section */}
@@ -125,7 +145,7 @@ export default function PublicFooter() {
               />
               <div className="flex flex-col justify-center pt-1">
                 <span className="text-[20px] font-black tracking-tight leading-none text-white">
-                  DealWear
+                  {generalSettings.sitename}
                 </span>
                 <span className="text-[11px] font-bold uppercase tracking-widest mt-1 text-brand-500">
                   Deals tốt nhất
@@ -133,16 +153,16 @@ export default function PublicFooter() {
               </div>
             </Link>
             <p className="text-gray-400 dark:text-surface-500 text-sm leading-relaxed mb-6 max-w-sm">
-              Nền tảng mua sắm thông minh với hàng ngàn sản phẩm chất lượng từ các thương hiệu hàng đầu. Giá tốt nhất, giao hàng nhanh chóng.
+              {generalSettings.bio}
             </p>
             <div className="space-y-2.5 text-sm">
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-brand-400" />
-                <span>support@dealwear.vn</span>
+                <span>{generalSettings.email}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-brand-400" />
-                <span>0969581049</span>
+                <span>{generalSettings.phone}</span>
               </div>
               <div className="flex items-center gap-3">
                 <MapPin className="w-4 h-4 text-brand-400" />
@@ -177,7 +197,7 @@ export default function PublicFooter() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-gray-500 dark:text-surface-400">
-              © 2026 DealWear. All rights reserved. Powered by Shopee Affiliate.
+              © 2026 {generalSettings.sitename}. All rights reserved. Powered by Shopee Affiliate.
             </p>
             <div className="flex items-center gap-3">
               {SOCIAL_LINKS.map(({ icon, href, label }) => {

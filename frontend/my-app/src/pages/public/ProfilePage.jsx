@@ -1,26 +1,28 @@
 import { useContext, useState, useEffect } from 'react';
+import api from '../../services/api';
 import { AuthContext } from '../../store/AuthContext';
 import { 
   User, Mail, Phone, Camera, Loader2, Save, 
   ShieldCheck, CheckCircle2, Calendar, Activity, 
   Settings, CreditCard, Bell, Shield, Palette,
-  ChevronRight, Lock, EyeOff, Globe, MessageCircle
+  ChevronRight, Lock, EyeOff, Globe, MessageCircle, RefreshCcw
 } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
 import { Button } from '../../components/ui';
 import SecuritySettings from '../admin/settings/SecuritySettings';
 import AppearanceSettings from './AppearanceSettings';
+import { toast } from 'react-hot-toast';
 
 const ToggleItem = ({ label, desc }) => {
   const [isEnabled, setIsEnabled] = useState(false);
   return (
     <button 
       onClick={() => setIsEnabled(!isEnabled)}
-      className="w-full flex items-center justify-between p-5 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group"
+      className="w-full flex items-center justify-between p-5 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group text-left"
     >
       <div>
         <p className="text-sm font-bold text-gray-900 dark:text-surface-50">{label}</p>
-        <p className="text-xs text-gray-500 dark:text-surface-400 font-medium">{desc}</p>
+        <p className="text-xs text-gray-500 dark:text-surface-400 font-medium mt-0.5">{desc}</p>
       </div>
       <div className={`w-11 h-6 rounded-full p-1 transition-all duration-300 ${isEnabled ? 'bg-brand-600' : 'bg-gray-200'}`}>
         <div className={`w-4 h-4 bg-white dark:bg-surface-800 rounded-full shadow-sm transition-all duration-300 transform ${isEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
@@ -28,6 +30,14 @@ const ToggleItem = ({ label, desc }) => {
     </button>
   );
 };
+
+const TABS = [
+  { id: 'settings', icon: Settings, label: 'Cài đặt chung', header: 'Thông tin cá nhân' },
+  { id: 'appearance', icon: Palette, label: 'Giao diện hiển thị', header: 'Cài đặt giao diện' },
+  { id: 'security', icon: Shield, label: 'Bảo mật & Quyền riêng tư', header: 'Bảo mật & Quyền riêng tư' },
+  { id: 'notifications', icon: Bell, label: 'Thông báo', header: 'Tùy chọn thông báo' },
+  { id: 'payments', icon: CreditCard, label: 'Thông tin liên hệ giao dịch', header: 'Thông tin giao dịch' },
+];
 
 export default function ProfilePage() {
   const { user, updateProfile } = useContext(AuthContext);
@@ -54,6 +64,37 @@ export default function ProfilePage() {
     setSuccess(false);
   };
 
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Vui lòng chọn ảnh nhỏ hơn 5MB');
+      return;
+    }
+
+    try {
+      const formDataObj = new FormData();
+      formDataObj.append('file', file);
+      
+      const response = await api.post('/users/upload-avatar', formDataObj, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      const relativeUrl = response.data.data;
+      setFormData(prev => ({ ...prev, avatarUrl: relativeUrl }));
+      setSuccess(false);
+    } catch (error) {
+      console.error('Failed to upload image', error);
+      toast.error('Tải ảnh lên thất bại. Vui lòng thử lại.');
+    }
+  };
+
+  const handleResetAvatar = () => {
+    setFormData(prev => ({ ...prev, avatarUrl: '' }));
+    setSuccess(false);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -64,7 +105,7 @@ export default function ProfilePage() {
       setTimeout(() => setSuccess(false), 3000);
     } catch (error) {
       console.error('Failed to update profile', error);
-      alert('Cập nhật thất bại. Vui lòng thử lại.');
+      toast.error('Cập nhật thất bại. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
@@ -83,6 +124,17 @@ export default function ProfilePage() {
   }
 
   const defaultAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=10b981&color=fff&size=200`;
+  const getFullSrc = (url) => {
+    if (!url) return defaultAvatar;
+    const cleanUrl = url.trim();
+    if (cleanUrl.startsWith('/api')) {
+      const baseUrl = import.meta.env.VITE_API_URL 
+        ? import.meta.env.VITE_API_URL.replace('/api/v1', '') 
+        : 'http://localhost:8080';
+      return baseUrl + cleanUrl;
+    }
+    return cleanUrl;
+  };
 
   return (
     <div className="min-h-screen bg-[#f3f4f6] dark:bg-surface-900 pt-[72px] pb-20">
@@ -101,16 +153,25 @@ export default function ProfilePage() {
             <div className="bg-white dark:bg-surface-800 rounded-[2rem] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 dark:border-surface-700 flex flex-col items-center text-center">
               <div className="relative group mb-6">
                 <img
-                  src={formData.avatarUrl || defaultAvatar}
+                  src={getFullSrc(formData.avatarUrl)}
                   alt="Avatar"
                   className="w-32 h-32 lg:w-40 lg:h-40 rounded-full border-4 border-gray-50 dark:border-surface-700 shadow-sm object-cover bg-white dark:bg-surface-800"
                 />
                 <label className="absolute bottom-1 right-1 p-2.5 bg-brand-600 text-white rounded-full cursor-pointer hover:bg-brand-700 transition-all shadow-lg z-10 border-4 border-white">
                   <Camera className="w-5 h-5" />
-                  <input type="file" className="hidden" accept="image/*" />
+                  <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
                 </label>
               </div>
               
+              <div className="flex items-center gap-2 mb-6">
+                <button
+                  onClick={handleResetAvatar}
+                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-gray-500 hover:text-gray-900 dark:text-surface-400 dark:hover:text-surface-100 bg-gray-100 dark:bg-surface-700 rounded-lg transition-colors"
+                >
+                  <RefreshCcw className="w-3.5 h-3.5" /> Khôi phục mặc định
+                </button>
+              </div>
+
               <h2 className="text-2xl font-bold text-gray-900 dark:text-surface-50 mb-1">{user.fullName}</h2>
               <div className="flex items-center justify-center gap-1.5 text-xs text-brand-700 font-black bg-brand-50 dark:bg-brand-500/10 px-4 py-1.5 rounded-full mb-8 border border-brand-100 dark:border-brand-500/20 uppercase tracking-widest">
                 <ShieldCheck className="w-4 h-4" /> Đã xác thực
@@ -135,13 +196,7 @@ export default function ProfilePage() {
             {/* Sub-block: Account Links */}
             <div className="bg-white dark:bg-surface-800 rounded-[2rem] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 dark:border-surface-700">
               <div className="space-y-1">
-                {[
-                  { id: 'settings', icon: Settings, label: 'Cài đặt chung' },
-                  { id: 'appearance', icon: Palette, label: 'Giao diện hiển thị' },
-                  { id: 'security', icon: Shield, label: 'Bảo mật & Quyền riêng tư' },
-                  { id: 'notifications', icon: Bell, label: 'Thông báo' },
-                  { id: 'payments', icon: CreditCard, label: 'Thông tin giao dịch' },
-                ].map((item) => (
+                {TABS.map((item) => (
                   <button 
                     key={item.id} 
                     onClick={() => setActiveTab(item.id)}
@@ -167,7 +222,7 @@ export default function ProfilePage() {
             <div className="bg-white dark:bg-surface-800 rounded-[2rem] p-8 lg:p-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 dark:border-surface-700">
               <div className="flex items-center justify-between mb-10">
                 <h3 className="text-xl font-black text-gray-900 dark:text-surface-50 uppercase tracking-widest flex items-center gap-3">
-                  Thông tin cá nhân
+                  {TABS.find(t => t.id === activeTab)?.header || 'Cài đặt'}
                 </h3>
                 {success && (
                   <div className="flex items-center gap-2 text-emerald-600 font-bold text-sm animate-in fade-in slide-in-from-right-4">
@@ -314,13 +369,10 @@ export default function ProfilePage() {
                           className="font-bold border-gray-200 dark:border-surface-600 hover:border-brand-500 hover:text-brand-600"
                           onClick={() => {
                             navigator.clipboard.writeText(user.phoneNumber);
-                            alert('Đã sao chép số điện thoại!');
+                            toast.success('Đã sao chép số điện thoại!');
                           }}
                         >
                           Sao chép số
-                        </Button>
-                        <Button variant="ghost" size="sm" className="font-bold text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:text-surface-50">
-                          Chỉnh sửa
                         </Button>
                       </div>
                     </div>

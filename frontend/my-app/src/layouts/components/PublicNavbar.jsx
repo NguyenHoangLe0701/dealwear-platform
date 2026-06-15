@@ -332,7 +332,7 @@ function UserDropdown({
           {user?.role === 'ROLE_ADMIN' && (
             <Link
               to="/admin/dashboard"
-              className="flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-brand-600 bg-brand-50/50 hover:bg-brand-50 transition-all mt-1"
+              className="flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-gray-600 dark:text-surface-300 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-600 transition-all"
             >
               <LayoutDashboard className="w-4.5 h-4.5" />
               Quản lý Admin
@@ -424,7 +424,7 @@ function MobileMenu({ mobileOpen, isAuthenticated, user, avatarUrl, NAV_LINKS, s
               {user?.role === 'ROLE_ADMIN' && (
                 <Link
                   to="/admin/dashboard"
-                  className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-xl transition-all"
+                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 dark:text-surface-300 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-600 rounded-xl transition-all"
                 >
                   <LayoutDashboard className="w-5 h-5" />
                   Quản lý Admin

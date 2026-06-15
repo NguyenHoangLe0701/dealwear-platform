@@ -3,6 +3,7 @@ import {
   Save, Percent, History, Edit3, Check, X, TrendingUp,
   Award, ChevronDown, ChevronUp, ArrowRight
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { Card, Button, Badge } from '../../../components/ui';
 
 /* ── Mock Data ───────────────────────────────────────────── */
@@ -157,7 +158,7 @@ export default function CommissionSettings() {
     await new Promise((r) => setTimeout(r, 800));
     setSaving(false);
     setHasChanges(false);
-    alert('Đã lưu thay đổi hoa hồng thành công!');
+    toast.success('Đã lưu thay đổi hoa hồng thành công!');
   };
 
   return (

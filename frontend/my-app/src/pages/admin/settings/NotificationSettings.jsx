@@ -5,6 +5,7 @@ import {
   Mail, Smartphone, AlertTriangle, RefreshCw, CheckCircle2,
   Package, DollarSign, Users, Megaphone
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { Card, Button, Badge } from '../../../components/ui';
 
 /* ── Toggle Switch ───────────────────────────────────────── */
@@ -120,19 +121,19 @@ export default function NotificationSettings() {
     setSaving(true);
     await new Promise((r) => setTimeout(r, 800));
     setSaving(false);
-    alert('Đã lưu cài đặt thông báo thành công!');
+    toast.success('Đã lưu cài đặt thông báo thành công!');
   };
 
   const handleBulkSend = async () => {
     if (!bulkMessage.trim()) {
-      alert('Vui lòng nhập nội dung thông báo!');
+      toast.error('Vui lòng nhập nội dung thông báo!');
       return;
     }
     setSending(true);
     await new Promise((r) => setTimeout(r, 1200));
     setSending(false);
     setBulkMessage('');
-    alert('Đã gửi thông báo hàng loạt thành công!');
+    toast.success('Đã gửi thông báo hàng loạt thành công!');
   };
 
   const channelLabel = {

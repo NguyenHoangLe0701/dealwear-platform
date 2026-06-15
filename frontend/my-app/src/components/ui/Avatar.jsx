@@ -28,11 +28,25 @@ export default function Avatar({
     busy: 'bg-danger-400',
   };
 
+  const getFullSrc = (url) => {
+    if (!url) return null;
+    const cleanUrl = url.trim();
+    if (cleanUrl.startsWith('/api')) {
+      const baseUrl = import.meta.env.VITE_API_URL 
+        ? import.meta.env.VITE_API_URL.replace('/api/v1', '') 
+        : 'http://localhost:8080';
+      return baseUrl + cleanUrl;
+    }
+    return cleanUrl;
+  };
+
+  const finalSrc = getFullSrc(src);
+
   return (
     <div className={`relative inline-flex flex-shrink-0 ${className}`}>
-      {src ? (
+      {finalSrc ? (
         <img
-          src={src}
+          src={finalSrc}
           alt={name}
           className={`${sizeClasses[size]} rounded-full object-cover ring-2 ring-surface-600/50`}
         />

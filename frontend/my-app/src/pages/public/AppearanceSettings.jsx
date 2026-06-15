@@ -1,12 +1,42 @@
+import { useEffect } from 'react';
 import { Check, Palette, Save } from 'lucide-react';
 import { Button } from '../../components/ui';
 import { useTheme, PRESET_COLORS } from '../../store/ThemeContext';
+import { toast } from 'react-hot-toast';
 
 export default function AppearanceSettings() {
-  const { themeMode, setThemeMode, brandColor, setBrandColor } = useTheme();
+  const { themeMode, setThemeMode, brandColor, setBrandColor, saveSettings, resetSettings } = useTheme();
+
+  useEffect(() => {
+    // Cleanup on unmount: if they didn't save, this will revert to the saved state in localStorage.
+    return () => {
+      resetSettings();
+    };
+  }, [resetSettings]);
 
   const handleSave = () => {
-    alert('Đã lưu cài đặt giao diện thành công!');
+    saveSettings();
+    toast.custom((t) => (
+      <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} flex flex-col items-center bg-surface-900 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] pointer-events-auto p-8 w-[420px] mt-[20vh] border border-surface-700 text-surface-100`}>
+        <div className={`w-[84px] h-[84px] rounded-full border-[4px] flex items-center justify-center mb-5 mt-2 border-green-100`}>
+          <Check className="w-12 h-12 text-green-500" strokeWidth={2.5} />
+        </div>
+        <h2 className="text-[26px] font-semibold mb-3 text-center tracking-tight text-surface-50">
+          Thành công!
+        </h2>
+        <p className="text-[15px] text-center mb-8 px-4 leading-relaxed text-surface-400">
+          Đã lưu cài đặt giao diện thành công!
+        </p>
+        <div className="flex gap-3 justify-center w-full mt-2">
+          <Button 
+            className="px-10 py-2.5 text-white font-medium text-[15px] rounded-md shadow-sm transition-colors bg-blue-500 hover:bg-blue-600" 
+            onClick={() => toast.remove(t.id)}
+          >
+            OK
+          </Button>
+        </div>
+      </div>
+    ), { id: `alert-${Date.now()}`, duration: 5000, position: 'top-center' });
   };
 
   return (

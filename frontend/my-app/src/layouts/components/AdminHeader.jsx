@@ -7,7 +7,7 @@ import PropTypes from 'prop-types';
 import { 
   Search, Menu, LogOut, User, Settings, ChevronDown,
   Package, Users, Zap, TrendingUp, ShoppingBag, Home,
-  Plus, MessageSquare, Maximize
+  Plus, MessageSquare
 } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Dropdown from '../../components/ui/Dropdown';
@@ -16,6 +16,7 @@ import SearchDropdown from '../../components/common/SearchDropdown';
 import useAuth from '../../hooks/useAuth';
 import { useProducts } from '../../store/ProductContext';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
 export default function AdminHeader({ onMenuToggle }) {
   const { user, logout } = useAuth();
@@ -25,6 +26,22 @@ export default function AdminHeader({ onMenuToggle }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const searchRef = useRef(null);
+  const [complaints, setComplaints] = useState([]);
+
+  useEffect(() => {
+    const loadComplaints = () => {
+      setComplaints(JSON.parse(localStorage.getItem('dealwear_complaints') || '[]'));
+    };
+    loadComplaints();
+    window.addEventListener('storage', loadComplaints);
+    window.addEventListener('complaint_added', loadComplaints);
+    return () => {
+      window.removeEventListener('storage', loadComplaints);
+      window.removeEventListener('complaint_added', loadComplaints);
+    };
+  }, []);
+
+  const unreadCount = complaints.filter(c => !c.read).length;
 
   // Traditional search items
   const results = useMemo(() => {
@@ -141,9 +158,21 @@ export default function AdminHeader({ onMenuToggle }) {
         </Dropdown>
 
         {/* Hộp thư Hỗ trợ / Khiếu nại */}
-        <button className="p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 relative group" title="Tin nhắn / Khiếu nại">
+        <button 
+          onClick={() => navigate('/admin/complaints')}
+          className="p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-colors relative group" 
+          title="Tin nhắn / Khiếu nại"
+        >
           <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error-500 animate-pulse" />
+          {unreadCount > 0 && (
+            <motion.span 
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
+            >
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </motion.span>
+          )}
         </button>
 
         <NotificationHub />
@@ -157,20 +186,7 @@ export default function AdminHeader({ onMenuToggle }) {
           <Home className="w-5 h-5 group-hover:scale-110 transition-transform" />
         </button>
 
-        {/* Nút Toàn màn hình (Fullscreen) */}
-        <button 
-          onClick={() => {
-            if (document.fullscreenElement) {
-              document.exitFullscreen();
-            } else {
-              document.documentElement.requestFullscreen();
-            }
-          }}
-          className="hidden md:block p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/60 transition-all duration-200" 
-          title="Toàn màn hình"
-        >
-          <Maximize className="w-5 h-5" />
-        </button>
+
 
         {/* Vertical separator */}
         <div className="hidden md:block w-px h-8 bg-surface-600/40 mx-1" />

@@ -2,9 +2,10 @@
  * AuthContext — global auth state via React Context.
  */
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useState, useCallback, useMemo } from 'react';
+import { createContext, useState, useCallback, useMemo, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import * as authService from '../services/authService';
+import api from '../services/api';
 import LoadingOverlay from '../components/common/LoadingOverlay';
 
 export const AuthContext = createContext(null);
@@ -121,6 +122,21 @@ export function AuthProvider({ children }) {
       setTimeout(() => setLoading(false), 500);
     }
   }, []);
+
+  // Ping backend periodically to keep online status
+  useEffect(() => {
+    if (!user) return;
+    const ping = async () => {
+      try {
+        await api.post('/users/ping');
+      } catch (err) {
+        console.error('Ping failed:', err);
+      }
+    };
+    ping();
+    const interval = setInterval(ping, 60000); // Ping every 1 minute
+    return () => clearInterval(interval);
+  }, [user]);
 
   const value = useMemo(() => ({
     user,

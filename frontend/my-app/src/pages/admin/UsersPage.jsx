@@ -6,7 +6,7 @@ import { formatDate } from '../../utils/formatters';
 
 const roleLabels = { admin: 'Admin', manager: 'Manager', affiliate: 'Affiliate' };
 const roleBadge = { admin: 'danger', manager: 'warning', affiliate: 'info' };
-const statusLabels = { active: 'Hoạt động', suspended: 'Bị khóa', pending: 'Chờ duyệt' };
+const statusLabels = { active: 'Hoạt động', suspended: 'Bị khóa', pending: 'Chờ duyệt', deleted: 'Đã xóa (Lưu tạm)' };
 
 export default function UsersPage() {
   const [search, setSearch] = useState('');
@@ -77,6 +77,8 @@ export default function UsersPage() {
           avatar: u.avatarUrl,
           role: mappedRole,
           status: u.status ? u.status.toLowerCase() : 'pending',
+          lastActiveAt: u.lastActiveAt,
+          deletedAt: u.deletedAt,
           totalCommission: 0,
           joinDate: u.createdAt || new Date().toISOString()
         };
@@ -207,6 +209,28 @@ export default function UsersPage() {
     }
   };
 
+  const handleSuspend = async (user) => {
+    try {
+      await api.put(`/users/${user.id}/status`, null, { params: { status: 'SUSPENDED' } });
+      showToast('Đã khóa tài khoản người dùng');
+      fetchRealUsers();
+    } catch (err) {
+      console.error('Failed to suspend user:', err);
+      showToast('Lỗi khi khóa tài khoản', 'error');
+    }
+  };
+
+  const handleRestore = async (user) => {
+    try {
+      await api.put(`/users/${user.id}/restore`);
+      showToast('Đã khôi phục tài khoản người dùng');
+      fetchRealUsers();
+    } catch (err) {
+      console.error('Failed to restore user:', err);
+      showToast('Lỗi khi khôi phục tài khoản', 'error');
+    }
+  };
+
   const columns = [
     {
       key: 'select',
@@ -244,7 +268,25 @@ export default function UsersPage() {
       ),
     },
     { key: 'role', label: 'Vai trò', render: (v) => <Badge variant={roleBadge[v]}>{roleLabels[v]}</Badge> },
-    { key: 'status', label: 'Trạng thái', render: (v) => <Badge status={v} dot>{statusLabels[v]}</Badge> },
+    { key: 'status', label: 'Trạng thái', render: (v, row) => {
+        if (row.status === 'deleted') return <Badge variant="danger" dot>Đã xóa (Lưu tạm)</Badge>;
+        if (row.status === 'suspended') return <Badge variant="warning" dot>Bị khóa</Badge>;
+        
+        let isOnline = false;
+        if (row.lastActiveAt) {
+          // Parse in local time since backend returns LocalDateTime without timezone
+          const lastActive = new Date(row.lastActiveAt).getTime();
+          const now = Date.now();
+          if (now - lastActive < 2 * 60 * 1000) {
+            isOnline = true;
+          }
+        }
+        
+        if (isOnline) {
+          return <Badge variant="success" dot>Đang hoạt động</Badge>;
+        }
+        return <Badge variant="default" dot>Không hoạt động</Badge>;
+    } },
     { key: 'joinDate', label: 'Ngày tham gia', className: 'hidden lg:table-cell', cellClassName: 'hidden lg:table-cell text-xs text-surface-500', render: (v) => formatDate(v) },
     {
       key: 'actions',
@@ -264,18 +306,61 @@ export default function UsersPage() {
             }}
           />
           {currentUser && String(row.id) !== String(currentUser?.id) && row.email !== currentUser?.email && (
-
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              icon={Trash2} 
-              className="text-surface-500 hover:text-error-400 hover:bg-error-500/10"
-              onClick={(e) => {
-                e.stopPropagation();
-                openDeleteConfirm(row);
-              }}
-              title="Xóa người dùng"
-            />
+            <>
+              {row.status === 'deleted' ? (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  icon={UserCheck} 
+                  className="text-surface-500 hover:text-success-400 hover:bg-success-500/10"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRestore(row);
+                  }}
+                  title="Khôi phục người dùng"
+                />
+              ) : (
+                <>
+                  {row.status !== 'suspended' && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      icon={UserX} 
+                      className="text-surface-500 hover:text-warning-400 hover:bg-warning-500/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSuspend(row);
+                      }}
+                      title="Khóa tài khoản"
+                    />
+                  )}
+                  {row.status === 'suspended' && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      icon={UserCheck} 
+                      className="text-surface-500 hover:text-success-400 hover:bg-success-500/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRestore(row);
+                      }}
+                      title="Mở khóa tài khoản"
+                    />
+                  )}
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    icon={Trash2} 
+                    className="text-surface-500 hover:text-error-400 hover:bg-error-500/10"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openDeleteConfirm(row);
+                    }}
+                    title="Xóa người dùng"
+                  />
+                </>
+              )}
+            </>
           )}
 
         </div>
@@ -362,9 +447,10 @@ export default function UsersPage() {
               className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50"
             >
               <option value="">Tất cả trạng thái</option>
-              <option value="ACTIVE">Hoạt động</option>
-              <option value="PENDING">Chờ duyệt</option>
+              <option value="ONLINE">Đang hoạt động</option>
+              <option value="OFFLINE">Không hoạt động</option>
               <option value="SUSPENDED">Bị khóa</option>
+              <option value="DELETED">Đã xóa</option>
             </select>
           </div>
         </div>
@@ -507,7 +593,7 @@ export default function UsersPage() {
           </div>
           <h3 className="text-lg font-semibold text-surface-100 mb-2">Bạn chắc chắn muốn xóa?</h3>
           <p className="text-surface-400 text-sm max-w-[300px]">
-            Hành động này sẽ xóa vĩnh viễn tài khoản <span className="text-surface-200 font-medium">{userToDelete?.email}</span>. Thao tác này không thể hoàn tác.
+            Tài khoản <span className="text-surface-200 font-medium">{userToDelete?.email}</span> sẽ được chuyển vào thùng rác. Quản trị viên có thể khôi phục tài khoản này trong vòng 60 ngày trước khi bị xóa vĩnh viễn.
           </p>
         </div>
       </Modal>
