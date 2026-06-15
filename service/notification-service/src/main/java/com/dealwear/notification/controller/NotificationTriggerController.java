@@ -10,9 +10,12 @@ import java.util.Map;
 import java.util.HashMap;
 import io.hypersistence.tsid.TSID;
 
+import lombok.extern.slf4j.Slf4j;
+
 @RestController
 @RequestMapping("/v1/admin/notifications")
 @RequiredArgsConstructor
+@Slf4j
 public class NotificationTriggerController {
 
     private final NotificationService notificationService;
@@ -24,7 +27,7 @@ public class NotificationTriggerController {
                 notificationService.processNotification(request);
             } catch (Exception e) {
                 // Log and ignore to prevent API crash. EmailHandler already saves it to the retry queue.
-                System.err.println("Async notification failed: " + e.getMessage());
+                log.error("Async notification failed: {}", e.getMessage());
             }
         });
         return ApiResponse.success("Notification sent successfully");

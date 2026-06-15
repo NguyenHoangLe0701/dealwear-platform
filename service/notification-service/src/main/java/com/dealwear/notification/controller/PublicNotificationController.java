@@ -7,9 +7,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
+import lombok.extern.slf4j.Slf4j;
+
 @RestController
 @RequestMapping("/v1/notifications/public")
 @RequiredArgsConstructor
+@Slf4j
 public class PublicNotificationController {
 
     private final NotificationService notificationService;
@@ -39,7 +42,7 @@ public class PublicNotificationController {
             try {
                 notificationService.processNotification(request);
             } catch (Exception e) {
-                System.err.println("Async contact notification failed: " + e.getMessage());
+                log.error("Async contact notification failed: {}", e.getMessage());
             }
         });
 

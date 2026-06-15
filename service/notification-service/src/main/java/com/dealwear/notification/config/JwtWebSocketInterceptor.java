@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 
 @Component
@@ -29,19 +28,17 @@ public class JwtWebSocketInterceptor implements ChannelInterceptor {
     private String secretKey;
 
     @Override
-    @Nullable
+    @SuppressWarnings("java:S2638")
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        if (message == null) {
-            return null;
-        }
 
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
         if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
             String token = extractToken(accessor);
-            if (token == null || token.isBlank()) {
-                if (accessor.getSessionAttributes() != null && accessor.getSessionAttributes().containsKey("jwt_token")) {
-                    token = (String) accessor.getSessionAttributes().get("jwt_token");
-                }
+            if ((token == null || token.isBlank()) && 
+                accessor.getSessionAttributes() != null && 
+                accessor.getSessionAttributes().containsKey("jwt_token")) {
+                
+                token = (String) accessor.getSessionAttributes().get("jwt_token");
             }
 
             if (token == null || token.isBlank()) {
@@ -75,7 +72,7 @@ public class JwtWebSocketInterceptor implements ChannelInterceptor {
                     .parseSignedClaims(token)
                     .getPayload();
 
-            if (claims.getExpiration().before(new Date())) {
+            if (claims.getExpiration().toInstant().isBefore(java.time.Instant.now())) {
                 log.warn("❌ WebSocket connection attempt rejected: Token has expired");
                 throw new IllegalArgumentException("Token has expired");
             }
