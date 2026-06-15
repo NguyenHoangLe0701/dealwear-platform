@@ -12,7 +12,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 
+import org.springframework.web.multipart.MultipartFile;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import io.hypersistence.tsid.TSID;
 
 @RestController
 @RequestMapping("/users")
@@ -75,6 +82,57 @@ public class UserController {
         log.info(">>> [USER-SERVICE] Request to update status for user id: {} to: {}, by admin id: {}", id, status, xUserId);
         UserDto updatedUser = userService.updateUserStatus(id, status);
         return ApiResponse.success(updatedUser);
+    }
+
+    @PutMapping("/{id}/restore")
+    public ApiResponse<UserDto> restoreUser(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String xUserId) {
+        log.info(">>> [USER-SERVICE] Request to restore user id: {}, by admin id: {}", id, xUserId);
+        UserDto updatedUser = userService.restoreUser(id);
+        return ApiResponse.success(updatedUser);
+    }
+
+    @PostMapping("/ping")
+    public ApiResponse<Void> pingUser(@RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        if (userId != null) {
+            userService.updateLastActiveAt(userId);
+        }
+        return ApiResponse.success(null);
+    }
+
+    @PostMapping("/upload-avatar")
+    public ApiResponse<String> uploadAvatar(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new com.dealwear.common_lib.exception.AppException(com.dealwear.common_lib.exception.CommonErrorCode.BAD_REQUEST);
+        }
+        try {
+            // Lấy thư mục gốc của project (nơi chạy lệnh mvn)
+            String userDir = System.getProperty("user.dir");
+            Path uploadDir = Paths.get(userDir, "uploads", "avatars");
+            
+            if (!Files.exists(uploadDir)) {
+                Files.createDirectories(uploadDir);
+            }
+
+            String originalFilename = file.getOriginalFilename();
+            String extension = "";
+            if (originalFilename != null && originalFilename.contains(".")) {
+                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            }
+            
+            String filename = TSID.fast().toString() + extension;
+            Path filePath = uploadDir.resolve(filename);
+            
+            file.transferTo(filePath.toFile());
+
+            // URL trả về sẽ trỏ đến endpoint static file (sẽ cấu hình WebMvcConfigurer)
+            String fileUrl = "/api/v1/users/public/avatars/" + filename;
+            return ApiResponse.success(fileUrl);
+        } catch (IOException e) {
+            log.error("Failed to upload avatar", e);
+            throw new com.dealwear.common_lib.exception.AppException(com.dealwear.common_lib.exception.CommonErrorCode.INTERNAL_SERVER_ERROR);
+        }
     }
 }
 

@@ -51,4 +51,10 @@ public class User extends BaseEntity {
 
     @Column(name = "mfa_secret")
     private String mfaSecret;
+
+    @Column(name = "last_active_at")
+    private java.time.LocalDateTime lastActiveAt;
+
+    @Column(name = "deleted_at")
+    private java.time.LocalDateTime deletedAt;
 }

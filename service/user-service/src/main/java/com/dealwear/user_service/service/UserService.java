@@ -31,8 +31,6 @@ public class UserService {
     private final UserMapper userMapper;
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    @Cacheable(value = RedisConfig.CACHE_USER, 
-               key = "'list:' + #role + ':' + #status + ':' + #pageable.pageNumber")
     public PageResponse<UserDto> getUsers(String role, String status, Pageable pageable) {
         Specification<User> spec = Specification.where(null);
         
@@ -41,7 +39,21 @@ public class UserService {
         }
         
         if (status != null && !status.isBlank()) {
-            spec = spec.and((root, query, cb) -> cb.equal(cb.upper(root.get("status")), status.toUpperCase()));
+            String upperStatus = status.toUpperCase();
+            if ("ONLINE".equals(upperStatus)) {
+                java.time.LocalDateTime twoMinsAgo = java.time.LocalDateTime.now().minusMinutes(2);
+                spec = spec.and((root, query, cb) -> cb.greaterThan(root.get("lastActiveAt"), twoMinsAgo));
+            } else if ("OFFLINE".equals(upperStatus)) {
+                java.time.LocalDateTime twoMinsAgo = java.time.LocalDateTime.now().minusMinutes(2);
+                spec = spec.and((root, query, cb) -> cb.or(
+                    cb.isNull(root.get("lastActiveAt")),
+                    cb.lessThanOrEqualTo(root.get("lastActiveAt"), twoMinsAgo)
+                ));
+                spec = spec.and((root, query, cb) -> cb.notEqual(cb.upper(root.get("status")), "DELETED"));
+                spec = spec.and((root, query, cb) -> cb.notEqual(cb.upper(root.get("status")), "SUSPENDED"));
+            } else {
+                spec = spec.and((root, query, cb) -> cb.equal(cb.upper(root.get("status")), upperStatus));
+            }
         }
 
         Page<User> userPage = userRepository.findAll(spec, pageable);
@@ -69,13 +81,17 @@ public class UserService {
     @Transactional
     @CacheEvict(value = RedisConfig.CACHE_USER, allEntries = true)
     public void deleteUsers(List<Long> ids, Long currentUserId) {
-        // Loại bỏ chính mình ra khỏi danh sách xóa hàng loạt
         List<Long> safeIds = ids.stream()
                 .filter(id -> !id.equals(currentUserId))
                 .toList();
         
         if (!safeIds.isEmpty()) {
-            userRepository.deleteAllByIdIn(safeIds);
+            List<User> users = userRepository.findAllById(safeIds);
+            for (User user : users) {
+                user.setStatus("DELETED");
+                user.setDeletedAt(java.time.LocalDateTime.now());
+            }
+            userRepository.saveAll(users);
         }
     }
 
@@ -85,7 +101,26 @@ public class UserService {
         if (id.equals(currentUserId)) {
             throw new AppException(UserErrorCode.CANNOT_DELETE_SELF, "Bạn không thể tự xóa chính mình khi đang đăng nhập");
         }
-        userRepository.deleteById(id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        user.setStatus("DELETED");
+        user.setDeletedAt(java.time.LocalDateTime.now());
+        userRepository.save(user);
+    }
+    
+    @Transactional
+    @CacheEvict(value = RedisConfig.CACHE_USER, allEntries = true)
+    public UserDto restoreUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        user.setStatus("ACTIVE");
+        user.setDeletedAt(null);
+        return userMapper.toDto(userRepository.save(user));
+    }
+    
+    @Transactional
+    public void updateLastActiveAt(Long id) {
+        userRepository.updateLastActiveAtDirectly(id, java.time.LocalDateTime.now());
     }
 
     @Transactional

@@ -30,4 +30,6 @@ public class UserDto {
     String status;
     String avatarUrl;
     LocalDateTime createdAt;
+    LocalDateTime lastActiveAt;
+    LocalDateTime deletedAt;
 }

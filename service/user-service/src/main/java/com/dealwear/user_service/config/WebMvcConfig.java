@@ -1,25 +1,23 @@
 package com.dealwear.user_service.config;
 
-import com.dealwear.user_service.interceptor.AdminRoleInterceptor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Đăng ký interceptor kiểm tra quyền ADMIN cho các endpoint nhạy cảm.
- */
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 @Configuration
-@RequiredArgsConstructor
 public class WebMvcConfig implements WebMvcConfigurer {
 
-    private final AdminRoleInterceptor adminRoleInterceptor;
-
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        // Chỉ chặn DELETE endpoint — cần role ADMIN
-        registry.addInterceptor(adminRoleInterceptor)
-                .addPathPatterns("/users/**")    // DELETE /users/{id}
-                .excludePathPatterns("/actuator/**", "/swagger-ui/**", "/api-docs/**", "/users/public/**");
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String userDir = System.getProperty("user.dir");
+        Path uploadDir = Paths.get(userDir, "uploads", "avatars");
+        String uploadPath = uploadDir.toFile().getAbsolutePath();
+        
+        // Cấu hình serve file tĩnh, URL map với /users/public/avatars/** để phù hợp với Gateway
+        registry.addResourceHandler("/users/public/avatars/**")
+                .addResourceLocations("file:" + uploadPath + "/");
     }
 }

@@ -21,6 +21,8 @@ public enum AuthErrorCode implements ErrorCode {
     USER_ALREADY_EXISTS(1002, "Người dùng đã tồn tại", HttpStatus.BAD_REQUEST),
     INVALID_CAPTCHA(1009, "Xác thực Captcha không hợp lệ", HttpStatus.BAD_REQUEST),
     INVALID_OTP(1011, "Mã OTP không hợp lệ hoặc đã hết hạn", HttpStatus.BAD_REQUEST),
+    ACCOUNT_LOCKED(1012, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.", HttpStatus.FORBIDDEN),
+    ACCOUNT_DELETED(1013, "Tài khoản không tồn tại hoặc đã bị xóa.", HttpStatus.NOT_FOUND),
     SYSTEM_ERROR(1000, "Lỗi hệ thống, vui lòng thử lại sau", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final int code;
