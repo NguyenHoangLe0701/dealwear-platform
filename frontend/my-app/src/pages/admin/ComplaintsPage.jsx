@@ -55,6 +55,7 @@ export default function ComplaintsPage() {
     try {
       // Use the actual notification service to send the email
       await api.post('/admin/notifications/send', {
+        // eslint-disable-next-line react-hooks/purity
         eventId: `COMPLAINT-REPLY-${Date.now()}`,
         recipient: c.email,
         type: 'EMAIL',
@@ -194,7 +195,7 @@ export default function ComplaintsPage() {
                   {c.replies && c.replies.length > 0 && (
                     <div className="mt-4 space-y-3 pl-4 border-l-2 border-surface-700/50">
                       {c.replies.map((reply, idx) => (
-                        <div key={idx} className="p-3 bg-surface-800/80 rounded-xl border border-brand-500/10">
+                        <div key={reply.date || idx} className="p-3 bg-surface-800/80 rounded-xl border border-brand-500/10">
                           <div className="flex items-center gap-2 mb-1.5">
                             <span className="text-xs font-bold text-brand-400">Phản hồi của bạn</span>
                             <span className="text-[10px] text-surface-500">

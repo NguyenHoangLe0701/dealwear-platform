@@ -139,7 +139,7 @@ export function ThemeProvider({ children }) {
         return next;
       });
     },
-  }), [themeMode, brandColor]);
+  }), [themeMode, brandColor, saveSettings, resetSettings]);
 
   return (
     <ThemeContext.Provider value={value}>

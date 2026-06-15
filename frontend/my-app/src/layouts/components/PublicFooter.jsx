@@ -2,7 +2,7 @@
  * PublicFooter — Professional footer for the public site.
  * Features: site info, links, social icons, newsletter.
  */
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
@@ -84,24 +84,21 @@ const SOCIAL_LINKS = [
 ];
 
 export default function PublicFooter() {
-  const [generalSettings, setGeneralSettings] = useState({
-    sitename: 'DealWear',
-    bio: 'Nền tảng mua sắm thông minh với hàng ngàn sản phẩm chất lượng từ các thương hiệu hàng đầu. Giá tốt nhất, giao hàng nhanh chóng.',
-    email: 'support@dealwear.vn',
-    phone: '0969581049'
-  });
-
-  useEffect(() => {
-    const saved = localStorage.getItem('dealwear_general_settings');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setGeneralSettings(prev => ({ ...prev, ...parsed }));
-      } catch (e) {
-        // ignore
-      }
+  const [generalSettings] = useState(() => {
+    const defaults = {
+      sitename: 'DealWear',
+      bio: 'Sàn thương mại điện tử chuyên cung cấp thời trang chính hãng, đa dạng mẫu mã với chất lượng được đảm bảo.',
+      email: 'support@dealwear.vn',
+      phone: '0969581049'
+    };
+    try {
+      const saved = localStorage.getItem('dealwear_general_settings');
+      if (saved) return { ...defaults, ...JSON.parse(saved) };
+    } catch {
+      // ignore
     }
-  }, []);
+    return defaults;
+  });
 
   return (
     <footer className="bg-gray-900 text-gray-400 dark:text-surface-500">
