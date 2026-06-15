@@ -24,8 +24,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         try {
             return processOAuth2User(userRequest, oAuth2User);
+        } catch (OAuth2AuthenticationException ex) {
+            throw ex;
         } catch (Exception ex) {
-            throw new OAuth2AuthenticationException(ex.getMessage());
+            String msg = ex.getMessage() != null ? ex.getMessage() : "Unknown authentication error";
+            throw new OAuth2AuthenticationException(
+                new org.springframework.security.oauth2.core.OAuth2Error("oauth2_error", msg, null), 
+                ex
+            );
         }
     }
 
@@ -56,8 +62,25 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         User user;
         if (userOptional.isPresent()) {
             user = userOptional.get();
-            // Update avatar if they log in again
-            if (picture != null) {
+            if ("SUSPENDED".equalsIgnoreCase(user.getStatus())) {
+                org.springframework.security.oauth2.core.OAuth2Error oauthError = new org.springframework.security.oauth2.core.OAuth2Error(
+                    "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên."
+                );
+                throw new org.springframework.security.oauth2.core.OAuth2AuthenticationException(oauthError);
+            }
+            if ("DELETED".equalsIgnoreCase(user.getStatus())) {
+                org.springframework.security.oauth2.core.OAuth2Error oauthError = new org.springframework.security.oauth2.core.OAuth2Error(
+                    "Tài khoản không tồn tại hoặc đã bị xóa."
+                );
+                throw new org.springframework.security.oauth2.core.OAuth2AuthenticationException(oauthError);
+            }
+            // Cập nhật lại avatar nếu họ đăng nhập Google, NHƯNG KHÔNG ghi đè nếu họ đã tự upload ảnh (/api/) 
+            // hoặc dán link bên ngoài (khác google/facebook)
+            boolean isGoogleOrFacebookAvatar = user.getAvatarUrl() != null && 
+                (user.getAvatarUrl().contains("googleusercontent.com") || user.getAvatarUrl().contains("facebook.com") || user.getAvatarUrl().contains("ui-avatars.com"));
+            boolean hasNoAvatar = user.getAvatarUrl() == null || user.getAvatarUrl().isBlank();
+
+            if (picture != null && (hasNoAvatar || isGoogleOrFacebookAvatar)) {
                 user.setAvatarUrl(picture);
                 user = userRepository.save(user);
             }

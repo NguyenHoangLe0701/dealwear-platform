@@ -53,6 +53,13 @@ public class AuthService {
     private long refreshExpiration;
 
     @Transactional
+    public void markUserOffline(String email) {
+        userRepository.findByEmail(email).ifPresent(user -> {
+            userRepository.updateLastActiveAtDirectlyNative(user.getId(), java.time.LocalDateTime.now().minusMinutes(3));
+        });
+    }
+
+    @Transactional
     public AuthResponse register(AuthRequest request) {
         validateEmailNotTaken(request.getEmail());
 
@@ -78,6 +85,14 @@ public class AuthService {
     public AuthResponse login(AuthRequest request, String ipAddress, String userAgent) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_CREDENTIALS));
+
+        if ("SUSPENDED".equalsIgnoreCase(user.getStatus())) {
+            throw new AppException(AuthErrorCode.ACCOUNT_LOCKED);
+        }
+        
+        if ("DELETED".equalsIgnoreCase(user.getStatus())) {
+            throw new AppException(AuthErrorCode.ACCOUNT_DELETED);
+        }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
@@ -334,6 +349,10 @@ public class AuthService {
 
         user.setFullName(request.getFullName());
         user.setPhoneNumber(request.getPhoneNumber());
+        
+        if (request.getAvatarUrl() != null) {
+            user.setAvatarUrl(request.getAvatarUrl());
+        }
 
         return authMapper.toUserDto(userRepository.save(user));
     }

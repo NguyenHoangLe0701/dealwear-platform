@@ -34,6 +34,9 @@ public class SecurityConfig {
     @Value("${internal.token}")
     private String internalToken;
 
+    @Value("${frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -92,6 +95,20 @@ public class SecurityConfig {
                     .userService(customOAuth2UserService)
                 )
                 .successHandler(oAuth2SuccessHandler)
+                .failureHandler((request, response, exception) -> {
+                    String errorMessage = "Đăng nhập thất bại";
+                    if (exception != null && exception.getMessage() != null) {
+                        errorMessage = exception.getMessage();
+                        // Nếu là OAuth2AuthenticationException, message có thể chứa chuỗi [error_code]
+                        if (exception instanceof org.springframework.security.oauth2.core.OAuth2AuthenticationException oauth2Exception) {
+                            org.springframework.security.oauth2.core.OAuth2Error error = oauth2Exception.getError();
+                            if (error != null && error.getErrorCode() != null) {
+                                errorMessage = error.getErrorCode();
+                            }
+                        }
+                    }
+                    response.sendRedirect(frontendUrl + "/login?error=" + java.net.URLEncoder.encode(errorMessage, java.nio.charset.StandardCharsets.UTF_8));
+                })
             );
 
         return http.build();

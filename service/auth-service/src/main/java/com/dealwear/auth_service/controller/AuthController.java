@@ -142,6 +142,14 @@ public class AuthController {
         
         // Tính toán thời gian còn lại của Token và đưa vào Blacklist (Redis)
         if (token != null) {
+            try {
+                String username = jwtService.extractUsername(token);
+                if (username != null) {
+                    authService.markUserOffline(username);
+                }
+            } catch (Exception e) {
+                // Ignore if token is expired or invalid
+            }
             long remainingTime = jwtService.getRemainingTime(token);
             if (remainingTime > 0) {
                 tokenBlacklistService.ifPresent(s -> s.blacklistToken(token, remainingTime));
