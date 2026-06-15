@@ -23,6 +23,7 @@ public class RbacFilter implements GlobalFilter, Ordered {
     // Cấu hình các đường dẫn yêu cầu quyền Admin
     private static final List<String> ADMIN_PATHS = List.of(
             "/api/admin/",
+            "/api/v1/admin/",
             "/api/users/delete",
             "/api/products/create",
             "/api/products/update",

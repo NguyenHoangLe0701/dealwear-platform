@@ -20,7 +20,7 @@ import java.util.Map;
 @RequestMapping("/fallback")
 public class FallbackController {
 
-    @GetMapping(value = "/message", produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/message", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<Map<String, Object>> fallbackMessage() {
         return Mono.just(Map.of(
                 "success", false,
