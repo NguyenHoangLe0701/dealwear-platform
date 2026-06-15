@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { 
   Bell, ShieldCheck, Link as LinkIcon, Megaphone, ShoppingBag, 
   CheckCircle2, Trash2, Search, Filter, Loader2, AlertTriangle

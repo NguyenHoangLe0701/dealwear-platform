@@ -6,7 +6,6 @@ import { formatDate } from '../../utils/formatters';
 
 const roleLabels = { admin: 'Admin', manager: 'Manager', affiliate: 'Affiliate' };
 const roleBadge = { admin: 'danger', manager: 'warning', affiliate: 'info' };
-const statusLabels = { active: 'Hoạt động', suspended: 'Bị khóa', pending: 'Chờ duyệt', deleted: 'Đã xóa (Lưu tạm)' };
 
 export default function UsersPage() {
   const [search, setSearch] = useState('');
@@ -274,7 +273,6 @@ export default function UsersPage() {
         
         let isOnline = false;
         if (row.lastActiveAt) {
-          // Parse in local time since backend returns LocalDateTime without timezone
           const lastActive = new Date(row.lastActiveAt).getTime();
           const now = Date.now();
           if (now - lastActive < 2 * 60 * 1000) {

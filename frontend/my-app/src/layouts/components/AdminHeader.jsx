@@ -16,7 +16,7 @@ import SearchDropdown from '../../components/common/SearchDropdown';
 import useAuth from '../../hooks/useAuth';
 import { useProducts } from '../../store/ProductContext';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 
 export default function AdminHeader({ onMenuToggle }) {
   const { user, logout } = useAuth();

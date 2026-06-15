@@ -7,6 +7,8 @@ import {
   Sparkles, CheckCircle, ArrowRight,
 } from 'lucide-react';
 
+import api from '../../services/api';
+
 // Custom social icons
 function FacebookIcon({ className }) {
   return (
