@@ -18,16 +18,16 @@ export default function ComplaintsPage() {
       setComplaints(JSON.parse(localStorage.getItem('dealwear_complaints') || '[]'));
     };
     loadComplaints();
-    window.addEventListener('storage', loadComplaints);
-    window.addEventListener('complaint_added', loadComplaints);
+    globalThis.addEventListener('storage', loadComplaints);
+    globalThis.addEventListener('complaint_added', loadComplaints);
     return () => {
-      window.removeEventListener('storage', loadComplaints);
-      window.removeEventListener('complaint_added', loadComplaints);
+      globalThis.removeEventListener('storage', loadComplaints);
+      globalThis.removeEventListener('complaint_added', loadComplaints);
     };
   }, []);
 
   const handleDelete = (id) => {
-    if (window.confirm('Bạn có chắc chắn muốn xóa tin nhắn này?')) {
+    if (globalThis.confirm('Bạn có chắc chắn muốn xóa tin nhắn này?')) {
       const updated = complaints.filter(c => c.id !== id);
       setComplaints(updated);
       localStorage.setItem('dealwear_complaints', JSON.stringify(updated));
@@ -169,12 +169,12 @@ export default function ComplaintsPage() {
           </Card>
         ) : (
           filteredComplaints.map(c => (
-            <Card key={c.id} className={`p-5 border-surface-700/40 transition-all ${!c.read ? 'border-l-4 border-l-brand-500 bg-brand-500/5' : 'bg-surface-800/40 hover:bg-surface-800/60'}`}>
+            <Card key={c.id} className={`p-5 border-surface-700/40 transition-all ${c.read ? 'bg-surface-800/40 hover:bg-surface-800/60' : 'border-l-4 border-l-brand-500 bg-brand-500/5'}`}>
               <div className="flex flex-col md:flex-row md:items-start gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div>
-                      <h3 className={`text-base flex items-center gap-2 ${!c.read ? 'font-bold text-surface-100' : 'font-medium text-surface-300'}`}>
+                      <h3 className={`text-base flex items-center gap-2 ${c.read ? 'font-medium text-surface-300' : 'font-bold text-surface-100'}`}>
                         {c.name}
                         {!c.read && <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>}
                       </h3>
