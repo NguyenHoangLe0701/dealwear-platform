@@ -33,11 +33,11 @@ export default function AdminHeader({ onMenuToggle }) {
       setComplaints(JSON.parse(localStorage.getItem('dealwear_complaints') || '[]'));
     };
     loadComplaints();
-    window.addEventListener('storage', loadComplaints);
-    window.addEventListener('complaint_added', loadComplaints);
+    globalThis.addEventListener('storage', loadComplaints);
+    globalThis.addEventListener('complaint_added', loadComplaints);
     return () => {
-      window.removeEventListener('storage', loadComplaints);
-      window.removeEventListener('complaint_added', loadComplaints);
+      globalThis.removeEventListener('storage', loadComplaints);
+      globalThis.removeEventListener('complaint_added', loadComplaints);
     };
   }, []);
 

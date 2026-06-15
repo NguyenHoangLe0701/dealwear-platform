@@ -27,6 +27,12 @@ import java.util.List;
 @Slf4j
 public class UserService {
 
+    private static final String LAST_ACTIVE_AT_KEY = "lastActiveAt";
+    private static final String STATUS_KEY = "status";
+    private static final String STATUS_DELETED = "DELETED";
+    private static final String STATUS_BANNED = "BANNED";
+    private static final String ERROR_USER_NOT_FOUND = "User not found with id: ";
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final KafkaTemplate<String, Object> kafkaTemplate;
@@ -41,18 +47,18 @@ public class UserService {
         if (status != null && !status.isBlank()) {
             String upperStatus = status.toUpperCase();
             if ("ONLINE".equals(upperStatus)) {
-                java.time.LocalDateTime twoMinsAgo = java.time.LocalDateTime.now().minusMinutes(2);
-                spec = spec.and((root, query, cb) -> cb.greaterThan(root.get("lastActiveAt"), twoMinsAgo));
+                java.time.LocalDateTime twoMinsAgo = java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusMinutes(2);
+                spec = spec.and((root, query, cb) -> cb.greaterThan(root.get(LAST_ACTIVE_AT_KEY), twoMinsAgo));
             } else if ("OFFLINE".equals(upperStatus)) {
-                java.time.LocalDateTime twoMinsAgo = java.time.LocalDateTime.now().minusMinutes(2);
+                java.time.LocalDateTime twoMinsAgo = java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusMinutes(2);
                 spec = spec.and((root, query, cb) -> cb.or(
-                    cb.isNull(root.get("lastActiveAt")),
-                    cb.lessThanOrEqualTo(root.get("lastActiveAt"), twoMinsAgo)
+                    cb.isNull(root.get(LAST_ACTIVE_AT_KEY)),
+                    cb.lessThanOrEqualTo(root.get(LAST_ACTIVE_AT_KEY), twoMinsAgo)
                 ));
-                spec = spec.and((root, query, cb) -> cb.notEqual(cb.upper(root.get("status")), "DELETED"));
-                spec = spec.and((root, query, cb) -> cb.notEqual(cb.upper(root.get("status")), "SUSPENDED"));
+                spec = spec.and((root, query, cb) -> cb.notEqual(cb.upper(root.get(STATUS_KEY)), STATUS_DELETED));
+                spec = spec.and((root, query, cb) -> cb.notEqual(cb.upper(root.get(STATUS_KEY)), "SUSPENDED"));
             } else {
-                spec = spec.and((root, query, cb) -> cb.equal(cb.upper(root.get("status")), upperStatus));
+                spec = spec.and((root, query, cb) -> cb.equal(cb.upper(root.get(STATUS_KEY)), upperStatus));
             }
         }
 
@@ -74,7 +80,7 @@ public class UserService {
     @Cacheable(value = RedisConfig.CACHE_USER, key = "#id")
     public UserDto getUserById(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException(ERROR_USER_NOT_FOUND + id));
         return userMapper.toDto(user);
     }
 
@@ -88,8 +94,8 @@ public class UserService {
         if (!safeIds.isEmpty()) {
             List<User> users = userRepository.findAllById(safeIds);
             for (User user : users) {
-                user.setStatus("DELETED");
-                user.setDeletedAt(java.time.LocalDateTime.now());
+                user.setStatus(STATUS_DELETED);
+                user.setDeletedAt(java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()));
             }
             userRepository.saveAll(users);
         }
@@ -102,9 +108,9 @@ public class UserService {
             throw new AppException(UserErrorCode.CANNOT_DELETE_SELF, "Bạn không thể tự xóa chính mình khi đang đăng nhập");
         }
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
-        user.setStatus("DELETED");
-        user.setDeletedAt(java.time.LocalDateTime.now());
+                .orElseThrow(() -> new RuntimeException(ERROR_USER_NOT_FOUND + id));
+        user.setStatus(STATUS_DELETED);
+        user.setDeletedAt(java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()));
         userRepository.save(user);
     }
     
@@ -112,7 +118,7 @@ public class UserService {
     @CacheEvict(value = RedisConfig.CACHE_USER, allEntries = true)
     public UserDto restoreUser(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException(ERROR_USER_NOT_FOUND + id));
         user.setStatus("ACTIVE");
         user.setDeletedAt(null);
         return userMapper.toDto(userRepository.save(user));
@@ -120,25 +126,25 @@ public class UserService {
     
     @Transactional
     public void updateLastActiveAt(Long id) {
-        userRepository.updateLastActiveAtDirectly(id, java.time.LocalDateTime.now());
+        userRepository.updateLastActiveAtDirectly(id, java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()));
     }
 
     @Transactional
     @CacheEvict(value = RedisConfig.CACHE_USER, allEntries = true)
     public UserDto updateUserStatus(Long id, String status) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException(ERROR_USER_NOT_FOUND + id));
         
         String oldStatus = user.getStatus();
         user.setStatus(status.toUpperCase());
         User savedUser = userRepository.save(user);
 
         // Phát sự kiện lên Kafka nếu trạng thái thay đổi sang BANNED
-        if ("BANNED".equalsIgnoreCase(status) && !"BANNED".equalsIgnoreCase(oldStatus)) {
+        if (STATUS_BANNED.equalsIgnoreCase(status) && !STATUS_BANNED.equalsIgnoreCase(oldStatus)) {
             com.dealwear.common_lib.event.UserEvent event = com.dealwear.common_lib.event.UserEvent.builder()
                     .userId(user.getId())
                     .email(user.getEmail())
-                    .status("BANNED")
+                    .status(STATUS_BANNED)
                     .source("user-service")
                     .build();
             try {

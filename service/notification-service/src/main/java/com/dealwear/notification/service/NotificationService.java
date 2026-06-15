@@ -19,6 +19,8 @@ import com.dealwear.notification.util.MaskingUtils;
 @Slf4j
 @RequiredArgsConstructor
 public class NotificationService {
+    
+    private static final String ACTION_URL_KEY = "actionUrl";
 
     private final NotificationRepository notificationRepository;
     private final List<NotificationHandler> handlers;
@@ -37,8 +39,8 @@ public class NotificationService {
         // Extract actionUrl if present
         String actionUrl = null;
         if (request.getMetadata() != null) {
-            if (request.getMetadata().containsKey("actionUrl")) {
-                actionUrl = (String) request.getMetadata().get("actionUrl");
+            if (request.getMetadata().containsKey(ACTION_URL_KEY)) {
+                actionUrl = (String) request.getMetadata().get(ACTION_URL_KEY);
             } else if (request.getMetadata().containsKey("campaignUrl")) {
                 actionUrl = (String) request.getMetadata().get("campaignUrl");
             }

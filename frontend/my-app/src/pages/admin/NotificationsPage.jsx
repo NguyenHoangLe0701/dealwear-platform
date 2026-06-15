@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { 
   Bell, ShieldCheck, Link as LinkIcon, Megaphone, ShoppingBag, 
-  CheckCircle2, Trash2, Search, Filter, Loader2, AlertTriangle
+  CheckCircle2, Trash2, Search, Loader2, AlertTriangle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Modal, Button } from '../../components/ui';
@@ -51,7 +51,7 @@ export default function NotificationsPage() {
         setNotifications(notificationList.map(n => ({
           ...n,
           time: formatTime(n.createdAt),
-          read: n.read !== undefined ? n.read : n.isRead
+          read: n.read === undefined ? n.isRead : n.read
         })));
       } catch (error) {
         console.error('Lỗi khi tải thông báo:', error);
@@ -67,7 +67,7 @@ export default function NotificationsPage() {
       await api.post(`/notifications/read/${id}`);
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
       // Dispatch event to sync with NotificationHub in header
-      window.dispatchEvent(new Event('dealwear_notification_read'));
+      globalThis.dispatchEvent(new Event('dealwear_notification_read'));
     } catch (error) {
       console.error('Error marking as read:', error);
     }
@@ -85,7 +85,7 @@ export default function NotificationsPage() {
       for (const id of unreadIds) {
          await api.post(`/notifications/read/${id}`);
       }
-      window.dispatchEvent(new Event('dealwear_notification_read'));
+      globalThis.dispatchEvent(new Event('dealwear_notification_read'));
     } catch (error) {
       console.error('Error marking all as read:', error);
     }
@@ -96,7 +96,7 @@ export default function NotificationsPage() {
     try {
       await api.delete(`/notifications/${id}`);
       setNotifications(prev => prev.filter(n => n.id !== id));
-      window.dispatchEvent(new Event('dealwear_notification_read'));
+      globalThis.dispatchEvent(new Event('dealwear_notification_read'));
     } catch (error) {
       console.error('Error deleting notification:', error);
     }
@@ -118,7 +118,7 @@ export default function NotificationsPage() {
       // Delete all shown notifications via bulk API
       await api.delete('/notifications/bulk', { data: idsToDelete });
       
-      window.dispatchEvent(new Event('dealwear_notification_read'));
+      globalThis.dispatchEvent(new Event('dealwear_notification_read'));
     } catch (error) {
       console.error('Error deleting all notifications:', error);
     }
@@ -127,7 +127,7 @@ export default function NotificationsPage() {
   const handleNotificationClick = (n) => {
     if (!n.read) handleMarkAsRead(n.id);
     if (n.actionUrl) {
-      const url = new URL(n.actionUrl, window.location.origin);
+      const url = new URL(n.actionUrl, globalThis.location.origin);
       navigate(url.pathname + url.search + url.hash);
     } else if (n.title?.includes('Chiến dịch') || n.title?.includes('SALE') || n.title?.includes('DEAL')) {
       navigate('/admin/campaigns');
@@ -153,8 +153,7 @@ export default function NotificationsPage() {
   const filteredNotifications = notifications.filter(n => {
     const matchesSearch = (n.title || '').toLowerCase().includes(searchTerm.toLowerCase()) || 
                           (n.message || '').toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filter === 'ALL' ? true : 
-                          filter === 'UNREAD' ? !n.read : n.read;
+    const matchesFilter = filter === 'ALL' || (filter === 'UNREAD' && !n.read) || (filter === 'READ' && n.read);
     return matchesSearch && matchesFilter;
   });
 
@@ -239,12 +238,13 @@ export default function NotificationsPage() {
 
       {/* List */}
       <div className="space-y-3">
-        {loading ? (
+        {loading && (
           <div className="flex flex-col items-center justify-center py-20 bg-surface-800/50 rounded-2xl border border-surface-700/50">
              <Loader2 className="w-8 h-8 text-brand-500 animate-spin mb-4" />
              <p className="text-surface-400">Đang tải thông báo...</p>
           </div>
-        ) : filteredNotifications.length === 0 ? (
+        )}
+        {!loading && filteredNotifications.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 bg-surface-800/50 rounded-2xl border border-surface-700/50">
              <Bell className="w-12 h-12 text-surface-600 mb-4" />
              <p className="text-lg font-bold text-surface-300">Không có thông báo nào</p>
@@ -252,7 +252,8 @@ export default function NotificationsPage() {
                {searchTerm ? 'Không tìm thấy kết quả phù hợp với từ khóa.' : 'Hộp thư của bạn hiện đang trống.'}
              </p>
           </div>
-        ) : (
+        )}
+        {!loading && filteredNotifications.length > 0 && (
           <AnimatePresence initial={false}>
             {filteredNotifications.map((n) => (
               <motion.div
@@ -262,9 +263,9 @@ export default function NotificationsPage() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 onClick={() => handleNotificationClick(n)}
                 className={`group flex flex-col sm:flex-row gap-4 p-4 rounded-xl border transition-all cursor-pointer relative overflow-hidden ${
-                  !n.read 
-                    ? 'bg-surface-800 border-brand-500/30 hover:border-brand-500/60 shadow-lg shadow-brand-500/5' 
-                    : 'bg-surface-800/50 border-surface-700/50 hover:border-surface-600'
+                  n.read 
+                    ? 'bg-surface-800/50 border-surface-700/50 hover:border-surface-600'
+                    : 'bg-surface-800 border-brand-500/30 hover:border-brand-500/60 shadow-lg shadow-brand-500/5'
                 }`}
               >
                 {!n.read && (
@@ -277,14 +278,14 @@ export default function NotificationsPage() {
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-1.5">
-                     <h3 className={`text-base font-bold truncate ${!n.read ? 'text-surface-100' : 'text-surface-400'}`}>
+                     <h3 className={`text-base font-bold truncate ${n.read ? 'text-surface-400' : 'text-surface-100'}`}>
                        {n.title}
                      </h3>
                      <span className="text-xs font-medium text-surface-500 whitespace-nowrap bg-surface-800/50 px-2 py-1 rounded-md border border-surface-700/50">
                        {n.time}
                      </span>
                   </div>
-                  <p className={`text-sm leading-relaxed ${!n.read ? 'text-surface-300' : 'text-surface-500'}`}>
+                  <p className={`text-sm leading-relaxed ${n.read ? 'text-surface-500' : 'text-surface-300'}`}>
                     {n.message}
                   </p>
                   

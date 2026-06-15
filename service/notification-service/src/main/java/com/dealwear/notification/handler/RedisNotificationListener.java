@@ -20,6 +20,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RedisNotificationListener implements MessageListener {
 
+    private static final String ACTION_URL_KEY = "actionUrl";
+
     private final SimpMessagingTemplate messagingTemplate;
     private final RedisTemplate<String, Object> redisTemplate;
 
@@ -36,8 +38,8 @@ public class RedisNotificationListener implements MessageListener {
 
             String actionUrl = null;
             if (request.getMetadata() != null) {
-                if (request.getMetadata().containsKey("actionUrl")) {
-                    actionUrl = (String) request.getMetadata().get("actionUrl");
+                if (request.getMetadata().containsKey(ACTION_URL_KEY)) {
+                    actionUrl = (String) request.getMetadata().get(ACTION_URL_KEY);
                 } else if (request.getMetadata().containsKey("campaignUrl")) {
                     actionUrl = (String) request.getMetadata().get("campaignUrl");
                 }
@@ -46,7 +48,7 @@ public class RedisNotificationListener implements MessageListener {
             Map<String, Object> payload = Map.of(
                 "title", request.getSubject(),
                 "message", request.getMessage(),
-                "actionUrl", actionUrl != null ? actionUrl : "",
+                ACTION_URL_KEY, actionUrl != null ? actionUrl : "",
                 "time", "Vừa xong",
                 "type", request.getType().name()
             );
