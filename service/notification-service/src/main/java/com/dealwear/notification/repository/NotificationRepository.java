@@ -33,4 +33,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query("SELECT COUNT(n) FROM Notification n " +
            "WHERE n.recipient IN (:userId, 'ALL_USERS') AND n.isRead = false")
     long countUnreadByRecipient(@Param("userId") String userId);
+
+    void deleteByRecipient(String recipient);
 }

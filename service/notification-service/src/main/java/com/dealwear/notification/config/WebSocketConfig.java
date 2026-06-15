@@ -14,13 +14,16 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final JwtWebSocketInterceptor jwtWebSocketInterceptor;
+    private final JwtHandshakeInterceptor jwtHandshakeInterceptor;
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // Endpoint for clients to connect
         registry.addEndpoint("/ws-notifications")
                 .setAllowedOriginPatterns("*") // In production, replace with specific origins
-                .withSockJS();
+                .addInterceptors(jwtHandshakeInterceptor)
+                .withSockJS()
+                .setInterceptors(jwtHandshakeInterceptor);
     }
 
     @Override

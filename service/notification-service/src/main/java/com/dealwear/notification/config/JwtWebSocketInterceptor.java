@@ -39,6 +39,12 @@ public class JwtWebSocketInterceptor implements ChannelInterceptor {
         if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
             String token = extractToken(accessor);
             if (token == null || token.isBlank()) {
+                if (accessor.getSessionAttributes() != null && accessor.getSessionAttributes().containsKey("jwt_token")) {
+                    token = (String) accessor.getSessionAttributes().get("jwt_token");
+                }
+            }
+
+            if (token == null || token.isBlank()) {
                 log.warn("❌ WebSocket connection attempt rejected: Token is missing");
                 throw new IllegalArgumentException("Token is missing");
             }

@@ -34,6 +34,16 @@ public class NotificationService {
             return;
         }
 
+        // Extract actionUrl if present
+        String actionUrl = null;
+        if (request.getMetadata() != null) {
+            if (request.getMetadata().containsKey("actionUrl")) {
+                actionUrl = (String) request.getMetadata().get("actionUrl");
+            } else if (request.getMetadata().containsKey("campaignUrl")) {
+                actionUrl = (String) request.getMetadata().get("campaignUrl");
+            }
+        }
+
         // 2. Persist notification to DB (Audit Log)
         Notification notification = Notification.builder()
                 .eventId(request.getEventId())
@@ -41,6 +51,7 @@ public class NotificationService {
                 .title(request.getSubject())
                 .message(request.getMessage())
                 .type(Notification.NotificationType.valueOf(request.getType().name()))
+                .actionUrl(actionUrl)
                 .isRead(false)
                 .build();
 
@@ -72,5 +83,15 @@ public class NotificationService {
             n.setRead(true);
             notificationRepository.save(n);
         });
+    }
+
+    @Transactional
+    public void deleteNotification(Long id) {
+        notificationRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void bulkDelete(java.util.List<Long> ids) {
+        notificationRepository.deleteAllById(ids);
     }
 }

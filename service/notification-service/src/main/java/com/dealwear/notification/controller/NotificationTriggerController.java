@@ -19,7 +19,14 @@ public class NotificationTriggerController {
 
     @PostMapping("/send")
     public ApiResponse<String> sendNotification(@RequestBody NotificationRequest request) {
-        notificationService.processNotification(request);
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                notificationService.processNotification(request);
+            } catch (Exception e) {
+                // Log and ignore to prevent API crash. EmailHandler already saves it to the retry queue.
+                System.err.println("Async notification failed: " + e.getMessage());
+            }
+        });
         return ApiResponse.success("Notification sent successfully");
     }
 

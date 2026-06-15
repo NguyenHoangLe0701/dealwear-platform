@@ -29,6 +29,8 @@ public class Notification {
     @Column(columnDefinition = "TEXT")
     private String message;
 
+    private String actionUrl;
+
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 

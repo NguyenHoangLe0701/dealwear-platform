@@ -40,4 +40,16 @@ public class NotificationController {
         notificationService.markAsRead(id);
         return ApiResponse.success(null);
     }
+
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> deleteNotification(@PathVariable Long id) {
+        notificationService.deleteNotification(id);
+        return ApiResponse.success(null);
+    }
+
+    @DeleteMapping("/bulk")
+    public ApiResponse<Void> bulkDelete(@RequestBody java.util.List<Long> ids) {
+        notificationService.bulkDelete(ids);
+        return ApiResponse.success(null);
+    }
 }

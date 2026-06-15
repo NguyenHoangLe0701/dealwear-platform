@@ -34,9 +34,19 @@ public class RedisNotificationListener implements MessageListener {
             
             log.debug("Received distributed notification for: {}", request.getRecipient());
 
+            String actionUrl = null;
+            if (request.getMetadata() != null) {
+                if (request.getMetadata().containsKey("actionUrl")) {
+                    actionUrl = (String) request.getMetadata().get("actionUrl");
+                } else if (request.getMetadata().containsKey("campaignUrl")) {
+                    actionUrl = (String) request.getMetadata().get("campaignUrl");
+                }
+            }
+
             Map<String, Object> payload = Map.of(
                 "title", request.getSubject(),
                 "message", request.getMessage(),
+                "actionUrl", actionUrl != null ? actionUrl : "",
                 "time", "Vừa xong",
                 "type", request.getType().name()
             );
