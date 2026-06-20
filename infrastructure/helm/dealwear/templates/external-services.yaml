@@ -33,3 +33,15 @@ metadata:
 spec:
   type: ExternalName
   externalName: host.docker.internal
+---
+# --- Elasticsearch trên Host ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: elasticsearch-host
+  labels:
+    app.kubernetes.io/name: elasticsearch-host
+    app.kubernetes.io/component: external-dependency
+spec:
+  type: ExternalName
+  externalName: host.docker.internal
