@@ -24,6 +24,15 @@ spec:
           ports:
             - containerPort: {{ $serviceConfig.containerPort }}
           env:
+            {{- if eq $serviceName "config-server" }}
+            - name: SPRING_PROFILES_ACTIVE
+              value: "native,docker"
+            {{- else }}
+            - name: SPRING_PROFILES_ACTIVE
+              value: "docker"
+            {{- end }}
+            - name: SPRING_CLOUD_CONFIG_URI
+              value: "http://config-server:8888"
             - name: EUREKA_SERVER_URL
               value: {{ $.Values.global.env.eurekaServerUrl | quote }}
             - name: KAFKA_SERVERS
