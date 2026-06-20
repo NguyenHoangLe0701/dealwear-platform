@@ -52,6 +52,8 @@ import java.time.LocalDateTime;
  * public class JpaConfig {}
  * }</pre>
  */
+import java.io.Serializable;
+
 @Getter
 @Setter
 @MappedSuperclass
@@ -59,7 +61,7 @@ import java.time.LocalDateTime;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public abstract class BaseEntity {
+public abstract class BaseEntity implements Serializable {
 
     /**
      * TSID-generated primary key.

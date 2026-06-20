@@ -13,7 +13,7 @@ import java.util.Map;
 public class CustomUserDetails implements UserDetails, OAuth2User {
 
     private final User user;
-    private Map<String, Object> attributes;
+    private transient Map<String, Object> attributes;
 
     public CustomUserDetails(User user) {
         this.user = user;
