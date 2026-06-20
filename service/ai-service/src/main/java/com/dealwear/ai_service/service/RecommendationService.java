@@ -30,7 +30,7 @@ public class RecommendationService {
 
     public Set<String> getTrendingProducts(int limit) {
         try {
-            return redisTemplate.opsForZSet().reverseRange(RECOMMENDATION_SCORE_KEY, 0, limit - 1);
+            return redisTemplate.opsForZSet().reverseRange(RECOMMENDATION_SCORE_KEY, 0, limit - 1L);
         } catch (Exception e) {
             log.error("❌ Failed to get trending products from Redis: {}", e.getMessage(), e);
             return Set.of();
