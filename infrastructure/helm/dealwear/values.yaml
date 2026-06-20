@@ -6,7 +6,7 @@ global:
   image:
     registry: ghcr.io/nguyenhoangle0701/dealwear-platform
     tag: latest
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
   
   # Shared Environment Variables (Shared Secrets should be in K8s Secrets)
   env:
