@@ -28,9 +28,15 @@ export const PRESET_COLORS = [
  * Utility to convert Hex to HSL for easier shade generation
  */
 function hexToHsl(hex) {
-  let r = Number.parseInt(hex.slice(1, 3), 16) / 255;
-  let g = Number.parseInt(hex.slice(3, 5), 16) / 255;
-  let b = Number.parseInt(hex.slice(5, 7), 16) / 255;
+  // Expand short hex format (e.g. #fff to #ffffff)
+  let normalizedHex = hex;
+  if (hex.length === 4) {
+    normalizedHex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+  }
+
+  let r = Number.parseInt(normalizedHex.slice(1, 3), 16) / 255;
+  let g = Number.parseInt(normalizedHex.slice(3, 5), 16) / 255;
+  let b = Number.parseInt(normalizedHex.slice(5, 7), 16) / 255;
 
   let max = Math.max(r, g, b), min = Math.min(r, g, b);
   let h, s, l = (max + min) / 2;
@@ -62,9 +68,6 @@ function hslToHex(h, s, l) {
   return `#${f(0)}${f(8)}${f(4)}`;
 }
 
-/**
- * Generates a Tailwind-like palette (50-950) from a base hex color
- */
 function generatePalette(baseHex) {
   const [h, s] = hexToHsl(baseHex);
   
@@ -81,6 +84,41 @@ function generatePalette(baseHex) {
     900: hslToHex(h, s, 21),
     950: hslToHex(h, s, 14),
   };
+}
+
+/**
+ * Generates 5 harmonious category colors from brand color using hue rotation.
+ * Each category gets a 72° hue offset (full wheel ÷ 5) so they look distinct
+ * but still feel cohesive as a set.
+ */
+export function generateCategoryColors(brandHex) {
+  const [h, s] = hexToHsl(brandHex);
+  // Clamp saturation: keep vibrant but not overwhelming
+  const sat = Math.max(55, Math.min(s, 80));
+
+  return Array.from({ length: 5 }, (_, i) => {
+    const hue = (h + i * 72) % 360;
+
+    const accent       = hslToHex(hue, sat, 44);
+    const accentMid    = hslToHex(hue, sat, 52);
+    const accentLight  = hslToHex(hue, Math.min(sat, 50), 94);
+    
+    // Premium, grounded linear gradient - deeper and less "AI"
+    const bgStart = hslToHex(hue, sat, 86);
+    const bgEnd   = hslToHex(hue, sat - 15, 95);
+    
+    const premiumGradient = `linear-gradient(135deg, ${bgStart} 0%, ${bgEnd} 100%)`;
+
+    return {
+      accent,
+      accentLight,
+      btnGradient:  `linear-gradient(135deg, ${accent}, ${hslToHex(hue, sat, 36)})`,
+      pillActive:   `background:${accent};color:#fff;box-shadow:0 4px 14px ${accent}40`,
+      gradient:     premiumGradient,
+      radial:       `radial-gradient(ellipse 50% 50% at 75% 50%, ${accentMid}20 0%, transparent 80%)`,
+      glowColor:    `${accentMid}26`,
+    };
+  });
 }
 
 export function ThemeProvider({ children }) {
@@ -139,6 +177,7 @@ export function ThemeProvider({ children }) {
         return next;
       });
     },
+    categoryColors: generateCategoryColors(brandColor),
   }), [themeMode, brandColor, saveSettings, resetSettings]);
 
   return (

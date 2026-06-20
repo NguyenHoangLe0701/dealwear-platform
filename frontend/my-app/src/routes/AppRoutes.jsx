@@ -32,6 +32,9 @@ import ShopConsolePage from '../pages/admin/ShopConsolePage';
 import WebhookLogsPage from '../pages/admin/WebhookLogsPage';
 import ComplaintsPage from '../pages/admin/ComplaintsPage';
 import NotificationsPage from '../pages/admin/NotificationsPage';
+import CrawlerJobsPage from '../pages/admin/CrawlerJobsPage';
+import AiProcessingPage from '../pages/admin/AiProcessingPage';
+import WorkflowStatusPage from '../pages/admin/WorkflowStatusPage';
 
 // Public pages
 import HomePage from '../pages/public/HomePage';
@@ -114,6 +117,9 @@ const router = createBrowserRouter([
       { path: 'webhook-logs', element: <WebhookLogsPage /> },
       { path: 'complaints', element: <ComplaintsPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'crawler-jobs', element: <CrawlerJobsPage /> },
+      { path: 'ai-processing', element: <AiProcessingPage /> },
+      { path: 'workflow-status', element: <WorkflowStatusPage /> },
     ],
   },
 ]);
