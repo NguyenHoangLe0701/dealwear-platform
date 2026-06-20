@@ -16,11 +16,19 @@ public class CookieUtils {
 
     @org.springframework.beans.factory.annotation.Value("${app.cookie.secure:false}")
     public void setSecureCookie(boolean secureCookie) {
+        updateSecureCookie(secureCookie);
+    }
+
+    private static synchronized void updateSecureCookie(boolean secureCookie) {
         CookieUtils.secureCookie = secureCookie;
     }
 
     @org.springframework.beans.factory.annotation.Value("${app.cookie.samesite:Lax}")
     public void setSameSiteConfig(String sameSiteConfig) {
+        updateSameSiteConfig(sameSiteConfig);
+    }
+
+    private static synchronized void updateSameSiteConfig(String sameSiteConfig) {
         CookieUtils.sameSiteConfig = sameSiteConfig;
     }
 
