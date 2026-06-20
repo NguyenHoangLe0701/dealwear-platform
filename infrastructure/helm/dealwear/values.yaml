@@ -11,24 +11,20 @@ global:
   # Shared Environment Variables (Shared Secrets should be in K8s Secrets)
   env:
     eurekaServerUrl: "http://discovery-server:8761/eureka/"
-    kafkaServers: "host.docker.internal:9092"
-    redisHost: "host.docker.internal"
+    kafkaServers: "kafka-host:9092"
+    redisHost: "redis-host"
     dbUrl: "jdbc:postgresql://aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?prepareThreshold=0"
     dbUsername: "postgres.htjumgqexkgjnfplsspm"
+    googleClientId: "358358731837-q50fgn3j50p2sfkfcd44n65bokpbla22.apps.googleusercontent.com"
+    mailUsername: "dealwearaffiliate@gmail.com"
 
-# Sensitive Information (Should be managed via Secrets in production)
-secrets:
-  jwtSecret: "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970"
-  dbPassword: "DealWear@2026UTHTeam"
-  redisPassword: "dealwear2026"
-  mailPassword: "kiwqssdvartzezyz"
-  googleClientSecret: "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"
-  awsAccessKeyId: "change-me-to-your-s3-access-key-id"
-  awsSecretAccessKey: "change-me-to-your-s3-secret-access-key"
+# Sensitive Information is managed OUTSIDE of Helm for enterprise security.
+# We expect a Kubernetes Secret named 'dealwear-secrets' to be provisioned manually,
+# via CI/CD, or via External Secrets Operator (ESO) before installing this chart.
 
 # Backup configuration (Task D.3: Supabase S3 / Cloudflare R2 backup)
 backup:
-  enabled: true
+  enabled: false
   schedule: "0 2 * * *" # 2:00 AM every night
   s3BucketName: "dealwear-db-backups"
   awsRegion: "ap-southeast-1"

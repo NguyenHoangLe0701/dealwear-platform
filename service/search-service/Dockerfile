@@ -6,7 +6,7 @@ RUN mvn package -DskipTests -pl service/search-service -am --settings settings.x
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S dealwear && adduser -S dealwear -G dealwear
 WORKDIR /app
-COPY --from=build /app/service/search-service/target/*.jar app.jar
+COPY --from=build /app/service/search-service/target/*-SNAPSHOT.jar app.jar
 RUN chown -R dealwear:dealwear /app
 USER dealwear
 ENV JAVA_OPTS="-Xms256m -Xmx512m"
