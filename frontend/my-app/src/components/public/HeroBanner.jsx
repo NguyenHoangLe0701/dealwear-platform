@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import LottiePlayer from './LottiePlayer';
 import { useTheme } from '../../store/ThemeContext';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 
 /* Static category config — chỉ có label, path, badge, desc. Màu sắc do ThemeContext sinh */
