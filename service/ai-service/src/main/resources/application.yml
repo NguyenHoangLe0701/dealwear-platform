@@ -11,7 +11,7 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
-      password: ENC(J2AOouDLflv6S+H+vaAr5Xp3RfST0sSL2ZMMEcGZIa3AzRuyEWLqPmx2LPJFNnt5)
+      password: ${REDIS_PASSWORD:}
       timeout: 5000ms
       lettuce:
         pool:
@@ -57,3 +57,27 @@ logging:
   level:
     com.dealwear.ai_service: DEBUG
     org.springframework.web.reactive: INFO
+
+# ═══ Actuator & Health Probes ═══
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+          show-details: never
+        readiness:
+          include: readinessState
+          show-details: always
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true

@@ -8,7 +8,7 @@ spring:
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
-    password: ENC(dVk7aBseJuEWRJNQcrwzUo+f7H459YWv/mrpal0u1re0BdGAYZQAcvdEzmm7zOcWSswztd77gNzQ0ZWsbPemng==)
+    password: ${DB_PASSWORD:root}
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: AffiliateServicePool
@@ -38,7 +38,7 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
-      password: ENC(J2AOouDLflv6S+H+vaAr5Xp3RfST0sSL2ZMMEcGZIa3AzRuyEWLqPmx2LPJFNnt5)
+      password: ${REDIS_PASSWORD:}
       timeout: 5000ms
       lettuce:
         pool:
@@ -62,6 +62,15 @@ management:
   endpoint:
     health:
       show-details: always
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+          show-details: never
+        readiness:
+          include: readinessState,db
+          show-details: always
   metrics:
     tags:
       application: ${spring.application.name}
@@ -78,6 +87,10 @@ management:
       endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
   health:
     circuitbreakers:
+      enabled: true
+    livenessstate:
+      enabled: true
+    readinessstate:
       enabled: true
 
 info:

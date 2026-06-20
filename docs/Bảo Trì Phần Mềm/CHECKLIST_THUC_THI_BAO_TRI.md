@@ -6,7 +6,7 @@ Tài liệu này là **Danh sách công việc (To-Do List)** chi tiết nhất 
 
 ## ⏳ GIAI ĐOẠN 1: BẢO VỆ DỮ LIỆU (DATA SAFETY)
 
-### [ ] Task 1: Viết Script Tự động Backup Database PostgreSQL
+### [x] Task 1: Viết Script Tự động Backup Database PostgreSQL
 * **Tại sao chuẩn Production cần cái này?**
   Mọi hệ thống lớn đều phải dự phòng trường hợp cháy nổ server hoặc hacker xóa dữ liệu. Việc backup thủ công là không thể chấp nhận được, nó phải diễn ra tự động và định kỳ (vd: mỗi đêm).
 * **Chi tiết cần triển khai:**
@@ -16,7 +16,7 @@ Tài liệu này là **Danh sách công việc (To-Do List)** chi tiết nhất 
 * **Xây xong thì cần làm gì tiếp?**
   - Chạy thử script 1 lần bằng tay để đảm bảo file `.sql` được sinh ra trong folder. Chụp ảnh màn hình folder chứa file `.sql` đó để đưa vào báo cáo (Hình 7).
 
-### [ ] Task 2: Nắm vững lệnh Khôi phục (Restore / Disaster Recovery)
+### [x] Task 2: Nắm vững lệnh Khôi phục (Restore / Disaster Recovery)
 * **Tại sao chuẩn Production cần cái này?**
   Có file Backup mà không biết cách Restore thì việc Backup trở nên vô nghĩa. Kỹ năng khôi phục sau thảm họa (Disaster Recovery) là bài test năng lực thực sự của kỹ sư Vận hành.
 * **Chi tiết cần triển khai:**
@@ -51,7 +51,7 @@ Tài liệu này là **Danh sách công việc (To-Do List)** chi tiết nhất 
 
 ## ⏳ GIAI ĐOẠN 3: GIÁM SÁT CHỦ ĐỘNG (PROACTIVE MONITORING)
 
-### [ ] Task 5: Cấu hình Alerting (Báo động qua Telegram) trong Grafana
+### [x] Task 5: Cấu hình Alerting (Báo động qua Telegram) trong Grafana
 * **Tại sao chuẩn Production cần cái này?**
   Bảo trì "thụ động" là Admin phải trực màn hình mới biết lỗi. Bảo trì "chủ động" (Proactive) là hệ thống tự réo gọi Admin khi sắp chết. Việc có Alerting nâng tầm dự án của bạn lên mức tuyệt đối.
 * **Chi tiết cần triển khai:**

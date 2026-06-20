@@ -7,7 +7,7 @@ spring:
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
-    password: ENC(dVk7aBseJuEWRJNQcrwzUo+f7H459YWv/mrpal0u1re0BdGAYZQAcvdEzmm7zOcWSswztd77gNzQ0ZWsbPemng==)
+    password: ${DB_PASSWORD:root}
     hikari:
       pool-name: NotificationServicePool
       maximum-pool-size: 2
@@ -30,7 +30,7 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
-      password: ENC(J2AOouDLflv6S+H+vaAr5Xp3RfST0sSL2ZMMEcGZIa3AzRuyEWLqPmx2LPJFNnt5)
+      password: ${REDIS_PASSWORD:}
       timeout: 5000ms
       lettuce:
         pool:
@@ -57,7 +57,7 @@ spring:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
     username: ${MAIL_USERNAME:}
-    password: ENC(sFOEpjywObYkXxnrlrdfh+nFaoQhzcqwkGakutzDZCIRi63lE9dUToZwvb+O21aPWnb2723qj5zjO9/1FlJzWQ==)
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -78,8 +78,22 @@ management:
   endpoint:
     health:
       show-details: always
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+          show-details: never
+        readiness:
+          include: readinessState,db
+          show-details: always
     prometheus:
       access: read_only
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
   metrics:
     tags:
       application: ${spring.application.name}

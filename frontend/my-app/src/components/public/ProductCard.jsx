@@ -125,10 +125,17 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
   const qsTransform = hovered || isTouch ? 'translateY(0)' : 'translateY(8px)';
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       className="group flex flex-col cursor-pointer outline-none border-none bg-transparent p-0 text-left w-full"
       onClick={handleCardClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -223,7 +230,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
           )}
         </div>
       </div>
-    </button>
+    </div>
   );
 }
 

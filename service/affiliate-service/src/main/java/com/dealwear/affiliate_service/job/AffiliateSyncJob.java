@@ -17,6 +17,9 @@ import java.util.List;
 @Slf4j
 public class AffiliateSyncJob {
 
+    private static final String STATUS_INACTIVE = "inactive";
+    private static final String STATUS_ACTIVE = "active";
+
     private final AffiliateProductRepository productRepository;
     private final SecureRandom random = new SecureRandom();
 
@@ -44,7 +47,7 @@ public class AffiliateSyncJob {
             boolean isRemovedFromShopee = simulateShopeeApiCheck(product.getSku());
             
             if (isRemovedFromShopee) {
-                product.setStatus("inactive");
+                product.setStatus(STATUS_INACTIVE);
                 product.setStock(0);
                 deactivatedCount++;
             } else {
@@ -55,9 +58,9 @@ public class AffiliateSyncJob {
                 
                 // Nếu hết hàng thì tự động ẩn để tránh người dùng bấm vào link lỗi
                 if (newStock == 0) {
-                    product.setStatus("inactive");
-                } else if ("inactive".equals(product.getStatus())) {
-                    product.setStatus("active"); // Có hàng lại
+                    product.setStatus(STATUS_INACTIVE);
+                } else if (STATUS_INACTIVE.equals(product.getStatus())) {
+                    product.setStatus(STATUS_ACTIVE); // Có hàng lại
                 }
                 updatedCount++;
             }

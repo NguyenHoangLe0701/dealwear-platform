@@ -132,3 +132,29 @@ jobs:
             ghcr.io/${{ env.REPO_LC }}/${{ matrix.service.name }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # ═══════════════════════════════════════════════════════
+  # Stage 4: Deploy to Kubernetes (GitOps via ArgoCD)
+  # ═══════════════════════════════════════════════════════
+  deploy-to-k8s:
+    name: 🚀 Deploy to Kubernetes
+    needs: [docker-build]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Update Image Tag for ArgoCD
+        run: |
+          # Cập nhật tag image trong values.yaml thành commit SHA hiện tại
+          sed -i "s/tag: .*/tag: ${{ github.sha }}/" infrastructure/helm/dealwear/values.yaml
+          
+          git config --global user.name 'GitHub Actions (DealWear CI/CD)'
+          git config --global user.email 'actions@github.com'
+          git add infrastructure/helm/dealwear/values.yaml
+          
+          # Skip CI trigger để tránh infinite loop
+          git commit -m "chore(gitops): update image tags to ${{ github.sha }} [skip ci]" || echo "No changes to commit"
+          git push origin HEAD:main || echo "Failed to push"
