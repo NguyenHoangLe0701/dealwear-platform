@@ -114,7 +114,7 @@ public class ShopeeCrawlerService {
                 .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
                 .header("Accept", "application/json, text/plain, */*")
                 .header("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7")
-                .header("Referer", "https://shopee.vn/flash_sale")
+                .header("Referer", FLASH_SALE_URL)
                 .header("X-Requested-With", "XMLHttpRequest");
 
         // Nếu có Cookie từ .env thì nạp vào, nếu không thì dùng mặc định
