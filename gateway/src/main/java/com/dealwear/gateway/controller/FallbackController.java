@@ -20,7 +20,11 @@ import java.util.Map;
 @RequestMapping("/fallback")
 public class FallbackController {
 
-    @RequestMapping(value = "/message", produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(
+            value = "/message", 
+            method = {org.springframework.web.bind.annotation.RequestMethod.GET, org.springframework.web.bind.annotation.RequestMethod.POST, org.springframework.web.bind.annotation.RequestMethod.PUT, org.springframework.web.bind.annotation.RequestMethod.DELETE, org.springframework.web.bind.annotation.RequestMethod.PATCH},
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
     public Mono<Map<String, Object>> fallbackMessage() {
         return Mono.just(Map.of(
                 "success", false,

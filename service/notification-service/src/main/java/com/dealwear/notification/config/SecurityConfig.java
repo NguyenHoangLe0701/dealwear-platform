@@ -23,6 +23,7 @@ public class SecurityConfig {
     private String internalToken;
 
     @Bean
+    @SuppressWarnings("java:S4502") // CSRF is intentionally disabled for this stateless API
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             // Disable CSRF as this is a stateless REST API behind a Gateway
