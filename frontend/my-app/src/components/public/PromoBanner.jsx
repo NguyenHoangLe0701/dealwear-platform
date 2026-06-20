@@ -311,16 +311,6 @@ export default function PromoBanner() {
           ))}
         </div>
       </div>
-
-      {/* Bottom wave — transitions to white (Featured Products) */}
-      <div className="absolute bottom-0 left-0 right-0 leading-[0] pointer-events-none">
-        <svg viewBox="0 0 1440 40" fill="none" className="w-full block" preserveAspectRatio="none" height="40">
-          <path
-            d="M0 40L48 34C96 28 192 17 288 13C384 9 480 11 576 14C672 17 768 20 864 19C960 17 1056 11 1152 10C1248 9 1344 14 1392 17L1440 20V40H0Z"
-            fill="#ffffff"
-          />
-        </svg>
-      </div>
     </section>
   );
 }

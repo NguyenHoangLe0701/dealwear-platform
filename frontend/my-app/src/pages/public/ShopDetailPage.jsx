@@ -2,10 +2,10 @@
  * ShopDetailPage — Individual partner shop page.
  * Uses Server-Side Pagination for handling thousands of products.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { ArrowLeft, Globe, MapPin, Phone, MessageSquare, Tag, Copy, CheckCheck, Search, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Globe, MapPin, Phone, MessageSquare, Tag, Copy, CheckCheck, Search, Sparkles } from 'lucide-react';
 import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
 import { productCategories } from '../../constants/partnerShops';
@@ -62,6 +62,14 @@ function ProductCard({ product, shop }) {
             {JSON.parse(product.sizes).map(s => <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 bg-gray-100 rounded">{s}</span>)}
           </div>
         )}
+        
+        {/* Fake AI Recommendation Badge based on metadata */}
+        {product.seo_tags && (
+          <div className="mt-3 flex items-center gap-1.5 text-[10px] text-brand-600 font-semibold bg-brand-50 px-2 py-1 rounded w-fit">
+            <Sparkles className="w-3 h-3" />
+            <span>AI Suggested</span>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -75,6 +83,7 @@ ProductCard.propTypes = {
     dealwearPrice: PropTypes.number.isRequired,
     category: PropTypes.string,
     sizes: PropTypes.string,
+    seo_tags: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
   }).isRequired,
   shop: PropTypes.shape({
     id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
@@ -104,6 +113,9 @@ export default function ShopDetailPage() {
   
   const [imgError, setImgError] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Infinite Scroll Observer ref
+  const loaderRef = useRef(null);
 
   // Debounce search string
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -166,11 +178,21 @@ export default function ShopDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shop, debouncedSearch, activeCategory]); // Trigger reset when filters change
 
-  const loadMore = () => {
-    if (!loadingProducts && hasMore) {
-      fetchProducts(false);
+  // Intersection Observer for Infinite Scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loadingProducts) {
+          fetchProducts(false);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (loaderRef.current) {
+      observer.observe(loaderRef.current);
     }
-  };
+    return () => observer.disconnect();
+  }, [hasMore, loadingProducts, fetchProducts]);
 
   const copyCode = () => {
     if (!shop?.discountCode) return;
@@ -289,21 +311,24 @@ export default function ShopDetailPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+              {/* CSS Masonry Layout */}
+              <div className="columns-2 sm:columns-3 lg:columns-4 gap-4 lg:gap-6 space-y-4 lg:space-y-6">
                 {products.map(product => (
-                  <ProductCard key={product.id} product={product} shop={shop} />
+                  <div key={product.id} className="break-inside-avoid">
+                    <ProductCard product={product} shop={shop} />
+                  </div>
                 ))}
               </div>
 
-              {/* Load More */}
-              {hasMore && (
-                <div className="mt-10 text-center">
-                  <button onClick={loadMore} disabled={loadingProducts} className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-800 transition-all hover:shadow-lg active:scale-95 disabled:opacity-50">
-                    <ChevronDown className={`w-4 h-4 ${loadingProducts ? 'animate-bounce' : ''}`} />
-                    {loadingProducts ? 'Đang tải...' : 'Xem thêm sản phẩm'}
-                  </button>
-                </div>
-              )}
+              {/* Infinite Scroll Loader */}
+              <div ref={loaderRef} className="mt-10 text-center py-4">
+                {hasMore && (
+                  <div className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full opacity-80">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Đang tải thêm...
+                  </div>
+                )}
+              </div>
               
               {loadingProducts && products.length === 0 && (
                 <div className="py-20 flex justify-center">

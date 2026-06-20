@@ -81,7 +81,7 @@ export default function PublicProductsPage() {
   // Defer rendering of large lists to prevent main thread blocking
   const [isDeferred, setIsDeferred] = useState(true);
   useEffect(() => {
-    // eslint-disable-next-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     setIsDeferred(true);
     const timer = setTimeout(() => setIsDeferred(false), 300);
     return () => clearTimeout(timer);
@@ -103,7 +103,7 @@ export default function PublicProductsPage() {
   const hasCatHero    = category !== 'Tất cả';
 
   return (
-    <div className="min-h-screen pt-[128px]" style={{ background: '#F5F1EC' }}>
+    <div className="min-h-screen" style={{ background: '#F5F1EC' }}>
 
       {/* ══════════════════════════════════════════
           DEFAULT HERO (Tất cả)
