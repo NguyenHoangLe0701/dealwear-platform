@@ -29,15 +29,10 @@
 	<modules>
 		<module>common-lib</module>
 		<module>gateway</module>
-		<module>infrastructure/discovery-server</module>
-		<module>infrastructure/config-server</module>
-		<module>service/affiliate-service</module>
 		<module>service/auth-service</module>
-		<module>service/user-service</module>
 		<module>service/product-service</module>
+		<module>service/affiliate-service</module>
 		<module>service/notification-service</module>
-		<module>service/search-service</module>
-		<module>service/ai-service</module>
 	</modules>
 
 	<dependencyManagement>

@@ -1,4 +1,4 @@
-package com.dealwear.common.config;
+package com.dealwear.common_lib.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 

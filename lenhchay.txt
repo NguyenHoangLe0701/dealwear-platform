@@ -1,8 +1,0 @@
-docker-compose up -d mysql redis rabbitmq
-
-chạy các services 
-
-
-chạy các services của docker : ===== 
-docker-compose up -d postgres redis discovery-server config-server zipkin grafana kafka zookeeper elasticsearch
-

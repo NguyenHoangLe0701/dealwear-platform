@@ -1,4 +1,4 @@
-package com.dealwear.common.service;
+package com.dealwear.common_lib.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
