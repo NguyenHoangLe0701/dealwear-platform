@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import logoDark from '../../assets/logo DW-04.png';
 
 // Custom social icons (lucide-react doesn't ship brand icons)
@@ -101,40 +101,16 @@ export default function PublicFooter() {
   });
 
   return (
-    <footer className="bg-gray-900 text-gray-400 dark:text-surface-500">
-      {/* Newsletter Section */}
-      <div className="border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div className="text-center lg:text-left">
-              <h3 className="text-xl font-bold text-white mb-2">
-                Nhận deals độc quyền
-              </h3>
-              <p className="text-gray-400 dark:text-surface-500 text-sm">
-                Đăng ký nhận thông báo ưu đãi mới nhất, giảm giá đến 70%
-              </p>
-            </div>
-            <div className="flex w-full max-w-md gap-3">
-              <input
-                type="email"
-                placeholder="Email của bạn..."
-                className="flex-1 px-5 py-3 bg-gray-800 border border-gray-700 text-white placeholder:text-gray-500 dark:text-surface-400 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
-              />
-              <button className="px-6 py-3 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all hover:-translate-y-0.5 flex items-center gap-2">
-                <Send className="w-4 h-4" />
-                <span className="hidden sm:inline">Đăng ký</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <footer className="bg-gray-900 text-white/70 border-t border-gray-200 dark:border-surface-800">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand Column */}
           <div className="col-span-2 md:col-span-4 lg:col-span-2">
-            <Link to="/" className="inline-flex items-center gap-3 group mb-6">
+            <Link 
+              to="/" 
+              className="inline-flex items-center gap-3 group mb-6"
+            >
               <img 
                 src={logoDark} 
                 alt="DealWear Logo" 
@@ -149,7 +125,7 @@ export default function PublicFooter() {
                 </span>
               </div>
             </Link>
-            <p className="text-gray-400 dark:text-surface-500 text-sm leading-relaxed mb-6 max-w-sm">
+            <p className="text-white/80 text-sm leading-relaxed mb-6 max-w-sm">
               {generalSettings.bio}
             </p>
             <div className="space-y-2.5 text-sm">
@@ -177,7 +153,7 @@ export default function PublicFooter() {
                   <li key={link.label}>
                     <Link
                       to={link.path}
-                      className="text-sm text-gray-400 dark:text-surface-500 hover:text-brand-400 transition-colors duration-300"
+                      className="text-sm text-white/70 hover:text-white transition-colors duration-300"
                     >
                       {link.label}
                     </Link>
@@ -193,7 +169,7 @@ export default function PublicFooter() {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-gray-500 dark:text-surface-400">
+            <p className="text-xs text-white/50">
               © 2026 {generalSettings.sitename}. All rights reserved. Powered by Shopee Affiliate.
             </p>
             <div className="flex items-center gap-3">

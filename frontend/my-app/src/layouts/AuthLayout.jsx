@@ -3,7 +3,7 @@
  * Left panel: branding + gradient | Right panel: form content.
  * Fully separate from AdminLayout — no CSS conflicts.
  */
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, ScrollRestoration } from 'react-router-dom';
 import Logo from '../components/common/Logo';
 import { TrendingUp, Shield, Zap, ArrowLeft } from 'lucide-react';
 
@@ -16,6 +16,7 @@ const features = [
 export default function AuthLayout() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
+      <ScrollRestoration />
       {/* ──── Left Branding Panel ──── */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-surface-950 sticky top-0 h-screen">
         {/* Animated gradient background */}
