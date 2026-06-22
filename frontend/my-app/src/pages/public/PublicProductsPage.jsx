@@ -103,7 +103,7 @@ export default function PublicProductsPage() {
   const hasCatHero    = category !== 'Tất cả';
 
   return (
-    <div className="min-h-screen" style={{ background: '#F5F1EC' }}>
+    <div className="min-h-screen bg-[#F5F1EC] dark:bg-surface-900">
 
       {/* ══════════════════════════════════════════
           DEFAULT HERO (Tất cả)
@@ -254,8 +254,7 @@ export default function PublicProductsPage() {
 
       {/* ══ Breadcrumb Bar ══ */}
       <div
-        className="relative border-b border-[#E0D8CE] overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #F5F1EC 0%, #EDE7DF 50%, #E8E0D6 100%)' }}
+        className="relative border-b border-[#E0D8CE] dark:border-surface-800 overflow-hidden bg-gradient-to-br from-[#F5F1EC] via-[#EDE7DF] to-[#E8E0D6] dark:from-surface-900 dark:via-surface-850 dark:to-surface-800"
       >
         <div
           className="absolute inset-0 opacity-[0.04] pointer-events-none"
@@ -265,14 +264,14 @@ export default function PublicProductsPage() {
           }}
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#9C8E7E]">
-            <Link to="/" className="hover:text-gray-700 transition-colors">Trang chủ</Link>
-            <span className="text-[#C0B4A4]">/</span>
-            <span className="text-[#6B5E4E]">Sản phẩm</span>
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#9C8E7E] dark:text-surface-400">
+            <Link to="/" className="hover:text-gray-700 dark:hover:text-white transition-colors">Trang chủ</Link>
+            <span className="text-[#C0B4A4] dark:text-surface-600">/</span>
+            <span className="text-[#6B5E4E] dark:text-surface-300">Sản phẩm</span>
             {category !== 'Tất cả' && (
               <>
-                <span className="text-[#C0B4A4]">/</span>
-                <span className="text-[#3D2E20]">{category}</span>
+                <span className="text-[#C0B4A4] dark:text-surface-600">/</span>
+                <span className="text-[#3D2E20] dark:text-white">{category}</span>
               </>
             )}
           </div>
@@ -281,12 +280,7 @@ export default function PublicProductsPage() {
 
       {/* ══ Filter / Sort Bar ══ */}
       <div
-        className="sticky top-[64px] z-30 border-b border-[#D6C9B8]"
-        style={{
-          background: 'rgba(237,231,223,0.95)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-        }}
+        className="sticky top-[64px] z-30 border-b border-[#D6C9B8] dark:border-surface-800 bg-[#ede7df]/95 dark:bg-surface-900/95 backdrop-blur-md"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4" style={{ height: 56 }}>
@@ -296,8 +290,8 @@ export default function PublicProductsPage() {
               onClick={() => setFilterOpen(!filterOpen)}
               className={`flex items-center gap-2 flex-shrink-0 transition-colors ${
                 filterOpen || activeFilters > 0
-                  ? 'text-[#1A1209]'
-                  : 'text-[#6B5E4E] hover:text-[#1A1209]'
+                  ? 'text-[#1A1209] dark:text-white'
+                  : 'text-[#6B5E4E] dark:text-surface-400 hover:text-[#1A1209] dark:hover:text-white'
               }`}
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -314,8 +308,8 @@ export default function PublicProductsPage() {
                   onClick={() => handleCategoryChange(cat)}
                   className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
                     category === cat
-                      ? 'bg-[#1A1209] text-white border-[#1A1209]'
-                      : 'bg-transparent text-[#6B5E4E] border-[#C8BFB4] hover:border-[#1A1209] hover:text-[#1A1209]'
+                      ? 'bg-[#1A1209] dark:bg-white text-white dark:text-surface-900 border-[#1A1209] dark:border-white'
+                      : 'bg-transparent text-[#6B5E4E] dark:text-surface-300 border-[#C8BFB4] dark:border-surface-700 hover:border-[#1A1209] dark:hover:border-white hover:text-[#1A1209] dark:hover:text-white'
                   }`}
                 >
                   {cat}
@@ -328,13 +322,13 @@ export default function PublicProductsPage() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="appearance-none pl-4 pr-8 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] text-[#1A1209] bg-transparent border border-[#C8BFB4] rounded-full cursor-pointer focus:outline-none hover:border-[#1A1209] transition-colors"
+                className="appearance-none pl-4 pr-8 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] text-[#1A1209] dark:text-white bg-transparent border border-[#C8BFB4] dark:border-surface-700 rounded-full cursor-pointer focus:outline-none hover:border-[#1A1209] dark:hover:border-white transition-colors"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B5E4E] pointer-events-none" />
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B5E4E] dark:text-surface-400 pointer-events-none" />
             </div>
           </div>
         </div>
@@ -342,7 +336,7 @@ export default function PublicProductsPage() {
 
       {/* ══ Search Panel (expandable) ══ */}
       <div
-        className="bg-[#F5F1EC] border-b border-[#E8E2DA] overflow-hidden transition-all duration-300 ease-in-out"
+        className="bg-[#F5F1EC] dark:bg-surface-900 border-b border-[#E8E2DA] dark:border-surface-800 overflow-hidden transition-all duration-300 ease-in-out"
         style={{ maxHeight: filterOpen ? 96 : 0 }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -355,7 +349,7 @@ export default function PublicProductsPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm kiếm..."
                 autoFocus={filterOpen}
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#D8D0C8] rounded-full text-sm text-gray-700 placeholder:text-gray-300 focus:outline-none focus:border-gray-400 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-surface-900 border border-[#D8D0C8] rounded-full text-sm text-gray-700 dark:text-surface-200 placeholder:text-gray-300 focus:outline-none focus:border-gray-400 transition-colors"
               />
               {search && (
                 <button
@@ -369,7 +363,7 @@ export default function PublicProductsPage() {
             {activeFilters > 0 && (
               <button
                 onClick={() => { setSearch(''); handleCategoryChange('Tất cả'); }}
-                className="text-[10px] font-black uppercase tracking-[0.12em] text-gray-400 hover:text-gray-900 underline underline-offset-4 transition-colors whitespace-nowrap"
+                className="text-[10px] font-black uppercase tracking-[0.12em] text-gray-400 hover:text-gray-900 dark:hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap"
               >
                 Xóa tất cả
               </button>
@@ -382,10 +376,10 @@ export default function PublicProductsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         {products.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-36 text-center">
-            <div className="w-20 h-20 rounded-full bg-[#F0EDE8] flex items-center justify-center mb-6">
+            <div className="w-20 h-20 rounded-full bg-[#F0EDE8] dark:bg-surface-800 flex items-center justify-center mb-6">
               <Package className="w-9 h-9 text-gray-300" />
             </div>
-            <h3 className="text-lg font-black text-gray-900 uppercase tracking-wide mb-2">
+            <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-wide mb-2">
               Không tìm thấy sản phẩm
             </h3>
             <p className="text-gray-400 text-sm mb-8 max-w-xs leading-relaxed">

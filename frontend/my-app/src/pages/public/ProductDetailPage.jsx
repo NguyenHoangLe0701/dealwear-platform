@@ -21,16 +21,16 @@ import PropTypes from 'prop-types';
 
 function ProductNotFound() {
   return (
-    <div className="min-h-screen bg-white pt-[72px] flex items-center justify-center">
+    <div className="min-h-screen bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
       <Helmet>
         <title>Không tìm thấy sản phẩm | DealWear</title>
         <meta name="description" content="Sản phẩm bạn tìm kiếm không tồn tại hoặc đã bị xóa khỏi hệ thống DealWear." />
       </Helmet>
       <div className="text-center">
-        <div className="w-20 h-20 rounded-full bg-[#F0EDE8] flex items-center justify-center mx-auto mb-6">
-          <Package className="w-9 h-9 text-gray-300" />
+        <div className="w-20 h-20 rounded-full bg-[#F0EDE8] dark:bg-surface-800 flex items-center justify-center mx-auto mb-6">
+          <Package className="w-9 h-9 text-gray-300 dark:text-surface-600" />
         </div>
-        <h2 className="text-xl font-black text-gray-900 uppercase tracking-wide mb-2">
+        <h2 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-wide mb-2">
           Sản phẩm không tồn tại
         </h2>
         <p className="text-gray-400 text-sm mb-8">
@@ -50,16 +50,16 @@ function ProductNotFound() {
 
 function ProductSkeleton() {
   return (
-    <div className="min-h-screen bg-white pt-[128px]">
+    <div className="min-h-screen bg-white dark:bg-surface-900 pt-[128px]">
       {/* Breadcrumb Skeleton */}
-      <div className="border-b border-gray-100">
+      <div className="border-b border-gray-100 dark:border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
           <div className="flex items-center gap-2">
-            <div className="w-16 h-3 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-16 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
             <ChevronRight className="w-3 h-3 text-gray-200" />
-            <div className="w-16 h-3 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-16 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
             <ChevronRight className="w-3 h-3 text-gray-200" />
-            <div className="w-24 h-3 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-24 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
           </div>
         </div>
       </div>
@@ -68,29 +68,29 @@ function ProductSkeleton() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14 animate-pulse">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-8 lg:gap-20">
           {/* Image Skeleton */}
-          <div className="relative rounded-3xl bg-gray-200" style={{ aspectRatio: '1/1' }}></div>
+          <div className="relative rounded-3xl bg-gray-200 dark:bg-surface-800" style={{ aspectRatio: '1/1' }}></div>
           
           {/* Info Skeleton */}
           <div className="flex flex-col gap-7">
-            <div className="w-20 h-3 bg-gray-200 rounded"></div>
-            <div className="w-3/4 h-10 bg-gray-200 rounded -mt-3"></div>
-            <div className="w-1/3 h-4 bg-gray-200 rounded -mt-2"></div>
-            <div className="py-5 border-y border-gray-100">
-              <div className="w-1/2 h-10 bg-gray-200 rounded"></div>
+            <div className="w-20 h-3 bg-gray-200 dark:bg-surface-800 rounded"></div>
+            <div className="w-3/4 h-10 bg-gray-200 dark:bg-surface-800 rounded -mt-3"></div>
+            <div className="w-1/3 h-4 bg-gray-200 dark:bg-surface-800 rounded -mt-2"></div>
+            <div className="py-5 border-y border-gray-100 dark:border-surface-800">
+              <div className="w-1/2 h-10 bg-gray-200 dark:bg-surface-800 rounded"></div>
             </div>
             <div className="space-y-3">
-              <div className="w-full h-4 bg-gray-200 rounded"></div>
-              <div className="w-full h-4 bg-gray-200 rounded"></div>
-              <div className="w-4/5 h-4 bg-gray-200 rounded"></div>
+              <div className="w-full h-4 bg-gray-200 dark:bg-surface-800 rounded"></div>
+              <div className="w-full h-4 bg-gray-200 dark:bg-surface-800 rounded"></div>
+              <div className="w-4/5 h-4 bg-gray-200 dark:bg-surface-800 rounded"></div>
             </div>
             <div className="grid grid-cols-3 gap-3">
-              <div className="h-24 bg-gray-200 rounded-2xl"></div>
-              <div className="h-24 bg-gray-200 rounded-2xl"></div>
-              <div className="h-24 bg-gray-200 rounded-2xl"></div>
+              <div className="h-24 bg-gray-200 dark:bg-surface-800 rounded-2xl"></div>
+              <div className="h-24 bg-gray-200 dark:bg-surface-800 rounded-2xl"></div>
+              <div className="h-24 bg-gray-200 dark:bg-surface-800 rounded-2xl"></div>
             </div>
             <div className="flex flex-col gap-3">
-              <div className="w-full h-14 bg-gray-200 rounded-full"></div>
-              <div className="w-full h-14 bg-gray-200 rounded-full"></div>
+              <div className="w-full h-14 bg-gray-200 dark:bg-surface-800 rounded-full"></div>
+              <div className="w-full h-14 bg-gray-200 dark:bg-surface-800 rounded-full"></div>
             </div>
           </div>
         </div>
@@ -106,7 +106,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
   return (
     <div className="relative">
       {/* Main image */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '1/1' }}>
+      <div className="relative rounded-3xl overflow-hidden bg-[#F0EDE8] dark:bg-surface-800" style={{ aspectRatio: '1/1' }}>
         {imgError ? (
           <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
             <Package className="w-16 h-16 mb-3" />
@@ -128,7 +128,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
 
         {/* skeleton shimmer while loading */}
         {!imgLoaded && !imgError && (
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] animate-pulse" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] dark:from-surface-800 dark:via-surface-700 dark:to-surface-800 animate-pulse" />
         )}
 
         {/* Discount badge */}
@@ -149,7 +149,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
               className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110 ${
                 saved
                   ? 'bg-white/90 backdrop-blur-sm text-rose-500'
-                  : 'bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500'
+                  : 'bg-white/90 backdrop-blur-sm text-gray-500 dark:text-surface-400 hover:text-rose-500'
               }`}
               title={saved ? 'Bỏ yêu thích' : 'Yêu thích'}
             >
@@ -172,7 +172,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
 
           <button
             onClick={handleShare}
-            className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 shadow-md transition-all duration-200 hover:scale-110"
+            className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:hover:text-white shadow-md transition-all duration-200 hover:scale-110"
             title={copied ? 'Đã sao chép!' : 'Chia sẻ'}
           >
             {copied
@@ -214,7 +214,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
       </Link>
 
       {/* Product name */}
-      <h1 className="text-2xl lg:text-[2rem] font-black text-gray-900 uppercase tracking-tight leading-[1.15] -mt-3">
+      <h1 className="text-2xl lg:text-[2rem] font-black text-gray-900 dark:text-white uppercase tracking-tight leading-[1.15] -mt-3">
         {product.name}
       </h1>
 
@@ -234,9 +234,9 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
       </div>
 
       {/* Price block */}
-      <div className="py-5 border-y border-gray-100">
+      <div className="py-5 border-y border-gray-100 dark:border-surface-800">
         <div className="flex items-baseline gap-3 flex-wrap">
-          <span className="text-2xl sm:text-[2.2rem] font-black text-gray-900 leading-none">
+          <span className="text-2xl sm:text-[2.2rem] font-black text-gray-900 dark:text-white leading-none">
             {formatCurrency(product.price)}
           </span>
           {product.originalPrice && product.originalPrice > product.price && (
@@ -254,7 +254,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
 
       {/* Description */}
       {product.description && (
-        <p className="text-sm text-gray-500 leading-relaxed -mt-1">
+        <p className="text-sm text-gray-500 dark:text-surface-400 leading-relaxed -mt-1">
           {product.description}
         </p>
       )}
@@ -262,9 +262,9 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
       {/* Feature badges */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { icon: Check,      label: 'Chính hãng', sub: '100% authentic',  color: 'text-green-500',  bg: 'bg-green-50' },
-          { icon: Truck,      label: 'Free Ship',   sub: 'Toàn quốc',       color: 'text-blue-500',   bg: 'bg-blue-50'  },
-          { icon: RotateCcw,  label: 'Đổi trả',    sub: '7 ngày',          color: 'text-amber-500',  bg: 'bg-amber-50' },
+          { icon: Check,      label: 'Chính hãng', sub: '100% authentic',  color: 'text-green-500',  bg: 'bg-green-50 dark:bg-green-900/20' },
+          { icon: Truck,      label: 'Free Ship',   sub: 'Toàn quốc',       color: 'text-blue-500',   bg: 'bg-blue-50 dark:bg-blue-900/20'  },
+          { icon: RotateCcw,  label: 'Đổi trả',    sub: '7 ngày',          color: 'text-amber-500',  bg: 'bg-amber-50 dark:bg-amber-900/20' },
         ].map(({ icon, label, sub, color, bg }) => {
           const FeatureIcon = icon;
           return (
@@ -272,11 +272,11 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
               key={label}
               className={`flex flex-col items-center gap-2 py-4 rounded-2xl ${bg} text-center`}
             >
-              <div className={`w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm`}>
+              <div className={`w-8 h-8 rounded-full bg-white dark:bg-surface-900 flex items-center justify-center shadow-sm`}>
                 <FeatureIcon className={`w-4 h-4 ${color}`} />
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-700 uppercase tracking-wide">{label}</p>
+                <p className="text-[10px] font-black text-gray-700 dark:text-surface-200 uppercase tracking-wide">{label}</p>
                 <p className="text-[9px] text-gray-400 mt-0.5">{sub}</p>
               </div>
             </div>
@@ -288,7 +288,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
       <div className="flex flex-col gap-3">
         <button
           onClick={() => handleBuyNow()}
-          className="flex items-center justify-center gap-3 w-full py-4 bg-gray-900 hover:bg-gray-700 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-gray-900/15"
+          className="flex items-center justify-center gap-3 w-full py-4 bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-brand-500/25"
         >
           Mua ngay
           <ExternalLink className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -301,7 +301,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
             className={`w-full py-4 text-[11px] font-black uppercase tracking-[0.18em] rounded-full border-2 transition-all duration-200 flex items-center justify-center gap-2 ${
               saved
                 ? 'border-rose-500 text-rose-500'
-                : 'border-gray-200 text-gray-600 hover:border-gray-900 hover:text-gray-900'
+                : 'border-gray-200 dark:border-surface-700 text-gray-600 dark:text-surface-300 hover:border-gray-900 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
             <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-rose-500' : ''}`} />
@@ -345,7 +345,7 @@ function RelatedProductsSection({ related, category }) {
   if (related.length === 0) return null;
 
   return (
-    <section className="border-t border-gray-100 py-16 lg:py-20 bg-[#F5F1EC]">
+    <section className="border-t border-gray-100 dark:border-surface-800 py-16 lg:py-20 bg-[#F5F1EC] dark:bg-surface-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className="flex items-end justify-between mb-10 lg:mb-14">
@@ -353,13 +353,13 @@ function RelatedProductsSection({ related, category }) {
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">
               Danh mục {category}
             </p>
-            <h2 className="text-2xl lg:text-3xl font-black text-gray-900 uppercase tracking-tight">
+            <h2 className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
               Có thể bạn thích
             </h2>
           </div>
           <Link
             to={`/products?category=${encodeURIComponent(category)}`}
-            className="hidden sm:flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 hover:text-gray-900 transition-colors group"
+            className="hidden sm:flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors group"
           >
             Xem thêm
             <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
@@ -461,7 +461,7 @@ export default function ProductDetailPage() {
   const saved = isSaved(product.id);
 
   return (
-    <div className="min-h-screen bg-white pt-[128px]">
+    <div className="min-h-screen bg-white dark:bg-surface-900 pt-[128px]">
       <Helmet>
         <title>{product.name} | DealWear - Thời Trang Nam Tuyển Chọn</title>
         <meta name="description" content={product.description || `Mua ${product.name} chính hãng tại DealWear. Giá tốt nhất: ${formatCurrency(product.price)}.`} />
@@ -472,7 +472,7 @@ export default function ProductDetailPage() {
       </Helmet>
 
       {/* ══ Breadcrumb ══ */}
-      <div className="border-b border-gray-100">
+      <div className="border-b border-gray-100 dark:border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 overflow-x-auto scrollbar-hide">
             <Link to="/" className="hover:text-gray-700 transition-colors">Trang chủ</Link>
@@ -486,7 +486,7 @@ export default function ProductDetailPage() {
               {product.category}
             </Link>
             <ChevronRight className="w-3 h-3 text-gray-300" />
-            <span className="text-gray-600 truncate max-w-[180px]">{product.name}</span>
+            <span className="text-gray-600 dark:text-surface-300 truncate max-w-[180px]">{product.name}</span>
           </div>
         </div>
       </div>

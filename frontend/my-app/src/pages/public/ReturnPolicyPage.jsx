@@ -40,9 +40,9 @@ const POLICIES = [
 
 export default function ReturnPolicyPage() {
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -68,12 +68,12 @@ export default function ReturnPolicyPage() {
             {POLICIES.map((p) => {
               const Icon = p.icon;
               return (
-                <div key={p.title} className="group p-6 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 text-center">
+                <div key={p.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 text-center">
                   <div className={`w-14 h-14 mx-auto mb-4 bg-gradient-to-br ${p.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
-                  <div className="text-2xl font-bold text-gray-900 mb-1">{p.value}</div>
-                  <h3 className="text-sm font-semibold text-gray-700 mb-1">{p.title}</h3>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{p.value}</div>
+                  <h3 className="text-sm font-semibold text-gray-700 dark:text-surface-200 mb-1">{p.title}</h3>
                   <p className="text-xs text-gray-400">{p.desc}</p>
                 </div>
               );
@@ -83,24 +83,24 @@ export default function ReturnPolicyPage() {
       </section>
 
       {/* Eligible / Not Eligible */}
-      <section className="py-16 lg:py-24 bg-gray-50">
+      <section className="py-16 lg:py-24 bg-gray-50 dark:bg-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Điều kiện đổi trả</h2>
-            <p className="text-gray-500 max-w-2xl mx-auto">Xem chi tiết các trường hợp được và không được hỗ trợ đổi trả</p>
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Điều kiện đổi trả</h2>
+            <p className="text-gray-500 dark:text-surface-400 max-w-2xl mx-auto">Xem chi tiết các trường hợp được và không được hỗ trợ đổi trả</p>
           </div>
           <div className="grid lg:grid-cols-2 gap-8">
             {/* Eligible */}
-            <div className="p-8 bg-white rounded-3xl border border-emerald-100 shadow-lg shadow-emerald-500/5">
+            <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-emerald-100 shadow-lg shadow-emerald-500/5">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
                   <CheckCircle className="w-5 h-5 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900">Được đổi trả</h3>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Được đổi trả</h3>
               </div>
               <div className="space-y-3">
                 {ELIGIBLE.map((item) => (
-                  <div key={item} className="flex items-start gap-3 text-sm text-gray-600">
+                  <div key={item} className="flex items-start gap-3 text-sm text-gray-600 dark:text-surface-300">
                     <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
                     <span>{item}</span>
                   </div>
@@ -108,16 +108,16 @@ export default function ReturnPolicyPage() {
               </div>
             </div>
             {/* Not Eligible */}
-            <div className="p-8 bg-white rounded-3xl border border-red-100 shadow-lg shadow-red-500/5">
+            <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-red-100 shadow-lg shadow-red-500/5">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-rose-500 rounded-xl flex items-center justify-center">
                   <XCircle className="w-5 h-5 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900">Không được đổi trả</h3>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Không được đổi trả</h3>
               </div>
               <div className="space-y-3">
                 {NOT_ELIGIBLE.map((item) => (
-                  <div key={item} className="flex items-start gap-3 text-sm text-gray-600">
+                  <div key={item} className="flex items-start gap-3 text-sm text-gray-600 dark:text-surface-300">
                     <XCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
                     <span>{item}</span>
                   </div>
@@ -129,15 +129,15 @@ export default function ReturnPolicyPage() {
       </section>
 
       {/* Return Process */}
-      <section className="py-16 lg:py-24 bg-white">
+      <section className="py-16 lg:py-24 bg-white dark:bg-surface-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               QUY TRÌNH
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Quy trình đổi trả</h2>
-            <p className="text-gray-500">4 bước đơn giản để hoàn tất đổi trả sản phẩm</p>
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Quy trình đổi trả</h2>
+            <p className="text-gray-500 dark:text-surface-400">4 bước đơn giản để hoàn tất đổi trả sản phẩm</p>
           </div>
           <div className="relative">
             {/* Vertical line */}
@@ -152,8 +152,8 @@ export default function ReturnPolicyPage() {
                     </div>
                     <div className="pt-1 lg:pt-3">
                       <span className="text-xs font-bold text-brand-500 uppercase tracking-wider">Bước {s.step}</span>
-                      <h3 className="text-xl font-bold text-gray-900 mt-1 mb-2">{s.title}</h3>
-                      <p className="text-gray-500 leading-relaxed">{s.desc}</p>
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-1 mb-2">{s.title}</h3>
+                      <p className="text-gray-500 dark:text-surface-400 leading-relaxed">{s.desc}</p>
                     </div>
                   </div>
                 );
@@ -164,13 +164,13 @@ export default function ReturnPolicyPage() {
       </section>
 
       {/* Note */}
-      <section className="py-12 bg-amber-50 border-y border-amber-100">
+      <section className="py-12 bg-amber-50 dark:bg-amber-900/10 border-y border-amber-100 dark:border-amber-900/20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start gap-4">
             <AlertTriangle className="w-6 h-6 text-amber-500 flex-shrink-0 mt-1" />
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Lưu ý quan trọng</h3>
-              <ul className="space-y-1.5 text-sm text-gray-600">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Lưu ý quan trọng</h3>
+              <ul className="space-y-1.5 text-sm text-gray-600 dark:text-surface-300">
                 <li>• DealWear là nền tảng affiliate, giao dịch thực hiện trên trang đối tác (Shopee, Lazada...)</li>
                 <li>• Chính sách đổi trả cuối cùng sẽ tuân theo quy định của shop/đối tác nơi bạn mua hàng</li>
                 <li>• DealWear hỗ trợ và đồng hành trong quá trình giải quyết khiếu nại</li>

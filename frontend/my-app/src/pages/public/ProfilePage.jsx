@@ -5,13 +5,15 @@ import {
   User, Mail, Phone, Camera, Loader2, Save, 
   ShieldCheck, CheckCircle2, Calendar, Activity, 
   Settings, CreditCard, Bell, Shield, Palette,
-  ChevronRight, Lock, EyeOff, Globe, MessageCircle, RefreshCcw
+  ChevronRight, MessageCircle, RefreshCcw
 } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
 import { Button } from '../../components/ui';
 import SecuritySettings from '../admin/settings/SecuritySettings';
 import AppearanceSettings from './AppearanceSettings';
 import { toast } from 'react-hot-toast';
+import PropTypes from 'prop-types';
+import { Link } from 'react-router-dom';
 
 const ToggleItem = ({ label, desc }) => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -21,7 +23,7 @@ const ToggleItem = ({ label, desc }) => {
       className="w-full flex items-center justify-between p-5 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group text-left"
     >
       <div>
-        <p className="text-sm font-bold text-gray-900 dark:text-surface-50">{label}</p>
+        <p className="text-sm font-bold text-gray-900 dark:text-white">{label}</p>
         <p className="text-xs text-gray-500 dark:text-surface-400 font-medium mt-0.5">{desc}</p>
       </div>
       <div className={`w-11 h-6 rounded-full p-1 transition-all duration-300 ${isEnabled ? 'bg-brand-600' : 'bg-gray-200'}`}>
@@ -29,6 +31,11 @@ const ToggleItem = ({ label, desc }) => {
       </div>
     </button>
   );
+};
+
+ToggleItem.propTypes = {
+  label: PropTypes.string.isRequired,
+  desc: PropTypes.string.isRequired,
 };
 
 const TABS = [
@@ -44,7 +51,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
-    const hash = window.location.hash.replace('#', '');
+    const hash = globalThis.location.hash.replace('#', '');
     return ['settings', 'appearance', 'security', 'notifications', 'payments'].includes(hash) ? hash : 'settings';
   });
   
@@ -55,7 +62,7 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
-    window.location.hash = activeTab;
+    globalThis.location.hash = activeTab;
   }, [activeTab]);
 
   const handleChange = (e) => {
@@ -116,7 +123,7 @@ export default function ProfilePage() {
       <div className="min-h-screen bg-gray-50 dark:bg-surface-900 flex items-center justify-center pt-[72px]">
         <div className="text-center p-8 bg-white dark:bg-surface-800 rounded-3xl shadow-sm border border-gray-100 dark:border-surface-700">
           <User className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 dark:text-surface-50 mb-1">Vui lòng đăng nhập</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Vui lòng đăng nhập</h2>
           <p className="text-gray-500 dark:text-surface-400 text-sm">Bạn cần đăng nhập để xem thông tin cá nhân.</p>
         </div>
       </div>
@@ -142,7 +149,7 @@ export default function ProfilePage() {
         
         {/* Header Title Section */}
         <div className="mb-10">
-          <h1 className="text-3xl font-black text-gray-900 dark:text-surface-50 tracking-tight">Hồ sơ người dùng</h1>
+          <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Hồ sơ người dùng</h1>
           <p className="text-gray-500 dark:text-surface-400 font-medium mt-1">Quản lý thông tin cá nhân và thiết lập tài khoản của bạn.</p>
         </div>
 
@@ -166,13 +173,13 @@ export default function ProfilePage() {
               <div className="flex items-center gap-2 mb-6">
                 <button
                   onClick={handleResetAvatar}
-                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-gray-500 hover:text-gray-900 dark:text-surface-400 dark:hover:text-surface-100 bg-gray-100 dark:bg-surface-700 rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white dark:text-surface-400 dark:hover:text-surface-100 bg-gray-100 dark:bg-surface-700 rounded-lg transition-colors"
                 >
                   <RefreshCcw className="w-3.5 h-3.5" /> Khôi phục mặc định
                 </button>
               </div>
 
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-surface-50 mb-1">{user.fullName}</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{user.fullName}</h2>
               <div className="flex items-center justify-center gap-1.5 text-xs text-brand-700 font-black bg-brand-50 dark:bg-brand-500/10 px-4 py-1.5 rounded-full mb-8 border border-brand-100 dark:border-brand-500/20 uppercase tracking-widest">
                 <ShieldCheck className="w-4 h-4" /> Đã xác thực
               </div>
@@ -188,7 +195,7 @@ export default function ProfilePage() {
                   <span className="text-gray-400 dark:text-surface-500 font-bold uppercase tracking-tighter flex items-center gap-2">
                     <Calendar className="w-4 h-4" /> Tham gia
                   </span>
-                  <span className="font-bold text-gray-900 dark:text-surface-50">{formatDate(user.createdAt)}</span>
+                  <span className="font-bold text-gray-900 dark:text-white">{formatDate(user.createdAt)}</span>
                 </div>
               </div>
             </div>
@@ -203,7 +210,7 @@ export default function ProfilePage() {
                     className={`w-full flex items-center justify-between p-4 rounded-2xl font-bold text-sm transition-all ${
                       activeTab === item.id 
                         ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/20' 
-                        : 'text-gray-500 dark:text-surface-400 hover:bg-gray-50 dark:bg-surface-900 hover:text-gray-900 dark:text-surface-50'
+                        : 'text-gray-500 dark:text-surface-400 hover:bg-gray-50 dark:hover:bg-surface-800 dark:bg-surface-900 hover:text-gray-900 dark:hover:text-white dark:text-surface-50'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -221,7 +228,7 @@ export default function ProfilePage() {
           <div className="lg:col-span-8">
             <div className="bg-white dark:bg-surface-800 rounded-[2rem] p-8 lg:p-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 dark:border-surface-700">
               <div className="flex items-center justify-between mb-10">
-                <h3 className="text-xl font-black text-gray-900 dark:text-surface-50 uppercase tracking-widest flex items-center gap-3">
+                <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-widest flex items-center gap-3">
                   {TABS.find(t => t.id === activeTab)?.header || 'Cài đặt'}
                 </h3>
                 {success && (
@@ -235,10 +242,11 @@ export default function ProfilePage() {
                 <form onSubmit={handleSubmit} className="space-y-8 animate-fade-in">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3 md:col-span-2">
-                      <label className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Email tài khoản</label>
+                      <label htmlFor="emailInput" className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Email tài khoản</label>
                       <div className="relative group">
                         <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
                         <input
+                          id="emailInput"
                           type="email"
                           value={user.email}
                           disabled
@@ -248,15 +256,16 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="space-y-3">
-                      <label className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Họ tên đầy đủ</label>
+                      <label htmlFor="fullNameInput" className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Họ tên đầy đủ</label>
                       <div className="relative group">
                         <User className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
                         <input
+                          id="fullNameInput"
                           type="text"
                           name="fullName"
                           value={formData.fullName}
                           onChange={handleChange}
-                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-surface-50"
+                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-white"
                           placeholder="Nhập họ tên..."
                           required
                         />
@@ -264,30 +273,32 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="space-y-3">
-                      <label className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Số điện thoại</label>
+                      <label htmlFor="phoneNumberInput" className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Số điện thoại</label>
                       <div className="relative group">
                         <Phone className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
                         <input
+                          id="phoneNumberInput"
                           type="tel"
                           name="phoneNumber"
                           value={formData.phoneNumber}
                           onChange={handleChange}
-                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-surface-50"
+                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-white"
                           placeholder="Nhập SĐT..."
                         />
                       </div>
                     </div>
 
                     <div className="space-y-3 md:col-span-2">
-                      <label className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Đường dẫn ảnh đại diện</label>
+                      <label htmlFor="avatarUrlInput" className="text-xs font-black text-gray-400 dark:text-surface-500 uppercase tracking-widest ml-1">Đường dẫn ảnh đại diện</label>
                       <div className="relative group">
                         <Camera className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-brand-500 transition-colors" />
                         <input
+                          id="avatarUrlInput"
                           type="text"
                           name="avatarUrl"
                           value={formData.avatarUrl}
                           onChange={handleChange}
-                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-surface-50"
+                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-white"
                           placeholder="https://..."
                         />
                       </div>
@@ -337,7 +348,7 @@ export default function ProfilePage() {
                 <div className="space-y-10 animate-fade-in max-w-3xl">
                   {/* Header info */}
                   <div className="space-y-1">
-                    <h4 className="text-lg font-bold text-gray-900 dark:text-surface-50 flex items-center gap-2">
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                       <MessageCircle className="w-5 h-5 text-brand-600" />
                       Thông tin liên hệ giao dịch
                     </h4>
@@ -355,7 +366,7 @@ export default function ProfilePage() {
                         </div>
                         
                         <div className="space-y-1">
-                          <p className="text-3xl font-mono font-medium tracking-tight text-gray-900 dark:text-surface-50">
+                          <p className="text-3xl font-mono font-medium tracking-tight text-gray-900 dark:text-white">
                             {user.phoneNumber || '09xx xxx xxx'}
                           </p>
                           <p className="text-xs text-gray-400 dark:text-surface-500 font-medium">Sử dụng số này để Shop liên hệ trao đổi chi tiết sản phẩm.</p>
@@ -406,13 +417,13 @@ export default function ProfilePage() {
                           icon: Activity,
                           color: 'amber'
                         }
-                      ].map((item, idx) => (
-                        <div key={idx} className="flex gap-4 p-5 rounded-2xl bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 hover:shadow-md hover:shadow-gray-200/20 transition-all group">
+                      ].map((item) => (
+                        <div key={item.title} className="flex gap-4 p-5 rounded-2xl bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 hover:shadow-md hover:shadow-gray-200/20 transition-all group">
                           <div className={`w-10 h-10 rounded-xl bg-${item.color}-50 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
                             <item.icon className={`w-5 h-5 text-${item.color}-600`} />
                           </div>
                           <div className="space-y-1">
-                            <h5 className="text-sm font-bold text-gray-900 dark:text-surface-50">{item.title}</h5>
+                            <h5 className="text-sm font-bold text-gray-900 dark:text-white">{item.title}</h5>
                             <p className="text-xs text-gray-500 dark:text-surface-400 leading-relaxed">{item.desc}</p>
                           </div>
                         </div>
@@ -423,7 +434,7 @@ export default function ProfilePage() {
                   {/* Help link */}
                   <div className="pt-4 border-t border-gray-100 dark:border-surface-700">
                     <p className="text-sm text-gray-500 dark:text-surface-400 font-medium">
-                      Bạn gặp khó khăn khi giao dịch? <a href="#" className="text-brand-600 hover:underline font-bold">Liên hệ trung tâm trợ giúp</a>
+                      Bạn gặp khó khăn khi giao dịch? <Link to="/faq" className="text-brand-600 hover:underline font-bold">Liên hệ trung tâm trợ giúp</Link>
                     </p>
                   </div>
                 </div>

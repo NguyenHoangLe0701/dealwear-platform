@@ -36,18 +36,18 @@ export default function AppearanceSettings() {
           </Button>
         </div>
       </div>
-    ), { id: `alert-${Date.now()}`, duration: 5000, position: 'top-center' });
+    ), { id: 'appearance-save-success', duration: 5000, position: 'top-center' });
   };
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="p-6 bg-white border border-gray-100 rounded-3xl shadow-sm dark:bg-surface-800 dark:border-surface-700">
+      <div className="p-6 bg-white dark:bg-surface-800 dark:border-surface-700">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-2 bg-brand-500/10 rounded-xl">
             <Palette className="w-5 h-5 text-brand-500" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-surface-100">Màu sắc chủ đạo</h3>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white dark:text-surface-100">Màu sắc chủ đạo</h3>
             <p className="text-sm text-gray-500 dark:text-surface-400">Chọn màu sắc thương hiệu cá nhân của bạn</p>
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function AppearanceSettings() {
               onClick={() => setBrandColor(color.hex)}
               className={`
                 group relative flex flex-col items-center gap-2 p-3 rounded-2xl transition-all duration-300
-                ${brandColor === color.hex ? 'bg-gray-50 ring-1 ring-gray-200 shadow-sm dark:bg-surface-700 dark:ring-surface-600' : 'hover:bg-gray-50 dark:hover:bg-surface-700/40'}
+                ${brandColor === color.hex ? 'bg-gray-50 dark:bg-surface-700 dark:ring-surface-600' : 'hover:bg-gray-50 dark:hover:bg-surface-800 dark:hover:bg-surface-700/40'}
               `}
             >
               <div 
@@ -83,11 +83,11 @@ export default function AppearanceSettings() {
             onClick={() => setThemeMode(mode)}
             className={`
               relative overflow-hidden p-6 rounded-3xl border-2 transition-all duration-300 text-left group
-              ${themeMode === mode ? 'border-brand-500 bg-white shadow-lg shadow-brand-500/10 dark:bg-surface-800' : 'border-gray-100 bg-gray-50 hover:border-gray-200 dark:border-surface-700 dark:bg-surface-800/40'}
+              ${themeMode === mode ? 'border-brand-500 bg-white dark:bg-surface-800 shadow-lg shadow-brand-500/10' : 'border-gray-100 dark:border-surface-800 bg-gray-50 dark:bg-surface-900 hover:border-gray-200 dark:hover:border-surface-700 hover:bg-gray-100 dark:hover:bg-surface-800'}
             `}
           >
-            <div className={`h-32 rounded-2xl mb-5 shadow-inner overflow-hidden flex flex-col ${mode === 'dark' ? 'bg-surface-900 border border-surface-700' : 'bg-slate-50 border border-gray-200'}`}>
-              <div className={`h-6 w-full ${mode === 'dark' ? 'bg-surface-800 border-b border-surface-700' : 'bg-slate-200 border-b border-gray-300'} flex items-center px-3 gap-1.5`}>
+            <div className={`h-32 rounded-2xl mb-5 shadow-inner overflow-hidden flex flex-col ${mode === 'dark' ? 'bg-surface-900 border border-surface-700' : 'bg-slate-50 border border-gray-200 dark:border-surface-700'}`}>
+              <div className={`h-6 w-full ${mode === 'dark' ? 'bg-surface-800 border-b border-surface-700' : 'bg-slate-200 border-b border-gray-300 dark:border-surface-600'} flex items-center px-3 gap-1.5`}>
                 <div className="w-2 h-2 rounded-full bg-red-400" />
                 <div className="w-2 h-2 rounded-full bg-yellow-400" />
                 <div className="w-2 h-2 rounded-full bg-green-400" />
@@ -101,7 +101,7 @@ export default function AppearanceSettings() {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className={`font-bold text-lg ${themeMode === mode ? 'text-gray-900 dark:text-surface-100' : 'text-gray-500 dark:text-surface-400'}`}>
+                <p className={`font-bold text-lg ${themeMode === mode ? 'text-gray-900 dark:text-white dark:text-surface-100' : 'text-gray-500 dark:text-surface-400'}`}>
                   {mode === 'dark' ? 'Giao diện Tối' : 'Giao diện Sáng'}
                 </p>
                 <p className="text-sm text-gray-500 dark:text-surface-500 mt-1">

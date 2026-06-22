@@ -26,7 +26,7 @@ export default function ErrorPage() {
             {is404 ? 'Không tìm thấy trang' : 'Đã có lỗi xảy ra'}
           </h2>
           
-          <p className="text-gray-500 mb-12 max-w-md mx-auto leading-relaxed">
+          <p className="text-gray-500 dark:text-surface-400 mb-12 max-w-md mx-auto leading-relaxed">
             {is404 
               ? "Trang bạn đang tìm kiếm không tồn tại hoặc đã được chuyển sang địa chỉ mới."
               : "Chúng tôi xin lỗi vì sự bất tiện này. Vui lòng thử lại sau hoặc quay về trang chủ."}

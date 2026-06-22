@@ -3,10 +3,11 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import PropTypes from 'prop-types';
 import {
   HelpCircle, ChevronDown, Search, ShoppingCart,
-  CreditCard, Truck, RotateCcw, Shield, ArrowRight,
-  MessageCircle, Sparkles, User,
+  CreditCard, Truck, RotateCcw, ArrowRight,
+  MessageCircle, User,
 } from 'lucide-react';
 
 const FAQ_CATEGORIES = [
@@ -84,20 +85,27 @@ const FAQS = [
 function FAQItem({ faq }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-gray-100 rounded-2xl overflow-hidden hover:border-brand-200 transition-colors duration-300">
+    <div className="border border-gray-100 dark:border-surface-800 rounded-2xl overflow-hidden hover:border-brand-200 transition-colors duration-300">
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between gap-4 p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors"
       >
-        <span className="text-base lg:text-lg font-semibold text-gray-900">{faq.q}</span>
+        <span className="text-base lg:text-lg font-semibold text-gray-900 dark:text-white">{faq.q}</span>
         <ChevronDown className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180 text-brand-500' : ''}`} />
       </button>
       <div className={`overflow-hidden transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-        <div className="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-500 leading-relaxed">{faq.a}</div>
+        <div className="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-500 dark:text-surface-400 leading-relaxed">{faq.a}</div>
       </div>
     </div>
   );
 }
+
+FAQItem.propTypes = {
+  faq: PropTypes.shape({
+    q: PropTypes.string.isRequired,
+    a: PropTypes.string.isRequired,
+  }).isRequired,
+};
 
 export default function FAQPage() {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -110,9 +118,9 @@ export default function FAQPage() {
   });
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -145,7 +153,7 @@ export default function FAQPage() {
       </section>
 
       {/* Category Filter */}
-      <section className="py-8 bg-gray-50 border-b border-gray-200 sticky top-0 z-20">
+      <section className="py-8 bg-gray-50 dark:bg-surface-800 border-b border-gray-200 dark:border-surface-700 sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide justify-center">
             {FAQ_CATEGORIES.map((cat) => {
@@ -157,7 +165,7 @@ export default function FAQPage() {
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ${
                     activeCategory === cat.id
                       ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
-                      : 'bg-white text-gray-600 border border-gray-200 hover:border-brand-300 hover:text-brand-600'
+                      : 'bg-white dark:bg-surface-900 text-gray-600 dark:text-surface-300 border border-gray-200 dark:border-surface-700 hover:border-brand-300 hover:text-brand-600'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -175,8 +183,8 @@ export default function FAQPage() {
           {filteredFAQs.length === 0 ? (
             <div className="text-center py-20">
               <HelpCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Không tìm thấy câu hỏi</h3>
-              <p className="text-gray-500">Thử thay đổi từ khóa hoặc danh mục tìm kiếm</p>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Không tìm thấy câu hỏi</h3>
+              <p className="text-gray-500 dark:text-surface-400">Thử thay đổi từ khóa hoặc danh mục tìm kiếm</p>
             </div>
           ) : (
             <div className="space-y-3">

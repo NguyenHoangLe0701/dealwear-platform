@@ -93,7 +93,7 @@ export default function SecondhandPage() {
         <meta property="og:description" content="Khám phá bộ sưu tập hàng hiệu secondhand cao cấp đã qua kiểm định tại DealWear." />
       </Helmet>
       {/* ──── Seamless Hero Section (Background behind Header) ──── */}
-      <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-white">
+      <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-white dark:bg-surface-900">
         {/* Background covers EVERYTHING from top to bottom */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <MotionImg 
@@ -120,7 +120,7 @@ export default function SecondhandPage() {
               </div>
               <div>
                 <p className="text-[9px] font-black text-emerald-600 uppercase">Vintage Collection</p>
-                <p className="text-xs font-bold text-gray-900">Gucci Jackie Bag</p>
+                <p className="text-xs font-bold text-gray-900 dark:text-white">Gucci Jackie Bag</p>
               </div>
            </MotionDiv>
 
@@ -134,7 +134,7 @@ export default function SecondhandPage() {
               </div>
               <div>
                 <p className="text-[9px] font-black text-amber-600 uppercase">Mint Condition</p>
-                <p className="text-xs font-bold text-gray-900">Rolex Datejust</p>
+                <p className="text-xs font-bold text-gray-900 dark:text-white">Rolex Datejust</p>
               </div>
            </MotionDiv>
         </div>
@@ -144,29 +144,29 @@ export default function SecondhandPage() {
             <MotionDiv 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-black tracking-widest uppercase mb-6"
+              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 text-emerald-600 dark:text-emerald-400 text-xs font-black tracking-widest uppercase mb-6"
             >
               <Recycle className="w-3.5 h-3.5" />
               Circular Fashion Economy
             </MotionDiv>
             
-            <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-gray-900 mb-6 tracking-tighter leading-[1.05]">
+            <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-gray-900 dark:text-white mb-6 tracking-tighter leading-[1.05]">
               DI SẢN <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-emerald-400 uppercase italic">Thời trang</span><br/>
               TRONG TẦM TAY.
             </h1>
             
-            <p className="text-base lg:text-lg text-gray-500 max-w-lg mb-10 font-medium leading-relaxed">
+            <p className="text-base lg:text-lg text-gray-500 dark:text-surface-400 max-w-lg mb-10 font-medium leading-relaxed">
               Tôn vinh giá trị trường tồn. Mỗi món đồ Secondhand tại DealWear đều là một kiệt tác đã được kiểm duyệt và bảo dưỡng hoàn hảo.
             </p>
             
             <div className="flex flex-wrap items-center gap-8 mb-12">
                <div className="flex flex-col">
-                  <span className="text-xl font-black text-gray-900 tracking-tighter">500+ Items</span>
+                  <span className="text-xl font-black text-gray-900 dark:text-white tracking-tighter">500+ Items</span>
                   <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Tuyển chọn</span>
                </div>
                <div className="w-px h-8 bg-gray-200" />
                <div className="flex flex-col">
-                  <span className="text-xl font-black text-gray-900 tracking-tighter">Verified</span>
+                  <span className="text-xl font-black text-gray-900 dark:text-white tracking-tighter">Verified</span>
                   <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Authentic</span>
                </div>
             </div>
@@ -175,7 +175,7 @@ export default function SecondhandPage() {
                <a href="#listing" className="px-10 py-4.5 bg-gray-900 text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-emerald-600 transition-all shadow-xl shadow-gray-900/10 active:scale-95">
                   Bắt đầu mua sắm
                </a>
-               <Link to="/about" className="px-10 py-4.5 bg-white border border-gray-200 text-gray-900 font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-gray-50 transition-all flex items-center gap-2">
+               <Link to="/about" className="px-10 py-4.5 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-gray-50 dark:hover:bg-surface-800 transition-all flex items-center gap-2">
                   Quy trình 7 bước
                   <ArrowRight className="w-4 h-4" />
                </Link>
@@ -185,7 +185,7 @@ export default function SecondhandPage() {
       </section>
 
       {/* ──── Minimalist Feature Bar (Seamless Transition) ──── */}
-      <section className="relative z-20 py-20 bg-white border-y border-gray-100">
+      <section className="relative z-20 py-20 bg-white dark:bg-surface-900 border-y border-gray-100 dark:border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
              {[
@@ -195,14 +195,14 @@ export default function SecondhandPage() {
                { icon: Award, title: 'Eco Partner', desc: 'Nguồn hàng bền vững, uy tín', val: 'Certified' },
              ].map((item) => (
                <div key={item.val} className="flex items-start gap-5 group">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center group-hover:bg-emerald-50 group-hover:border-emerald-200 transition-all duration-300">
-                     <item.icon className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
+                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-gray-50 dark:bg-surface-800 border border-gray-100 dark:border-surface-800 flex items-center justify-center group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/20 group-hover:border-emerald-200 dark:group-hover:border-emerald-900/30 transition-all duration-300">
+                     <item.icon className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" />
                   </div>
                   <div className="space-y-1">
                     <h4 className="text-[11px] font-black text-gray-400 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
                       {item.title}
                     </h4>
-                    <p className="text-sm font-bold text-gray-900">{item.desc}</p>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white">{item.desc}</p>
                     <div className="flex items-center gap-1.5 pt-1">
                       <div className="w-1 h-1 rounded-full bg-emerald-500" />
                       <span className="text-[10px] font-black text-emerald-600 uppercase tracking-tighter">{item.val}</span>
@@ -219,7 +219,7 @@ export default function SecondhandPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <header className="mb-20 text-center space-y-4">
              <span className="text-emerald-600 font-black text-[10px] uppercase tracking-[0.4em]">The Collection</span>
-             <h2 className="text-4xl lg:text-5xl font-black text-gray-900 tracking-tighter uppercase">
+             <h2 className="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white tracking-tighter uppercase">
                DANH MỤC <span className="italic font-medium">TUYỂN CHỌN</span>
              </h2>
              <div className="w-16 h-1 bg-emerald-500 mx-auto rounded-full" />
@@ -233,7 +233,7 @@ export default function SecondhandPage() {
                   <div className="space-y-4 px-2">
                     <div className="flex items-center justify-between gap-4">
                        <div className="w-16 h-3 bg-gray-200 rounded" />
-                       <div className="h-px flex-1 bg-gray-100" />
+                       <div className="h-px flex-1 bg-gray-100 dark:bg-surface-700" />
                        <div className="w-16 h-3 bg-gray-200 rounded" />
                     </div>
                     <div className="h-6 bg-gray-200 rounded w-3/4" />
@@ -268,7 +268,7 @@ export default function SecondhandPage() {
                   viewport={{ once: true }}
                   className="group"
                 >
-                  <Link to={`/products/${p.id}`} className="block relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-gray-100 mb-8 shadow-sm group-hover:shadow-2xl group-hover:-translate-y-2 transition-all duration-700">
+                  <Link to={`/products/${p.id}`} className="block relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-surface-700 mb-8 shadow-sm group-hover:shadow-2xl group-hover:-translate-y-2 transition-all duration-700">
                     <img 
                       src={p.imageUrl} 
                       alt={p.name} 
@@ -277,7 +277,7 @@ export default function SecondhandPage() {
                     
                     {/* Minimalist Badge */}
                     <div className="absolute top-6 left-6">
-                       <span className="px-4 py-2 bg-white/95 backdrop-blur-sm text-gray-900 text-[10px] font-black uppercase tracking-widest rounded-full shadow-sm">
+                       <span className="px-4 py-2 bg-white/95 backdrop-blur-sm text-gray-900 dark:text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-sm">
                          {p.condition}% New
                        </span>
                     </div>
@@ -288,18 +288,18 @@ export default function SecondhandPage() {
                   <div className="space-y-4 px-2">
                     <div className="flex items-center justify-between gap-4">
                        <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">{p.category}</span>
-                       <div className="h-px flex-1 bg-gray-100" />
+                       <div className="h-px flex-1 bg-gray-100 dark:bg-surface-700" />
                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Auth Only</span>
                     </div>
                     
-                    <h3 className="text-2xl font-black text-gray-900 tracking-tight leading-tight uppercase line-clamp-2">
+                    <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight leading-tight uppercase line-clamp-2">
                       {p.name}
                     </h3>
 
                     <div className="flex items-end justify-between pt-4">
                       <div className="space-y-1">
                         <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Direct Price</span>
-                        <p className="text-3xl font-black text-gray-900 leading-none">{formatCurrency(p.price)}</p>
+                        <p className="text-3xl font-black text-gray-900 dark:text-white leading-none">{formatCurrency(p.price)}</p>
                       </div>
                       <a 
                         href={`https://zalo.me/${p.contactInfo || '0969581049'}`}
@@ -320,10 +320,10 @@ export default function SecondhandPage() {
       </section>
 
       {/* ──── Browse by Category (Real Images) ──── */}
-      <section className="py-24 bg-white border-t border-gray-100">
+      <section className="py-24 bg-white dark:bg-surface-900 border-t border-gray-100 dark:border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <header className="mb-16">
-             <h2 className="text-3xl font-black text-gray-900 tracking-tighter uppercase">
+             <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter uppercase">
                Khám phá theo <span className="text-emerald-600">Danh mục</span>
              </h2>
           </header>
@@ -359,23 +359,23 @@ export default function SecondhandPage() {
       </section>
 
       {/* ──── Appraisal Drag & Drop Section ──── */}
-      <section className="bg-emerald-50/50 py-32 border-t border-gray-100">
+      <section className="bg-emerald-50/50 dark:bg-emerald-900/10 py-32 border-t border-gray-100 dark:border-surface-800">
          <div className="max-w-5xl mx-auto px-4">
             <div className="text-center mb-16">
               <span className="text-emerald-600 font-black text-[10px] uppercase tracking-[0.4em] mb-4 block">Consign With Us</span>
-              <h2 className="text-3xl lg:text-5xl font-black text-gray-900 tracking-tighter uppercase leading-none mb-6">
+              <h2 className="text-3xl lg:text-5xl font-black text-gray-900 dark:text-white tracking-tighter uppercase leading-none mb-6">
                 Ký gửi sản phẩm<br/>
                 <span className="text-emerald-600 italic">của bạn</span>
               </h2>
-              <p className="text-gray-500 text-base max-w-2xl mx-auto font-medium">
+              <p className="text-gray-500 dark:text-surface-400 text-base max-w-2xl mx-auto font-medium">
                 Kéo thả hình ảnh sản phẩm bạn muốn bán hoặc ký gửi. Chuyên gia của DealWear sẽ thẩm định và phản hồi trong vòng 24h.
               </p>
             </div>
 
-            <div className="max-w-2xl mx-auto bg-white rounded-[2.5rem] p-8 shadow-2xl shadow-emerald-900/5">
+            <div className="max-w-2xl mx-auto bg-white dark:bg-surface-900 rounded-[2.5rem] p-8 shadow-2xl shadow-emerald-900/5">
               <div 
                 className={`relative border-2 border-dashed rounded-[2rem] transition-all duration-300 p-12 text-center flex flex-col items-center justify-center min-h-[300px] overflow-hidden ${
-                  dragActive ? 'border-emerald-500 bg-emerald-50/50 scale-[1.02]' : 'border-gray-200 bg-gray-50/50 hover:bg-gray-50'
+                  dragActive ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-900/20 scale-[1.02]' : 'border-gray-200 dark:border-surface-700 bg-gray-50/50 dark:bg-surface-800/50 hover:bg-gray-50 dark:hover:bg-surface-800'
                 }`}
               >
                 <input 
@@ -391,11 +391,11 @@ export default function SecondhandPage() {
                 />
 
                 {selectedImage ? (
-                  <div className="absolute inset-0 z-20 bg-white flex flex-col">
+                  <div className="absolute inset-0 z-20 bg-white dark:bg-surface-900 flex flex-col">
                     <img src={selectedImage} alt="Preview" className="w-full h-full object-contain p-4" />
                     <button 
                       onClick={() => setSelectedImage(null)}
-                      className="absolute top-4 right-4 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform text-gray-500 hover:text-gray-900"
+                      className="absolute top-4 right-4 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:hover:text-white"
                       disabled={isSubmitting || isSuccess}
                     >
                       <X className="w-4 h-4" />
@@ -405,7 +405,7 @@ export default function SecondhandPage() {
                         {isSuccess ? (
                           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex flex-col items-center">
                             <CheckCircle2 className="w-16 h-16 text-emerald-500 mb-4" />
-                            <p className="font-black text-gray-900 uppercase tracking-widest">Đã gửi yêu cầu</p>
+                            <p className="font-black text-gray-900 dark:text-white uppercase tracking-widest">Đã gửi yêu cầu</p>
                           </motion.div>
                         ) : (
                           <div className="flex flex-col items-center">
@@ -418,10 +418,10 @@ export default function SecondhandPage() {
                   </div>
                 ) : (
                   <>
-                    <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-sm mb-6 pointer-events-none group-hover:scale-110 transition-transform">
+                    <div className="w-20 h-20 bg-white dark:bg-surface-900 rounded-full flex items-center justify-center shadow-sm mb-6 pointer-events-none group-hover:scale-110 transition-transform">
                       <UploadCloud className={`w-8 h-8 ${dragActive ? 'text-emerald-500' : 'text-gray-400'}`} />
                     </div>
-                    <h3 className="text-lg font-black text-gray-900 mb-2 pointer-events-none">
+                    <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 pointer-events-none">
                       Kéo thả ảnh vào đây
                     </h3>
                     <p className="text-gray-400 text-sm font-medium mb-6 pointer-events-none">
