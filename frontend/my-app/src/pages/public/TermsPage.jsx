@@ -140,7 +140,7 @@ export default function TermsPage() {
                     <h2 className="text-xl lg:text-2xl font-bold text-gray-900 dark:text-white">{section.title}</h2>
                   </div>
                   <div className="pl-[52px] space-y-3">
-                    {section.content.map((para, i) => (
+                    {section.content.map((para) => (
                       <p key={para} className="text-gray-600 dark:text-surface-300 leading-relaxed">{para}</p>
                     ))}
                   </div>

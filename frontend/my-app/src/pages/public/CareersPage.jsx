@@ -95,7 +95,7 @@ export default function CareersPage() {
             <p className="text-gray-500 dark:text-surface-400 max-w-2xl mx-auto">Chúng tôi tin rằng nhân viên hạnh phúc sẽ tạo ra sản phẩm tuyệt vời</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {BENEFITS.map((b, i) => {
+            {BENEFITS.map((b) => {
               const Icon = b.icon;
               return (
                 <div key={b.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-1">

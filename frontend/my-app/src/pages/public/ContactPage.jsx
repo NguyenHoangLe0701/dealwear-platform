@@ -154,7 +154,7 @@ export default function ContactPage() {
       <section className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            {CONTACT_INFO.map((info, i) => {
+            {CONTACT_INFO.map((info) => {
               const Icon = info.icon;
               return (
                 <a key={info.title} href={info.href} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 text-center">

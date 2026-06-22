@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { 
   MessageSquare, ChevronRight, Sparkles, Trash2, Mail
 } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import Dropdown from '../ui/Dropdown';
 import { useNavigate } from 'react-router-dom';
