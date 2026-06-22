@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
   Bell, Save, Send, ShoppingCart, CreditCard, Shield,
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Card, Button, Badge } from '../../../components/ui';
+import api from '../../../services/api';
 
 /* ── Toggle Switch ───────────────────────────────────────── */
 function ToggleSwitch({ checked, onChange, id }) {
@@ -113,13 +114,25 @@ export default function NotificationSettings() {
     emailNotification: true,
   });
 
+  useEffect(() => {
+    const saved = localStorage.getItem('dealwear_notification_settings');
+    if (saved) {
+      try {
+        setNotifications(JSON.parse(saved));
+      } catch (e) {
+        console.warn('Failed to parse settings', e);
+      }
+    }
+  }, []);
+
   const toggle = (key) => {
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleSave = async () => {
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 800));
+    localStorage.setItem('dealwear_notification_settings', JSON.stringify(notifications));
+    await new Promise((r) => setTimeout(r, 600));
     setSaving(false);
     toast.success('Đã lưu cài đặt thông báo thành công!');
   };
@@ -130,10 +143,50 @@ export default function NotificationSettings() {
       return;
     }
     setSending(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    setSending(false);
-    setBulkMessage('');
-    toast.success('Đã gửi thông báo hàng loạt thành công!');
+    try {
+      // For Push or All: Broadcast via WebSocket (SYSTEM type)
+      if (bulkChannel === 'push' || bulkChannel === 'all') {
+        await api.post('/admin/notifications/send', {
+          eventId: `BULK-PUSH-${Date.now()}`,
+          recipient: 'ALL_USERS',
+          type: 'SYSTEM',
+          subject: 'Thông báo từ Quản trị viên',
+          message: bulkMessage,
+          metadata: { channel: bulkChannel }
+        });
+      }
+
+      // For Email or All: Fetch users and send via Campaign endpoint
+      if (bulkChannel === 'email' || bulkChannel === 'all') {
+        const userRes = await api.get('/users', { params: { size: 5000 } });
+        const fetchedUsers = userRes.data?.data || [];
+        const activeUsers = fetchedUsers.filter(u => {
+          if (u.deletedAt) return false;
+          const s = (u.status || '').toUpperCase();
+          return s !== 'DELETED' && s !== 'SUSPENDED' && s !== 'BANNED';
+        });
+
+        const recipients = activeUsers.map(u => ({ userId: String(u.id), email: u.email }));
+
+        if (recipients.length > 0) {
+          await api.post('/admin/notifications/campaign', {
+            subject: 'Thông báo từ Quản trị viên',
+            message: bulkMessage,
+            campaignUrl: 'https://dealwear.vn',
+            products: [],
+            recipients: recipients
+          });
+        }
+      }
+
+      setBulkMessage('');
+      toast.success('Đã gửi thông báo hàng loạt thành công!');
+    } catch (error) {
+      console.error('Lỗi khi gửi thông báo hàng loạt:', error);
+      toast.error('Gửi thông báo thất bại. Vui lòng thử lại.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const channelLabel = {

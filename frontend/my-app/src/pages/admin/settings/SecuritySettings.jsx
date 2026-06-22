@@ -6,7 +6,7 @@ import {
   AppWindow, Wifi, MapPin, Clock, ShieldCheck, ShieldAlert,
   QrCode, Copy, CheckCircle2, Mail, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { Card, Button, Badge, Input, Modal } from '../../../components/ui';
+import { Card, Button, Badge, Input } from '../../../components/ui';
 import * as authService from '../../../services/authService';
 import useAuth from '../../../hooks/useAuth';
 import { toast } from 'react-hot-toast';
@@ -85,209 +85,82 @@ PasswordStrength.propTypes = {
   password: PropTypes.string,
 };
 
-/* ── Main Component ──────────────────────────────────────── */
-export default function SecuritySettings() {
-  const [devices, setDevices] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [twoFA, setTwoFA] = useState(false);
-  const [showSetup2FA, setShowSetup2FA] = useState(false);
-  const [mfaType, setMfaType] = useState('EMAIL');
-  const [mfaSetupData, setMfaSetupData] = useState(null);
-  const [mfaCode, setMfaCode] = useState('');
-  const [savingMfa, setSavingMfa] = useState(false);
-  const [emailOtpSent, setEmailOtpSent] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(3);
-  const [isGoogleVerified, setIsGoogleVerified] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const { user, updateUserLocal } = useAuth();
-
-  useEffect(() => {
-    if (user?.mfaEnabled) {
-      setTwoFA(true);
-      setMfaType(user.mfaType || 'EMAIL');
-    }
-  }, [user]);
-
-  const handleSetupApp = async () => {
-    try {
-      const res = await authService.setupMfaApp();
-      setMfaSetupData(res.data.data);
-    } catch (e) {
-      console.error(e);
-      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Không thể tải mã QR' });
-    }
-  };
-
-  const handleSetupEmail = async () => {
-    try {
-      await authService.setupMfaEmail();
-      setEmailOtpSent(true);
-      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã gửi mã xác nhận đến email của bạn.' });
-    } catch (e) {
-      console.error(e);
-      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Gửi email thất bại' });
-    }
-  };
-
-  const handleEnable2FA = async () => {
-    if ((mfaType === 'APP' || mfaType === 'EMAIL') && (!mfaCode || mfaCode.length !== 6)) {
-      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Vui lòng nhập mã 6 số' });
-      return;
-    }
-    setSavingMfa(true);
-    try {
-      await authService.enableMfa({
-        type: mfaType,
-        secret: mfaType === 'APP' ? mfaSetupData?.secret : null,
-        code: mfaCode
-      });
-      setTwoFA(true);
-      setShowSetup2FA(false);
-      setMfaCode('');
-      setEmailOtpSent(false);
-      updateUserLocal({ mfaEnabled: true, mfaType: mfaType });
-      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã bật xác thực 2 lớp thành công!' });
-    } catch (e) {
-      console.error(e);
-      showAlertModal({ type: 'error', title: 'Lỗi', description: e.response?.data?.message || 'Kích hoạt thất bại' });
-    } finally {
-      setSavingMfa(false);
-    }
-  };
-
-  const handleDisable2FA = async () => {
-    try {
-      await authService.disableMfa();
-      setTwoFA(false);
-      setShowSetup2FA(false);
-      updateUserLocal({ mfaEnabled: false, mfaType: null });
-      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã tắt xác thực 2 lớp.' });
-    } catch (e) {
-      console.error(e);
-      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Tắt xác thực thất bại' });
-    }
-  };
-
-  const showAlertModal = ({ id, type = 'success', title, description }) => {
-    toast.custom((t) => (
-      <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} flex flex-col items-center bg-surface-900 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] pointer-events-auto p-8 w-[420px] mt-[20vh] border border-surface-700 text-surface-100`}>
-        <div className={`w-[84px] h-[84px] rounded-full border-[4px] flex items-center justify-center mb-5 mt-2 ${type === 'success' ? 'border-green-100' : 'border-red-100'}`}>
-          {type === 'success' ? (
-            <Check className="w-12 h-12 text-green-500" strokeWidth={2.5} />
-          ) : (
-            <AlertTriangle className="w-10 h-10 text-red-500" strokeWidth={2.5} />
-          )}
-        </div>
-        <h2 className="text-[26px] font-semibold mb-3 text-center tracking-tight text-surface-50">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-[15px] text-center mb-8 px-4 leading-relaxed text-surface-400">
-            {description}
-          </p>
-        )}
-        <div className="flex gap-3 justify-center w-full mt-2">
-          <Button 
-            className={`px-10 py-2.5 text-white font-medium text-[15px] rounded-md shadow-sm transition-colors ${type === 'success' ? 'bg-blue-500 hover:bg-blue-600' : 'bg-red-500 hover:bg-red-600'}`} 
-            onClick={() => toast.remove(t.id)}
-          >
-            OK
-          </Button>
-        </div>
-      </div>
-    ), { id: id || `alert-${Date.now()}`, duration: 5000, position: 'top-center' });
-  };
-
-  const showConfirmModal = ({ id, title, description, confirmText, onConfirm }) => {
-    toast.custom((t) => (
-      <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} flex flex-col items-center bg-surface-900 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] pointer-events-auto p-8 w-[420px] mt-[20vh] border border-surface-700 text-surface-100`}>
-        <div className="w-[84px] h-[84px] rounded-full border-[4px] border-red-100 flex items-center justify-center mb-5 mt-2">
+/* ── Modals ──────────────────────────────────────────────── */
+const showAlertModal = ({ id, type = 'success', title, description }) => {
+  toast.custom((t) => (
+    <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} flex flex-col items-center bg-surface-900 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] pointer-events-auto p-8 w-[420px] mt-[20vh] border border-surface-700 text-surface-100`}>
+      <div className={`w-[84px] h-[84px] rounded-full border-[4px] flex items-center justify-center mb-5 mt-2 ${type === 'success' ? 'border-green-100' : 'border-red-100'}`}>
+        {type === 'success' ? (
+          <Check className="w-12 h-12 text-green-500" strokeWidth={2.5} />
+        ) : (
           <AlertTriangle className="w-10 h-10 text-red-500" strokeWidth={2.5} />
-        </div>
-        <h2 className="text-[26px] font-semibold mb-3 text-center tracking-tight text-surface-50">
-          {title}
-        </h2>
+        )}
+      </div>
+      <h2 className="text-[26px] font-semibold mb-3 text-center tracking-tight text-surface-50">
+        {title}
+      </h2>
+      {description && (
         <p className="text-[15px] text-center mb-8 px-4 leading-relaxed text-surface-400">
           {description}
         </p>
-        <div className="flex gap-3 justify-center w-full">
-          <Button 
-            variant="ghost" 
-            className="px-8 py-2.5 bg-surface-800 hover:bg-surface-700 text-surface-200 font-medium text-[15px] rounded-md transition-colors" 
-            onClick={() => toast.remove(t.id)}
-          >
-            Hủy bỏ
-          </Button>
-          <Button 
-            variant="danger" 
-            className="px-8 py-2.5 bg-red-500 hover:bg-red-600 text-white font-medium text-[15px] rounded-md shadow-sm transition-colors" 
-            onClick={() => {
-              toast.remove(t.id);
-              onConfirm();
-            }}
-          >
-            {confirmText || 'Xác nhận'}
-          </Button>
-        </div>
+      )}
+      <div className="flex gap-3 justify-center w-full mt-2">
+        <Button 
+          className={`px-10 py-2.5 text-white font-medium text-[15px] rounded-md shadow-sm transition-colors ${type === 'success' ? 'bg-blue-500 hover:bg-blue-600' : 'bg-red-500 hover:bg-red-600'}`} 
+          onClick={() => toast.remove(t.id)}
+        >
+          OK
+        </Button>
       </div>
-    ), { 
-      id: id || 'confirm-toast',
-      duration: 15000,
-      position: 'top-center'
-    });
-  };
+    </div>
+  ), { id: id || 'security-alert-toast', duration: 5000, position: 'top-center' });
+};
 
-  const confirmDisable2FA = () => {
-    showConfirmModal({
-      id: 'disable-2fa-toast',
-      title: 'Tắt xác thực 2 lớp?',
-      description: 'Tài khoản của bạn sẽ bị giảm mức độ bảo vệ. Đảm bảo rằng bạn thực sự muốn tiếp tục thao tác này!',
-      confirmText: 'Vẫn tắt',
-      onConfirm: handleDisable2FA
-    });
-  };
+const showConfirmModal = ({ id, title, description, confirmText, onConfirm }) => {
+  toast.custom((t) => (
+    <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} flex flex-col items-center bg-surface-900 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] pointer-events-auto p-8 w-[420px] mt-[20vh] border border-surface-700 text-surface-100`}>
+      <div className="w-[84px] h-[84px] rounded-full border-[4px] border-red-100 flex items-center justify-center mb-5 mt-2">
+        <AlertTriangle className="w-10 h-10 text-red-500" strokeWidth={2.5} />
+      </div>
+      <h2 className="text-[26px] font-semibold mb-3 text-center tracking-tight text-surface-50">
+        {title}
+      </h2>
+      <p className="text-[15px] text-center mb-8 px-4 leading-relaxed text-surface-400">
+        {description}
+      </p>
+      <div className="flex gap-3 justify-center w-full">
+        <Button 
+          variant="ghost" 
+          className="px-8 py-2.5 bg-surface-800 hover:bg-surface-700 text-surface-200 font-medium text-[15px] rounded-md transition-colors" 
+          onClick={() => toast.remove(t.id)}
+        >
+          Hủy bỏ
+        </Button>
+        <Button 
+          variant="danger" 
+          className="px-8 py-2.5 bg-red-500 hover:bg-red-600 text-white font-medium text-[15px] rounded-md shadow-sm transition-colors" 
+          onClick={() => {
+            toast.remove(t.id);
+            onConfirm();
+          }}
+        >
+          {confirmText || 'Xác nhận'}
+        </Button>
+      </div>
+    </div>
+  ), { 
+    id: id || 'confirm-toast',
+    duration: 15000,
+    position: 'top-center'
+  });
+};
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchSessions = async () => {
-      setLoading(true);
-      try {
-        const res = await authService.getSessions();
-        if (isMounted) {
-          const sessions = res.data.data;
-          const formattedSessions = sessions.map(s => ({
-            id: s.id || s.sessionId,
-            browser: s.deviceName ? s.deviceName.split(' — ')[0] : 'Unknown',
-            os: s.deviceName && s.deviceName.includes(' — ') ? s.deviceName.split(' — ')[1] : (s.osName || 'Unknown'),
-            ip: s.ipAddress,
-            location: s.location || 'Unknown',
-            time: s.createdAt ? new Date(s.createdAt).toLocaleString('vi-VN') : 'Unknown',
-            current: s.current === true || s.isCurrent === true,
-            icon: getDeviceIcon(s.deviceName || '')
-          }));
-          setDevices(formattedSessions);
-        }
-      } catch (err) {
-        console.error('Failed to fetch sessions:', err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
 
-    fetchSessions();
-    return () => { isMounted = false; };
-  }, []);
-
-  const getDeviceIcon = (name) => {
-    const n = name.toLowerCase();
-    if (n.includes('chrome') || n.includes('firefox') || n.includes('edge')) return AppWindow;
-    if (n.includes('iphone') || n.includes('android')) return Smartphone;
-    if (n.includes('mac') || n.includes('windows')) return Monitor;
-    return Globe;
-  };
-
+function ChangePasswordCard() {
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [isGoogleVerified, setIsGoogleVerified] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
     newPassword: '',
@@ -341,43 +214,8 @@ export default function SecuritySettings() {
     showAlertModal({ type: 'success', title: 'Xác thực thành công!', description: 'Bạn có thể đổi mật khẩu mới mà không cần nhập mật khẩu cũ.' });
   };
 
-  const handleLogoutDevice = async (id) => {
-    try {
-      await authService.revokeSession(id);
-      setDevices((prev) => prev.filter((d) => d.id !== id));
-    } catch (err) {
-      console.error('Failed to revoke session:', err);
-      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Không thể đăng xuất thiết bị này. Vui lòng thử lại.' });
-    }
-  };
-
-  const handleLogoutAll = async () => {
-    const otherDevices = devices.filter((d) => !d.current);
-    try {
-      setLoading(true);
-      for (const d of otherDevices) {
-        await authService.revokeSession(d.id);
-      }
-      setDevices((prev) => prev.filter((d) => d.current));
-      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã đăng xuất tất cả thiết bị khác!' });
-    } catch (err) {
-      console.error('Failed to revoke sessions:', err);
-      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Có lỗi xảy ra khi đăng xuất các thiết bị.' });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCopyCode = (code) => {
-    navigator.clipboard?.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   return (
-    <div className="space-y-5 animate-slide-up">
-      {/* ─── Change Password ─── */}
-      <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
+    <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-surface-700/40">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-brand-500/10 rounded-lg">
@@ -483,9 +321,106 @@ export default function SecuritySettings() {
           </div>
         </div>
       </Card>
+  )
+}
 
-      {/* ─── Two-Factor Authentication ─── */}
-      <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
+function TwoFactorCard() {
+  const { user, updateUserLocal } = useAuth();
+  
+  const [twoFA, setTwoFA] = useState(false);
+  const [showSetup2FA, setShowSetup2FA] = useState(false);
+  const [mfaType, setMfaType] = useState('EMAIL');
+  const [mfaSetupData, setMfaSetupData] = useState(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const [savingMfa, setSavingMfa] = useState(false);
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (user?.mfaEnabled) {
+      setTwoFA(true);
+      setMfaType(user.mfaType || 'EMAIL');
+    }
+  }, [user]);
+
+  const handleSetupApp = async () => {
+    try {
+      const res = await authService.setupMfaApp();
+      setMfaSetupData(res.data.data);
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Không thể tải mã QR' });
+    }
+  };
+
+  const handleSetupEmail = async () => {
+    try {
+      await authService.setupMfaEmail();
+      setEmailOtpSent(true);
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã gửi mã xác nhận đến email của bạn.' });
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Gửi email thất bại' });
+    }
+  };
+
+  const handleEnable2FA = async () => {
+    if ((mfaType === 'APP' || mfaType === 'EMAIL') && mfaCode?.length !== 6) {
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Vui lòng nhập mã 6 số' });
+      return;
+    }
+    setSavingMfa(true);
+    try {
+      await authService.enableMfa({
+        type: mfaType,
+        secret: mfaType === 'APP' ? mfaSetupData?.secret : null,
+        code: mfaCode
+      });
+      setTwoFA(true);
+      setShowSetup2FA(false);
+      setMfaCode('');
+      setEmailOtpSent(false);
+      updateUserLocal({ mfaEnabled: true, mfaType: mfaType });
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã bật xác thực 2 lớp thành công!' });
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: e.response?.data?.message || 'Kích hoạt thất bại' });
+    } finally {
+      setSavingMfa(false);
+    }
+  };
+
+  const handleDisable2FA = async () => {
+    try {
+      await authService.disableMfa();
+      setTwoFA(false);
+      setShowSetup2FA(false);
+      updateUserLocal({ mfaEnabled: false, mfaType: null });
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã tắt xác thực 2 lớp.' });
+    } catch (e) {
+      console.error(e);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Tắt xác thực thất bại' });
+    }
+  };
+
+  const confirmDisable2FA = () => {
+    showConfirmModal({
+      id: 'disable-2fa-toast',
+      title: 'Tắt xác thực 2 lớp?',
+      description: 'Tài khoản của bạn sẽ bị giảm mức độ bảo vệ. Đảm bảo rằng bạn thực sự muốn tiếp tục thao tác này!',
+      confirmText: 'Vẫn tắt',
+      onConfirm: handleDisable2FA
+    });
+  };
+
+  const handleCopyCode = (code) => {
+    navigator.clipboard?.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-surface-700/40">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -518,7 +453,6 @@ export default function SecuritySettings() {
           </div>
         </div>
 
-        {/* 2FA Setup Guide */}
         {showSetup2FA && !twoFA && (
           <div className="p-6 animate-slide-up space-y-6">
             <div>
@@ -551,7 +485,6 @@ export default function SecuritySettings() {
 
             {mfaType === 'APP' && mfaSetupData && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-surface-700/40">
-                {/* QR Code area */}
                 <div className="flex flex-col items-center gap-4 p-6 bg-surface-700/20 rounded-xl border border-surface-700/30">
                   <div className="w-40 h-40 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2">
                     <img src={mfaSetupData.qrCodeImageUri} alt="QR Code" className="w-full h-full object-contain" />
@@ -561,7 +494,6 @@ export default function SecuritySettings() {
                   </p>
                 </div>
 
-                {/* Setup instructions */}
                 <div className="space-y-4">
                   <h4 className="text-sm font-bold text-surface-100">Hướng dẫn cài đặt</h4>
                   <ol className="space-y-3">
@@ -580,7 +512,6 @@ export default function SecuritySettings() {
                     ))}
                   </ol>
 
-                  {/* Secret key */}
                   <div className="p-3 bg-surface-800 rounded-lg border border-surface-700">
                     <p className="text-[10px] font-bold text-surface-500 uppercase tracking-wider block mb-1.5">
                       Mã khóa bí mật
@@ -643,9 +574,82 @@ export default function SecuritySettings() {
           </div>
         )}
       </Card>
+  )
+}
 
-      {/* ─── Logged-in Devices ─── */}
-      <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
+function LoggedDevicesCard() {
+  const [devices, setDevices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(3);
+
+  const getDeviceIcon = (name) => {
+    const n = name.toLowerCase();
+    if (n.includes('chrome') || n.includes('firefox') || n.includes('edge')) return AppWindow;
+    if (n.includes('iphone') || n.includes('android')) return Smartphone;
+    if (n.includes('mac') || n.includes('windows')) return Monitor;
+    return Globe;
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchSessions = async () => {
+      setLoading(true);
+      try {
+        const res = await authService.getSessions();
+        if (isMounted) {
+          const sessions = res.data.data;
+          const formattedSessions = sessions.map(s => ({
+            id: s.id || s.sessionId,
+            browser: s.deviceName?.split(' — ')[0] || 'Unknown',
+            os: s.deviceName?.includes(' — ') ? s.deviceName.split(' — ')[1] : (s.osName || 'Unknown'),
+            ip: s.ipAddress,
+            location: s.location || 'Unknown',
+            time: s.createdAt ? new Date(s.createdAt).toLocaleString('vi-VN') : 'Unknown',
+            current: s.current === true || s.isCurrent === true,
+            icon: getDeviceIcon(s.deviceName || '')
+          }));
+          setDevices(formattedSessions);
+        }
+      } catch (err) {
+        console.error('Failed to fetch sessions:', err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchSessions();
+    return () => { isMounted = false; };
+  }, []);
+
+  const handleLogoutDevice = async (id) => {
+    try {
+      await authService.revokeSession(id);
+      setDevices((prev) => prev.filter((d) => d.id !== id));
+    } catch (err) {
+      console.error('Failed to revoke session:', err);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Không thể đăng xuất thiết bị này. Vui lòng thử lại.' });
+    }
+  };
+
+  const handleLogoutAll = async () => {
+    const otherDevices = devices.filter((d) => !d.current);
+    try {
+      setLoading(true);
+      for (const d of otherDevices) {
+        await authService.revokeSession(d.id);
+      }
+      setDevices((prev) => prev.filter((d) => d.current));
+      showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã đăng xuất tất cả thiết bị khác!' });
+    } catch (err) {
+      console.error('Failed to revoke sessions:', err);
+      showAlertModal({ type: 'error', title: 'Lỗi', description: 'Có lỗi xảy ra khi đăng xuất các thiết bị.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-surface-700/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-brand-500/10 rounded-lg">
@@ -689,7 +693,6 @@ export default function SecuritySettings() {
                   device.current ? 'bg-brand-500/5' : 'hover:bg-surface-700/15'
                 }`}
               >
-                {/* Device icon */}
                 <div className={`
                   p-2.5 rounded-xl flex-shrink-0
                   ${device.current
@@ -699,7 +702,6 @@ export default function SecuritySettings() {
                   <DeviceIcon className={`w-5 h-5 ${device.current ? 'text-brand-400' : 'text-surface-400'}`} />
                 </div>
 
-                {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-surface-200">
@@ -725,7 +727,6 @@ export default function SecuritySettings() {
                   </div>
                 </div>
 
-                {/* Action */}
                 {!device.current && (
                   <Button
                     variant="ghost"
@@ -756,12 +757,12 @@ export default function SecuritySettings() {
         </div>
 
         {!loading && devices.length > 3 && (
-          <div className="px-6 py-4 border-t border-surface-700/25 flex justify-center bg-surface-50/30 dark:bg-surface-800/20">
+          <div className="px-6 py-4 border-t border-gray-100 dark:border-surface-800 flex justify-center bg-gray-50 dark:bg-surface-800/30">
             {visibleCount < devices.length ? (
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full sm:w-auto font-medium transition-colors text-surface-500 hover:text-surface-800 dark:hover:text-surface-200"
+                className="w-full sm:w-auto font-medium transition-colors text-gray-500 hover:text-gray-900 dark:text-surface-400 dark:hover:text-surface-100"
                 icon={ChevronDown}
                 onClick={() => setVisibleCount(prev => prev + 10)}
               >
@@ -771,7 +772,7 @@ export default function SecuritySettings() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full sm:w-auto font-medium transition-colors text-surface-500 hover:text-surface-800 dark:hover:text-surface-200"
+                className="w-full sm:w-auto font-medium transition-colors text-gray-500 hover:text-gray-900 dark:text-surface-400 dark:hover:text-surface-100"
                 icon={ChevronUp}
                 onClick={() => setVisibleCount(3)}
               >
@@ -781,6 +782,16 @@ export default function SecuritySettings() {
           </div>
         )}
       </Card>
+  )
+}
+
+/* ── Main Component ──────────────────────────────────────── */
+export default function SecuritySettings() {
+  return (
+    <div className="space-y-5 animate-slide-up">
+      <ChangePasswordCard />
+      <TwoFactorCard />
+      <LoggedDevicesCard />
     </div>
   );
 }
