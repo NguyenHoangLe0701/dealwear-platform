@@ -7,7 +7,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 public class OutboxRelay {
 
     private final OutboxRepository outboxRepository;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
     private static final String TOPIC = "product-events";
 
@@ -38,18 +38,18 @@ public class OutboxRelay {
             try {
                 ProductEvent event = objectMapper.readValue(outbox.getPayload(), ProductEvent.class);
                 
-                // Gửi đồng bộ lên Kafka và đợi tối đa 5 giây
-                kafkaTemplate.send(TOPIC, outbox.getAggregateId(), event).get(5, TimeUnit.SECONDS);
+                // Gửi đồng bộ lên Redis
+                redisTemplate.convertAndSend(TOPIC, event);
 
                 // Đánh dấu đã xử lý (hoặc xóa đi để tiết kiệm dung lượng DB)
                 outbox.setProcessed(true);
                 outboxRepository.save(outbox);
-                log.info("Successfully synced outbox event {} to Kafka", outbox.getAggregateId());
+                log.info("Successfully synced outbox event {} to Redis", outbox.getAggregateId());
 
             } catch (JsonProcessingException e) {
                 log.error("Failed to parse event payload from outbox ID: {}", outbox.getId(), e);
             } catch (Exception e) {
-                log.error("Failed to send outbox event {} to Kafka: {}", outbox.getAggregateId(), e.getMessage());
+                log.error("Failed to send outbox event {} to Redis: {}", outbox.getAggregateId(), e.getMessage());
                 // Không set processed = true để giao dịch sau quét lại và retry
             }
         }

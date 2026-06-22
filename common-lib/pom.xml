@@ -90,11 +90,7 @@
 
 
 
-		<!-- ═══ Kafka (event) ═══ -->
-		<dependency>
-			<groupId>org.springframework.kafka</groupId>
-			<artifactId>spring-kafka</artifactId>
-		</dependency>
+
 
 		<!-- ═══ Observability — Structured Logging ═══ -->
 		<dependency>

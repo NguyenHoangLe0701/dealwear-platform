@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Caching;
-import com.dealwear.common.config.RedisConfig;
+import com.dealwear.common_lib.config.RedisConfig;
 
 import java.time.LocalDateTime;
 import java.text.Normalizer;

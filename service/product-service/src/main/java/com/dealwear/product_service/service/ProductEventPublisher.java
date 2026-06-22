@@ -3,7 +3,7 @@ package com.dealwear.product_service.service;
 import com.dealwear.common_lib.event.ProductEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import io.hypersistence.tsid.TSID;
@@ -13,7 +13,7 @@ import io.hypersistence.tsid.TSID;
 @RequiredArgsConstructor
 public class ProductEventPublisher {
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final RedisTemplate<String, Object> redisTemplate;
     private static final String TOPIC = "product-events";
 
     public void publishProductEvent(ProductEvent event) {
@@ -21,6 +21,6 @@ public class ProductEventPublisher {
         event.setTimestamp(System.currentTimeMillis());
         
         log.info("Publishing product event: {} for product: {}", event.getEventType(), event.getId());
-        kafkaTemplate.send(TOPIC, event.getId(), event);
+        redisTemplate.convertAndSend(TOPIC, event);
     }
 }
