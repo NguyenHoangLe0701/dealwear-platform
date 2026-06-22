@@ -24,12 +24,12 @@ export default function LiveTickerBar() {
   const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS];
 
   return (
-    <div className="live-ticker-bar overflow-hidden bg-[#111827] select-none fixed top-0 left-0 right-0 z-[60]">
+    <div className="live-ticker-bar overflow-hidden bg-[#111827] dark:bg-black select-none fixed top-0 left-0 right-0 z-[60]">
       <div className="flex items-center h-[30px]">
 
         {/* LIVE badge */}
         <div className="flex-shrink-0 flex items-center gap-1.5 px-3 h-full bg-brand-500/90">
-          <span className="w-1 h-1 rounded-full bg-white animate-pulse" />
+          <span className="w-1 h-1 rounded-full bg-white dark:bg-surface-900 animate-pulse" />
           <span className="text-[9px] font-black text-white uppercase tracking-widest">LIVE</span>
         </div>
 

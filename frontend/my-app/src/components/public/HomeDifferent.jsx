@@ -55,7 +55,7 @@ export default function HomeDifferent() {
   return (
     <section 
       ref={containerRef}
-      className="py-20 lg:py-32 bg-gray-50 relative"
+      className="py-20 lg:py-32 bg-gray-50 dark:bg-surface-800 relative"
     >
       {/* Snake/Ribbon Background - Improved container to prevent bottom clipping */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-x-hidden overflow-y-visible flex items-center justify-center">
@@ -69,11 +69,11 @@ export default function HomeDifferent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
-            <h2 className="text-4xl lg:text-7xl font-black text-gray-900 tracking-tighter uppercase leading-[1.1] mb-8">
+            <h2 className="text-4xl lg:text-7xl font-black text-gray-900 dark:text-white tracking-tighter uppercase leading-[1.1] mb-8">
               ĐIỂM KHÁC BIỆT <br />
               <span className="text-brand-600 italic">CỦA CHÚNG TÔI</span>
             </h2>
-            <p className="text-xl text-gray-500 font-medium max-w-md">
+            <p className="text-xl text-gray-500 dark:text-surface-400 font-medium max-w-md">
               Chúng tôi không chỉ là nơi mua sắm, mà là một cộng đồng tin cậy cho những tín đồ thời trang thông minh.
             </p>
           </div>
@@ -107,16 +107,16 @@ export default function HomeDifferent() {
             ].map((item) => (
               <div 
                 key={item.id}
-                className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+                className="bg-white dark:bg-surface-900 p-8 rounded-[2rem] border border-gray-100 dark:border-surface-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
               >
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-3xl drop-shadow-md">{item.icon}</span>
                   <span className="text-[10px] font-black tracking-widest text-gray-400 uppercase">{item.id}</span>
                 </div>
-                <h3 className="text-xl font-black text-gray-900 mb-3 group-hover:text-brand-600 transition-colors uppercase">
+                <h3 className="text-xl font-black text-gray-900 dark:text-white mb-3 group-hover:text-brand-600 transition-colors uppercase">
                   {item.title}
                 </h3>
-                <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                <p className="text-sm text-gray-500 dark:text-surface-400 font-medium leading-relaxed">
                   {item.desc}
                 </p>
               </div>

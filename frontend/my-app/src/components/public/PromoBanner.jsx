@@ -62,7 +62,7 @@ function PromoProductCard({ product }) {
     >
       {/* Image */}
       <div
-        className="relative overflow-hidden rounded-xl bg-[#F0EDE8]"
+        className="relative overflow-hidden rounded-xl bg-[#F0EDE8] dark:bg-surface-800"
         style={{ aspectRatio: '3/4' }}
       >
         {imgError ? (
@@ -118,11 +118,11 @@ function PromoProductCard({ product }) {
         <p className="text-[8px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
           {product.category}
         </p>
-        <p className="text-[11px] font-bold text-gray-900 uppercase tracking-wide leading-tight line-clamp-2 group-hover:text-gray-500 transition-colors duration-200">
+        <p className="text-[11px] font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-tight line-clamp-2 group-hover:text-gray-500 transition-colors duration-200">
           {product.name}
         </p>
         <div className="flex items-center gap-1.5 mt-1.5">
-          <span className="text-[11px] font-bold text-gray-900">
+          <span className="text-[11px] font-bold text-gray-900 dark:text-white">
             {formatCurrency(product.price)}
           </span>
           {product.originalPrice && product.originalPrice > product.price && (
@@ -158,13 +158,12 @@ function CampaignCard({ campaign, allProducts }) {
   if (linkedProds.length === 0) return null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E8E2DA] bg-white">
+    <div className="overflow-hidden rounded-2xl border border-[#E8E2DA] dark:border-surface-700 bg-white dark:bg-surface-900 shadow-sm dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
 
       {/* ── Campaign Header ── dark charcoal, accent left-border */}
       <div
-        className="relative px-6 py-5"
+        className="relative px-6 py-5 bg-[#1A1A1A] dark:bg-surface-900/50"
         style={{
-          background: '#1A1A1A',
           borderLeft: `4px solid ${meta.accent}`,
         }}
       >
@@ -282,21 +281,21 @@ export default function PromoBanner() {
   if (activeCampaigns.length === 0) return null;
 
   return (
-    <section className="bg-[#F5F1EC] relative overflow-hidden">
+    <section className="bg-[#F5F1EC] dark:bg-surface-800 relative overflow-hidden">
       <div className="pt-10 lg:pt-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section header */}
         <div className="mb-8 lg:mb-10">
-          <p className="text-[9px] font-black uppercase tracking-[0.25em] text-[#9C8E7E] mb-1.5">
+          <p className="text-[9px] font-black uppercase tracking-[0.25em] text-[#9C8E7E] dark:text-surface-400 mb-1.5">
             Đang diễn ra
           </p>
           <div className="flex items-end justify-between">
-            <h2 className="text-2xl lg:text-3xl font-black text-[#1A1209] uppercase tracking-tight">
+            <h2 className="text-2xl lg:text-3xl font-black text-[#1A1209] dark:text-white uppercase tracking-tight">
               Chiến dịch Hot
             </h2>
             <Link
               to="/products"
-              className="hidden sm:flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-[#9C8E7E] hover:text-[#1A1209] transition-colors group"
+              className="hidden sm:flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-[#9C8E7E] dark:text-surface-400 hover:text-[#1A1209] dark:hover:text-white transition-colors group"
             >
               Tất cả deals
               <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />

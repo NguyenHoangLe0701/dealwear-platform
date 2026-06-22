@@ -4,7 +4,7 @@
  */
 import { ArrowRight, TrendingUp, Zap, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import LottiePlayer from './LottiePlayer';
 import { useTheme } from '../../store/ThemeContext';
 // eslint-disable-next-line no-unused-vars
@@ -48,7 +48,14 @@ const STATS = [
 
 export default function HeroBanner() {
   const [active, setActive] = useState(0);
-  const { categoryColors } = useTheme();
+  const { categoryColors, themeMode } = useTheme();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActive((prev) => (prev + 1) % CATEGORIES.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Merge static config + dynamic colors from theme
   const cats = CATEGORIES.map((c, i) => ({ ...c, ...categoryColors[i] }));
@@ -59,7 +66,7 @@ export default function HeroBanner() {
       className="relative overflow-hidden transition-all duration-700 pt-[86px] -mt-[86px]"
       style={{
         background: cat.gradient,
-        minHeight: '100vh',
+        minHeight: '75vh',
       }}
     >
       {/* Awwwards Style Background Marquee */}
@@ -87,37 +94,15 @@ export default function HeroBanner() {
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-0 lg:gap-8 min-h-[calc(100vh-86px)]">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-0 lg:gap-8 min-h-[calc(75vh-86px)]">
 
         {/* ──────────────── LEFT ──────────────── */}
         <div className="flex-1 pt-10 pb-8 lg:py-12 flex flex-col items-start justify-center max-w-[600px]">
 
-          {/* Category tabs */}
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {cats.map((c, i) => (
-              <button
-                key={c.label}
-                onClick={() => setActive(i)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold transition-all duration-200 border"
-                style={active === i
-                  ? { background: c.accent, color: '#fff', borderColor: c.accent, boxShadow: `0 4px 14px ${c.accent}40` }
-                  : { background: 'rgba(255,255,255,0.7)', color: '#6B7280', borderColor: 'rgba(255,255,255,0.9)' }
-                }
-              >
-                <span>{c.emoji}</span>
-                <span className="hidden sm:inline">{c.label}</span>
-              </button>
-            ))}
-          </div>
 
 
-          {/* Badge chip */}
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11.5px] font-bold mb-3 border"
-            style={{ background: cat.accentLight, color: cat.accent, borderColor: cat.accent + '30' }}
-          >
-            {cat.badge}
-          </div>
+
+
 
           {/* Headline — Awwwards Kinetic Typography (Reveal) */}
           <div className="mb-4" style={{ minHeight: '192px' }}>
@@ -142,7 +127,7 @@ export default function HeroBanner() {
                       exit: { y: "-100%", transition: { duration: 0.4, ease: [0.76, 0, 0.24, 1] } }
                     }}
                     className="block text-[52px] lg:text-[68px] text-transparent relative z-10"
-                    style={{ WebkitTextStroke: '2px #111827' }}
+                    style={{ WebkitTextStroke: themeMode === 'dark' ? '2px rgba(255,255,255,0.9)' : '2px #111827' }}
                   >
                     Săn Deal
                   </motion.span>
@@ -171,9 +156,9 @@ export default function HeroBanner() {
                       visible: { y: "0%", transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } },
                       exit: { y: "-100%", transition: { duration: 0.4, ease: [0.76, 0, 0.24, 1] } }
                     }}
-                    className="block text-[48px] lg:text-[56px] text-gray-900 relative z-10"
+                    className="block text-[48px] lg:text-[56px] text-gray-900 dark:text-white relative z-10"
                   >
-                    Giá Tốt <span className="italic font-normal text-gray-500 opacity-90">Nhất.</span>
+                    Giá Tốt <span className="italic font-normal text-gray-500 dark:text-surface-400 opacity-90">Nhất.</span>
                   </motion.span>
                 </div>
               </motion.h1>
@@ -181,7 +166,7 @@ export default function HeroBanner() {
           </div>
 
           {/* Description */}
-          <p className="text-[14.5px] text-gray-500 leading-[1.6] mb-5 max-w-[460px]">
+          <p className="text-[14.5px] text-gray-500 dark:text-surface-400 leading-[1.6] mb-5 max-w-[460px]">
             {cat.desc}
           </p>
 
@@ -205,20 +190,7 @@ export default function HeroBanner() {
             </Link>
           </div>
 
-          {/* Stats - Editorial Bento Box (Awwwards Design Structure) */}
-          <div className="w-full max-w-[480px]">
-            <div className="grid grid-cols-4 border-y border-black/10 py-3">
-              {STATS.map(({ value, label }, i) => (
-                <div 
-                  key={label} 
-                  className={`flex flex-col items-center justify-center ${i < STATS.length - 1 ? 'border-r border-black/10' : ''}`}
-                >
-                  <div className="text-[17px] lg:text-[19px] font-black text-gray-900 leading-none">{value}</div>
-                  <div className="text-[10px] text-gray-500 font-bold mt-1.5 uppercase tracking-[0.1em]">{label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+
         </div>
 
         {/* ──────────────── RIGHT ──────────────── */}
@@ -245,7 +217,7 @@ export default function HeroBanner() {
 
           {/* Floating card — Deal mới nhất */}
           <div
-            className="absolute top-16 left-0 bg-white rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.12)] px-5 py-4 flex items-center gap-3.5 border border-gray-100 z-20"
+            className="absolute top-16 left-0 bg-white dark:bg-surface-900 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.12)] px-5 py-4 flex items-center gap-3.5 border border-gray-100 dark:border-surface-800 z-20"
           >
             <div
               className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
@@ -254,7 +226,7 @@ export default function HeroBanner() {
               {cat.emoji}
             </div>
             <div>
-              <p className="text-[12px] font-black text-gray-900 leading-none">Deal mới nhất</p>
+              <p className="text-[12px] font-black text-gray-900 dark:text-white leading-none">Deal mới nhất</p>
               <p className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1">
                 <Zap className="w-3 h-3" style={{ color: cat.accent }} />
                 Cập nhật 6h/lần
@@ -263,21 +235,21 @@ export default function HeroBanner() {
           </div>
 
           {/* Floating card — Discount */}
-          <div className="absolute bottom-20 right-0 bg-white rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.10)] px-5 py-4 border border-gray-100 z-20 text-center">
+          <div className="absolute bottom-20 right-0 bg-white dark:bg-surface-900 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.10)] px-5 py-4 border border-gray-100 dark:border-surface-800 z-20 text-center">
             <p className="text-[28px] font-black leading-none" style={{ color: cat.accent }}>−35%</p>
             <p className="text-[11px] text-gray-400 mt-1 font-medium">Giảm hôm nay</p>
           </div>
 
           {/* Floating pill — verified */}
-          <div className="absolute top-1/2 -translate-y-1/2 -right-4 bg-white rounded-full shadow-lg px-4 py-2 flex items-center gap-2 border border-gray-100 z-20">
+          <div className="absolute top-1/2 -translate-y-1/2 -right-4 bg-white dark:bg-surface-900 rounded-full shadow-lg px-4 py-2 flex items-center gap-2 border border-gray-100 dark:border-surface-800 z-20">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span className="text-[11px] font-bold text-gray-700">Đã xác minh</span>
+            <span className="text-[11px] font-bold text-gray-700 dark:text-surface-200">Đã xác minh</span>
           </div>
 
           {/* Floating pill — live */}
-          <div className="absolute top-24 right-4 bg-white rounded-full shadow-md px-3.5 py-1.5 flex items-center gap-2 border border-gray-100 z-20">
+          <div className="absolute top-24 right-4 bg-white dark:bg-surface-900 rounded-full shadow-md px-3.5 py-1.5 flex items-center gap-2 border border-gray-100 dark:border-surface-800 z-20">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[11px] font-bold text-gray-600">Shopee · Lazada</span>
+            <span className="text-[11px] font-bold text-gray-600 dark:text-surface-300">Shopee · Lazada</span>
           </div>
 
         </div>

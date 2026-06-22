@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
  */
 import { useState, useRef, useEffect } from 'react';
 
-export default function Dropdown({ trigger, children, align = 'right', className = '' }) {
+export default function Dropdown({ trigger, children, align = 'right', width = '', className = '' }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -18,19 +18,18 @@ export default function Dropdown({ trigger, children, align = 'right', className
 
   return (
     <div ref={ref} className={`relative inline-flex ${className}`}>
-      <div 
-        role="button"
-        tabIndex={0}
+      <button 
+        type="button"
         onClick={() => setOpen((v) => !v)} 
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((v) => !v); } }}
         className={`inline-flex w-full bg-transparent border-none p-0 cursor-pointer focus:outline-none ${className}`}
       >
         {trigger}
-      </div>
+      </button>
       {open && (
         <div
           className={`
-            absolute top-full mt-2 z-50 min-w-[200px]
+            absolute top-full mt-2 z-50 min-w-[200px] ${width}
             bg-surface-800 border border-surface-700 rounded-xl
             shadow-2xl shadow-black/30 py-1.5
             animate-fade-in
@@ -72,6 +71,7 @@ Dropdown.propTypes = {
   trigger: PropTypes.node.isRequired,
   children: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,
   align: PropTypes.oneOf(['left', 'right']),
+  width: PropTypes.string,
   className: PropTypes.string,
 };
 

@@ -3,30 +3,30 @@ import { useTheme } from '../../store/ThemeContext';
 import logoDarkUrl from '../../assets/logo DW-04.png';
 import logoLightUrl from '../../assets/logo DW-05.png';
 
-export default function LoadingOverlay({ text = 'Đang xử lý...' }) {
+export default function LoadingOverlay({ text = 'ĐANG XỬ LÝ...' }) {
   const { themeMode } = useTheme();
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-gradient-to-r from-surface-900/95 via-brand-500/15 to-surface-900/95 animate-gradient-x backdrop-blur-md flex items-center justify-center animate-fade-in">
+    <div className="fixed inset-0 z-[9999] bg-white/60 dark:bg-surface-950/60 backdrop-blur-md flex items-center justify-center animate-fade-in">
       <div className="flex flex-col items-center">
         
         {/* Wrapper for the spinning ring and centered logo */}
-        <div className="relative flex items-center justify-center w-48 h-48 md:w-56 md:h-56 mb-8">
-          {/* Outer spinning ring - bolder and more vibrant */}
-          <div className="absolute inset-0 border-[5px] border-surface-700/60 border-t-brand-500 shadow-[0_0_15px_var(--color-brand-500)] opacity-70 rounded-full animate-spin"></div>
+        <div className="relative flex items-center justify-center w-40 h-40 md:w-48 md:h-48 mb-6">
+          {/* Outer spinning ring - elegant, thin, brand-colored top border */}
+          <div className="absolute inset-0 border-[4px] border-gray-200/50 dark:border-surface-700/50 border-t-brand-500 dark:border-t-brand-400 rounded-full animate-spin"></div>
           
           {/* Inner pulsing logo */}
-          <div className="absolute flex items-center justify-center p-6 animate-pulse-glow w-full">
+          <div className="absolute flex items-center justify-center w-20 h-20 md:w-24 md:h-24">
             <img 
               src={themeMode === 'dark' ? logoDarkUrl : logoLightUrl} 
               alt="DealWear Logo" 
-              className="w-full h-auto block" 
+              className="w-full h-auto block object-contain animate-pulse" 
             />
           </div>
         </div>
         
         {/* Loading text */}
-        <p className="text-surface-100 font-semibold tracking-wider text-sm uppercase animate-pulse">
+        <p className="text-gray-600 dark:text-surface-300 font-bold tracking-widest text-sm uppercase">
           {text}
         </p>
       </div>
