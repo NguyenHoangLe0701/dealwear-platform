@@ -6,7 +6,7 @@ import com.dealwear.common_lib.exception.AppException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -19,7 +19,7 @@ import java.util.Map;
 public class OtpService {
 
     private final StringRedisTemplate redisTemplate;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final RedisTemplate<String, Object> redisPubSubTemplate;
     
     private static final String OTP_PREFIX = "dealwear:auth:otp:";
     private static final int OTP_EXPIRATION_MINUTES = 5;
@@ -66,9 +66,9 @@ public class OtpService {
                     .source("auth-service")
                     .build();
 
-            log.info("Sending OTP event to Kafka for {}", email);
-            kafkaTemplate.send("notification-topic", event);
-            log.info("Successfully sent OTP event to Kafka for {}", email);
+            log.info("Sending OTP event to Redis Pub/Sub for {}", email);
+            redisPubSubTemplate.convertAndSend("notification-topic", event);
+            log.info("Successfully sent OTP event to Redis Pub/Sub for {}", email);
             
         } catch (AppException e) {
             throw e;

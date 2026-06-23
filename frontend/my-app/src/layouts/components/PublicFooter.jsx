@@ -120,7 +120,7 @@ export default function PublicFooter() {
                 placeholder="Email của bạn..."
                 className="flex-1 px-5 py-3 bg-gray-800 border border-gray-700 text-white placeholder:text-gray-500 dark:text-surface-400 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
               />
-              <button className="px-6 py-3 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all hover:-translate-y-0.5 flex items-center gap-2">
+              <button type="button" className="px-6 py-3 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all hover:-translate-y-0.5 flex items-center gap-2">
                 <Send className="w-4 h-4" />
                 <span className="hidden sm:inline">Đăng ký</span>
               </button>

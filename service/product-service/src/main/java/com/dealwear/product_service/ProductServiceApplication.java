@@ -3,7 +3,6 @@ package com.dealwear.product_service;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @SpringBootApplication(
 		scanBasePackages = "com.dealwear",
@@ -12,7 +11,6 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 				org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration.class
 		}
 )
-@EnableDiscoveryClient
 @org.springframework.scheduling.annotation.EnableScheduling
 public class ProductServiceApplication {
 

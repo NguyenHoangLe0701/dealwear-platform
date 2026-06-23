@@ -144,7 +144,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
         <div className="absolute top-4 right-4 flex flex-col gap-2">
           {/* Heart button */}
           <div className="relative">
-            <button
+            <button type="button"
               onClick={handleHeartToggle}
               className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110 ${
                 saved
@@ -170,7 +170,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
             )}
           </div>
 
-          <button
+          <button type="button"
             onClick={handleShare}
             className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 shadow-md transition-all duration-200 hover:scale-110"
             title={copied ? 'Đã sao chép!' : 'Chia sẻ'}
@@ -286,7 +286,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
 
       {/* CTA */}
       <div className="flex flex-col gap-3">
-        <button
+        <button type="button"
           onClick={() => handleBuyNow()}
           className="flex items-center justify-center gap-3 w-full py-4 bg-gray-900 hover:bg-gray-700 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-gray-900/15"
         >
@@ -296,7 +296,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
 
         {/* Wishlist button with heart animation */}
         <div className="relative">
-          <button
+          <button type="button"
             onClick={handleHeartToggle}
             className={`w-full py-4 text-[11px] font-black uppercase tracking-[0.18em] rounded-full border-2 transition-all duration-200 flex items-center justify-center gap-2 ${
               saved

@@ -62,9 +62,8 @@ export default function RegisterPage() {
     } catch (err) {
       console.error('Error sending OTP:', err);
       setServerError(err.response?.data?.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   };
 
   const getValidationError = (name, value, currentForm) => {
@@ -173,9 +172,8 @@ export default function RegisterPage() {
           : err.response.data.message;
       }
       setServerError(serverMsg);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   };
 
   const renderOtpButtonText = () => {

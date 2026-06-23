@@ -85,7 +85,7 @@ function FAQItem({ faq }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border border-gray-100 rounded-2xl overflow-hidden hover:border-brand-200 transition-colors duration-300">
-      <button
+      <button type="button"
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between gap-4 p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors"
       >
@@ -151,7 +151,7 @@ export default function FAQPage() {
             {FAQ_CATEGORIES.map((cat) => {
               const Icon = cat.icon;
               return (
-                <button
+                <button type="button"
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ${

@@ -107,7 +107,7 @@ export default function ShopeeDealsPage() {
       label: 'Thao tác', 
       render: (_, item) => (
         <div className="flex items-center gap-2">
-          <button 
+          <button type="button" 
             onClick={() => copyToClipboard(item.link)}
             className="p-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 text-surface-300 transition-colors" 
             title="Copy Link Affiliate"

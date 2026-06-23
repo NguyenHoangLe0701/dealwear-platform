@@ -193,7 +193,7 @@ export default function AllbirdsSplitHero() {
         {/* Scrollbar / progress track */}
         <div className="flex flex-1 h-[3px] gap-2 items-center">
           {SLIDES.map((slide, i) => (
-            <button
+            <button type="button"
               key={`nav-${slide.desktopSrc}`}
               onClick={() => goTo(i)}
               aria-label={`Chuyển slide ${i + 1}`}
@@ -212,7 +212,7 @@ export default function AllbirdsSplitHero() {
         </div>
 
         {/* Pause / Play button */}
-        <button
+        <button type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? 'Phát' : 'Tạm dừng'}
           className="w-8 h-8 flex-shrink-0 text-white hover:text-white/70 transition-colors"

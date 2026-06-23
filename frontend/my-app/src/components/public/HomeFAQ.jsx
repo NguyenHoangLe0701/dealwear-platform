@@ -49,7 +49,7 @@ export default function HomeFAQ() {
                   isOpen ? 'bg-[#bbc2fb]/20 border-[#bbc2fb]' : 'bg-white border-gray-100 hover:border-gray-200'
                 }`}
               >
-                <button
+                <button type="button"
                   onClick={() => setOpenId(isOpen ? null : faq.id)}
                   className="w-full px-6 py-5 flex items-center justify-between text-left focus:outline-none"
                 >

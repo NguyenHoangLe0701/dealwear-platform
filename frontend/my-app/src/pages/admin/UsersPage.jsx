@@ -87,13 +87,13 @@ export default function UsersPage() {
       setTotalElements(total);
     } catch (err) {
       console.error('Failed to fetch real users:', err);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   }, [page, size, roleFilter, statusFilter]);
 
   useEffect(() => {
-    fetchRealUsers();
+    const timer = setTimeout(fetchRealUsers, 0);
+    return () => clearTimeout(timer);
   }, [fetchRealUsers]);
 
   const filtered = useMemo(() => {
@@ -135,9 +135,8 @@ export default function UsersPage() {
       console.error('Failed to save user:', err);
       const errorMsg = err.response?.data?.message || err.response?.data?.error || err.message;
       showToast(errorMsg, 'error');
-    } finally {
-      setCreating(false);
     }
+      setCreating(false);
   };
 
   const handleEdit = (user) => {
@@ -180,9 +179,8 @@ export default function UsersPage() {
       showToast(errorMsg, 'error');
       setDeleteModalOpen(false);
       setUserToDelete(null);
-    } finally {
-      setDeleting(false);
     }
+      setDeleting(false);
   };
 
   const handleBulkDelete = async () => {
@@ -203,9 +201,8 @@ export default function UsersPage() {
       console.error('Failed to bulk delete:', err);
       showToast('Lỗi khi xóa hàng loạt', 'error');
       setBulkDeleteModalOpen(false);
-    } finally {
-      setDeleting(false);
     }
+      setDeleting(false);
   };
 
   const handleSuspend = async (user) => {

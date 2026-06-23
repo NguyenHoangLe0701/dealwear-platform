@@ -17,13 +17,13 @@ const JdmProductDetailPage = () => {
   }, [id]);
 
   // Find product across all partner shops
-  const product = React.useMemo(() => {
+  const product = (() => {
     for (const shop of shops) {
       const found = shop.products?.find(p => p.id.toString() === id);
       if (found) return { ...found, shopName: shop.name, shopSlug: shop.slug };
     }
     return null;
-  }, [shops, id]);
+  })();
   
   // Gallery State
   const [mainImage, setMainImage] = useState(null);
@@ -94,7 +94,7 @@ const JdmProductDetailPage = () => {
             {/* Thumbnails Sidebar */}
             <div className="hidden sm:flex flex-col gap-3 w-16 lg:w-20 shrink-0">
               {thumbnails.map((img) => (
-                <button
+                <button type="button"
                   key={img}
                   onClick={() => setMainImage(img)}
                   className={`aspect-[3/4] rounded-lg overflow-hidden border-2 transition-all ${
@@ -140,7 +140,7 @@ const JdmProductDetailPage = () => {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600">Phân loại</p>
                 <div className="grid grid-cols-2 gap-2">
                   {artTypes.map(type => (
-                    <button
+                    <button type="button"
                       key={type}
                       onClick={() => setSelectedType(type)}
                       className={`py-3 px-4 text-[9px] font-black uppercase tracking-[0.1em] rounded-lg border-2 transition-all ${
@@ -160,7 +160,7 @@ const JdmProductDetailPage = () => {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600">Chọn kích thước</p>
                 <div className="grid grid-cols-4 gap-2">
                   {sizes.map(size => (
-                    <button
+                    <button type="button"
                       key={size}
                       onClick={() => setSelectedSize(size)}
                       className={`py-3 px-4 text-[9px] font-black uppercase tracking-[0.1em] rounded-lg border-2 transition-all ${
@@ -180,7 +180,7 @@ const JdmProductDetailPage = () => {
             </div>
 
             {/* Add to Cart / Contact */}
-            <button className="w-full py-4 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-lg hover:bg-brand-500 transition-colors mb-6 shadow-lg flex items-center justify-center gap-2">
+            <button type="button" className="w-full py-4 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-lg hover:bg-brand-500 transition-colors mb-6 shadow-lg flex items-center justify-center gap-2">
               <MessageCircle size={16} />
               Liên hệ để tư vấn
             </button>

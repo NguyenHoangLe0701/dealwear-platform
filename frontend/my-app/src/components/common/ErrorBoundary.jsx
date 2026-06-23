@@ -60,10 +60,10 @@ export default class ErrorBoundary extends Component {
               </details>
             )}
             <div style={styles.actions}>
-              <button onClick={this.handleReload} style={styles.primaryButton}>
+              <button type="button" onClick={this.handleReload} style={styles.primaryButton}>
                 Tải lại trang
               </button>
-              <button onClick={this.handleGoHome} style={styles.secondaryButton}>
+              <button type="button" onClick={this.handleGoHome} style={styles.secondaryButton}>
                 Về trang chủ
               </button>
             </div>

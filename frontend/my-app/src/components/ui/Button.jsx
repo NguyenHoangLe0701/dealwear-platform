@@ -33,7 +33,7 @@ export default function Button({
   ...props
 }) {
   return (
-    <button
+    <button type="button"
       disabled={disabled || loading}
       className={`
         inline-flex items-center justify-center font-medium

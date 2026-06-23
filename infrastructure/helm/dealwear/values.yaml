@@ -10,9 +10,8 @@ global:
   
   # Shared Environment Variables (Shared Secrets should be in K8s Secrets)
   env:
-    eurekaServerUrl: "http://discovery-server:8761/eureka/"
-    kafkaServers: "kafka-host:9092"
-    redisHost: "redis-host"
+
+    redisHost: "redis"
     dbUrl: "jdbc:postgresql://aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?prepareThreshold=0"
     dbUsername: "postgres.htjumgqexkgjnfplsspm"
     googleClientId: "358358731837-q50fgn3j50p2sfkfcd44n65bokpbla22.apps.googleusercontent.com"
@@ -21,6 +20,16 @@ global:
 # Sensitive Information is managed OUTSIDE of Helm for enterprise security.
 # We expect a Kubernetes Secret named 'dealwear-secrets' to be provisioned manually,
 # via CI/CD, or via External Secrets Operator (ESO) before installing this chart.
+# (For local dev, we are provisioning it via secrets.yaml)
+  secrets:
+    internalToken: ""
+    dbPassword: ""
+    jwtSecret: ""
+    redisPassword: ""
+    mailPassword: ""
+    recaptchaSecretKey: ""
+    geminiApiKey: ""
+
 
 # Backup configuration (Task D.3: Supabase S3 / Cloudflare R2 backup)
 backup:
@@ -36,11 +45,11 @@ services:
     image: 
       name: gateway
     containerPort: 8080
-    replicaCount: 2 # Standard active-active setup
+    replicaCount: 1 # Simplified setup
     hpa:
       enabled: true
-      minReplicas: 2
-      maxReplicas: 10
+      minReplicas: 1
+      maxReplicas: 2
       targetCPUUtilizationPercentage: 70
     resources:
       limits:
@@ -50,44 +59,17 @@ services:
         cpu: 250m
         memory: 256Mi
 
-  discovery-server:
-    enabled: true
-    image:
-      name: discovery-server
-    containerPort: 8761
-    replicaCount: 1
-    resources:
-      limits:
-        cpu: 500m
-        memory: 512Mi
-      requests:
-        cpu: 200m
-        memory: 256Mi
-
-  config-server:
-    enabled: true
-    image:
-      name: config-server
-    containerPort: 8888
-    replicaCount: 1
-    resources:
-      limits:
-        cpu: 500m
-        memory: 512Mi
-      requests:
-        cpu: 200m
-        memory: 256Mi
-
   auth-service:
     enabled: true
+    probePath: /api/actuator/health
     image: 
       name: auth-service
     containerPort: 8082
-    replicaCount: 2
+    replicaCount: 1
     hpa:
       enabled: true
-      minReplicas: 2
-      maxReplicas: 8
+      minReplicas: 1
+      maxReplicas: 2
       targetCPUUtilizationPercentage: 70
     env:
       serverPort: "8082"
@@ -101,71 +83,37 @@ services:
 
   product-service:
     enabled: true
+    probePath: /api/actuator/health
     image:
       name: product-service
     containerPort: 8081
-    replicaCount: 2
-    hpa:
-      enabled: true
-      minReplicas: 2
-      maxReplicas: 8
-      targetCPUUtilizationPercentage: 70
-    resources:
-      limits:
-        cpu: 500m
-        memory: 512Mi
-      requests:
-        cpu: 250m
-        memory: 256Mi
-
-  search-service:
-    enabled: true
-    image:
-      name: search-service
-    containerPort: 8083
-    replicaCount: 2
-    hpa:
-      enabled: true
-      minReplicas: 2
-      maxReplicas: 8
-      targetCPUUtilizationPercentage: 70
-    resources:
-      limits:
-        cpu: 500m
-        memory: 512Mi
-      requests:
-        cpu: 250m
-        memory: 256Mi
-
-  notification-service:
-    enabled: true
-    image:
-      name: notification-service
-    containerPort: 8084
-    replicaCount: 2
-    hpa:
-      enabled: true
-      minReplicas: 2
-      maxReplicas: 6
-      targetCPUUtilizationPercentage: 75
-    resources:
-      limits:
-        cpu: 500m
-        memory: 512Mi
-      requests:
-        cpu: 200m
-        memory: 256Mi
-
-  ai-service:
-    enabled: true
-    image:
-      name: ai-service
-    containerPort: 8085
     replicaCount: 1
     hpa:
       enabled: true
       minReplicas: 1
-      maxReplicas: 4
+      maxReplicas: 2
+      targetCPUUtilizationPercentage: 70
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+
+
+  notification-service:
+    enabled: true
+    probePath: /api/actuator/health
+    image:
+      name: notification-service
+    containerPort: 8084
+    replicaCount: 1
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 2
       targetCPUUtilizationPercentage: 75
     resources:
       limits:
@@ -175,8 +123,11 @@ services:
         cpu: 200m
         memory: 256Mi
 
+
+
   affiliate-service:
     enabled: true
+    probePath: /api/actuator/health
     image:
       name: affiliate-service
     containerPort: 8086

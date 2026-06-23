@@ -68,9 +68,8 @@ export default function ShopConsolePage() {
     } catch (err) {
       console.error('Crawl Error:', err);
       toast.error('Không thể kết nối tới Crawler Service', { id: 'crawl' });
-    } finally {
-      setIsCrawling(false);
     }
+      setIsCrawling(false);
   };
 
   const handleApprove = async (prod, updatedData = {}) => {
@@ -228,8 +227,8 @@ export default function ShopConsolePage() {
                 Crawler Command Center
               </h2>
               <div className="flex items-center gap-2 p-1 bg-surface-800/50 rounded-lg border border-surface-700/50">
-                <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><LayoutGrid className="w-4 h-4" /></button>
-                <button onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><List className="w-4 h-4" /></button>
+                <button type="button" onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><LayoutGrid className="w-4 h-4" /></button>
+                <button type="button" onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><List className="w-4 h-4" /></button>
               </div>
             </div>
 
@@ -296,7 +295,7 @@ export default function ShopConsolePage() {
               { id: 'active', label: 'Đang bán', icon: CheckCircle2, color: 'text-success-500' },
               { id: 'rejected', label: 'Từ chối', icon: XCircle, color: 'text-danger-500' },
             ].map(tab => (
-              <button
+              <button type="button"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
@@ -352,7 +351,7 @@ export default function ShopConsolePage() {
                     {/* Removed hover overlay buttons */}
                     
                     <div className="absolute top-2 right-2">
-                      <button className="w-8 h-8 rounded-lg bg-surface-950/60 backdrop-blur-md flex items-center justify-center text-surface-400 hover:text-white transition-colors">
+                      <button type="button" className="w-8 h-8 rounded-lg bg-surface-950/60 backdrop-blur-md flex items-center justify-center text-surface-400 hover:text-white transition-colors">
                         <MoreVertical className="w-4 h-4" />
                       </button>
                     </div>
@@ -383,7 +382,7 @@ export default function ShopConsolePage() {
                         <>
                           <Button size="sm" variant="brand" icon={CheckCircle2} className="flex-1 shadow-lg shadow-brand-500/20" onClick={(e) => { e.stopPropagation(); handleApprove(prod); }}>Duyệt</Button>
                           <Button size="sm" variant="outline" icon={Edit} className="bg-surface-800 border-surface-700" onClick={(e) => { e.stopPropagation(); handleEditClick(prod); }}>Sửa</Button>
-                          <button onClick={(e) => { e.stopPropagation(); handleReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
+                          <button type="button" onClick={(e) => { e.stopPropagation(); handleReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
                             <XCircle className="w-4 h-4" />
                           </button>
                         </>
@@ -412,10 +411,10 @@ export default function ShopConsolePage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {prod.status?.toLowerCase() === 'pending' && (
-                      <button onClick={() => handleApprove(prod)} className="p-2 rounded-lg text-surface-400 hover:text-success-400 hover:bg-success-500/10" title="Duyệt nhanh"><CheckCircle2 className="w-4 h-4" /></button>
+                      <button type="button" onClick={() => handleApprove(prod)} className="p-2 rounded-lg text-surface-400 hover:text-success-400 hover:bg-success-500/10" title="Duyệt nhanh"><CheckCircle2 className="w-4 h-4" /></button>
                     )}
-                    <button onClick={() => handleEditClick(prod)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-brand-500/10" title="Chỉnh sửa"><Edit className="w-4 h-4" /></button>
-                    <button onClick={() => deleteShopProduct(shop.id, prod.id)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Xóa"><Trash2 className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => handleEditClick(prod)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-brand-500/10" title="Chỉnh sửa"><Edit className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => deleteShopProduct(shop.id, prod.id)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Xóa"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
               )

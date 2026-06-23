@@ -107,9 +107,8 @@ export default function CampaignsPage() {
         setUsers(activeUsers);
       } catch (e) {
         console.error("Failed to fetch users", e);
-      } finally {
-        setFetchingUsers(false);
       }
+      setFetchingUsers(false);
     }
   };
 
@@ -154,9 +153,8 @@ export default function CampaignsPage() {
       showToast(`Đã lên lịch gửi Email chiến dịch cho ${recipients.length} người!`);
     } catch (error) {
       showToast("Lỗi gửi email: " + (error.response?.data?.message || error.message), "error");
-    } finally {
-      setSendingEmail(false);
     }
+      setSendingEmail(false);
   };
 
   const handleSave = () => {
@@ -216,7 +214,7 @@ export default function CampaignsPage() {
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-surface-500 flex-shrink-0" />
             {filterStatuses.map((s) => (
-              <button key={s} onClick={() => setStatusFilter(s)}
+              <button type="button" key={s} onClick={() => setStatusFilter(s)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${statusFilter === s ? 'bg-brand-600 text-white' : 'bg-surface-700/50 text-surface-400 hover:text-surface-200 hover:bg-surface-700'}`}>
                 {s === 'Tất cả' ? s : statusLabels[s] || s}
               </button>
@@ -281,14 +279,14 @@ export default function CampaignsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
-                          <button onClick={() => openDetail(c)} className="p-2 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors" title="Xem chi tiết"><Eye className="w-4 h-4" /></button>
-                          <button onClick={() => toggleCampaignStatus(c.id)} className={`p-2 rounded-lg transition-colors ${c.status === 'active' ? 'text-success-400 hover:text-warning-400 hover:bg-surface-700' : 'text-surface-400 hover:text-success-400 hover:bg-surface-700'}`}
+                          <button type="button" onClick={() => openDetail(c)} className="p-2 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors" title="Xem chi tiết"><Eye className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => toggleCampaignStatus(c.id)} className={`p-2 rounded-lg transition-colors ${c.status === 'active' ? 'text-success-400 hover:text-warning-400 hover:bg-surface-700' : 'text-surface-400 hover:text-success-400 hover:bg-surface-700'}`}
                             title={c.status === 'active' ? 'Tạm dừng' : 'Kích hoạt'}>
                             {c.status === 'active' ? <Power className="w-4 h-4" /> : <PowerOff className="w-4 h-4" />}
                           </button>
-                          <button onClick={() => openEdit(c)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
-                          <button onClick={() => openEmail(c)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Gửi Email"><Mail className="w-4 h-4" /></button>
-                          <button onClick={() => openDelete(c)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => openEdit(c)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => openEmail(c)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Gửi Email"><Mail className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => openDelete(c)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </td>
                     </tr>
@@ -406,7 +404,7 @@ export default function CampaignsPage() {
 
       {/* ── Delete Modal ── */}
       <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} title="Xác nhận xóa" size="sm"
-        footer={<><Button variant="ghost" onClick={() => setDeleteModalOpen(false)}>Hủy</Button><button onClick={confirmDelete} className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors">Xóa vĩnh viễn</button></>}>
+        footer={<><Button variant="ghost" onClick={() => setDeleteModalOpen(false)}>Hủy</Button><button type="button" onClick={confirmDelete} className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors">Xóa vĩnh viễn</button></>}>
         <div className="text-center py-4">
           <div className="w-14 h-14 mx-auto mb-4 bg-danger-500/10 rounded-2xl flex items-center justify-center"><AlertTriangle className="w-7 h-7 text-danger-400" /></div>
           <p className="text-surface-200 font-medium mb-2">Xóa chiến dịch "{deletingCampaign?.name}"?</p>
@@ -416,7 +414,7 @@ export default function CampaignsPage() {
 
       {/* ── Email Modal ── */}
       <Modal isOpen={emailModalOpen} onClose={() => !sendingEmail && setEmailModalOpen(false)} title="Soạn & Gửi Email Chiến Dịch" size="xl"
-        footer={<><Button variant="ghost" onClick={() => setEmailModalOpen(false)} disabled={sendingEmail}>Hủy</Button><button onClick={handleSendEmail} disabled={sendingEmail || selectedUserIds.length === 0} className="px-4 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg flex items-center gap-2 transition-colors">{sendingEmail ? 'Đang gửi...' : <><Send className="w-4 h-4"/> Gửi Email</>}</button></>}>
+        footer={<><Button variant="ghost" onClick={() => setEmailModalOpen(false)} disabled={sendingEmail}>Hủy</Button><button type="button" onClick={handleSendEmail} disabled={sendingEmail || selectedUserIds.length === 0} className="px-4 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg flex items-center gap-2 transition-colors">{sendingEmail ? 'Đang gửi...' : <><Send className="w-4 h-4"/> Gửi Email</>}</button></>}>
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Left: Compose Form */}
           <div className="flex-1 space-y-4">
@@ -470,12 +468,12 @@ export default function CampaignsPage() {
             </div>
             
             <div className="flex items-center gap-2 mb-2">
-              <button 
+              <button type="button" 
                 onClick={() => setSelectedUserIds(Array.from(new Set([...selectedUserIds, ...filteredUsersForEmail.map(u => u.id)])))}
                 className="flex-1 py-1.5 text-xs font-medium bg-surface-800 hover:bg-surface-700 text-surface-200 rounded transition-colors border border-surface-700">
                 Tất cả
               </button>
-              <button 
+              <button type="button" 
                 onClick={() => setSelectedUserIds(selectedUserIds.filter(id => !filteredUsersForEmail.find(u => u.id === id)))}
                 className="flex-1 py-1.5 text-xs font-medium bg-surface-800 hover:bg-surface-700 text-surface-400 hover:text-surface-200 rounded transition-colors border border-surface-700">
                 Bỏ chọn

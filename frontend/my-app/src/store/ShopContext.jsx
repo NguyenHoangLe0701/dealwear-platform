@@ -27,13 +27,13 @@ export function ShopProvider({ children }) {
       console.error('Failed to load shops', err);
       // Silenced error state as per user request to remove popups
       // setError('Không thể tải danh sách cửa hàng');
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   }, []);
 
   useEffect(() => {
-    loadShops();
+    const timer = setTimeout(() => loadShops(), 0);
+    return () => clearTimeout(timer);
   }, [loadShops]);
 
   // ──── Shop CRUD ────

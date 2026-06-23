@@ -55,7 +55,7 @@ public class AuthService {
     @Transactional
     public void markUserOffline(String email) {
         userRepository.findByEmail(email).ifPresent(user -> 
-            userRepository.updateLastActiveAtDirectlyNative(user.getId(), java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusMinutes(3))
+            userRepository.updateLastActiveAtDirectly(user.getId(), java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusMinutes(3))
         );
     }
 

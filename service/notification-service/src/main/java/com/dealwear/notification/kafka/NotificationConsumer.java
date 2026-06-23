@@ -5,7 +5,7 @@ import com.dealwear.notification.dto.NotificationRequest;
 import com.dealwear.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.annotation.KafkaListener;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,9 +15,8 @@ public class NotificationConsumer {
 
     private final NotificationService notificationService;
 
-    @KafkaListener(topics = "notification-topic", groupId = "notification-group")
     public void consume(NotificationEvent event) {
-        log.info("Received notification event from Kafka: {}", event.getEventId());
+        log.info("Received notification event from Redis Pub/Sub: {}", event.getEventId());
         
         try {
             // Map event to request

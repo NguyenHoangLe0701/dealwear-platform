@@ -95,7 +95,7 @@ export default function HeroBanner() {
           {/* Category tabs */}
           <div className="flex flex-wrap gap-1.5 mb-4">
             {cats.map((c, i) => (
-              <button
+              <button type="button"
                 key={c.label}
                 onClick={() => setActive(i)}
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold transition-all duration-200 border"

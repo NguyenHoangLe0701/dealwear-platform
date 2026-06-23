@@ -65,7 +65,7 @@ const initialHistory = [
 /* ── Toggle for status ───────────────────────────────────── */
 function StatusToggle({ active, onChange }) {
   return (
-    <button
+    <button type="button"
       onClick={onChange}
       className={`
         relative w-10 h-[22px] rounded-full transition-all duration-300 cursor-pointer
@@ -213,13 +213,13 @@ export default function CommissionSettings() {
                           max="100"
                         />
                         <span className="text-surface-400 text-sm">%</span>
-                        <button
+                        <button type="button"
                           onClick={() => confirmEdit(item.id)}
                           className="p-1 rounded-md bg-brand-500/20 text-brand-400 hover:bg-brand-500/30 transition-colors cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
-                        <button
+                        <button type="button"
                           onClick={cancelEdit}
                           className="p-1 rounded-md bg-surface-700 text-surface-400 hover:bg-surface-600 transition-colors cursor-pointer"
                         >
@@ -249,7 +249,7 @@ export default function CommissionSettings() {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button
+                    <button type="button"
                       onClick={() => startEdit(item)}
                       className="inline-flex items-center gap-1.5 text-xs text-surface-400 hover:text-brand-400 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-surface-700/50 cursor-pointer"
                     >
@@ -315,13 +315,13 @@ export default function CommissionSettings() {
                     max="100"
                   />
                   <span className="text-surface-400 text-sm">%</span>
-                  <button
+                  <button type="button"
                     onClick={() => confirmTierEdit(tier.id)}
                     className="p-1 rounded-md bg-brand-500/20 text-brand-400 hover:bg-brand-500/30 transition-colors cursor-pointer"
                   >
                     <Check className="w-3 h-3" />
                   </button>
-                  <button
+                  <button type="button"
                     onClick={cancelTierEdit}
                     className="p-1 rounded-md bg-surface-700 text-surface-400 hover:bg-surface-600 transition-colors cursor-pointer"
                   >
@@ -329,7 +329,7 @@ export default function CommissionSettings() {
                   </button>
                 </div>
               ) : (
-                <button
+                <button type="button"
                   onClick={() => startTierEdit(tier)}
                   className="flex items-center gap-1 cursor-pointer group/btn"
                 >
@@ -365,7 +365,7 @@ export default function CommissionSettings() {
 
       {/* ─── History ─── */}
       <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
-        <button
+        <button type="button"
           onClick={() => setShowHistory(!showHistory)}
           className="w-full px-6 py-4 flex items-center justify-between border-b border-surface-700/40 hover:bg-surface-700/15 transition-colors cursor-pointer"
         >

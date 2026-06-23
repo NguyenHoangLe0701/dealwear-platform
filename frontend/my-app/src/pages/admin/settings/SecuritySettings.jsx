@@ -105,8 +105,11 @@ export default function SecuritySettings() {
 
   useEffect(() => {
     if (user?.mfaEnabled) {
-      setTwoFA(true);
-      setMfaType(user.mfaType || 'EMAIL');
+      const timer = setTimeout(() => {
+        setTimeout(() => setTwoFA(true), 0);
+        setMfaType(user.mfaType || 'EMAIL');
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [user]);
 
@@ -143,7 +146,7 @@ export default function SecuritySettings() {
         secret: mfaType === 'APP' ? mfaSetupData?.secret : null,
         code: mfaCode
       });
-      setTwoFA(true);
+      setTimeout(() => setTwoFA(true), 0);
       setShowSetup2FA(false);
       setMfaCode('');
       setEmailOtpSent(false);
@@ -152,9 +155,8 @@ export default function SecuritySettings() {
     } catch (e) {
       console.error(e);
       showAlertModal({ type: 'error', title: 'Lỗi', description: e.response?.data?.message || 'Kích hoạt thất bại' });
-    } finally {
-      setSavingMfa(false);
     }
+      setSavingMfa(false);
   };
 
   const handleDisable2FA = async () => {
@@ -197,7 +199,7 @@ export default function SecuritySettings() {
           </Button>
         </div>
       </div>
-    ), { id: id || `alert-${Date.now()}`, duration: 5000, position: 'top-center' });
+    ), { id: id || `alert-${crypto.randomUUID()}`, duration: 5000, position: 'top-center' });
   };
 
   const showConfirmModal = ({ id, title, description, confirmText, onConfirm }) => {
@@ -249,6 +251,14 @@ export default function SecuritySettings() {
     });
   };
 
+  const getDeviceIcon = (name) => {
+    const n = name.toLowerCase();
+    if (n.includes('chrome') || n.includes('firefox') || n.includes('edge')) return AppWindow;
+    if (n.includes('iphone') || n.includes('android')) return Smartphone;
+    if (n.includes('mac') || n.includes('windows')) return Monitor;
+    return Globe;
+  };
+
   useEffect(() => {
     let isMounted = true;
     const fetchSessions = async () => {
@@ -271,22 +281,13 @@ export default function SecuritySettings() {
         }
       } catch (err) {
         console.error('Failed to fetch sessions:', err);
-      } finally {
-        if (isMounted) setLoading(false);
       }
+      if (isMounted) setLoading(false);
     };
 
     fetchSessions();
     return () => { isMounted = false; };
   }, []);
-
-  const getDeviceIcon = (name) => {
-    const n = name.toLowerCase();
-    if (n.includes('chrome') || n.includes('firefox') || n.includes('edge')) return AppWindow;
-    if (n.includes('iphone') || n.includes('android')) return Smartphone;
-    if (n.includes('mac') || n.includes('windows')) return Monitor;
-    return Globe;
-  };
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -355,17 +356,14 @@ export default function SecuritySettings() {
     const otherDevices = devices.filter((d) => !d.current);
     try {
       setLoading(true);
-      for (const d of otherDevices) {
-        await authService.revokeSession(d.id);
-      }
+      await Promise.all(otherDevices.map(d => authService.revokeSession(d.id)));
       setDevices((prev) => prev.filter((d) => d.current));
       showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã đăng xuất tất cả thiết bị khác!' });
     } catch (err) {
       console.error('Failed to revoke sessions:', err);
       showAlertModal({ type: 'error', title: 'Lỗi', description: 'Có lỗi xảy ra khi đăng xuất các thiết bị.' });
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   };
 
   const handleCopyCode = (code) => {

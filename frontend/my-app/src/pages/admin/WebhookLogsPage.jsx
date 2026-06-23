@@ -20,13 +20,13 @@ export default function WebhookLogsPage() {
       }
     } catch (error) {
       console.error('Error fetching logs:', error);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   }, [page, size]);
 
   useEffect(() => {
-    fetchLogs();
+    const timer = setTimeout(fetchLogs, 0);
+    return () => clearTimeout(timer);
   }, [fetchLogs]);
 
   const handleManualSync = async () => {
@@ -42,9 +42,8 @@ export default function WebhookLogsPage() {
       }
     } catch (error) {
       alert('Đồng bộ thất bại: ' + (error.response?.data?.message || error.message));
-    } finally {
-      setIsSyncing(false);
     }
+      setIsSyncing(false);
   };
 
   const columns = [

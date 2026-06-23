@@ -127,7 +127,7 @@ export default function PublicNavbar() {
           <div className="flex items-center gap-1.5 ml-auto">
             {/* Search toggle */}
             <div className="relative" ref={searchRef}>
-              <button
+              <button type="button"
                 onClick={() => setSearchOpen(!searchOpen)}
                 className={`p-2 rounded-xl transition-all ${isDark
                   ? 'text-white/70 hover:text-white hover:bg-white/10'
@@ -201,7 +201,7 @@ export default function PublicNavbar() {
             )}
 
             {/* Mobile toggle */}
-            <button
+            <button type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
               className={`lg:hidden p-2 rounded-xl transition-all ${isDark
                 ? 'text-white hover:bg-white/10'
@@ -215,7 +215,7 @@ export default function PublicNavbar() {
 
       {/* Mobile overlay */}
       {mobileOpen && (
-        <button
+        <button type="button"
           className="lg:hidden fixed inset-0 z-40 bg-black/30 backdrop-blur-sm w-full h-full border-none cursor-default"
           onClick={() => setMobileOpen(false)}
           aria-label="Close menu"
@@ -304,7 +304,7 @@ DesktopNavLink.propTypes = {
 function UserDropdown({ user, isDark, dropdownOpen, setDropdownOpen, dropdownRef, handleLogout, displayName, avatarUrl }) {
   return (
     <div className="relative hidden sm:block" ref={dropdownRef}>
-      <button
+      <button type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
         className={`flex items-center gap-2 pl-1 pr-3 py-1 rounded-xl transition-all border ${isDark
           ? 'border-white/15 bg-white/8 hover:bg-white/15 text-white'
@@ -335,7 +335,7 @@ function UserDropdown({ user, isDark, dropdownOpen, setDropdownOpen, dropdownRef
             </Link>
           )}
           <div className="h-px bg-gray-50 my-1 mx-3" />
-          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 transition-colors">
+          <button type="button" onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 transition-colors">
             <LogOut className="w-4 h-4" /> Đăng xuất
           </button>
         </div>
@@ -393,7 +393,7 @@ function MobileMenu({ mobileOpen, isAuthenticated, user, avatarUrl, NAV_LINKS, s
                   <LayoutDashboard className="w-4 h-4" /> Quản lý Admin
                 </Link>
               )}
-              <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 rounded-xl transition-all">
+              <button type="button" onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 rounded-xl transition-all">
                 <LogOut className="w-4 h-4" /> Đăng xuất
               </button>
             </>

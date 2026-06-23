@@ -40,10 +40,12 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const errorParam = params.get('error');
+    let timer;
     if (errorParam) {
-      setServerError(decodeURIComponent(errorParam));
+      timer = setTimeout(() => setServerError(decodeURIComponent(errorParam)), 0);
       window.history.replaceState({}, document.title, window.location.pathname);
     }
+    return () => timer && clearTimeout(timer);
   }, []);
 
   const handleChange = (e) => {
@@ -87,9 +89,9 @@ export default function LoginPage() {
       setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Email hoặc mật khẩu không chính xác.');
       if (recaptchaRef.current) recaptchaRef.current.reset();
       setCaptchaValue(null);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
+    
   };
 
   const handleVerifyMfa = async (e) => {
@@ -113,9 +115,9 @@ export default function LoginPage() {
       }
     } catch (err) {
       setServerError(err.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
+    
   };
 
   if (step === 2) {

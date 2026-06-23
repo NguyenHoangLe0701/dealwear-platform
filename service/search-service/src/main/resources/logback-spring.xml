@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<configuration>
-    <!-- Nhúng cấu hình chuẩn từ common-lib -->
-    <include resource="logback-base.xml"/>
-</configuration>

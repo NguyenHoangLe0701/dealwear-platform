@@ -81,7 +81,7 @@ export default function HomeProcessTabs() {
             {/* Custom Tab Switcher */}
             <div className="inline-flex p-1.5 bg-gray-100/80 backdrop-blur-sm rounded-2xl w-full sm:w-auto relative">
               {TABS.map((tab) => (
-                <button
+                <button type="button"
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`relative z-10 w-1/2 sm:w-[160px] py-3.5 text-sm font-bold rounded-xl transition-all duration-300 ${

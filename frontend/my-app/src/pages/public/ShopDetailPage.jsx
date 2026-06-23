@@ -134,9 +134,9 @@ export default function ShopDetailPage() {
         setShopError(false);
       } catch {
         setShopError(true);
-      } finally {
-        setLoadingShop(false);
       }
+        setLoadingShop(false);
+      
     };
     loadShop();
   }, [slug]);
@@ -165,16 +165,18 @@ export default function ShopDetailPage() {
       else setPage(prev => prev + 1);
     } catch (err) {
       console.error('Lỗi khi tải sản phẩm:', err);
-    } finally {
-      setLoadingProducts(false);
     }
+      setLoadingProducts(false);
+    
   }, [shop, page, debouncedSearch, activeCategory]);
 
   // Initial products load and filter changes
   useEffect(() => {
+    let timer;
     if (shop) {
-      fetchProducts(true);
+      timer = setTimeout(() => fetchProducts(true), 0);
     }
+    return () => timer && clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shop, debouncedSearch, activeCategory]); // Trigger reset when filters change
 

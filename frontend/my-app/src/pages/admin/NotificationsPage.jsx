@@ -38,8 +38,8 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     if (!user || user.id === 'guest') {
-      setLoading(false);
-      return;
+      const timer = setTimeout(() => setLoading(false), 0);
+      return () => clearTimeout(timer);
     }
     
     const fetchNotifications = async () => {
@@ -55,9 +55,8 @@ export default function NotificationsPage() {
         })));
       } catch (error) {
         console.error('Lỗi khi tải thông báo:', error);
-      } finally {
-        setLoading(false);
       }
+      setLoading(false);
     };
     fetchNotifications();
   }, [user]);
@@ -82,9 +81,7 @@ export default function NotificationsPage() {
       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
       // Note: Ideally the backend should have a /read-all endpoint, 
       // but for now we loop. Can be optimized later.
-      for (const id of unreadIds) {
-         await api.post(`/notifications/read/${id}`);
-      }
+      await Promise.all(unreadIds.map(id => api.post(`/notifications/read/${id}`)));
       globalThis.dispatchEvent(new Event('dealwear_notification_read'));
     } catch (error) {
       console.error('Error marking all as read:', error);
@@ -176,7 +173,7 @@ export default function NotificationsPage() {
           </div>
         </div>
         <div className="flex gap-3 relative z-10">
-          <button 
+          <button type="button" 
             onClick={handleMarkAllAsRead}
             disabled={unreadCount === 0}
             className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${
@@ -189,7 +186,7 @@ export default function NotificationsPage() {
             Đánh dấu đã đọc tất cả
           </button>
           
-          <button 
+          <button type="button" 
             onClick={handleDeleteAll}
             disabled={notifications.length === 0}
             className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${
@@ -208,7 +205,7 @@ export default function NotificationsPage() {
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div className="flex gap-2 w-full sm:w-auto p-1 bg-surface-800 rounded-xl border border-surface-700/50">
           {['ALL', 'UNREAD', 'READ'].map(f => (
-            <button
+            <button type="button"
               key={f}
               onClick={() => setFilter(f)}
               className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all ${
@@ -298,7 +295,7 @@ export default function NotificationsPage() {
                 </div>
 
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 flex gap-2 transition-opacity">
-                   <button 
+                   <button type="button" 
                     onClick={(e) => deleteNotify(e, n.id)}
                     className="p-2 rounded-xl bg-surface-700 text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors shadow-lg"
                     title="Xóa thông báo"
@@ -321,7 +318,7 @@ export default function NotificationsPage() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setDeleteModalOpen(false)}>Hủy</Button>
-            <button
+            <button type="button"
               onClick={confirmDeleteAll}
               className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors"
             >

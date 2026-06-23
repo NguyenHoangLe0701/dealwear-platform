@@ -27,7 +27,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
           <Logo collapsed={collapsed} role={user?.role} />
         </NavLink>
         {/* Mobile close button */}
-        <button
+        <button type="button"
           onClick={() => setMobileOpen(false)}
           className="lg:hidden p-1.5 rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-700 transition-colors"
         >
@@ -83,7 +83,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
     <>
       {/* Mobile backdrop */}
       {mobileOpen && (
-        <button
+        <button type="button"
           onClick={() => setMobileOpen(false)}
           aria-label="Đóng menu"
           className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden border-none"
@@ -107,7 +107,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         {navContent}
 
         {/* Desktop floating collapse button */}
-        <button
+        <button type="button"
           onClick={() => setCollapsed((c) => !c)}
           className={`
             hidden lg:flex items-center justify-center

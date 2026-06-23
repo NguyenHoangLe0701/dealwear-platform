@@ -305,10 +305,10 @@ export default function AristideGallery() {
               </button>
 
               {/* Mobile Navigation Controls */}
-              <button onClick={handlePrev} className="absolute left-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
+              <button type="button" onClick={handlePrev} className="absolute left-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
                 <ChevronLeft size={24} />
               </button>
-              <button onClick={handleNext} className="absolute right-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
+              <button type="button" onClick={handleNext} className="absolute right-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
                 <ChevronRight size={24} />
               </button>
             </div>

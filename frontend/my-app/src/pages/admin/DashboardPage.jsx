@@ -127,15 +127,17 @@ export default function DashboardPage() {
     } catch (err) {
       console.error('Failed to fetch dashboard data:', err);
       setIsLive(false);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   };
 
   useEffect(() => {
-    fetchDashboardData();
+    const timer = setTimeout(fetchDashboardData, 0);
     const interval = setInterval(fetchDashboardData, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, []);
 
   return (
@@ -259,7 +261,7 @@ export default function DashboardPage() {
       <Card padding="p-4 lg:p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-surface-100">Chiến dịch Marketing (Active Campaigns)</h2>
-          <button className="flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 transition-colors">
+          <button type="button" className="flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 transition-colors">
             Xem Metrics đầy đủ <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

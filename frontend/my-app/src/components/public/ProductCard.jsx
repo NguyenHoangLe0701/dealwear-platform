@@ -19,7 +19,7 @@ const WishlistButton = memo(({ isSavedPage, saved, onClick, title }) => {
   const iconClass = saved ? 'fill-rose-500 scale-110' : '';
 
   return (
-    <button
+    <button type="button"
       className={`w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${btnStyles}`}
       onClick={onClick}
       title={title}
@@ -46,7 +46,7 @@ const QuickShopButton = memo(({ opacity, transform, onClick }) => (
     className="absolute bottom-0 left-0 right-0 z-10 transition-all duration-400"
     style={{ opacity, transform }}
   >
-    <button
+    <button type="button"
       onClick={onClick}
       className="flex items-center justify-center gap-2 w-full py-3.5 bg-gray-900/95 backdrop-blur-sm hover:bg-gray-900 text-white text-[11px] font-black uppercase tracking-[0.12em] transition-colors duration-200"
     >

@@ -18,18 +18,19 @@ export function ProductProvider({ children }) {
       if (result.code === 1000) {
         setProducts(result.data);
       } else {
-        throw new Error(result.message || 'Failed to fetch products');
+        console.error('Error fetching products:', new Error(result.message || 'Failed to fetch products'));
+        setError(result.message || 'Failed to fetch products');
       }
     } catch (err) {
       console.error('Error fetching products:', err);
       setError(err.message);
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    fetchProducts();
+    const timer = setTimeout(() => fetchProducts(), 0);
+    return () => clearTimeout(timer);
   }, [fetchProducts]);
 
   // ──── CRUD Operations via API ────

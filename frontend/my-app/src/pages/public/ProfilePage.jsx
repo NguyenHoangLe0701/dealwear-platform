@@ -16,7 +16,7 @@ import { toast } from 'react-hot-toast';
 const ToggleItem = ({ label, desc }) => {
   const [isEnabled, setIsEnabled] = useState(false);
   return (
-    <button 
+    <button type="button" 
       onClick={() => setIsEnabled(!isEnabled)}
       className="w-full flex items-center justify-between p-5 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group text-left"
     >
@@ -106,9 +106,8 @@ export default function ProfilePage() {
     } catch (error) {
       console.error('Failed to update profile', error);
       toast.error('Cập nhật thất bại. Vui lòng thử lại.');
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   };
 
   if (!user) {
@@ -164,7 +163,7 @@ export default function ProfilePage() {
               </div>
               
               <div className="flex items-center gap-2 mb-6">
-                <button
+                <button type="button"
                   onClick={handleResetAvatar}
                   className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-gray-500 hover:text-gray-900 dark:text-surface-400 dark:hover:text-surface-100 bg-gray-100 dark:bg-surface-700 rounded-lg transition-colors"
                 >
@@ -197,7 +196,7 @@ export default function ProfilePage() {
             <div className="bg-white dark:bg-surface-800 rounded-[2rem] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 dark:border-surface-700">
               <div className="space-y-1">
                 {TABS.map((item) => (
-                  <button 
+                  <button type="button" 
                     key={item.id} 
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full flex items-center justify-between p-4 rounded-2xl font-bold text-sm transition-all ${

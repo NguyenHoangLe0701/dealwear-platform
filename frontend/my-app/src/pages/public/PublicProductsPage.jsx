@@ -82,7 +82,7 @@ export default function PublicProductsPage() {
   const [isDeferred, setIsDeferred] = useState(true);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsDeferred(true);
+    setTimeout(() => setIsDeferred(true), 0);
     const timer = setTimeout(() => setIsDeferred(false), 300);
     return () => clearTimeout(timer);
   }, [category, search, sort]);
@@ -292,7 +292,7 @@ export default function PublicProductsPage() {
           <div className="flex items-center gap-4" style={{ height: 56 }}>
 
             {/* Filter toggle */}
-            <button
+            <button type="button"
               onClick={() => setFilterOpen(!filterOpen)}
               className={`flex items-center gap-2 flex-shrink-0 transition-colors ${
                 filterOpen || activeFilters > 0
@@ -309,7 +309,7 @@ export default function PublicProductsPage() {
             {/* Category pills */}
             <div className="flex-1 flex items-center gap-2 overflow-x-auto scrollbar-hide min-w-0 px-2">
               {allCategories.map((cat) => (
-                <button
+                <button type="button"
                   key={cat}
                   onClick={() => handleCategoryChange(cat)}
                   className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
@@ -358,7 +358,7 @@ export default function PublicProductsPage() {
                 className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#D8D0C8] rounded-full text-sm text-gray-700 placeholder:text-gray-300 focus:outline-none focus:border-gray-400 transition-colors"
               />
               {search && (
-                <button
+                <button type="button"
                   onClick={() => setSearch('')}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-600 transition-colors"
                 >
@@ -367,7 +367,7 @@ export default function PublicProductsPage() {
               )}
             </div>
             {activeFilters > 0 && (
-              <button
+              <button type="button"
                 onClick={() => { setSearch(''); handleCategoryChange('Tất cả'); }}
                 className="text-[10px] font-black uppercase tracking-[0.12em] text-gray-400 hover:text-gray-900 underline underline-offset-4 transition-colors whitespace-nowrap"
               >
@@ -391,7 +391,7 @@ export default function PublicProductsPage() {
             <p className="text-gray-400 text-sm mb-8 max-w-xs leading-relaxed">
               Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
             </p>
-            <button
+            <button type="button"
               onClick={() => { setSearch(''); handleCategoryChange('Tất cả'); }}
               className="px-8 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-700 transition-colors"
             >

@@ -57,7 +57,7 @@ export default function Modal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-surface-700">
           <h3 className="text-lg font-semibold text-surface-100">{title}</h3>
-          <button
+          <button type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-700 transition-colors"
           >

@@ -80,7 +80,7 @@ export default function OrdersPage() {
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             <Filter className="w-4 h-4 text-surface-500 flex-shrink-0" />
             {statusFilters.map((s) => (
-              <button
+              <button type="button"
                 key={s}
                 onClick={() => setStatusFilter(s)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${

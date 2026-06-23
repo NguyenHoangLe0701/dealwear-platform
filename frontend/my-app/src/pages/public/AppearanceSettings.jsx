@@ -54,7 +54,7 @@ export default function AppearanceSettings() {
         
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
           {PRESET_COLORS.map((color) => (
-            <button
+            <button type="button"
               key={color.hex}
               onClick={() => setBrandColor(color.hex)}
               className={`
@@ -78,7 +78,7 @@ export default function AppearanceSettings() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {['light', 'dark'].map((mode) => (
-          <button 
+          <button type="button" 
             key={mode}
             onClick={() => setThemeMode(mode)}
             className={`

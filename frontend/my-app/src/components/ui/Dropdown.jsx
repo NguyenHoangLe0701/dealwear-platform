@@ -47,7 +47,7 @@ export default function Dropdown({ trigger, children, align = 'right', className
 /** Dropdown.Item */
 Dropdown.Item = function DropdownItem({ children, icon: Icon, danger = false, onClick, ...props }) {
   return (
-    <button
+    <button type="button"
       onClick={onClick}
       className={`
         w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors text-left

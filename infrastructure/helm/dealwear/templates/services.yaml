@@ -17,6 +17,7 @@ spec:
       labels:
         app: {{ $serviceName }}
     spec:
+
       containers:
         - name: {{ $serviceName }}
           image: "{{ $.Values.global.image.registry }}/{{ $serviceConfig.image.name }}:{{ $.Values.global.image.tag }}"
@@ -24,35 +25,45 @@ spec:
           ports:
             - containerPort: {{ $serviceConfig.containerPort }}
           env:
-            {{- if eq $serviceName "config-server" }}
-            - name: SPRING_PROFILES_ACTIVE
-              value: "native,docker"
-            {{- else }}
             - name: SPRING_PROFILES_ACTIVE
               value: "docker"
-            {{- end }}
-            - name: SPRING_CLOUD_CONFIG_URI
-              value: "http://config-server:8888"
-            - name: EUREKA_SERVER_URL
-              value: {{ $.Values.global.env.eurekaServerUrl | quote }}
-            - name: KAFKA_SERVERS
-              value: {{ $.Values.global.env.kafkaServers | quote }}
-            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
-              value: {{ $.Values.global.env.kafkaServers | quote }}
+            - name: JAVA_OPTS
+              value: "-Xms256m -Xmx512m"
+            - name: MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED
+              value: "true"
+            - name: MANAGEMENT_HEALTH_LIVENESSSTATE_ENABLED
+              value: "true"
+            - name: MANAGEMENT_HEALTH_READINESSSTATE_ENABLED
+              value: "true"
+
             - name: SPRING_DATA_REDIS_HOST
-              value: {{ $.Values.global.env.redisHost | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: dealwear-config
+                  key: SPRING_DATA_REDIS_HOST
             - name: DB_URL
-              value: {{ $.Values.global.env.dbUrl | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: dealwear-config
+                  key: DB_URL
             - name: DB_USERNAME
-              value: {{ $.Values.global.env.dbUsername | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: dealwear-config
+                  key: DB_USERNAME
             - name: SPRING_DATASOURCE_URL
-              value: {{ $.Values.global.env.dbUrl | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: dealwear-config
+                  key: SPRING_DATASOURCE_URL
             - name: SPRING_DATASOURCE_USERNAME
-              value: {{ $.Values.global.env.dbUsername | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: dealwear-config
+                  key: SPRING_DATASOURCE_USERNAME
             - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
               value: "org.postgresql.Driver"
-            - name: ELASTICSEARCH_URIS
-              value: "http://elasticsearch-host:9200"
+
             # Secrets mapping
             - name: JWT_SECRET
               valueFrom:
@@ -75,9 +86,15 @@ spec:
                   name: dealwear-secrets
                   key: REDIS_PASSWORD
             - name: GOOGLE_CLIENT_ID
-              value: {{ $.Values.global.env.googleClientId | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: dealwear-config
+                  key: GOOGLE_CLIENT_ID
             - name: MAIL_USERNAME
-              value: {{ $.Values.global.env.mailUsername | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: dealwear-config
+                  key: MAIL_USERNAME
             - name: MAIL_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -93,6 +110,11 @@ spec:
                 secretKeyRef:
                   name: dealwear-secrets
                   key: GEMINI_API_KEY
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: dealwear-secrets
+                  key: INTERNAL_TOKEN
             {{- range $key, $value := $serviceConfig.env }}
             - name: {{ $key | upper | replace "." "_" }}
               value: {{ $value | quote }}
@@ -103,29 +125,29 @@ spec:
           {{- end }}
           livenessProbe:
             httpGet:
-              path: /actuator/health/liveness
+              path: {{ $serviceConfig.probePath | default "/actuator/health" }}
               port: {{ $serviceConfig.containerPort }}
-            initialDelaySeconds: 90
-            periodSeconds: 30
+            initialDelaySeconds: 150
+            periodSeconds: 10
             timeoutSeconds: 5
-            failureThreshold: 5
+            failureThreshold: 10
             successThreshold: 1
           readinessProbe:
             httpGet:
-              path: /actuator/health/readiness
+              path: {{ $serviceConfig.probePath | default "/actuator/health" }}
               port: {{ $serviceConfig.containerPort }}
-            initialDelaySeconds: 30
+            initialDelaySeconds: 150
             periodSeconds: 10
             timeoutSeconds: 5
-            failureThreshold: 3
+            failureThreshold: 10
             successThreshold: 1
           startupProbe:
             httpGet:
-              path: /actuator/health/liveness
+              path: {{ $serviceConfig.probePath | default "/actuator/health" }}
               port: {{ $serviceConfig.containerPort }}
             initialDelaySeconds: 30
             periodSeconds: 10
-            failureThreshold: 45
+            failureThreshold: 120
             timeoutSeconds: 5
 ---
 apiVersion: v1

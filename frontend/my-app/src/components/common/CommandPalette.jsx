@@ -107,7 +107,7 @@ export default function CommandPalette({ isOpen, onClose }) {
               placeholder="Tìm kiếm mọi thứ (Cmd+K)..."
               className="flex-1 bg-transparent border-none text-surface-100 placeholder:text-surface-500 focus:ring-0 text-lg"
             />
-            <button onClick={onClose} className="p-1.5 rounded-lg text-surface-500 hover:text-surface-200 transition-colors">
+            <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-surface-500 hover:text-surface-200 transition-colors">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -126,7 +126,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                 return (
                   <div className="p-2">
                     {results.map((item, idx) => (
-                      <button
+                      <button type="button"
                         key={item.id}
                         onClick={() => handleSelect(item)}
                         onMouseEnter={() => setSelectedIndex(idx)}
@@ -158,7 +158,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                   <p className="text-surface-400 text-sm">Gõ để tìm nhanh sản phẩm, người dùng hoặc cài đặt...</p>
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
                      {['Báo cáo', 'Giày', 'Cài đặt'].map(tag => (
-                       <button key={tag} onClick={() => setQuery(tag)} className="px-3 py-1 text-xs rounded-full bg-surface-800 text-surface-400 hover:text-white transition-colors">
+                       <button type="button" key={tag} onClick={() => setQuery(tag)} className="px-3 py-1 text-xs rounded-full bg-surface-800 text-surface-400 hover:text-white transition-colors">
                           #{tag}
                        </button>
                      ))}

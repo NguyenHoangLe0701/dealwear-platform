@@ -155,7 +155,7 @@ export default function BlogPage() {
             {/* Categories */}
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
               {CATEGORIES.map((cat) => (
-                <button
+                <button type="button"
                   key={cat.name}
                   onClick={() => setActiveCategory(cat.name)}
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ${
@@ -258,7 +258,7 @@ export default function BlogPage() {
 
           {/* Load More */}
           <div className="text-center mt-12">
-            <button className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5">
+            <button type="button" className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5">
               Xem thêm bài viết
               <ArrowRight className="w-4 h-4" />
             </button>

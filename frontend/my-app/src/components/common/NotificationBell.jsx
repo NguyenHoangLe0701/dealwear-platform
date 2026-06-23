@@ -6,7 +6,7 @@ import { Bell } from 'lucide-react';
 
 export default function NotificationBell({ count = 0, onClick }) {
   return (
-    <button
+    <button type="button"
       onClick={onClick}
       className="relative p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-colors"
       aria-label="Thông báo"

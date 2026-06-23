@@ -11,7 +11,7 @@ import { Card, Button, Badge } from '../../../components/ui';
 /* ── Toggle Switch ───────────────────────────────────────── */
 function ToggleSwitch({ checked, onChange, id }) {
   return (
-    <button
+    <button type="button"
       id={id}
       role="switch"
       aria-checked={checked}
@@ -298,7 +298,7 @@ export default function NotificationSettings() {
             </label>
             <div id="bulk-channel-select" className="flex gap-2">
               {Object.entries(channelLabel).map(([key, label]) => (
-                <button
+                <button type="button"
                   key={key}
                   onClick={() => setBulkChannel(key)}
                   className={`

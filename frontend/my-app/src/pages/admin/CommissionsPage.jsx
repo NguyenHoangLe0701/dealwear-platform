@@ -35,15 +35,17 @@ export default function CommissionsPage() {
     } catch (err) {
       console.error('Failed to fetch commissions:', err);
       setIsLive(false);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   };
 
   useEffect(() => {
-    fetchOrders();
+    const timer = setTimeout(fetchOrders, 0);
     const interval = setInterval(fetchOrders, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, []);
 
   const filteredOrders = orders.filter(o => 
@@ -101,7 +103,7 @@ export default function CommissionsPage() {
       key: 'actions',
       label: '',
       render: () => (
-        <button className="p-1 hover:bg-surface-700 rounded-md transition-colors text-surface-400 hover:text-white">
+        <button type="button" className="p-1 hover:bg-surface-700 rounded-md transition-colors text-surface-400 hover:text-white">
           <ExternalLink className="w-4 h-4" />
         </button>
       )

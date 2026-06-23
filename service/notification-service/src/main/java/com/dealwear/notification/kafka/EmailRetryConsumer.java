@@ -5,7 +5,7 @@ import com.dealwear.notification.handler.EmailHandler;
 import com.dealwear.notification.util.MaskingUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.annotation.KafkaListener;
+
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.Executors;
@@ -20,7 +20,6 @@ public class EmailRetryConsumer {
     private final EmailHandler emailHandler;
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
 
-    @KafkaListener(topics = "email-retry-events", groupId = "notification-retry-group")
     public void consumeRetryEvent(NotificationRequest request) {
         log.info("⏳ Received failed email from [email-retry-events] for {}. Scheduling retry in 5 minutes...", MaskingUtils.maskEmail(request.getRecipient()));
         

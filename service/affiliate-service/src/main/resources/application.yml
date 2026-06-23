@@ -1,10 +1,6 @@
-
 spring:
   application:
     name: affiliate-service
-  config:
-    import: optional:configserver:http://localhost:8888
-  
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -77,14 +73,7 @@ management:
   info:
     env:
       enabled: true
-  tracing:
-    sampling:
-      probability: 1.0
-    propagation:
-      type: b3
-  zipkin:
-    tracing:
-      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+
   health:
     circuitbreakers:
       enabled: true
@@ -99,12 +88,6 @@ info:
     description: DealWear Affiliate & Commission Service
     version: 1.0.0
 
-eureka:
-  client:
-    serviceUrl:
-      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
-  instance:
-    prefer-ip-address: true
 
 springdoc:
   api-docs:

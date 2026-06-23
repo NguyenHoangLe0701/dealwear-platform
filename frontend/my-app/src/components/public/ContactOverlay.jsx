@@ -9,6 +9,10 @@ const ContactOverlay = ({ isOpen, onClose }) => {
   const backgroundRef = useRef(null);
   const [submitted, setSubmitted] = useState(false);
 
+  if (isOpen && submitted) {
+    setSubmitted(false);
+  }
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -45,7 +49,6 @@ const ContactOverlay = ({ isOpen, onClose }) => {
         const tl = gsap.timeline({
           onComplete: () => {
             gsap.set(overlayRef.current, { display: 'none' });
-            setSubmitted(false);
           }
         });
         

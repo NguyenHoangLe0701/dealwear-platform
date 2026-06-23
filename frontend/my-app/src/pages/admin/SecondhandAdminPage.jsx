@@ -188,7 +188,7 @@ export default function SecondhandAdminPage() {
           { id: 'APPROVED', label: 'Đang hoạt động', icon: CheckCircle2, count: items.filter(i => i.status === 'APPROVED').length, color: 'text-success-500' },
           { id: 'REJECTED', label: 'Đã từ chối', icon: XCircle, count: items.filter(i => i.status === 'REJECTED').length, color: 'text-error-500' }
         ].map(tab => (
-          <button
+          <button type="button"
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`

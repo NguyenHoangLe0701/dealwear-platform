@@ -393,7 +393,7 @@ export default function SecondhandPage() {
                 {selectedImage ? (
                   <div className="absolute inset-0 z-20 bg-white flex flex-col">
                     <img src={selectedImage} alt="Preview" className="w-full h-full object-contain p-4" />
-                    <button 
+                    <button type="button" 
                       onClick={() => setSelectedImage(null)}
                       className="absolute top-4 right-4 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform text-gray-500 hover:text-gray-900"
                       disabled={isSubmitting || isSuccess}
@@ -436,7 +436,7 @@ export default function SecondhandPage() {
 
               {selectedImage && !isSuccess && (
                 <div className="mt-6 flex justify-end">
-                  <button 
+                  <button type="button" 
                     onClick={handleSubmitAppraisal}
                     disabled={isSubmitting}
                     className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"

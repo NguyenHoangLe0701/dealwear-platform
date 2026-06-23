@@ -3,6 +3,7 @@
  * Redesigned for professional visual weight and clarity.
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { motion } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { 
   Search, Menu, LogOut, User, Settings, ChevronDown,
@@ -101,7 +102,7 @@ export default function AdminHeader({ onMenuToggle }) {
   return (
     <header className="sticky top-0 z-20 flex items-center gap-4 px-5 lg:px-8 h-[var(--header-height)] bg-surface-800/70 backdrop-blur-2xl border-b border-surface-700/40 shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
       {/* Mobile menu button */}
-      <button
+      <button type="button"
         onClick={onMenuToggle}
         className="lg:hidden p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/60 transition-colors"
         aria-label="Mở menu"
@@ -142,7 +143,7 @@ export default function AdminHeader({ onMenuToggle }) {
         {/* Nút Thêm Nhanh (Quick Add) */}
         <Dropdown
           trigger={
-            <button className="hidden sm:flex items-center gap-2 px-3 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl transition-all duration-200">
+            <button type="button" className="hidden sm:flex items-center gap-2 px-3 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl transition-all duration-200">
               <Plus className="w-4 h-4" />
               <span className="text-sm font-semibold">Tạo mới</span>
             </button>
@@ -158,7 +159,7 @@ export default function AdminHeader({ onMenuToggle }) {
         </Dropdown>
 
         {/* Hộp thư Hỗ trợ / Khiếu nại */}
-        <button 
+        <button type="button" 
           onClick={() => navigate('/admin/complaints')}
           className="p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-colors relative group" 
           title="Tin nhắn / Khiếu nại"
@@ -178,7 +179,7 @@ export default function AdminHeader({ onMenuToggle }) {
         <NotificationHub />
 
         {/* View Public Site Action */}
-        <button
+        <button type="button"
           onClick={() => navigate('/')}
           className="p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group"
           title="Trang Chủ Website"

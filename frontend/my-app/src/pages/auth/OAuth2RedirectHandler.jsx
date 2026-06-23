@@ -14,6 +14,7 @@ export default function OAuth2RedirectHandler() {
     return new URLSearchParams(location.search).get('error') || '';
   });
   const isFetching = useRef(false);
+  const searchStr = location.search;
 
   useEffect(() => {
     let timeoutId;
@@ -49,7 +50,7 @@ export default function OAuth2RedirectHandler() {
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [location.search, navigate, handleOAuth2Login, setGlobalLoading, error]);
+  }, [searchStr, navigate, handleOAuth2Login, setGlobalLoading, error]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] animate-fade-in">

@@ -28,7 +28,7 @@ export default function SearchDropdown({ results, selectedIndex, onSelect, onHov
                 Kết quả tìm kiếm ({results.length})
               </p>
               {results.map((item, idx) => (
-                <button
+                <button type="button"
                   key={item.id}
                   onMouseEnter={() => onHover(idx)}
                   onClick={() => onSelect(item)}

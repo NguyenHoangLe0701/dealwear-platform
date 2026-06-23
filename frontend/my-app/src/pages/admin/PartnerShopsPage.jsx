@@ -165,7 +165,7 @@ export default function PartnerShopsPage() {
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             {shopCategories.map(cat => (
-              <button key={cat} onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${catFilter === cat ? 'bg-brand-600 text-white' : 'bg-surface-700/50 text-surface-400 hover:text-surface-200'}`}>{cat}</button>
+              <button type="button" key={cat} onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${catFilter === cat ? 'bg-brand-600 text-white' : 'bg-surface-700/50 text-surface-400 hover:text-surface-200'}`}>{cat}</button>
             ))}
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function PartnerShopsPage() {
           <Card key={shop.id} padding="p-0">
             {/* Shop Header Row */}
             <div className="flex items-center gap-4 p-4 hover:bg-surface-800/30 transition-colors group">
-              <button 
+              <button type="button" 
                 className="flex-1 flex items-center gap-4 text-left focus:outline-none" 
                 onClick={() => setExpandedShop(expandedShop === shop.id ? null : shop.id)}
                 aria-expanded={expandedShop === shop.id}
@@ -205,9 +205,9 @@ export default function PartnerShopsPage() {
               </button>
 
               <div className="flex items-center gap-1 border-l border-surface-700/50 pl-3">
-                <button onClick={() => navigate(`/admin/partner-shops/${shop.id}`)} className="p-2 rounded-lg text-brand-400 hover:bg-brand-500/10 transition-colors" title="Bàn làm việc"><LayoutGrid className="w-4 h-4" /></button>
-                <button onClick={() => openEditShop(shop)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
-                <button onClick={() => openDelete('shop', shop)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
+                <button type="button" onClick={() => navigate(`/admin/partner-shops/${shop.id}`)} className="p-2 rounded-lg text-brand-400 hover:bg-brand-500/10 transition-colors" title="Bàn làm việc"><LayoutGrid className="w-4 h-4" /></button>
+                <button type="button" onClick={() => openEditShop(shop)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors" title="Sửa"><Edit2 className="w-4 h-4" /></button>
+                <button type="button" onClick={() => openDelete('shop', shop)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors" title="Xóa"><Trash2 className="w-4 h-4" /></button>
               </div>
             </div>
 
@@ -264,9 +264,9 @@ export default function PartnerShopsPage() {
                               <td className="px-3 py-2.5 text-center"><Badge status={prod.status}>{prod.status === 'active' ? 'Bán' : 'Ẩn'}</Badge></td>
                               <td className="px-3 py-2.5">
                                 <div className="flex items-center justify-end gap-1">
-                                  <button onClick={() => openEditProduct(shop.id, prod)} className="p-1.5 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
-                                  <button onClick={() => updateShopProduct(shop.id, prod.id, {status: prod.status === 'active' ? 'inactive' : 'active'})} className="p-1.5 rounded-lg text-surface-400 hover:text-warning-400 hover:bg-surface-700 transition-colors">{prod.status === 'active' ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button>
-                                  <button onClick={() => openDelete('product', prod, shop.id)} className="p-1.5 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                                  <button type="button" onClick={() => openEditProduct(shop.id, prod)} className="p-1.5 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
+                                  <button type="button" onClick={() => updateShopProduct(shop.id, prod.id, {status: prod.status === 'active' ? 'inactive' : 'active'})} className="p-1.5 rounded-lg text-surface-400 hover:text-warning-400 hover:bg-surface-700 transition-colors">{prod.status === 'active' ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button>
+                                  <button type="button" onClick={() => openDelete('product', prod, shop.id)} className="p-1.5 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                                 </div>
                               </td>
                             </tr>
@@ -359,7 +359,7 @@ export default function PartnerShopsPage() {
       </Modal>
 
       {/* ──── Delete Modal ──── */}
-      <Modal isOpen={deleteModal} onClose={() => setDeleteModal(false)} title="Xác nhận xóa" size="sm" footer={<><Button variant="ghost" onClick={() => setDeleteModal(false)}>Hủy</Button><button onClick={confirmDelete} className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors">Xóa vĩnh viễn</button></>}>
+      <Modal isOpen={deleteModal} onClose={() => setDeleteModal(false)} title="Xác nhận xóa" size="sm" footer={<><Button variant="ghost" onClick={() => setDeleteModal(false)}>Hủy</Button><button type="button" onClick={confirmDelete} className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors">Xóa vĩnh viễn</button></>}>
         <div className="text-center py-4">
           <div className="w-14 h-14 mx-auto mb-4 bg-danger-500/10 rounded-2xl flex items-center justify-center"><AlertTriangle className="w-7 h-7 text-danger-400" /></div>
           <p className="text-surface-200 font-medium">Bạn có chắc chắn muốn xóa {deletingItem?.type === 'shop' ? 'shop' : 'sản phẩm'} <strong>&quot;{deletingItem?.item?.name}&quot;</strong>?</p>

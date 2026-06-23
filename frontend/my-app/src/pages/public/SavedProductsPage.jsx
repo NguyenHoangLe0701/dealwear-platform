@@ -14,10 +14,11 @@ export default function SavedProductsPage() {
   const [showClearModal, setShowClearModal] = useState(false);
   const [productToRemove, setProductToRemove] = useState(null);
   const [copySuccess, setCopySuccess] = useState(false);
+  const searchStr = location.search;
 
   // Derived state from URL and savedProducts
   const { isViewingShared, displayProducts } = useMemo(() => {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(searchStr);
     const sharedIds = params.get('shared');
     
     if (sharedIds) {
@@ -32,7 +33,7 @@ export default function SavedProductsPage() {
       isViewingShared: false, 
       displayProducts: savedProducts 
     };
-  }, [location.search, savedProducts]);
+  }, [searchStr, savedProducts]);
 
   const handleShare = () => {
     const ids = savedProducts.map(p => p.id).join(',');
@@ -91,7 +92,7 @@ export default function SavedProductsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
+              <button type="button"
                 onClick={handleShare}
                 className="relative flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-gray-600 bg-white border border-gray-200 rounded-xl hover:border-brand-500 hover:text-brand-600 transition-all"
               >
@@ -100,7 +101,7 @@ export default function SavedProductsPage() {
               </button>
 
               {savedProducts.length > 0 && (
-                <button
+                <button type="button"
                   onClick={() => setShowClearModal(true)}
                   className="flex items-center gap-2 px-6 py-3 text-xs font-black uppercase tracking-widest text-rose-500 hover:text-white border border-rose-200 hover:bg-rose-500 hover:border-rose-500 rounded-xl transition-all duration-300"
                 >

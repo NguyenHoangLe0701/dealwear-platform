@@ -159,7 +159,7 @@ export default function NotificationHub() {
   return (
     <Dropdown
       trigger={
-        <button className="relative p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-colors">
+        <button type="button" className="relative p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-colors">
           <Bell className="w-5 h-5" />
           {unreadCount > 0 && (
             <motion.span 
@@ -216,7 +216,7 @@ export default function NotificationHub() {
                     </div>
 
                     <div className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity">
-                       <button 
+                       <button type="button" 
                         onClick={(e) => { e.stopPropagation(); deleteNotify(n.id); }}
                         className="p-1.5 rounded-lg bg-surface-800 text-surface-500 hover:text-danger-400 transition-colors"
                        >
@@ -230,7 +230,7 @@ export default function NotificationHub() {
           </div>
 
           <div className="px-4 py-3 border-t border-surface-700/50 bg-surface-800/30">
-             <button 
+             <button type="button" 
                 onClick={() => navigate('/admin/notifications')}
                 className="w-full flex items-center justify-center gap-2 text-xs font-bold text-surface-400 hover:text-surface-100 transition-colors"
              >

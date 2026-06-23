@@ -30,7 +30,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm 
         }`}
       />
       {value && (
-        <button
+        <button type="button"
           onClick={() => {
             onChange('');
             inputRef.current?.focus();

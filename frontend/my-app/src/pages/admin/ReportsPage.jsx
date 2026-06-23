@@ -82,16 +82,17 @@ export default function ReportsPage() {
     } catch (err) {
       console.error('Failed to fetch reports data:', err);
       setIsLive(false);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
   };
 
   useEffect(() => {
-    fetchReportsData();
-    // Auto refresh every 30s
+    const timer = setTimeout(fetchReportsData, 0);
     const interval = setInterval(fetchReportsData, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, []);
 
   return (
@@ -193,7 +194,7 @@ export default function ReportsPage() {
           <Calendar className="w-4 h-4 text-surface-400" />
           <div className="flex items-center gap-1">
             {periods.map((p) => (
-              <button
+              <button type="button"
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${

@@ -315,14 +315,15 @@ export default function ShopsPage() {
       else setPage(prev => prev + 1);
     } catch (err) {
       console.error('Lỗi khi tải danh sách cửa hàng:', err);
-    } finally {
-      setLoading(false);
     }
+      setLoading(false);
+    
   }, [page, debouncedSearch, activeCategory]);
 
   // Initial load and filter changes
   useEffect(() => {
-    fetchShops(true);
+    const timer = setTimeout(() => fetchShops(true), 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch, activeCategory]); // Trigger reset when filters change
 

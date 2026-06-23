@@ -56,7 +56,7 @@ export default function ComplaintsPage() {
       // Use the actual notification service to send the email
       await api.post('/admin/notifications/send', {
         // eslint-disable-next-line react-hooks/purity
-        eventId: `COMPLAINT-REPLY-${Date.now()}`,
+        eventId: `COMPLAINT-REPLY-${crypto.randomUUID()}`,
         recipient: c.email,
         type: 'EMAIL',
         subject: `Phản hồi khiếu nại: ${c.topic}`,
@@ -138,19 +138,19 @@ export default function ComplaintsPage() {
             />
           </div>
           <div className="flex items-center gap-2 bg-surface-700/50 p-1 rounded-xl">
-            <button 
+            <button type="button" 
               onClick={() => setFilterStatus('all')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterStatus === 'all' ? 'bg-surface-600 text-white shadow-sm' : 'text-surface-400 hover:text-surface-200'}`}
             >
               Tất cả
             </button>
-            <button 
+            <button type="button" 
               onClick={() => setFilterStatus('unread')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterStatus === 'unread' ? 'bg-surface-600 text-white shadow-sm' : 'text-surface-400 hover:text-surface-200'}`}
             >
               Chưa đọc
             </button>
-            <button 
+            <button type="button" 
               onClick={() => setFilterStatus('read')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterStatus === 'read' ? 'bg-surface-600 text-white shadow-sm' : 'text-surface-400 hover:text-surface-200'}`}
             >
@@ -212,7 +212,7 @@ export default function ComplaintsPage() {
                     <div className="mt-4 p-4 bg-surface-800 rounded-xl border border-brand-500/30 animate-fade-in">
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-xs font-semibold text-brand-400">Soạn phản hồi gửi tới {c.email}</label>
-                        <button onClick={() => setReplyingTo(null)} className="text-surface-400 hover:text-surface-200">
+                        <button type="button" onClick={() => setReplyingTo(null)} className="text-surface-400 hover:text-surface-200">
                           <X className="w-4 h-4" />
                         </button>
                       </div>
