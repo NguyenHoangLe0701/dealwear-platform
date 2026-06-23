@@ -23,6 +23,12 @@ public class InternalSecurityConfig {
     @Value("${internal.token}")
     private String internalToken;
 
+    private final RateLimitFilter rateLimitFilter;
+
+    public InternalSecurityConfig(RateLimitFilter rateLimitFilter) {
+        this.rateLimitFilter = rateLimitFilter;
+    }
+
     @Bean
     @SuppressWarnings("java:S4502") // CSRF is disabled because this is a stateless REST API using JWT
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -36,6 +42,8 @@ public class InternalSecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/affiliates/products").permitAll()
                 .anyRequest().authenticated()
             )
+            // Rate Limit Filter chạy trước → chặn bot trước khi vào logic xác thực
+            .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new InternalTokenValidationFilter(internalToken), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new RoleHeaderAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
 

@@ -186,18 +186,19 @@ public class AffiliateProductController {
 
         AffiliateProduct p = affiliateProductService.getProductEntityById(id);
         
-        // 4. Lớp cuối: Ghi log phân tích (Analytics)
-        com.dealwear.affiliate_service.entity.AffiliateClickLog logEntry = affiliateProductService.logClick(id, clientIp, userAgent);
+        // 4. Sinh UUID làm sub_id để đối soát hoa hồng với Shopee sau này
+        String trackingId = java.util.UUID.randomUUID().toString();
+
+        // 5. Gắn SubID vào link Shopee để khi Shopee gọi webhook, ta biết click nào sinh ra đơn
+        String finalUrl = p.getAffiliateLink();
+        String separator = finalUrl.contains("?") ? "&" : "?";
+        finalUrl = finalUrl + separator + "sub_id=" + trackingId;
+
+        // 6. Ghi log ASYNC (fire-and-forget): Redirect trả về ngay, log ghi ngầm phía sau
+        affiliateProductService.logClickAsync(id, clientIp, userAgent, trackingId);
 
         log.info("Redirecting to affiliate: {} for IP: {}", p.getName(), clientIp);
         
-        // 5. Gắn SubID để đối soát hoa hồng sau này (Phase 2)
-        String finalUrl = p.getAffiliateLink();
-        if (logEntry != null) {
-            String separator = finalUrl.contains("?") ? "&" : "?";
-            finalUrl = finalUrl + separator + "sub_id=" + logEntry.getId();
-        }
-
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(java.net.URI.create(finalUrl))
                 .build();

@@ -98,6 +98,34 @@ public class AffiliateProductService {
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
     }
 
+    /**
+     * Ghi log click BẤT ĐỒNG BỘ (Async).
+     * Controller gọi method này rồi redirect ngay, không cần chờ DB INSERT.
+     * Thread pool "clickTrackingExecutor" xử lý ngầm phía sau.
+     */
+    @org.springframework.scheduling.annotation.Async("clickTrackingExecutor")
+    @org.springframework.transaction.annotation.Transactional
+    public void logClickAsync(Long productId, String ipAddress, String userAgent, String trackingId) {
+        try {
+            AffiliateClickLog clickLog = AffiliateClickLog.builder()
+                    .productId(productId)
+                    .ipAddress(ipAddress)
+                    .userAgent(userAgent)
+                    .trackingId(trackingId)
+                    .clickedAt(LocalDateTime.now())
+                    .build();
+            clickLogRepository.save(clickLog);
+
+            // Atomic increment: DB tự cộng 1, không cần đọc lên rồi ghi lại
+            productRepository.incrementClickCount(productId);
+
+            log.debug("[ASYNC] Logged click for product {} with trackingId {}", productId, trackingId);
+        } catch (Exception e) {
+            log.error("[ASYNC] Failed to log click for product {}: {}", productId, e.getMessage());
+        }
+    }
+
+    /** Giữ lại method cũ cho backward compatibility (analytics endpoints) */
     public AffiliateClickLog logClick(Long productId, String ipAddress, String userAgent) {
         try {
             AffiliateClickLog clickLog = AffiliateClickLog.builder()

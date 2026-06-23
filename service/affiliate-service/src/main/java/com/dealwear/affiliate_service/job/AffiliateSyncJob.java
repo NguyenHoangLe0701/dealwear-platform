@@ -5,12 +5,23 @@ import com.dealwear.affiliate_service.repository.AffiliateProductRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 @RequiredArgsConstructor
@@ -19,69 +30,118 @@ public class AffiliateSyncJob {
 
     private static final String STATUS_INACTIVE = "inactive";
     private static final String STATUS_ACTIVE = "active";
+    private static final int BATCH_SIZE = 100;       // Mỗi lần lấy 100 sản phẩm từ DB
+    private static final int THREAD_POOL_SIZE = 10;  // 10 luồng song song kiểm tra link
+    private static final int TIMEOUT_SECONDS = 5;    // Timeout cho mỗi HTTP request
 
     private final AffiliateProductRepository productRepository;
-    private final SecureRandom random = new SecureRandom();
 
     /**
      * Chạy tự động vào lúc 02:00 sáng mỗi ngày.
-     * Cú pháp Cron: Giây Phút Giờ Ngày Tháng Thứ
+     *
+     * Cơ chế xử lý:
+     * 1. Lấy sản phẩm ACTIVE theo từng batch (100 cái/lần) để tránh tràn bộ nhớ.
+     * 2. Mỗi batch được gửi vào Thread Pool (10 luồng) kiểm tra song song.
+     * 3. Dùng java.net.http.HttpClient gửi HTTP HEAD request tới link Shopee.
+     * 4. Nếu response = 404/410/timeout → đánh dấu sản phẩm INACTIVE.
      */
     @Scheduled(cron = "0 0 2 * * ?")
     @Transactional
-    @CacheEvict(value = "affiliate_products", allEntries = true) // Xóa Cache khi data thay đổi
+    @CacheEvict(value = "affiliate_products", allEntries = true)
     public void syncAffiliateProducts() {
-        log.info(">>> [CRON JOB] Bắt đầu đồng bộ dữ liệu Affiliate từ Shopee Open API...");
-        
-        List<AffiliateProduct> products = productRepository.findAll();
-        if (products.isEmpty()) {
-            log.info(">>> [CRON JOB] Không có sản phẩm nào cần đồng bộ.");
-            return;
-        }
+        log.info(">>> [CRON JOB] Bắt đầu kiểm tra Link Health Check...");
 
-        int updatedCount = 0;
-        int deactivatedCount = 0;
+        // Tạo HttpClient dùng chung cho tất cả request (connection pool nội bộ)
+        HttpClient httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(TIMEOUT_SECONDS))
+                .followRedirects(HttpClient.Redirect.NORMAL) // Theo redirect 301/302 của Shopee
+                .build();
 
-        for (AffiliateProduct product : products) {
-            // Mô phỏng (Mockup) gọi HTTP GET tới Shopee API
-            boolean isRemovedFromShopee = simulateShopeeApiCheck(product.getSku());
-            
-            if (isRemovedFromShopee) {
-                product.setStatus(STATUS_INACTIVE);
-                product.setStock(0);
-                deactivatedCount++;
-            } else {
-                // Giả lập Shopee thay đổi tồn kho. 
-                // Thực tế: product.setStock(shopeeResponse.getStock());
-                int newStock = simulateShopeeStock(product.getStock());
-                product.setStock(newStock);
-                
-                // Nếu hết hàng thì tự động ẩn để tránh người dùng bấm vào link lỗi
-                if (newStock == 0) {
-                    product.setStatus(STATUS_INACTIVE);
-                } else if (STATUS_INACTIVE.equals(product.getStatus())) {
-                    product.setStatus(STATUS_ACTIVE); // Có hàng lại
+        // Thread pool riêng cho job này, sẽ tự đóng khi hoàn thành
+        ExecutorService executor = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
+
+        AtomicInteger totalChecked = new AtomicInteger(0);
+        AtomicInteger totalDeactivated = new AtomicInteger(0);
+
+        try {
+            int page = 0;
+            Page<AffiliateProduct> batch;
+
+            do {
+                // Lấy từng batch sản phẩm ACTIVE
+                batch = productRepository.findByStatus(STATUS_ACTIVE, PageRequest.of(page, BATCH_SIZE));
+
+                if (batch.isEmpty()) break;
+
+                List<CompletableFuture<Void>> futures = new ArrayList<>();
+
+                for (AffiliateProduct product : batch.getContent()) {
+                    // Mỗi sản phẩm được kiểm tra trong 1 thread riêng
+                    CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                        boolean isDead = checkLinkHealth(httpClient, product);
+                        if (isDead) {
+                            product.setStatus(STATUS_INACTIVE);
+                            product.setStock(0);
+                            totalDeactivated.incrementAndGet();
+                            log.warn("[LINK ROT] Product ID {} link dead: {}",
+                                    product.getId(), product.getAffiliateLink());
+                        }
+                        totalChecked.incrementAndGet();
+                    }, executor);
+
+                    futures.add(future);
                 }
-                updatedCount++;
-            }
+
+                // Chờ tất cả threads trong batch hiện tại hoàn thành
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+
+                // Lưu batch xuống DB (1 query cho cả batch)
+                productRepository.saveAll(batch.getContent());
+
+                page++;
+            } while (batch.hasNext());
+
+        } catch (Exception e) {
+            log.error(">>> [CRON JOB] Error during link health check: {}", e.getMessage(), e);
+        } finally {
+            executor.shutdown();
         }
-        
-        // Lưu hàng loạt xuống Database (1 query duy nhất thay vì N query)
-        productRepository.saveAll(products); 
-        
-        log.info(">>> [CRON JOB] Hoàn tất đồng bộ. Cập nhật: {}, Đã ẩn (Hết hàng/Gỡ bỏ): {}", updatedCount, deactivatedCount);
+
+        log.info(">>> [CRON JOB] Hoàn tất. Đã kiểm tra: {}, Đã ẩn (Link chết): {}",
+                totalChecked.get(), totalDeactivated.get());
     }
 
-    // --- Mock Methods (Thay thế bằng RestTemplate/WebClient khi có AppKey thật) ---
-    private boolean simulateShopeeApiCheck(String sku) {
-        // Tỉ lệ 5% link bị Shopee gỡ bỏ hoặc Shop bị khóa
-        return random.nextInt(100) < 5;
-    }
+    /**
+     * Kiểm tra 1 link Affiliate có còn sống hay không.
+     * Gửi HTTP HEAD request (nhẹ nhất, không download body).
+     * 
+     * @return true nếu link chết (404, 410, timeout, exception)
+     */
+    private boolean checkLinkHealth(HttpClient httpClient, AffiliateProduct product) {
+        if (product.getAffiliateLink() == null || product.getAffiliateLink().isBlank()) {
+            return true; // Link trống = link chết
+        }
 
-    private int simulateShopeeStock(Integer currentStock) {
-        if (currentStock == null) currentStock = 0;
-        // Mô phỏng lượng tồn kho bay động do có người mua
-        int change = random.nextInt(11) - 5; // Tăng/giảm ngẫu nhiên từ -5 đến 5
-        return Math.max(0, currentStock + change);
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(product.getAffiliateLink()))
+                    .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                    .timeout(Duration.ofSeconds(TIMEOUT_SECONDS))
+                    .header("User-Agent", "DealWear-LinkChecker/1.0")
+                    .build();
+
+            HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
+            int status = response.statusCode();
+
+            // 404 = Not Found, 410 = Gone (đã bị gỡ vĩnh viễn)
+            return status == 404 || status == 410;
+
+        } catch (java.net.http.HttpTimeoutException e) {
+            log.debug("[LINK CHECK] Timeout for product {}: {}", product.getId(), product.getAffiliateLink());
+            return true; // Timeout = coi như link chết
+        } catch (Exception e) {
+            log.debug("[LINK CHECK] Error for product {}: {}", product.getId(), e.getMessage());
+            return false; // Lỗi khác (DNS, SSL...) → chưa chắc chết, giữ lại
+        }
     }
 }

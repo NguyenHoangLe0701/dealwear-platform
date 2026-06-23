@@ -5,7 +5,10 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "affiliate_click_logs")
+@Table(name = "affiliate_click_logs", indexes = {
+    @Index(name = "idx_click_logs_product_clicked", columnList = "productId, clickedAt"),
+    @Index(name = "idx_click_logs_tracking_id", columnList = "trackingId")
+})
 @Getter
 @Setter
 @Builder
@@ -22,6 +25,10 @@ public class AffiliateClickLog {
     private String ipAddress;
 
     private String userAgent;
+
+    /** UUID dùng làm sub_id gắn vào link Shopee để đối soát hoa hồng */
+    @Column(length = 36)
+    private String trackingId;
 
     @Column(nullable = false)
     private LocalDateTime clickedAt;

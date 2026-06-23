@@ -10,7 +10,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "affiliate_products")
+@Table(name = "affiliate_products", indexes = {
+    @Index(name = "idx_products_status_clicks", columnList = "status, clickCount"),
+    @Index(name = "idx_products_category", columnList = "category")
+})
 @Getter
 @Setter
 @Builder
@@ -52,6 +55,10 @@ public class AffiliateProduct {
     private String affiliateLink;
 
     private String status; // active, pending, inactive
+
+    @Column(name = "click_count")
+    @Builder.Default
+    private Integer clickCount = 0;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
