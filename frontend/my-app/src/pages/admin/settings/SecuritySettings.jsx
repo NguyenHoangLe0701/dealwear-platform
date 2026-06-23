@@ -375,10 +375,10 @@ function TwoFactorCard() {
       setEmailOtpSent(false);
       updateUserLocal({ mfaEnabled: true, mfaType: mfaType });
       showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã bật xác thực 2 lớp thành công!' });
+      setSavingMfa(false);
     } catch (e) {
       console.error(e);
       showAlertModal({ type: 'error', title: 'Lỗi', description: e.response?.data?.message || 'Kích hoạt thất bại' });
-    } finally {
       setSavingMfa(false);
     }
   };
@@ -602,9 +602,9 @@ function LoggedDevicesCard() {
           }));
           setDevices(formattedSessions);
         }
+        if (isMounted) setLoading(false);
       } catch (err) {
         console.error('Failed to fetch sessions:', err);
-      } finally {
         if (isMounted) setLoading(false);
       }
     };
@@ -632,10 +632,10 @@ function LoggedDevicesCard() {
       }
       setDevices((prev) => prev.filter((d) => d.current));
       showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã đăng xuất tất cả thiết bị khác!' });
+      setLoading(false);
     } catch (err) {
       console.error('Failed to revoke sessions:', err);
       showAlertModal({ type: 'error', title: 'Lỗi', description: 'Có lỗi xảy ra khi đăng xuất các thiết bị.' });
-    } finally {
       setLoading(false);
     }
   };

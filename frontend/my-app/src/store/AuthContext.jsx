@@ -31,6 +31,7 @@ export function AuthProvider({ children }) {
       const res = await authService.login(credentials);
       
       if (res.data.data.requiresMfa) {
+        setTimeout(() => setLoading(false), 500);
         return {
           requiresMfa: true,
           mfaType: res.data.data.mfaType,
@@ -43,10 +44,11 @@ export function AuthProvider({ children }) {
       setUser(u);
       localStorage.setItem('dealwear_user', JSON.stringify(u));
       
-      return u;
-    } finally {
-      // Add a slight delay to allow smooth page transitions
       setTimeout(() => setLoading(false), 500);
+      return u;
+    } catch (e) {
+      setTimeout(() => setLoading(false), 500);
+      throw e;
     }
   }, []);
 
@@ -59,9 +61,11 @@ export function AuthProvider({ children }) {
       setUser(u);
       localStorage.setItem('dealwear_user', JSON.stringify(u));
       
-      return u;
-    } finally {
       setTimeout(() => setLoading(false), 500);
+      return u;
+    } catch (e) {
+      setTimeout(() => setLoading(false), 500);
+      throw e;
     }
   }, []);
 
@@ -69,9 +73,11 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       await authService.logout();
+      setUser(null);
+      localStorage.removeItem('dealwear_user');
+      setTimeout(() => setLoading(false), 500);
     } catch (e) {
       console.error(e);
-    } finally {
       setUser(null);
       localStorage.removeItem('dealwear_user');
       setTimeout(() => setLoading(false), 500);
@@ -117,9 +123,11 @@ export function AuthProvider({ children }) {
       setUser(u);
       localStorage.setItem('dealwear_user', JSON.stringify(u));
       
-      return u;
-    } finally {
       setTimeout(() => setLoading(false), 500);
+      return u;
+    } catch (e) {
+      setTimeout(() => setLoading(false), 500);
+      throw e;
     }
   }, []);
 

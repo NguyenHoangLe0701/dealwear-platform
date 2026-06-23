@@ -176,10 +176,10 @@ export default function NotificationSettings() {
 
       setBulkMessage('');
       toast.success('Đã gửi thông báo hàng loạt thành công!');
+      setSending(false);
     } catch (error) {
       console.error('Lỗi khi gửi thông báo hàng loạt:', error);
       toast.error('Gửi thông báo thất bại. Vui lòng thử lại.');
-    } finally {
       setSending(false);
     }
   };

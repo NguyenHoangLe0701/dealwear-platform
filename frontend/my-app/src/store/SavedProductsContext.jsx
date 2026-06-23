@@ -7,12 +7,12 @@ export const SavedProductsContext = createContext(null);
 
 export function SavedProductsProvider({ children }) {
   const { user } = useContext(AuthContext);
+  const [prevUser, setPrevUser] = useState(user);
+  
   const [savedProducts, setSavedProducts] = useState(() => {
     try {
-      const savedUserStr = localStorage.getItem('dealwear_user');
-      const savedUser = savedUserStr ? JSON.parse(savedUserStr) : null;
-      if (savedUser) {
-        const stored = localStorage.getItem(`dealwear_saved_products_${savedUser.id}`);
+      if (user) {
+        const stored = localStorage.getItem(`dealwear_saved_products_${user.id}`);
         return stored ? JSON.parse(stored) : [];
       }
     } catch (e) {
@@ -21,19 +21,20 @@ export function SavedProductsProvider({ children }) {
     return [];
   });
 
-  useEffect(() => {
-    if (user) {
-      try {
+  if (user !== prevUser) {
+    setPrevUser(user);
+    try {
+      if (user) {
         const stored = localStorage.getItem(`dealwear_saved_products_${user.id}`);
         setSavedProducts(stored ? JSON.parse(stored) : []);
-      } catch (error) {
-        console.error('Failed to parse saved products', error);
+      } else {
         setSavedProducts([]);
       }
-    } else {
+    } catch (error) {
+      console.error('Failed to parse saved products', error);
       setSavedProducts([]);
     }
-  }, [user]);
+  }
 
   const toggleSaveProduct = useCallback((product) => {
     if (!user) return;
