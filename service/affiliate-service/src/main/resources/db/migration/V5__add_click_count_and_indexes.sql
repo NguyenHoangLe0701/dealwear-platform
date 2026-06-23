@@ -6,7 +6,7 @@
 -- 1. Thêm cột click_count vào bảng affiliate_products
 ALTER TABLE affiliate_products ADD COLUMN IF NOT EXISTS click_count INTEGER DEFAULT 0;
 
--- 2. Thêm cột tracking_id vào bảng affiliate_click_logs (UUID để đối soát sub_id)
+-- 2. Thêm cột tracking_id vào bảng affiliate_click_logs (TSID để đối soát sub_id)
 ALTER TABLE affiliate_click_logs ADD COLUMN IF NOT EXISTS tracking_id VARCHAR(36);
 
 -- 3. Index cho query: "Top sản phẩm ACTIVE được click nhiều nhất"

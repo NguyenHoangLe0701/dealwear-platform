@@ -186,8 +186,8 @@ public class AffiliateProductController {
 
         AffiliateProduct p = affiliateProductService.getProductEntityById(id);
         
-        // 4. Sinh UUID làm sub_id để đối soát hoa hồng với Shopee sau này
-        String trackingId = java.util.UUID.randomUUID().toString();
+        // 4. Sinh TSID làm sub_id để đối soát hoa hồng với Shopee sau này (đồng bộ với chuẩn ID của hệ thống)
+        String trackingId = io.hypersistence.tsid.TSID.fast().toString();
 
         // 5. Gắn SubID vào link Shopee để khi Shopee gọi webhook, ta biết click nào sinh ra đơn
         String finalUrl = p.getAffiliateLink();

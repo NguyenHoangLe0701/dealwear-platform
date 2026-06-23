@@ -26,7 +26,7 @@ public class AffiliateClickLog {
 
     private String userAgent;
 
-    /** UUID dùng làm sub_id gắn vào link Shopee để đối soát hoa hồng */
+    /** TSID dùng làm sub_id gắn vào link Shopee để đối soát hoa hồng */
     @Column(length = 36)
     private String trackingId;
 
