@@ -1,5 +1,5 @@
-/* eslint-disable react-refresh/only-export-components, react-hooks/set-state-in-effect */
-import { createContext, useState, useEffect, useContext, useMemo, useCallback } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useState, useContext, useMemo, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { AuthContext } from './AuthContext';
 
