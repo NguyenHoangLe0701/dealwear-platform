@@ -135,7 +135,7 @@ export default function ProductsPage() {
       } else {
         setForm(EMPTY_FORM);
       }
-    } catch (_e) {
+    } catch {
       setForm(EMPTY_FORM);
     }
     setImagePreviewError(false);
