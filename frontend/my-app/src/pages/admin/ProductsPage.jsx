@@ -36,22 +36,22 @@ export default function ProductsPage() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deletingProduct, setDeletingProduct] = useState(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => {
+    try {
+      const savedDraft = localStorage.getItem('affiliate_product_draft');
+      if (savedDraft) {
+        return JSON.parse(savedDraft);
+      }
+    } catch (e) {
+      console.error("Failed to load draft", e);
+    }
+    return EMPTY_FORM;
+  });
   const [copiedId, setCopiedId] = useState(null);
   const [imagePreviewError, setImagePreviewError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   // ──── Draft Preservation ────
-  useEffect(() => {
-    const savedDraft = localStorage.getItem('affiliate_product_draft');
-    if (savedDraft && !editingProduct) {
-      try {
-        setForm(JSON.parse(savedDraft));
-      } catch (e) {
-        console.error("Failed to load draft", e);
-      }
-    }
-  }, [editingProduct]);
 
   useEffect(() => {
     if (!editingProduct && form !== EMPTY_FORM) {
@@ -128,7 +128,16 @@ export default function ProductsPage() {
 
   const openAdd = () => {
     setEditingProduct(null);
-    setForm(EMPTY_FORM);
+    try {
+      const savedDraft = localStorage.getItem('affiliate_product_draft');
+      if (savedDraft) {
+        setForm(JSON.parse(savedDraft));
+      } else {
+        setForm(EMPTY_FORM);
+      }
+    } catch (e) {
+      setForm(EMPTY_FORM);
+    }
     setImagePreviewError(false);
     setModalOpen(true);
   };
@@ -203,7 +212,10 @@ export default function ProductsPage() {
           toast.error(res.message || 'Lỗi: SKU đã tồn tại hoặc bạn không có quyền Admin');
         }
       }
-    } finally {
+      setIsSaving(false);
+    } catch (err) {
+      console.error("Lỗi khi lưu sản phẩm:", err);
+      toast.error('Có lỗi hệ thống xảy ra!');
       setIsSaving(false);
     }
   };

@@ -97,33 +97,28 @@ export default function NotificationSettings() {
   const [bulkMessage, setBulkMessage] = useState('');
   const [bulkChannel, setBulkChannel] = useState('all');
 
-  const [notifications, setNotifications] = useState({
-    // Đơn hàng
-    newOrder: true,
-    completedOrder: true,
-    cancelledOrder: false,
-    // Hoa hồng
-    commissionApproved: true,
-    withdrawalRequest: true,
-    paymentSuccess: true,
-    // Hệ thống
-    securityAlert: true,
-    systemUpdate: false,
-    // Kênh
-    pushNotification: true,
-    emailNotification: true,
-  });
-
-  useEffect(() => {
+  const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem('dealwear_notification_settings');
     if (saved) {
       try {
-        setNotifications(JSON.parse(saved));
+        return JSON.parse(saved);
       } catch (e) {
         console.warn('Failed to parse settings', e);
       }
     }
-  }, []);
+    return {
+      newOrder: true,
+      completedOrder: true,
+      cancelledOrder: false,
+      commissionApproved: true,
+      withdrawalRequest: true,
+      paymentSuccess: true,
+      securityAlert: true,
+      systemUpdate: false,
+      pushNotification: true,
+      emailNotification: true,
+    };
+  });
 
   const toggle = (key) => {
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
