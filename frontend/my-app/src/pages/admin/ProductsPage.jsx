@@ -212,7 +212,10 @@ export default function ProductsPage() {
           toast.error(res.message || 'Lỗi: SKU đã tồn tại hoặc bạn không có quyền Admin');
         }
       }
-    } finally {
+      setIsSaving(false);
+    } catch (err) {
+      console.error("Lỗi khi lưu sản phẩm:", err);
+      toast.error('Có lỗi hệ thống xảy ra!');
       setIsSaving(false);
     }
   };

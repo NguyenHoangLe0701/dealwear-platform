@@ -327,21 +327,15 @@ function ChangePasswordCard() {
 function TwoFactorCard() {
   const { user, updateUserLocal } = useAuth();
   
-  const [twoFA, setTwoFA] = useState(false);
   const [showSetup2FA, setShowSetup2FA] = useState(false);
-  const [mfaType, setMfaType] = useState('EMAIL');
+  const [mfaType, setMfaType] = useState(user?.mfaType || 'EMAIL');
   const [mfaSetupData, setMfaSetupData] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
   const [savingMfa, setSavingMfa] = useState(false);
   const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (user?.mfaEnabled) {
-      setTwoFA(true);
-      setMfaType(user.mfaType || 'EMAIL');
-    }
-  }, [user]);
+  const twoFA = user?.mfaEnabled || false;
 
   const handleSetupApp = async () => {
     try {
@@ -376,7 +370,6 @@ function TwoFactorCard() {
         secret: mfaType === 'APP' ? mfaSetupData?.secret : null,
         code: mfaCode
       });
-      setTwoFA(true);
       setShowSetup2FA(false);
       setMfaCode('');
       setEmailOtpSent(false);
@@ -393,7 +386,6 @@ function TwoFactorCard() {
   const handleDisable2FA = async () => {
     try {
       await authService.disableMfa();
-      setTwoFA(false);
       setShowSetup2FA(false);
       updateUserLocal({ mfaEnabled: false, mfaType: null });
       showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã tắt xác thực 2 lớp.' });
