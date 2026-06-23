@@ -207,7 +207,7 @@ public class AffiliateProductController {
         String trackingId = io.hypersistence.tsid.TSID.fast().toString();
 
         // 5. Gắn SubID vào link Shopee qua Shopee Open API (Chống mất hoa hồng do tự nối chuỗi)
-        String finalUrl = shopeeApiService.generateCustomLink(p.getAffiliateLink(), trackingId);
+        String finalUrl = shopeeApiService.generateCustomLink(p.getAffiliateLink(), trackingId).join();
 
         // 6. Ghi log ASYNC (fire-and-forget): Redirect trả về ngay, log ghi ngầm phía sau
         affiliateProductService.logClickAsync(id, clientIp, userAgent, trackingId);

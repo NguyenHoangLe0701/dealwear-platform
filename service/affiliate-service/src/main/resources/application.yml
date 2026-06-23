@@ -54,6 +54,15 @@ server:
   shutdown: graceful
   servlet:
     context-path: /api
+  tomcat:
+    max-threads: 100
+    accept-count: 200
+    min-spare-threads: 10
+    max-connections: 500
+    connection-timeout: 20000
+    threads:
+      max: 100
+      min-spare: 10
 
 # Actuator — Health & Metrics (Production)
 management:
@@ -118,18 +127,30 @@ affiliate:
 resilience4j:
   circuitbreaker:
     instances:
-      shopeeService:
+      shopeeApi:
         registerHealthIndicator: true
-        slidingWindowSize: 10
-        minimumNumberOfCalls: 5
+        slidingWindowSize: 10              # Last 10 calls
+        minimumNumberOfCalls: 5            # Min calls before eval
         permittedNumberOfCallsInHalfOpenState: 3
-        waitDurationInOpenState: 5s
-        failureRateThreshold: 50
-        eventConsumerBufferSize: 10
-      externalApi:
-        slidingWindowSize: 5
-        failureRateThreshold: 50
-        waitDurationInOpenState: 10s
+        waitDurationInOpenState: 10s       # Wait before retry
+        failureRateThreshold: 50           # % threshold
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 5s
+        
+  timelimiter:
+    instances:
+      shopeeApi:
+        timeoutDuration: 6s                # 6 second timeout
+        cancelRunningFuture: true
+        
+  retry:
+    instances:
+      shopeeApi:
+        maxAttempts: 2                     # Retry once
+        waitDuration: 500
+        retryExceptions:
+          - java.io.IOException
+          - org.springframework.web.client.ResourceAccessException
 
 alert:
   telegram:

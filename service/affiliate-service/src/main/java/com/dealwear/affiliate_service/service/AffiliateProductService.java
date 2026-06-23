@@ -137,7 +137,7 @@ public class AffiliateProductService {
 
             log.debug("[ASYNC] Logged click for product {} with trackingId {}", productId, trackingId);
         } catch (Exception e) {
-            log.error("[ASYNC] Failed to log click for product {}: {}", productId, e.getMessage());
+            log.error("[ASYNC] Failed to log click for product {}", productId, e);
         }
     }
 
@@ -152,7 +152,7 @@ public class AffiliateProductService {
                     .build();
             return clickLogRepository.save(clickLog);
         } catch (Exception e) {
-            log.error("Failed to log click for product {}: {}", productId, e.getMessage());
+            log.error("Failed to log click for product {}", productId, e);
             return null;
         }
     }

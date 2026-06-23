@@ -91,6 +91,16 @@ public class AffiliateSyncJob {
             log.error(">>> [CRON JOB] Error during link health check: {}", e.getMessage(), e);
         } finally {
             executor.shutdown();
+            try {
+                if (!executor.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
+                    log.warn(">>> [SYNC_JOB] Executor did not terminate in time. Forcing shutdown.");
+                    executor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                log.error(">>> [SYNC_JOB] Interrupted while waiting for executor shutdown", e);
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
         }
 
         log.info(">>> [CRON JOB] Hoàn tất. Đã kiểm tra: {}, Đã ẩn (Link chết): {}",

@@ -13,6 +13,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.dealwear.affiliate_service.entity.CommissionJournal;
+import com.dealwear.affiliate_service.repository.CommissionJournalRepository;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -20,6 +23,7 @@ public class ReconciliationService {
 
     private final AffiliateOrderRepository orderRepository;
     private final AffiliateClickLogRepository clickLogRepository;
+    private final CommissionJournalRepository commissionJournalRepository;
 
     /**
      * Đối soát đơn hàng từ Shopee.
@@ -33,12 +37,26 @@ public class ReconciliationService {
     public void reconcileOrder(String orderSn, String subId, BigDecimal orderValue, BigDecimal commission, String status) {
         log.info(">>> [RECONCILIATION] Processing Order: {}, SubID: {}", orderSn, subId);
 
-        Optional<AffiliateOrder> existingOrder = orderRepository.findByOrderSn(orderSn);
-        
-        if (existingOrder.isPresent()) {
-            updateExistingOrder(existingOrder.get(), orderSn, orderValue, commission, status);
-        } else {
-            createNewOrder(orderSn, subId, orderValue, commission, status);
+        try {
+            Optional<AffiliateOrder> existingOrder = orderRepository.findByOrderSnForUpdate(orderSn);
+            
+            if (existingOrder.isPresent()) {
+                updateExistingOrder(existingOrder.get(), orderSn, orderValue, commission, status);
+            } else {
+                createNewOrder(orderSn, subId, orderValue, commission, status);
+            }
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            log.warn(">>> [RECONCILIATION] Duplicate insert detected for order {}. " +
+                    "Another thread inserted concurrently. Reloading and updating.", orderSn);
+            
+            Optional<AffiliateOrder> reloaded = orderRepository.findByOrderSn(orderSn);
+            if (reloaded.isPresent()) {
+                updateExistingOrder(reloaded.get(), orderSn, orderValue, commission, status);
+                log.info(">>> [RECONCILIATION] Recovered from race condition and updated order {}", orderSn);
+            } else {
+                log.error(">>> [RECONCILIATION] CRITICAL: Order {} disappeared after race condition!", orderSn);
+                throw ex;
+            }
         }
     }
 
@@ -60,11 +78,27 @@ public class ReconciliationService {
             return;
         }
 
+        BigDecimal oldCommission = order.getCommission();
+        String oldStatus = order.getStatus();
+
         order.setStatus(status);
         order.setOrderValue(orderValue);
         order.setCommission(commission);
         orderRepository.save(order);
-        log.info(">>> [RECONCILIATION] Updated Order: {} to status: {}", orderSn, status);
+        
+        CommissionJournal journal = CommissionJournal.builder()
+            .orderId(order.getId())
+            .oldCommission(oldCommission)
+            .newCommission(commission)
+            .oldStatus(oldStatus)
+            .newStatus(status)
+            .reason("Webhook reconciliation from Shopee API")
+            .changedBy("SYSTEM")
+            .build();
+        commissionJournalRepository.save(journal);
+        
+        log.info(">>> [AUDIT] Updated Order: {} | Status: {} → {} | Commission: {} → {}", 
+            orderSn, oldStatus, status, oldCommission, commission);
     }
 
     private void createNewOrder(String orderSn, String subId, BigDecimal orderValue, BigDecimal commission, String status) {

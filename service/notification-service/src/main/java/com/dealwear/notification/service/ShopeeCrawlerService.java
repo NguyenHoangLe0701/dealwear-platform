@@ -25,7 +25,13 @@ public class ShopeeCrawlerService {
     private String shopeeCookie;
 
     public ShopeeCrawlerService(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.build();
+        this.webClient = webClientBuilder
+            .clientConnector(new org.springframework.http.client.reactive.ReactorClientHttpConnector(
+                reactor.netty.http.client.HttpClient.create()
+                    .responseTimeout(java.time.Duration.ofSeconds(5))
+                    .option(io.netty.channel.ChannelOption.CONNECT_TIMEOUT_MILLIS, 2000)
+            ))
+            .build();
     }
 
     public String getFlashSaleDealsRaw() {
@@ -126,6 +132,7 @@ public class ShopeeCrawlerService {
 
         return request.retrieve()
                 .bodyToMono(Map.class)
+                .timeout(java.time.Duration.ofSeconds(6))
                 .block();
     }
 

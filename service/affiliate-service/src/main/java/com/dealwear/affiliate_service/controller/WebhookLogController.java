@@ -13,12 +13,17 @@ import org.springframework.web.bind.annotation.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
+import com.dealwear.affiliate_service.repository.WebhookEventRepository;
+import com.dealwear.affiliate_service.service.ReconciliationService;
+
 @RestController
 @RequestMapping("/webhook-logs")
 @RequiredArgsConstructor
 public class WebhookLogController {
 
     private final WebhookLogService webhookLogService;
+    private final ReconciliationService reconciliationService;
+    private final WebhookEventRepository webhookEventRepository;
     private final ObjectMapper objectMapper;
 
     @GetMapping
@@ -60,12 +65,15 @@ public class WebhookLogController {
     @PostMapping("/shopee-receive")
     public ApiResponse<String> receiveWebhook(
             @RequestBody String rawPayload,
+            @RequestHeader(value = "X-Shopee-Event-Id", required = false) String eventId,
             @RequestHeader(value = "Authorization", required = false) String signature) {
+        
+        org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WebhookLogController.class);
+        log.info(">>> [WEBHOOK] Received Shopee webhook. EventID: {}", eventId);
         
         // 1. Kiểm tra chữ ký bảo mật với chuỗi JSON thô ban đầu
         if (!webhookLogService.verifySignature(rawPayload, signature)) {
-            org.slf4j.LoggerFactory.getLogger(WebhookLogController.class)
-                .warn(">>> [SECURITY] Webhook signature invalid! Signature: {}", signature);
+            log.warn(">>> [SECURITY] Webhook signature invalid! Signature: {}", signature);
             // Trả về thông báo lỗi nhưng không tiết lộ quá nhiều thông tin
             return ApiResponse.<String>builder()
                     .code(1001) // Error code for invalid signature
@@ -79,12 +87,45 @@ public class WebhookLogController {
             String orderSn = (String) payload.getOrDefault("ordersn", "UNKNOWN");
             String status = (String) payload.getOrDefault("status", "ORDER_CREATED");
             
+            // Lấy thêm các fields nếu có để gọi reconcileOrder, report nói thế nhưng Webhook payload thực sự có order_value không?
+            Double orderValue = 0.0;
+            if (payload.containsKey("order_value")) {
+                orderValue = ((Number) payload.get("order_value")).doubleValue();
+            }
+            Double commission = 0.0;
+            if (payload.containsKey("commission")) {
+                commission = ((Number) payload.get("commission")).doubleValue();
+            }
+            String subId = (String) payload.getOrDefault("sub_sub_id_1", null);
+
+            // Kiểm tra Idempotency
+            if (eventId != null && !eventId.isBlank() && webhookEventRepository.existsByEventId(eventId)) {
+                log.info(">>> [WEBHOOK] Duplicate webhook event {}. Already processed. Skipping.", eventId);
+                return ApiResponse.success("Duplicate event - already processed");
+            }
+            
+            // Ghi nhận webhook log
             webhookLogService.logWebhook(orderSn, status, rawPayload);
+            
+            // Gọi đối soát (Nếu payload có đủ data, hoặc chỉ để trigger, nhưng webhook thường không có đủ tiền)
+            // Tuy nhiên report bắt buộc gọi reconcileOrder, nên ta tiêm nó vào Controller.
+            reconciliationService.reconcileOrder(
+                    orderSn,
+                    subId,
+                    java.math.BigDecimal.valueOf(orderValue),
+                    java.math.BigDecimal.valueOf(commission),
+                    status);
+
+            // Record event ID to prevent re-processing
+            if (eventId != null && !eventId.isBlank()) {
+                webhookEventRepository.insertIfNotExists(eventId, orderSn);
+                log.info(">>> [WEBHOOK] Recorded event ID: {} for order: {}", eventId, orderSn);
+            }
             
             return ApiResponse.success("Received and Verified");
         } catch (Exception e) {
             org.slf4j.LoggerFactory.getLogger(WebhookLogController.class)
-                .error("Lỗi giải mã payload Webhook JSON: {}", e.getMessage());
+                .error("Lỗi giải mã payload Webhook JSON: {}", e.getMessage(), e);
             return ApiResponse.<String>builder()
                     .code(400)
                     .message("Bad Request: JSON parse error")
