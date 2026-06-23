@@ -88,7 +88,7 @@ services:
     # No ports exposed — Nginx is the only entry point
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      JAVA_OPTS: "-Xmx384m -Xms384m"
+      JAVA_OPTS: "-Xmx256m -Xms256m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -115,7 +115,7 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      JAVA_OPTS: "-Xmx384m -Xms384m"
+      JAVA_OPTS: "-Xmx256m -Xms256m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -137,7 +137,7 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      JAVA_OPTS: "-Xmx384m -Xms384m"
+      JAVA_OPTS: "-Xmx256m -Xms256m"
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
@@ -151,7 +151,7 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      JAVA_OPTS: "-Xmx320m -Xms320m"
+      JAVA_OPTS: "-Xmx256m -Xms256m"
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
@@ -169,7 +169,7 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      JAVA_OPTS: "-Xmx320m -Xms320m"
+      JAVA_OPTS: "-Xmx256m -Xms256m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}

@@ -3,6 +3,15 @@ FROM node:20-alpine AS build
 WORKDIR /app
 COPY . .
 WORKDIR /app/frontend/my-app
+
+# Accept production variables during build
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+ARG VITE_AUTH_SERVICE_URL
+ENV VITE_AUTH_SERVICE_URL=$VITE_AUTH_SERVICE_URL
+ARG VITE_OAUTH2_REDIRECT_URI
+ENV VITE_OAUTH2_REDIRECT_URI=$VITE_OAUTH2_REDIRECT_URI
+
 RUN npm ci --ignore-scripts
 RUN npm run build
 
