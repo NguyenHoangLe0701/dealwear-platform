@@ -96,41 +96,38 @@ export default function ProductsPage() {
   const [activeTab, setActiveTab] = useState('all');
 
   // ──── Fetch Analytics & Pagination ────
-  const fetchDashboardData = useCallback(async () => {
-    try {
-      const [statsRes, topRes] = await Promise.all([
-        api.get('/affiliates/products/analytics/stats'),
-        api.get('/affiliates/products/analytics/top-clicked')
-      ]);
-      if (statsRes.data?.code === 1000) setStatsData(statsRes.data.data);
-      if (topRes.data?.code === 1000) setTopDeals(topRes.data.data);
-    } catch (err) {
-      console.error('Failed to load stats', err);
+  useEffect(() => {
+    async function fetchDashboardData() {
+      try {
+        const [statsRes, topRes] = await Promise.all([
+          api.get('/affiliates/products/analytics/stats'),
+          api.get('/affiliates/products/analytics/top-clicked')
+        ]);
+        if (statsRes.data?.code === 1000) setStatsData(statsRes.data.data);
+        if (topRes.data?.code === 1000) setTopDeals(topRes.data.data);
+      } catch (err) {
+        console.error('Failed to load stats', err);
+      }
     }
+    fetchDashboardData();
   }, []);
 
-  const fetchPagedProducts = useCallback(async () => {
-    try {
+  useEffect(() => {
+    async function fetchPagedProducts() {
       setIsPagedLoading(true);
-      const res = await api.get(`/affiliates/products/paged?page=${page}&size=${size}`);
-      if (res.data?.code === 1000) {
-        setPagedProducts(res.data.data.content);
-        setTotalPages(res.data.data.totalPages);
+      try {
+        const res = await api.get(`/affiliates/products/paged?page=${page}&size=${size}`);
+        if (res.data?.code === 1000) {
+          setPagedProducts(res.data.data.content);
+          setTotalPages(res.data.data.totalPages);
+        }
+      } catch (err) {
+        console.error('Failed to load paged products', err);
       }
-    } catch (err) {
-      console.error('Failed to load paged products', err);
-    } finally {
       setIsPagedLoading(false);
     }
-  }, [page, size]);
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
-
-  useEffect(() => {
     fetchPagedProducts();
-  }, [fetchPagedProducts]);
+  }, [page, size]);
 
   // ──── Draft Preservation ────
 
