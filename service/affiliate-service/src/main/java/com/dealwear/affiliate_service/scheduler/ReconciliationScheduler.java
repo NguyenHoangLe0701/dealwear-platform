@@ -23,6 +23,7 @@ public class ReconciliationScheduler {
     private final ShopeeWebhookLogRepository webhookLogRepository;
     private final ReconciliationService reconciliationService;
     private final ObjectMapper objectMapper;
+    private final com.dealwear.affiliate_service.service.AlertService alertService;
 
     /**
      * Tự động quét và đối soát các webhook PENDING hàng ngày lúc 0h sáng.
@@ -32,13 +33,13 @@ public class ReconciliationScheduler {
     public void runDailyReconciliation() {
         log.info("⏰ Starting Daily Affiliate Reconciliation Job at 00:00...");
         
-        List<ShopeeWebhookLog> pendingLogs = webhookLogRepository.findByProcessStatus("PENDING");
+        List<ShopeeWebhookLog> pendingLogs = webhookLogRepository.findPendingAndRetryable();
         if (pendingLogs.isEmpty()) {
-            log.info("✅ No pending Shopee webhook logs found for reconciliation.");
+            log.info("✅ No pending or retryable Shopee webhook logs found for reconciliation.");
             return;
         }
 
-        log.info("🔍 Found {} pending Shopee webhook logs to reconcile.", pendingLogs.size());
+        log.info("🔍 Found {} pending/retryable Shopee webhook logs to reconcile.", pendingLogs.size());
 
         for (ShopeeWebhookLog logEntry : pendingLogs) {
             try {
@@ -49,6 +50,15 @@ public class ReconciliationScheduler {
                 log.error("❌ Error reconciling webhook log ID {}: {}", logEntry.getId(), e.getMessage());
                 logEntry.setProcessStatus("FAILED");
                 logEntry.setErrorMessage(e.getMessage());
+                if (logEntry.getRetryCount() == null) {
+                    logEntry.setRetryCount(1);
+                } else {
+                    logEntry.setRetryCount(logEntry.getRetryCount() + 1);
+                }
+                
+                if (logEntry.getRetryCount() >= 3) {
+                    alertService.sendAlert("Webhook Order " + logEntry.getOrderSn() + " processing FAILED after 3 retries! Potential revenue loss. Error: " + e.getMessage());
+                }
             }
             webhookLogRepository.save(logEntry);
         }

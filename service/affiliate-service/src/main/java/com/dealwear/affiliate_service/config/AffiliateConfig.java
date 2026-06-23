@@ -7,6 +7,10 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
+import org.springframework.boot.autoconfigure.cache.RedisCacheManagerBuilderCustomizer;
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import java.time.Duration;
+
 import java.util.concurrent.Executor;
 
 @Configuration
@@ -24,11 +28,22 @@ public class AffiliateConfig {
     @Bean(name = "clickTrackingExecutor")
     public Executor clickTrackingExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(2);
-        executor.setMaxPoolSize(5);
-        executor.setQueueCapacity(500);
+        executor.setCorePoolSize(10);
+        executor.setMaxPoolSize(50);
+        executor.setQueueCapacity(5000);
         executor.setThreadNamePrefix("click-track-");
         executor.initialize();
         return executor;
+    }
+
+    /**
+     * Cấu hình TTL cho các Cache cụ thể để tránh việc dữ liệu lưu vĩnh viễn
+     * (Stale data problem).
+     */
+    @Bean
+    public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer() {
+        return (builder) -> builder
+                .withCacheConfiguration("affiliate_products",
+                        RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(15)));
     }
 }

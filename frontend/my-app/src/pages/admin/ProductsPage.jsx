@@ -5,12 +5,13 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
-  Copy, CheckCheck, Package, Link2, AlertTriangle,
+  Copy, CheckCheck, Package, Link2, AlertTriangle, ChartNoAxesCombined, MousePointerClick, TrendingUp, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { Card, Button, Badge, Modal, Input } from '../../components/ui';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
+import api from '../../services/api';
 
 const statusLabels = { active: 'Đang bán', pending: 'Chờ duyệt', inactive: 'Ngưng bán' };
 const statusOptions = [
@@ -51,6 +52,54 @@ export default function ProductsPage() {
   const [imagePreviewError, setImagePreviewError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  // ──── Pagination & Analytics States ────
+  const [page, setPage] = useState(0);
+  const [size] = useState(20);
+  const [pagedProducts, setPagedProducts] = useState([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [isPagedLoading, setIsPagedLoading] = useState(false);
+
+  const [statsData, setStatsData] = useState(null);
+  const [topDeals, setTopDeals] = useState([]);
+  const [activeTab, setActiveTab] = useState('all');
+
+  // ──── Fetch Analytics & Pagination ────
+  const fetchDashboardData = useCallback(async () => {
+    try {
+      const [statsRes, topRes] = await Promise.all([
+        api.get('/affiliates/products/analytics/stats'),
+        api.get('/affiliates/products/analytics/top-clicked')
+      ]);
+      if (statsRes.data?.code === 1000) setStatsData(statsRes.data.data);
+      if (topRes.data?.code === 1000) setTopDeals(topRes.data.data);
+    } catch (err) {
+      console.error('Failed to load stats', err);
+    }
+  }, []);
+
+  const fetchPagedProducts = useCallback(async () => {
+    try {
+      setIsPagedLoading(true);
+      const res = await api.get(`/affiliates/products/paged?page=${page}&size=${size}`);
+      if (res.data?.code === 1000) {
+        setPagedProducts(res.data.data.content);
+        setTotalPages(res.data.data.totalPages);
+      }
+    } catch (err) {
+      console.error('Failed to load paged products', err);
+    } finally {
+      setIsPagedLoading(false);
+    }
+  }, [page, size]);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [fetchDashboardData]);
+
+  useEffect(() => {
+    fetchPagedProducts();
+  }, [fetchPagedProducts]);
+
   // ──── Draft Preservation ────
 
   useEffect(() => {
@@ -61,16 +110,17 @@ export default function ProductsPage() {
 
   // ──── Filter products ────
   const filtered = useMemo(() => {
-    return products.filter((p) => {
+    const listToFilter = activeTab === 'top' ? topDeals : pagedProducts;
+    return listToFilter.filter((p) => {
       const matchSearch =
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.sku.toLowerCase().includes(search.toLowerCase());
+        p.name?.toLowerCase().includes(search.toLowerCase()) ||
+        p.sku?.toLowerCase().includes(search.toLowerCase());
       const matchCat = categoryFilter === 'Tất cả' || p.category === categoryFilter;
       return matchSearch && matchCat;
     });
-  }, [products, search, categoryFilter]);
+  }, [pagedProducts, topDeals, activeTab, search, categoryFilter]);
 
-  // ──── Stats ────
+  // ──── Stats (Legacy - now unused but kept for reference if needed) ────
   const stats = useMemo(() => ({
     total: products.length,
     active: products.filter((p) => p.status === 'active').length,
@@ -263,6 +313,7 @@ export default function ProductsPage() {
                 <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Danh mục</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Số Click</th>
                 <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
                 <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
               </tr>
@@ -281,6 +332,7 @@ export default function ProductsPage() {
                   </td>
                   <td className="px-4 py-4"><div className="h-6 w-20 bg-surface-700 rounded-md"></div></td>
                   <td className="px-4 py-4"><div className="h-4 w-24 bg-surface-700 rounded"></div></td>
+                  <td className="px-4 py-4 text-center"><div className="h-6 w-12 bg-surface-700 rounded-md mx-auto"></div></td>
                   <td className="px-4 py-4 text-center"><div className="h-6 w-16 bg-surface-700 rounded-full mx-auto"></div></td>
                   <td className="px-4 py-4"><div className="h-8 w-20 bg-surface-700 rounded-lg ml-auto"></div></td>
                 </tr>
@@ -312,6 +364,7 @@ export default function ProductsPage() {
               <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Giá gốc</th>
               <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Hoa hồng</th>
               <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Tồn kho</th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-brand-400 uppercase tracking-wider">Số Click</th>
               <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
               <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
               <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
@@ -360,6 +413,11 @@ export default function ProductsPage() {
                 <td className="px-4 py-3 text-center hidden lg:table-cell">
                   <span className={`font-medium ${getStockColor(p.stock)}`}>
                     {p.stock}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-center">
+                  <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-bold bg-brand-500/10 text-brand-400 rounded-md border border-brand-500/20">
+                    {p.clickCount || 0}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-center">
@@ -440,19 +498,36 @@ export default function ProductsPage() {
         <Button icon={Plus} onClick={openAdd}>Thêm sản phẩm</Button>
       </div>
 
-      {/* Stats Cards */}
+      {/* Stats Cards (Analytics Dashboard Mini) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Tổng sản phẩm', value: stats.total, color: 'text-brand-400', bg: 'bg-brand-500/10 border-brand-500/20' },
-          { label: 'Đang bán', value: stats.active, color: 'text-success-400', bg: 'bg-success-500/10 border-success-500/20' },
-          { label: 'Chờ duyệt', value: stats.pending, color: 'text-warning-400', bg: 'bg-warning-500/10 border-warning-500/20' },
-          { label: 'Ngưng bán', value: stats.inactive, color: 'text-danger-400', bg: 'bg-danger-500/10 border-danger-500/20' },
+          { label: 'Tổng Click', value: statsData?.totalClicks || 0, color: 'text-brand-400', bg: 'bg-brand-500/10 border-brand-500/20', icon: MousePointerClick },
+          { label: 'Hoa Hồng (Ước tính)', value: formatCurrency(statsData?.totalCommission || 0), color: 'text-success-400', bg: 'bg-success-500/10 border-success-500/20', icon: ChartNoAxesCombined },
+          { label: 'EPC (Thu nhập/Click)', value: formatCurrency(statsData?.epc || 0), color: 'text-warning-400', bg: 'bg-warning-500/10 border-warning-500/20', icon: TrendingUp },
+          { label: 'Tỷ lệ chuyển đổi', value: `${statsData?.conversionRate || 0}%`, color: 'text-info-400', bg: 'bg-info-500/10 border-info-500/20', icon: CheckCheck },
         ].map((s) => (
-          <div key={s.label} className={`p-4 rounded-xl border ${s.bg} transition-all`}>
+          <div key={s.label} className={`p-4 rounded-xl border ${s.bg} transition-all relative overflow-hidden`}>
+            <s.icon className={`absolute right-4 bottom-4 w-12 h-12 opacity-10 ${s.color}`} />
             <p className="text-xs text-surface-400 font-medium">{s.label}</p>
             <p className={`text-2xl font-bold mt-1 ${s.color}`}>{s.value}</p>
           </div>
         ))}
+      </div>
+
+      {/* Tabs for All Products / Top Deals */}
+      <div className="flex border-b border-surface-700/50">
+        <button
+          onClick={() => { setActiveTab('all'); setPage(0); }}
+          className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'all' ? 'border-brand-500 text-brand-400' : 'border-transparent text-surface-400 hover:text-surface-200'}`}
+        >
+          Tất cả sản phẩm {activeTab === 'all' && `(Trang ${page + 1})`}
+        </button>
+        <button
+          onClick={() => setActiveTab('top')}
+          className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'top' ? 'border-brand-500 text-brand-400' : 'border-transparent text-surface-400 hover:text-surface-200'}`}
+        >
+          Top 5 Clicked Deals
+        </button>
       </div>
 
       {/* Filters */}
@@ -490,6 +565,21 @@ export default function ProductsPage() {
       {/* Product Table */}
       <Card padding="p-0">
         {renderTableContent()}
+        
+        {/* Pagination Controls */}
+        {activeTab === 'all' && totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-surface-700/50 bg-surface-800/20">
+            <p className="text-xs text-surface-400">Trang {page + 1} / {totalPages}</p>
+            <div className="flex gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0 || isPagedLoading}>
+                <ChevronLeft className="w-4 h-4" /> Trước
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page === totalPages - 1 || isPagedLoading}>
+                Sau <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
       </Card>
 
       {/* ──── Add/Edit Product Modal ──── */}

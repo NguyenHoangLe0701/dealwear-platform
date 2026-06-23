@@ -31,5 +31,6 @@ public class AffiliateProductResponseDTO {
     private String affiliateLink; 
     
     private String status;
+    private Integer clickCount; // Số lượt click (hiển thị trên Frontend)
     private String secureUrl; // Dynamically generated secure URL
 }

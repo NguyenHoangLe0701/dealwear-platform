@@ -2,6 +2,7 @@ package com.dealwear.affiliate_service.repository;
 
 import com.dealwear.affiliate_service.entity.AffiliateOrder;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -9,4 +10,10 @@ import java.util.Optional;
 @Repository
 public interface AffiliateOrderRepository extends JpaRepository<AffiliateOrder, Long> {
     Optional<AffiliateOrder> findByOrderSn(String orderSn);
+    
+    @Query("SELECT COALESCE(SUM(o.commission), 0) FROM AffiliateOrder o WHERE o.status = 'COMPLETED'")
+    Double getTotalCompletedCommission();
+
+    @Query("SELECT COUNT(o) FROM AffiliateOrder o WHERE o.status <> 'CANCELLED'")
+    Long countConversionOrders();
 }

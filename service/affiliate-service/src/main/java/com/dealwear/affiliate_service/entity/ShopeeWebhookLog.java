@@ -42,8 +42,12 @@ public class ShopeeWebhookLog {
     @Column(name = "received_at")
     LocalDateTime receivedAt;
 
+    @Column(name = "retry_count", nullable = false)
+    @Builder.Default
+    Integer retryCount = 0;
+
     @PrePersist
     protected void onCreate() {
-        receivedAt = LocalDateTime.now();
+        receivedAt = LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
     }
 }

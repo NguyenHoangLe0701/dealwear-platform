@@ -37,32 +37,49 @@ public class ReconciliationService {
         
         if (existingOrder.isPresent()) {
             AffiliateOrder order = existingOrder.get();
+            
+            // 1. Cơ chế Idempotency (Lũy đẳng): Nếu cùng trạng thái và giá trị thì bỏ qua (chặn Webhook bị lặp)
+            if (status.equals(order.getStatus()) && orderValue.compareTo(order.getOrderValue()) == 0) {
+                log.info(">>> [RECONCILIATION] Idempotency matched. Skipping duplicated webhook for Order: {}", orderSn);
+                return;
+            }
+
+            // 2. Order State Machine: Chặn các luồng trạng thái ngược
+            String currentStatus = order.getStatus();
+            if ("CANCELLED".equals(currentStatus)) {
+                log.warn(">>> [RECONCILIATION] Order {} is already CANCELLED. Rejecting transition to {}", orderSn, status);
+                return;
+            }
+            if ("COMPLETED".equals(currentStatus) && "PENDING".equals(status)) {
+                log.warn(">>> [RECONCILIATION] Order {} is already COMPLETED. Rejecting downgrade to PENDING", orderSn);
+                return;
+            }
+
             order.setStatus(status);
             order.setOrderValue(orderValue);
             order.setCommission(commission);
             orderRepository.save(order);
-            log.info(">>> [RECONCILIATION] Updated Order: {}", orderSn);
+            log.info(">>> [RECONCILIATION] Updated Order: {} to status: {}", orderSn, status);
         } else {
             AffiliateOrder.AffiliateOrderBuilder builder = AffiliateOrder.builder()
                     .orderSn(orderSn)
                     .orderValue(orderValue)
                     .commission(commission)
                     .status(status)
-                    .orderTime(LocalDateTime.now());
+                    .orderTime(LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")));
 
-            // Tìm kiếm clickId tương ứng
-            try {
-                Long clickId = Long.parseLong(subId);
-                Optional<AffiliateClickLog> clickLog = clickLogRepository.findById(clickId);
+            // Tìm kiếm clickLog qua trackingId (được truyền về qua tham số sub_sub_id_1 của Shopee)
+            if (subId != null && !subId.isBlank()) {
+                Optional<AffiliateClickLog> clickLog = clickLogRepository.findByTrackingId(subId);
                 if (clickLog.isPresent()) {
-                    builder.clickId(clickId);
+                    builder.clickId(clickLog.get().getId());
                     builder.productId(clickLog.get().getProductId());
-                    log.info(">>> [RECONCILIATION] Matched Click ID: {}", clickId);
+                    log.info(">>> [RECONCILIATION] Matched Tracking ID: {}", subId);
                 } else {
-                    log.warn(">>> [RECONCILIATION] Click ID {} not found in logs", clickId);
+                    log.warn(">>> [RECONCILIATION] Tracking ID {} not found in logs", subId);
                 }
-            } catch (NumberFormatException e) {
-                log.warn(">>> [RECONCILIATION] Invalid SubID format: {}", subId);
+            } else {
+                log.warn(">>> [RECONCILIATION] Missing SubID in Shopee webhook payload");
             }
 
             orderRepository.save(builder.build());

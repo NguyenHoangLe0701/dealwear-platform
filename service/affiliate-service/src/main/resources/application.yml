@@ -8,7 +8,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: AffiliateServicePool
-      maximum-pool-size: 3
+      maximum-pool-size: 30
       minimum-idle: 1
       idle-timeout: 300000
       max-lifetime: 1800000
@@ -43,9 +43,15 @@ spring:
           min-idle: 10
       repositories:
         enabled: true
+  task:
+    execution:
+      shutdown:
+        await-termination: true
+        await-termination-period: 30s
 
 server:
   port: 8086
+  shutdown: graceful
   servlet:
     context-path: /api
 
@@ -125,3 +131,7 @@ resilience4j:
         failureRateThreshold: 50
         waitDurationInOpenState: 10s
 
+alert:
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    chat-id: ${TELEGRAM_CHAT_ID:}

@@ -12,14 +12,16 @@ import com.dealwear.common_lib.exception.CommonErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +35,8 @@ import io.github.resilience4j.retry.annotation.Retry;
 @Slf4j
 public class AffiliateProductService {
 
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
     private final AffiliateProductRepository productRepository;
     private final AffiliateClickLogRepository clickLogRepository;
     private final AffiliateOrderRepository orderRepository;
@@ -40,6 +44,10 @@ public class AffiliateProductService {
     @Value("${affiliate.security.secret}")
     private String secretKey;
 
+    /**
+     * Lấy tất cả sản phẩm (backward compatibility cho các endpoint cũ).
+     * Cache TTL = 15 phút (cấu hình trong application.yml).
+     */
     @Cacheable(value = "affiliate_products", key = "'all'")
     public List<AffiliateProductResponseDTO> getAllProducts() {
         return productRepository.findAll().stream()
@@ -47,8 +55,18 @@ public class AffiliateProductService {
                 .toList();
     }
 
+    /**
+     * Lấy sản phẩm CÓ PHÂN TRANG — Endpoint chính cho Production.
+     * Tránh OOM khi có hàng chục ngàn sản phẩm.
+     * Cache theo page number + size để tránh cache cục bộ.
+     */
+    @Cacheable(value = "affiliate_products", key = "'page_' + #pageable.pageNumber + '_' + #pageable.pageSize")
+    public Page<AffiliateProductResponseDTO> getProducts(Pageable pageable) {
+        return productRepository.findAll(pageable)
+                .map(this::mapToResponse);
+    }
+
     @org.springframework.transaction.annotation.Transactional
-    @CacheEvict(value = "affiliate_products", allEntries = true)
     public AffiliateProductResponseDTO addProduct(AffiliateProductRequestDTO request) {
         try {
             log.info("Attempting to save product: {}", request.getName());
@@ -62,7 +80,6 @@ public class AffiliateProductService {
         }
     }
 
-    @CacheEvict(value = "affiliate_products", allEntries = true)
     public AffiliateProductResponseDTO updateProduct(Long id, AffiliateProductRequestDTO request) {
         AffiliateProduct existing = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
@@ -85,7 +102,6 @@ public class AffiliateProductService {
         return mapToResponse(updated);
     }
 
-    @CacheEvict(value = "affiliate_products", allEntries = true)
     public void deleteProduct(Long id) {
         AffiliateProduct existing = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
@@ -112,7 +128,7 @@ public class AffiliateProductService {
                     .ipAddress(ipAddress)
                     .userAgent(userAgent)
                     .trackingId(trackingId)
-                    .clickedAt(LocalDateTime.now())
+                    .clickedAt(LocalDateTime.now(VN_ZONE))
                     .build();
             clickLogRepository.save(clickLog);
 
@@ -132,7 +148,7 @@ public class AffiliateProductService {
                     .productId(productId)
                     .ipAddress(ipAddress)
                     .userAgent(userAgent)
-                    .clickedAt(LocalDateTime.now())
+                    .clickedAt(LocalDateTime.now(VN_ZONE))
                     .build();
             return clickLogRepository.save(clickLog);
         } catch (Exception e) {
@@ -152,15 +168,12 @@ public class AffiliateProductService {
     public Map<String, Object> getDashboardStats() {
         long totalClicks = clickLogRepository.count();
         
-        // Tính hoa hồng thật từ bảng affiliate_orders
-        List<com.dealwear.affiliate_service.entity.AffiliateOrder> orders = orderRepository.findAll();
-        double totalCommission = orders.stream()
-                .filter(o -> "COMPLETED".equals(o.getStatus()) && o.getCommission() != null)
-                .mapToDouble(o -> o.getCommission().doubleValue())
-                .sum();
+        // Tính hoa hồng thật từ bảng affiliate_orders bằng Query DB
+        Double totalCommission = orderRepository.getTotalCompletedCommission();
+        if (totalCommission == null) totalCommission = 0.0;
 
         double epc = totalClicks > 0 ? totalCommission / totalClicks : 0;
-        long conversionCount = orders.stream().filter(o -> !"CANCELLED".equals(o.getStatus())).count();
+        long conversionCount = orderRepository.countConversionOrders();
         double conversionRate = totalClicks > 0 ? (double) conversionCount / totalClicks * 100 : 0;
 
         return Map.of(
@@ -193,9 +206,9 @@ public class AffiliateProductService {
         return "Dữ liệu tạm thời (Fallback Mode)";
     }
 
-    public String generateHmac(Long id, long expires, String sessionId) {
+    public String generateHmac(Long id, long expires, String clientIp) {
         try {
-            String payload = id + ":" + expires + ":" + sessionId;
+            String payload = id + ":" + expires + ":" + clientIp;
             Mac mac = Mac.getInstance("HmacSHA256");
             SecretKeySpec secretKeySpec = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
             mac.init(secretKeySpec);
@@ -241,6 +254,7 @@ public class AffiliateProductService {
                 .imageUrl(entity.getImageUrl())
                 .affiliateLink(entity.getAffiliateLink())
                 .status(entity.getStatus())
+                .clickCount(entity.getClickCount() != null ? entity.getClickCount() : 0)
                 .build();
     }
 }

@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit;
 public class AffiliateProductController {
 
     private final AffiliateProductService affiliateProductService;
+    private final com.dealwear.affiliate_service.service.ShopeeApiService shopeeApiService;
     private final StringRedisTemplate redisTemplate;
 
     // Helper: Trích xuất IP khách hàng
@@ -54,12 +55,29 @@ public class AffiliateProductController {
     }
 
     /**
-     * Public API: Lấy tất cả sản phẩm Affiliate đang hoạt động.
+     * Public API: Lấy tất cả sản phẩm Affiliate (backward compatibility).
      */
     @GetMapping
     public ApiResponse<List<AffiliateProductResponseDTO>> getAllProducts() {
         log.info("Fetching all affiliate products");
         return ApiResponse.success(affiliateProductService.getAllProducts());
+    }
+
+    /**
+     * Public API: Lấy sản phẩm Affiliate CÓ PHÂN TRANG (Production endpoint).
+     * Ví dụ: GET /affiliates/products/paged?page=0&size=20
+     */
+    @GetMapping("/paged")
+    public ApiResponse<org.springframework.data.domain.Page<AffiliateProductResponseDTO>> getProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        log.info("Fetching affiliate products page={}, size={}", page, size);
+        // Giới hạn tối đa 100 sản phẩm/trang để tránh abuse
+        int safeSize = Math.min(size, 100);
+        org.springframework.data.domain.Pageable pageable = 
+            org.springframework.data.domain.PageRequest.of(page, safeSize, 
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "clickCount"));
+        return ApiResponse.success(affiliateProductService.getProducts(pageable));
     }
 
     /**
@@ -125,9 +143,9 @@ public class AffiliateProductController {
      */
     @GetMapping("/{id}/generate-secure-link")
     public ApiResponse<String> generateSecureLink(@PathVariable Long id, HttpServletRequest request) {
-        String sessionId = request.getSession().getId();
+        String clientIp = getClientIp(request);
         long expires = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(5); // Link chỉ sống 5 phút
-        String signature = affiliateProductService.generateHmac(id, expires, sessionId);
+        String signature = affiliateProductService.generateHmac(id, expires, clientIp);
         
         String secureUrl = String.format("/api/v1/affiliates/products/secure-go/%d?exp=%d&sig=%s", id, expires, signature);
         return ApiResponse.success(secureUrl);
@@ -143,7 +161,6 @@ public class AffiliateProductController {
             @RequestParam("sig") String signature,
             HttpServletRequest request) {
             
-        String sessionId = request.getSession().getId();
         String userAgent = request.getHeader(HttpHeaders.USER_AGENT);
         String referer = request.getHeader(HttpHeaders.REFERER);
         String clientIp = getClientIp(request);
@@ -154,7 +171,7 @@ public class AffiliateProductController {
             return ResponseEntity.status(HttpStatus.GONE).body("Link đã hết hạn (Phòng chống Replay Attack)");
         }
 
-        String expectedSignature = affiliateProductService.generateHmac(id, expires, sessionId);
+        String expectedSignature = affiliateProductService.generateHmac(id, expires, clientIp);
         if (!expectedSignature.equals(signature)) {
             log.warn(">>> [SECURITY] Invalid HMAC Signature. Possible Tampering! IP: {}", clientIp);
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Chữ ký không hợp lệ (Phòng chống giả mạo)");
@@ -189,10 +206,8 @@ public class AffiliateProductController {
         // 4. Sinh TSID làm sub_id để đối soát hoa hồng với Shopee sau này (đồng bộ với chuẩn ID của hệ thống)
         String trackingId = io.hypersistence.tsid.TSID.fast().toString();
 
-        // 5. Gắn SubID vào link Shopee để khi Shopee gọi webhook, ta biết click nào sinh ra đơn
-        String finalUrl = p.getAffiliateLink();
-        String separator = finalUrl.contains("?") ? "&" : "?";
-        finalUrl = finalUrl + separator + "sub_id=" + trackingId;
+        // 5. Gắn SubID vào link Shopee qua Shopee Open API (Chống mất hoa hồng do tự nối chuỗi)
+        String finalUrl = shopeeApiService.generateCustomLink(p.getAffiliateLink(), trackingId);
 
         // 6. Ghi log ASYNC (fire-and-forget): Redirect trả về ngay, log ghi ngầm phía sau
         affiliateProductService.logClickAsync(id, clientIp, userAgent, trackingId);

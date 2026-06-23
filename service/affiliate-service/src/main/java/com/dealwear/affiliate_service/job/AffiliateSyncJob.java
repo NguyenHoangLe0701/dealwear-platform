@@ -4,6 +4,8 @@ import com.dealwear.affiliate_service.entity.AffiliateProduct;
 import com.dealwear.affiliate_service.repository.AffiliateProductRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -35,6 +37,8 @@ public class AffiliateSyncJob {
     private static final int TIMEOUT_SECONDS = 5;    // Timeout cho mỗi HTTP request
 
     private final AffiliateProductRepository productRepository;
+    private final com.dealwear.affiliate_service.service.AlertService alertService;
+    private final CircuitBreakerRegistry circuitBreakerRegistry;
 
     /**
      * Chạy tự động vào lúc 02:00 sáng mỗi ngày.
@@ -60,6 +64,8 @@ public class AffiliateSyncJob {
         // Thread pool riêng cho job này, sẽ tự đóng khi hoàn thành
         ExecutorService executor = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
 
+        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker("shopeeService");
+
         AtomicInteger totalChecked = new AtomicInteger(0);
         AtomicInteger totalDeactivated = new AtomicInteger(0);
 
@@ -78,15 +84,20 @@ public class AffiliateSyncJob {
                 for (AffiliateProduct product : batch.getContent()) {
                     // Mỗi sản phẩm được kiểm tra trong 1 thread riêng
                     CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
-                        boolean isDead = checkLinkHealth(httpClient, product);
-                        if (isDead) {
-                            product.setStatus(STATUS_INACTIVE);
-                            product.setStock(0);
-                            totalDeactivated.incrementAndGet();
-                            log.warn("[LINK ROT] Product ID {} link dead: {}",
-                                    product.getId(), product.getAffiliateLink());
+                        try {
+                            boolean isDead = circuitBreaker.executeSupplier(() -> checkLinkHealth(httpClient, product));
+                            if (isDead) {
+                                product.setStatus(STATUS_INACTIVE);
+                                product.setStock(0);
+                                totalDeactivated.incrementAndGet();
+                                log.warn("[LINK ROT] Product ID {} link dead: {}", product.getId(), product.getAffiliateLink());
+                            }
+                            totalChecked.incrementAndGet();
+                        } catch (io.github.resilience4j.circuitbreaker.CallNotPermittedException ex) {
+                            log.debug("Circuit breaker OPEN. Skipping health check for ID {}", product.getId());
+                        } catch (RuntimeException ex) {
+                            log.debug("[LINK CHECK FAIL] Cannot verify product {}: {}", product.getId(), ex.getMessage());
                         }
-                        totalChecked.incrementAndGet();
                     }, executor);
 
                     futures.add(future);
@@ -109,6 +120,10 @@ public class AffiliateSyncJob {
 
         log.info(">>> [CRON JOB] Hoàn tất. Đã kiểm tra: {}, Đã ẩn (Link chết): {}",
                 totalChecked.get(), totalDeactivated.get());
+                
+        if (totalDeactivated.get() > 50) {
+            alertService.sendAlert("CẢNH BÁO: Đã ẩn " + totalDeactivated.get() + " link chết trong đêm nay! Dấu hiệu Shop Shopee đối tác có thể đã bị khóa.");
+        }
     }
 
     /**
@@ -133,15 +148,18 @@ public class AffiliateSyncJob {
             HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
             int status = response.statusCode();
 
+            if (status >= 500) {
+                // Lỗi server Shopee -> Ném ngoại lệ để Circuit Breaker ghi nhận
+                throw new RuntimeException("Shopee Server Error: " + status);
+            }
+
             // 404 = Not Found, 410 = Gone (đã bị gỡ vĩnh viễn)
             return status == 404 || status == 410;
 
         } catch (java.net.http.HttpTimeoutException e) {
-            log.debug("[LINK CHECK] Timeout for product {}: {}", product.getId(), product.getAffiliateLink());
-            return true; // Timeout = coi như link chết
+            throw new RuntimeException("Shopee Timeout", e);
         } catch (Exception e) {
-            log.debug("[LINK CHECK] Error for product {}: {}", product.getId(), e.getMessage());
-            return false; // Lỗi khác (DNS, SSL...) → chưa chắc chết, giữ lại
+            throw new RuntimeException("Other connection error", e);
         }
     }
 }
