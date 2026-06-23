@@ -95,14 +95,9 @@ jobs:
         service:
           - { name: gateway, dockerfile: gateway/Dockerfile }
           - { name: auth-service, dockerfile: service/auth-service/Dockerfile }
-          - { name: user-service, dockerfile: service/user-service/Dockerfile }
           - { name: product-service, dockerfile: service/product-service/Dockerfile }
           - { name: affiliate-service, dockerfile: service/affiliate-service/Dockerfile }
           - { name: notification-service, dockerfile: service/notification-service/Dockerfile }
-          - { name: search-service, dockerfile: service/search-service/Dockerfile }
-          - { name: ai-service, dockerfile: service/ai-service/Dockerfile }
-          - { name: discovery-server, dockerfile: infrastructure/discovery-server/Dockerfile }
-          - { name: config-server, dockerfile: infrastructure/config-server/Dockerfile }
           - { name: frontend, dockerfile: frontend/my-app/Dockerfile }
     steps:
       - uses: actions/checkout@v4
