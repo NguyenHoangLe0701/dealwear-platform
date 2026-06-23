@@ -55,7 +55,6 @@ export default function ComplaintsPage() {
     try {
       // Use the actual notification service to send the email
       await api.post('/admin/notifications/send', {
-        // eslint-disable-next-line react-hooks/purity
         eventId: `COMPLAINT-REPLY-${crypto.randomUUID()}`,
         recipient: c.email,
         type: 'EMAIL',

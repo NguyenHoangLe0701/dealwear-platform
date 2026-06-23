@@ -81,7 +81,6 @@ export default function PublicProductsPage() {
   // Defer rendering of large lists to prevent main thread blocking
   const [isDeferred, setIsDeferred] = useState(true);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTimeout(() => setIsDeferred(true), 0);
     const timer = setTimeout(() => setIsDeferred(false), 300);
     return () => clearTimeout(timer);

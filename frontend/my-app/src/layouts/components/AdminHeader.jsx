@@ -3,7 +3,6 @@
  * Redesigned for professional visual weight and clarity.
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { motion } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { 
   Search, Menu, LogOut, User, Settings, ChevronDown,
