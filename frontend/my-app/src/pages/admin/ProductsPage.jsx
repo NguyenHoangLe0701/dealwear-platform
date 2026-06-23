@@ -28,8 +28,40 @@ const EMPTY_FORM = {
   discount: '',
 };
 
+// --- Helper Functions to reduce Cognitive Complexity ---
+const processNumericValue = (value) => {
+  const cleanNumber = String(value).replace(/\D/g, '');
+  return cleanNumber === '' ? '' : Number.parseInt(cleanNumber, 10);
+};
+
+const syncPrices = (field, nextObj) => {
+  const p = Number(nextObj.price || 0);
+  const op = Number(nextObj.originalPrice || 0);
+  const d = Number(nextObj.discount || 0);
+
+  if (field === 'price' && op > 0 && p < op) {
+    nextObj.discount = Math.round(((op - p) / op) * 100);
+  } else if (field === 'originalPrice' && d > 0) {
+    nextObj.price = Math.round(op * (1 - d / 100));
+  } else if (field === 'discount' && op > 0) {
+    nextObj.price = Math.round(op * (1 - d / 100));
+  }
+};
+
+const generateSku = (name) => {
+  const randomStr = (globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 1000);
+  return String(name)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-{2,}/g, '-') + '-' + randomStr;
+};
+
 export default function ProductsPage() {
-  const { products, addProduct, updateProduct, deleteProduct, getAffiliateUrl, loading: productsLoading } = useProducts();
+  const { addProduct, updateProduct, deleteProduct, getAffiliateUrl, loading: productsLoading } = useProducts();
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('Tất cả');
@@ -120,50 +152,22 @@ export default function ProductsPage() {
     });
   }, [pagedProducts, topDeals, activeTab, search, categoryFilter]);
 
-  // ──── Stats (Legacy - now unused but kept for reference if needed) ────
-  const stats = useMemo(() => ({
-    total: products.length,
-    active: products.filter((p) => p.status === 'active').length,
-    pending: products.filter((p) => p.status === 'pending').length,
-    inactive: products.filter((p) => p.status === 'inactive').length,
-  }), [products]);
 
   // ──── Form helpers ────
   const setField = useCallback((field, value) => {
     setForm((prev) => {
       let processedValue = value;
-
-      // Logic xử lý Giá & Số lượng: Chặn số âm, xử lý dấu phân cách nghìn
       if (['price', 'originalPrice', 'stock', 'commission', 'discount'].includes(field)) {
-        // Loại bỏ tất cả kí tự không phải số (bao gồm dấu chấm, phẩy, chữ cái)
-        const cleanNumber = String(value).replace(/[^0-9]/g, '');
-        processedValue = cleanNumber === '' ? '' : parseInt(cleanNumber, 10);
-        
-        // Chặn số âm (thực tế regex trên đã chặn rồi nhưng vẫn giữ logic an toàn)
-        if (processedValue < 0) processedValue = 0;
+        processedValue = processNumericValue(value);
       }
 
       const next = { ...prev, [field]: processedValue };
       
-      // Bi-directional sync logic
-      if (field === 'price') {
-        const p = Number(processedValue);
-        const op = Number(prev.originalPrice);
-        if (op > 0 && p < op) {
-          next.discount = Math.round(((op - p) / op) * 100);
-        }
-      } else if (field === 'originalPrice') {
-        const op = Number(processedValue);
-        const d = Number(prev.discount);
-        if (d > 0) {
-          next.price = Math.round(op * (1 - d / 100));
-        }
-      } else if (field === 'discount') {
-        const d = Number(processedValue);
-        const op = Number(prev.originalPrice);
-        if (op > 0) {
-          next.price = Math.round(op * (1 - d / 100));
-        }
+      syncPrices(field, next);
+
+      // Auto-generate SKU
+      if (field === 'name' && !prev.sku && value) {
+        next.sku = generateSku(value);
       }
       
       return next;
@@ -173,7 +177,8 @@ export default function ProductsPage() {
   // Helper để hiển thị giá có dấu chấm cho người dùng dễ nhìn khi gõ
   const formatInputDisplay = (val) => {
     if (!val) return '';
-    return String(val).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    const num = Number(String(val).replace(/\D/g, ''));
+    return Number.isNaN(num) ? '' : num.toLocaleString('vi-VN');
   };
 
   const openAdd = () => {
@@ -216,21 +221,25 @@ export default function ProductsPage() {
     setModalOpen(true);
   };
 
-  const handleSave = async () => {
-    // ──── Basic Validation ────
-    if (!form.name.trim()) return toast.error('Vui lòng nhập tên sản phẩm');
-    if (!form.sku.trim()) return toast.error('Vui lòng nhập SKU');
-    if (!form.price || Number(form.price) <= 0) return toast.error('Giá bán phải lớn hơn 0');
-    if (!form.affiliateLink.trim()) return toast.error('Vui lòng nhập Link Affiliate');
+  const validateForm = () => {
+    if (!form.name.trim()) return 'Vui lòng nhập tên sản phẩm';
+    if (!form.sku.trim()) return 'Vui lòng nhập SKU';
+    if (!form.price || Number(form.price) <= 0) return 'Giá bán phải lớn hơn 0';
+    if (!form.affiliateLink.trim()) return 'Vui lòng nhập Link Affiliate';
     
-    // URL Validation
     const urlPattern = /^(https?:\/\/)/;
     if (form.imageUrl && !urlPattern.test(form.imageUrl)) {
-      return toast.error('URL ảnh không hợp lệ (phải bắt đầu bằng http/https)');
+      return 'URL ảnh không hợp lệ (phải bắt đầu bằng http/https)';
     }
     if (!urlPattern.test(form.affiliateLink)) {
-      return toast.error('Link Affiliate không hợp lệ');
+      return 'Link Affiliate không hợp lệ';
     }
+    return null;
+  };
+
+  const handleSave = async () => {
+    const errorMsg = validateForm();
+    if (errorMsg) return toast.error(errorMsg);
 
     setIsSaving(true);
     const data = {

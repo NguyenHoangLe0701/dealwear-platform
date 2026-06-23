@@ -79,32 +79,7 @@ public class AffiliateSyncJob {
 
                 if (batch.isEmpty()) break;
 
-                List<CompletableFuture<Void>> futures = new ArrayList<>();
-
-                for (AffiliateProduct product : batch.getContent()) {
-                    // Mỗi sản phẩm được kiểm tra trong 1 thread riêng
-                    CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
-                        try {
-                            boolean isDead = circuitBreaker.executeSupplier(() -> checkLinkHealth(httpClient, product));
-                            if (isDead) {
-                                product.setStatus(STATUS_INACTIVE);
-                                product.setStock(0);
-                                totalDeactivated.incrementAndGet();
-                                log.warn("[LINK ROT] Product ID {} link dead: {}", product.getId(), product.getAffiliateLink());
-                            }
-                            totalChecked.incrementAndGet();
-                        } catch (io.github.resilience4j.circuitbreaker.CallNotPermittedException ex) {
-                            log.debug("Circuit breaker OPEN. Skipping health check for ID {}", product.getId());
-                        } catch (RuntimeException ex) {
-                            log.debug("[LINK CHECK FAIL] Cannot verify product {}: {}", product.getId(), ex.getMessage());
-                        }
-                    }, executor);
-
-                    futures.add(future);
-                }
-
-                // Chờ tất cả threads trong batch hiện tại hoàn thành
-                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+                processBatch(batch.getContent(), httpClient, circuitBreaker, executor, totalChecked, totalDeactivated);
 
                 // Lưu batch xuống DB (1 query cho cả batch)
                 productRepository.saveAll(batch.getContent());
@@ -124,6 +99,35 @@ public class AffiliateSyncJob {
         if (totalDeactivated.get() > 50) {
             alertService.sendAlert("CẢNH BÁO: Đã ẩn " + totalDeactivated.get() + " link chết trong đêm nay! Dấu hiệu Shop Shopee đối tác có thể đã bị khóa.");
         }
+    }
+
+    private void processBatch(List<AffiliateProduct> products, HttpClient httpClient, CircuitBreaker circuitBreaker, 
+                              ExecutorService executor, AtomicInteger totalChecked, AtomicInteger totalDeactivated) {
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+
+        for (AffiliateProduct product : products) {
+            CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                try {
+                    boolean isDead = circuitBreaker.executeSupplier(() -> checkLinkHealth(httpClient, product));
+                    if (isDead) {
+                        product.setStatus(STATUS_INACTIVE);
+                        product.setStock(0);
+                        totalDeactivated.incrementAndGet();
+                        log.warn("[LINK ROT] Product ID {} link dead: {}", product.getId(), product.getAffiliateLink());
+                    }
+                    totalChecked.incrementAndGet();
+                } catch (io.github.resilience4j.circuitbreaker.CallNotPermittedException ex) {
+                    log.debug("Circuit breaker OPEN. Skipping health check for ID {}", product.getId());
+                } catch (IllegalStateException ex) {
+                    log.debug("[LINK CHECK FAIL] Cannot verify product {}: {}", product.getId(), ex.getMessage());
+                }
+            }, executor);
+
+            futures.add(future);
+        }
+
+        // Chờ tất cả threads trong batch hiện tại hoàn thành
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
     }
 
     /**
@@ -150,16 +154,19 @@ public class AffiliateSyncJob {
 
             if (status >= 500) {
                 // Lỗi server Shopee -> Ném ngoại lệ để Circuit Breaker ghi nhận
-                throw new RuntimeException("Shopee Server Error: " + status);
+                throw new IllegalStateException("Shopee Server Error: " + status);
             }
 
             // 404 = Not Found, 410 = Gone (đã bị gỡ vĩnh viễn)
             return status == 404 || status == 410;
 
         } catch (java.net.http.HttpTimeoutException e) {
-            throw new RuntimeException("Shopee Timeout", e);
+            throw new IllegalStateException("Shopee Timeout", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Thread interrupted", e);
         } catch (Exception e) {
-            throw new RuntimeException("Other connection error", e);
+            throw new IllegalStateException("Other connection error", e);
         }
     }
 }
