@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import {
   ShoppingCart, Search, CreditCard, Truck, CheckCircle,
   ArrowRight, Sparkles, MousePointer, Package, Star,
-  Shield, Clock, ChevronRight,
+  Shield, Clock,
 } from 'lucide-react';
 
 const STEPS = [
@@ -61,9 +61,9 @@ const TIPS = [
 
 export default function ShoppingGuidePage() {
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -95,18 +95,18 @@ export default function ShoppingGuidePage() {
                   <div className="flex-shrink-0">
                     <div className={`relative w-40 h-40 lg:w-52 lg:h-52 bg-gradient-to-br ${s.gradient} rounded-3xl flex items-center justify-center shadow-2xl`}>
                       <Icon className="w-16 h-16 lg:w-20 lg:h-20 text-white/80" />
-                      <div className="absolute -top-3 -left-3 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg text-lg font-black text-gray-900">
+                      <div className="absolute -top-3 -left-3 w-10 h-10 bg-white dark:bg-surface-900 rounded-full flex items-center justify-center shadow-lg text-lg font-black text-gray-900 dark:text-white">
                         {s.step}
                       </div>
                     </div>
                   </div>
                   {/* Content */}
                   <div className="flex-1 text-center lg:text-left">
-                    <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-3">{s.title}</h3>
-                    <p className="text-gray-500 text-lg mb-5 leading-relaxed">{s.desc}</p>
+                    <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-3">{s.title}</h3>
+                    <p className="text-gray-500 dark:text-surface-400 text-lg mb-5 leading-relaxed">{s.desc}</p>
                     <div className="space-y-2">
-                      {s.tips.map((tip, j) => (
-                        <div key={j} className="flex items-start gap-2 text-sm text-gray-600">
+                      {s.tips.map((tip) => (
+                        <div key={tip} className="flex items-start gap-2 text-sm text-gray-600 dark:text-surface-300">
                           <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
                           <span>{tip}</span>
                         </div>
@@ -121,23 +121,23 @@ export default function ShoppingGuidePage() {
       </section>
 
       {/* Payment Methods */}
-      <section className="py-16 lg:py-24 bg-gray-50">
+      <section className="py-16 lg:py-24 bg-gray-50 dark:bg-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
               <CreditCard className="w-3.5 h-3.5" />
               THANH TOÁN
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Phương thức thanh toán</h2>
-            <p className="text-gray-500 max-w-2xl mx-auto">Đa dạng phương thức thanh toán, an toàn và tiện lợi</p>
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Phương thức thanh toán</h2>
+            <p className="text-gray-500 dark:text-surface-400 max-w-2xl mx-auto">Đa dạng phương thức thanh toán, an toàn và tiện lợi</p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {PAYMENT_METHODS.map((pm, i) => (
-              <div key={i} className="group p-5 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-lg transition-all duration-300 text-center hover:-translate-y-1">
-                <div className="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-brand-50 to-purple-50 rounded-xl flex items-center justify-center">
+            {PAYMENT_METHODS.map((pm) => (
+              <div key={pm.name} className="group p-5 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-lg transition-all duration-300 text-center hover:-translate-y-1">
+                <div className="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-brand-50 to-purple-50 dark:from-surface-800 dark:to-surface-700 rounded-xl flex items-center justify-center">
                   <CreditCard className="w-6 h-6 text-brand-500" />
                 </div>
-                <h4 className="text-sm font-bold text-gray-900 mb-1">{pm.name}</h4>
+                <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-1">{pm.name}</h4>
                 <p className="text-xs text-gray-400">{pm.desc}</p>
               </div>
             ))}
@@ -146,23 +146,23 @@ export default function ShoppingGuidePage() {
       </section>
 
       {/* Pro Tips */}
-      <section className="py-16 lg:py-24 bg-white">
+      <section className="py-16 lg:py-24 bg-white dark:bg-surface-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               MẸO HAY
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Mẹo mua sắm thông minh</h2>
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Mẹo mua sắm thông minh</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {TIPS.map((tip, i) => {
+            {TIPS.map((tip) => {
               const Icon = tip.icon;
               return (
-                <div key={i} className="group p-6 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2">
+                <div key={tip.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2">
                   <Icon className={`w-8 h-8 ${tip.color} mb-4`} />
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{tip.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">{tip.desc}</p>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{tip.title}</h3>
+                  <p className="text-sm text-gray-500 dark:text-surface-400 leading-relaxed">{tip.desc}</p>
                 </div>
               );
             })}

@@ -41,8 +41,8 @@ const JdmProductDetailPage = () => {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-[#F0EDE8] pt-36 pb-10 flex items-center justify-center">
-        <p className="text-xl font-bold">Đang tải hoặc không tìm thấy sản phẩm...</p>
+      <div className="min-h-screen bg-[#F0EDE8] dark:bg-surface-900 pt-36 pb-10 flex items-center justify-center">
+        <p className="text-xl font-bold dark:text-white">Đang tải hoặc không tìm thấy sản phẩm...</p>
       </div>
     );
   }
@@ -69,18 +69,18 @@ const JdmProductDetailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0EDE8] pt-36 pb-10">
+    <div className="min-h-screen bg-[#F0EDE8] dark:bg-surface-900 pt-36 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest text-gray-500 mb-6">
-          <Link to="/" className="hover:text-black transition-colors">Trang chủ</Link>
+        <nav className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-surface-400 mb-6">
+          <Link to="/" className="hover:text-black dark:hover:text-white transition-colors">Trang chủ</Link>
           <ChevronRight size={10} />
-          <Link to="/shops" className="hover:text-black transition-colors">Cửa hàng</Link>
+          <Link to="/shops" className="hover:text-black dark:hover:text-white transition-colors">Cửa hàng</Link>
           <ChevronRight size={10} />
-          <Link to={`/shops/${product.shopSlug || ''}`} className="hover:text-black transition-colors">{product.shopName || 'Shop'}</Link>
+          <Link to={`/shops/${product.shopSlug || ''}`} className="hover:text-black dark:hover:text-white transition-colors">{product.shopName || 'Shop'}</Link>
           <ChevronRight size={10} />
-          <span className="text-black line-clamp-1">{product.name}</span>
+          <span className="text-black dark:text-white line-clamp-1">{product.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -125,11 +125,11 @@ const JdmProductDetailPage = () => {
             animate={{ opacity: 1, x: 0 }}
             className="lg:col-span-5 flex flex-col pt-0"
           >
-            <h1 className="text-3xl lg:text-5xl font-black uppercase tracking-tighter leading-none mb-3 text-black">
+            <h1 className="text-3xl lg:text-5xl font-black uppercase tracking-tighter leading-none mb-3 text-black dark:text-white">
               {product.name}
             </h1>
             
-            <p className="text-xl font-bold mb-6 text-gray-900">
+            <p className="text-xl font-bold mb-6 text-gray-900 dark:text-white">
               {Number(product.dealwearPrice || product.price || 0).toLocaleString('vi-VN')} VND 
             </p>
 
@@ -137,16 +137,16 @@ const JdmProductDetailPage = () => {
             <div className="space-y-6 mb-6">
               {/* Type Selection */}
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600">Phân loại</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600 dark:text-surface-300">Phân loại</p>
                 <div className="grid grid-cols-2 gap-2">
                   {artTypes.map(type => (
                     <button type="button"
                       key={type}
                       onClick={() => setSelectedType(type)}
-                      className={`py-3 px-4 text-[9px] font-black uppercase tracking-[0.1em] rounded-lg border-2 transition-all ${
-                        selectedType === type 
-                        ? 'border-black bg-black text-white' 
-                        : 'border-transparent bg-white/50 text-gray-500 hover:bg-white'
+                      className={`py-2 text-sm font-semibold rounded-xl border transition-all duration-200 ${
+                        selectedType === type
+                        ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 shadow-sm'
+                        : 'border-transparent bg-white/50 dark:bg-surface-800/50 text-gray-500 dark:text-surface-400 hover:bg-white dark:hover:bg-surface-800'
                       }`}
                     >
                       {type}
@@ -157,24 +157,24 @@ const JdmProductDetailPage = () => {
 
               {/* Size Selection */}
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600">Chọn kích thước</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-3 text-gray-600 dark:text-surface-300">Chọn kích thước</p>
                 <div className="grid grid-cols-4 gap-2">
                   {sizes.map(size => (
                     <button type="button"
                       key={size}
                       onClick={() => setSelectedSize(size)}
-                      className={`py-3 px-4 text-[9px] font-black uppercase tracking-[0.1em] rounded-lg border-2 transition-all ${
-                        selectedSize === size 
-                        ? 'border-black bg-black text-white' 
-                        : 'border-transparent bg-white/50 text-gray-500 hover:bg-white'
+                      className={`py-2 text-sm font-semibold rounded-xl border transition-all duration-200 ${
+                        selectedSize === size
+                        ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 shadow-sm'
+                        : 'border-transparent bg-white/50 dark:bg-surface-800/50 text-gray-500 dark:text-surface-400 hover:bg-white dark:hover:bg-surface-800'
                       }`}
                     >
                       {size}
                     </button>
                   ))}
                 </div>
-                <p className="mt-3 text-[10px] text-gray-500 italic">
-                  * Bạn cần tư vấn size? Hãy <span className="font-bold text-black border-b border-black cursor-pointer">liên hệ ngay</span> để được hỗ trợ.
+                <p className="mt-3 text-[10px] text-gray-500 dark:text-surface-400 italic">
+                  * Bạn cần tư vấn size? Hãy <span className="font-bold text-black dark:text-white border-b border-black dark:border-white cursor-pointer">liên hệ ngay</span> để được hỗ trợ.
                 </p>
               </div>
             </div>
@@ -186,16 +186,16 @@ const JdmProductDetailPage = () => {
             </button>
 
             {/* Delivery Info */}
-            <div className="space-y-3 pt-4 border-t border-gray-300">
-              <div className="flex items-center gap-2 text-[10px] text-gray-600">
+            <div className="space-y-3 pt-4 border-t border-gray-300 dark:border-surface-600">
+              <div className="flex items-center gap-2 text-[10px] text-gray-600 dark:text-surface-300">
                 <Truck size={14} />
-                <span>Thời gian giao hàng dự kiến: <span className="font-bold text-black">3 - 5 ngày</span></span>
+                <span>Thời gian giao hàng dự kiến: <span className="font-bold text-black dark:text-white">3 - 5 ngày</span></span>
               </div>
             </div>
 
             {/* Product Description */}
             <div className="mt-12">
-              <p className="text-sm leading-relaxed text-gray-700 whitespace-pre-wrap">
+              <p className="text-sm leading-relaxed text-gray-700 dark:text-surface-200 whitespace-pre-wrap">
                 {product.description || 'Sản phẩm này chưa có mô tả.'}
               </p>
             </div>

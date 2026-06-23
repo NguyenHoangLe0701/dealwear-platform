@@ -3,9 +3,8 @@
  * Professional blog listing with featured post, categories, and search.
  */
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  Clock, ArrowRight, Search, Tag, TrendingUp,
+  Clock, ArrowRight, Search,
   BookOpen, ChevronRight, Eye, Heart, MessageCircle,
   Calendar, User, Sparkles,
 } from 'lucide-react';
@@ -116,9 +115,9 @@ export default function BlogPage() {
   const regularPosts = filteredPosts.filter((p) => !p.featured || activeCategory !== 'Tất cả' || searchQuery);
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -138,7 +137,7 @@ export default function BlogPage() {
       </section>
 
       {/* Search & Filter Bar */}
-      <section className="py-8 bg-gray-50 border-b border-gray-200 sticky top-0 z-20">
+      <section className="py-8 bg-gray-50 dark:bg-surface-800 border-b border-gray-200 dark:border-surface-700 sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center gap-4">
             {/* Search */}
@@ -149,7 +148,7 @@ export default function BlogPage() {
                 placeholder="Tìm kiếm bài viết..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                className="w-full pl-11 pr-4 py-3 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
               />
             </div>
             {/* Categories */}
@@ -161,7 +160,7 @@ export default function BlogPage() {
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ${
                     activeCategory === cat.name
                       ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
-                      : 'bg-white text-gray-600 border border-gray-200 hover:border-brand-300 hover:text-brand-600'
+                      : 'bg-white dark:bg-surface-900 text-gray-600 dark:text-surface-300 border border-gray-200 dark:border-surface-700 hover:border-brand-300 hover:text-brand-600'
                   }`}
                 >
                   {cat.name}
@@ -193,7 +192,7 @@ export default function BlogPage() {
                   </div>
                   <h2 className="text-2xl lg:text-4xl font-bold text-white mb-4 group-hover:text-brand-300 transition-colors">{featuredPost.title}</h2>
                   <p className="text-gray-400 text-lg mb-6 leading-relaxed">{featuredPost.excerpt}</p>
-                  <div className="flex items-center gap-6 text-sm text-gray-500">
+                  <div className="flex items-center gap-6 text-sm text-gray-500 dark:text-surface-400">
                     <span className="flex items-center gap-1.5"><User className="w-4 h-4" />{featuredPost.author}</span>
                     <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" />{featuredPost.date}</span>
                     <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" />{featuredPost.readTime}</span>
@@ -214,13 +213,13 @@ export default function BlogPage() {
           {regularPosts.length === 0 ? (
             <div className="text-center py-20">
               <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Không tìm thấy bài viết</h3>
-              <p className="text-gray-500">Thử thay đổi từ khóa hoặc danh mục tìm kiếm</p>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Không tìm thấy bài viết</h3>
+              <p className="text-gray-500 dark:text-surface-400">Thử thay đổi từ khóa hoặc danh mục tìm kiếm</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {regularPosts.map((post) => (
-                <article key={post.id} className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition-all duration-500 cursor-pointer">
+                <article key={post.id} className="group bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 overflow-hidden hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition-all duration-500 cursor-pointer">
                   {/* Card Image Placeholder */}
                   <div className={`h-48 bg-gradient-to-br ${post.gradient} flex items-center justify-center relative overflow-hidden`}>
                     <BookOpen className="w-12 h-12 text-white/40 group-hover:scale-110 transition-transform duration-500" />
@@ -230,8 +229,8 @@ export default function BlogPage() {
                   </div>
                   {/* Card Content */}
                   <div className="p-6">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-600 transition-colors line-clamp-2">{post.title}</h3>
-                    <p className="text-sm text-gray-500 leading-relaxed mb-4 line-clamp-2">{post.excerpt}</p>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-brand-600 transition-colors line-clamp-2">{post.title}</h3>
+                    <p className="text-sm text-gray-500 dark:text-surface-400 leading-relaxed mb-4 line-clamp-2">{post.excerpt}</p>
                     {/* Meta */}
                     <div className="flex items-center justify-between text-xs text-gray-400 mb-4">
                       <div className="flex items-center gap-3">
@@ -240,7 +239,7 @@ export default function BlogPage() {
                       </div>
                     </div>
                     {/* Stats & Read more */}
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                    <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-surface-800">
                       <div className="flex items-center gap-4 text-xs text-gray-400">
                         <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{post.views.toLocaleString()}</span>
                         <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{post.likes}</span>
@@ -258,7 +257,7 @@ export default function BlogPage() {
 
           {/* Load More */}
           <div className="text-center mt-12">
-            <button type="button" className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5">
+            <button className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 dark:bg-surface-700 hover:bg-gray-200 text-gray-700 dark:text-surface-200 font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5">
               Xem thêm bài viết
               <ArrowRight className="w-4 h-4" />
             </button>

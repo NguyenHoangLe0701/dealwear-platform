@@ -8,12 +8,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Search, User, ChevronDown, Heart, LogOut, LayoutDashboard } from 'lucide-react';
 import { AuthContext } from '../../store/AuthContext';
 import { SavedProductsContext } from '../../store/SavedProductsContext';
+import { useTheme } from '../../store/ThemeContext';
 import logoLight from '../../assets/logo DW-05.png';
 import logoDark from '../../assets/logo DW-04.png';
 
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/' },
-  { label: 'Sản phẩm', path: '/products', hot: true },
+  { label: 'Sản phẩm', path: '/products' },
   { label: 'Shops', path: '/shops' },
   { label: 'Secondhand', path: '/secondhand' },
   { label: 'Thời trang', path: '/products?category=Thời+trang' },
@@ -95,16 +96,16 @@ export default function PublicNavbar() {
     }
   };
 
-  // Navbar style: full-width straight bar
-  const isDark = isShops;
+  const { themeMode } = useTheme();
+  const isDark = isShops || themeMode === 'dark';
 
   let navClass = '';
-  if (isDark) {
+  if (isShops) {
     navClass = 'bg-[#0a0a0c] border-b border-white/8';
   } else if (scrolled) {
-    navClass = 'bg-white/95 backdrop-blur-xl border-b border-gray-100 shadow-[0_1px_12px_rgba(0,0,0,0.06)]';
+    navClass = 'bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border-b border-gray-100 dark:border-surface-800 shadow-[0_1px_12px_rgba(0,0,0,0.06)]';
   } else {
-    navClass = 'bg-white/80 backdrop-blur-md border-b border-gray-100/80';
+    navClass = 'bg-white/80 dark:bg-surface-900/80 backdrop-blur-md border-b border-gray-100/80 dark:border-surface-800/80';
   }
 
   return (
@@ -131,7 +132,7 @@ export default function PublicNavbar() {
                 onClick={() => setSearchOpen(!searchOpen)}
                 className={`p-2 rounded-xl transition-all ${isDark
                   ? 'text-white/70 hover:text-white hover:bg-white/10'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'}`}
+                  : 'text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-700'}`}
               >
                 <Search className="w-4.5 h-4.5" />
               </button>
@@ -140,7 +141,7 @@ export default function PublicNavbar() {
               {searchOpen && (
                 <form
                   onSubmit={handleSearch}
-                  className="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-gray-100 p-2 flex items-center gap-2"
+                  className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-surface-900 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-gray-100 dark:border-surface-800 p-2 flex items-center gap-2"
                 >
                   <Search className="w-4 h-4 text-gray-400 ml-2 flex-shrink-0" />
                   <input
@@ -149,7 +150,7 @@ export default function PublicNavbar() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Tìm deal Nike, Adidas, túi xách..."
-                    className="flex-1 text-sm text-gray-700 placeholder:text-gray-400 bg-transparent outline-none py-2"
+                    className="flex-1 text-sm text-gray-700 dark:text-surface-200 placeholder:text-gray-400 dark:placeholder:text-surface-500 dark:placeholder:text-surface-500 bg-transparent outline-none py-2"
                   />
                   <button
                     type="submit"
@@ -162,19 +163,21 @@ export default function PublicNavbar() {
             </div>
 
             {/* Saved / Wishlist */}
-            <Link
-              to="/saved"
-              className={`relative p-2 rounded-xl transition-all ${isDark
-                ? 'text-white/70 hover:text-white hover:bg-white/10'
-                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'}`}
-            >
-              <Heart className="w-4.5 h-4.5" />
-              {savedCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-red-500 text-[9px] font-black text-white px-1 shadow ring-2 ring-white">
-                  {savedCount > 99 ? '99+' : savedCount}
-                </span>
-              )}
-            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/saved"
+                className={`relative p-2 rounded-xl transition-all ${isDark
+                  ? 'text-white/70 hover:text-white hover:bg-white/10'
+                  : 'text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-700'}`}
+              >
+                <Heart className="w-4.5 h-4.5" />
+                {savedCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-red-500 text-[9px] font-black text-white px-1 shadow ring-2 ring-white">
+                    {savedCount > 99 ? '99+' : savedCount}
+                  </span>
+                )}
+              </Link>
+            )}
 
             {/* Auth */}
             {isAuthenticated ? (
@@ -187,6 +190,7 @@ export default function PublicNavbar() {
                 handleLogout={handleLogout}
                 displayName={displayName}
                 avatarUrl={avatarUrl}
+                pathname={location.pathname}
               />
             ) : (
               <Link
@@ -205,7 +209,7 @@ export default function PublicNavbar() {
               onClick={() => setMobileOpen(!mobileOpen)}
               className={`lg:hidden p-2 rounded-xl transition-all ${isDark
                 ? 'text-white hover:bg-white/10'
-                : 'text-gray-600 hover:bg-gray-100'}`}
+                : 'text-gray-600 dark:text-surface-300 hover:bg-gray-100 dark:hover:bg-surface-700'}`}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -231,6 +235,7 @@ export default function PublicNavbar() {
         NAV_LINKS={NAV_LINKS}
         savedCount={savedCount}
         handleLogout={handleLogout}
+        pathname={location.pathname}
       />
     </>
   );
@@ -245,16 +250,16 @@ function Logo({ isDark }) {
         key={logoSrc}
         src={logoSrc} 
         alt="DealWear Logo" 
-        className="h-[40px] w-auto object-contain drop-shadow-sm transition-all duration-300"
+        className="h-[48px] lg:h-[52px] w-auto object-contain drop-shadow-sm transition-all duration-300 -ml-1"
       />
-      <div className="flex flex-col justify-center">
+      <div className="flex flex-col justify-center pt-1">
         <span className={`text-lg font-black tracking-tight leading-none transition-colors ${
           isDark ? 'text-white' : 'text-[#0D1117]'
         }`}>
           DealWear
         </span>
         <span className={`text-[9px] font-bold uppercase tracking-[0.2em] mt-1 transition-colors ${
-          isDark ? 'text-blue-400' : 'text-blue-600'
+          isDark ? 'text-brand-400' : 'text-brand-600'
         }`}>
           Deals Tốt Nhất
         </span>
@@ -275,7 +280,7 @@ function DesktopNavLink({ link, location, isDark }) {
   if (isActive) {
     linkClass = isDark ? 'text-white font-semibold' : 'text-[#0D1117] font-semibold';
   } else {
-    linkClass = isDark ? 'text-white/60 hover:text-white' : 'text-gray-500 hover:text-[#0D1117]';
+    linkClass = isDark ? 'text-white/60 hover:text-white' : 'text-gray-500 dark:text-surface-400 hover:text-[#0D1117]';
   }
 
   return (
@@ -288,7 +293,7 @@ function DesktopNavLink({ link, location, isDark }) {
       )}
       {link.label}
       {isActive && (
-        <span className={`absolute bottom-0.5 left-3.5 right-3.5 h-[2px] rounded-full ${isDark ? 'bg-white' : 'bg-[#0D1117]'
+        <span className={`absolute bottom-0.5 left-3.5 right-3.5 h-[2px] rounded-full ${isDark ? 'bg-white dark:bg-surface-900 dark:bg-surface-900' : 'bg-[#0D1117]'
           }`} />
       )}
     </Link>
@@ -301,41 +306,49 @@ DesktopNavLink.propTypes = {
 };
 
 /* ── User Dropdown ── */
-function UserDropdown({ user, isDark, dropdownOpen, setDropdownOpen, dropdownRef, handleLogout, displayName, avatarUrl }) {
+function UserDropdown({ user, isDark, dropdownOpen, setDropdownOpen, dropdownRef, handleLogout, displayName, avatarUrl, pathname }) {
+  const getLinkClass = (path) => {
+    const isActive = path === '/admin/dashboard' ? pathname.startsWith('/admin') : pathname === path;
+    if (isActive) {
+      return "flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-brand-600 dark:text-brand-500 bg-brand-50 dark:bg-brand-500/10 transition-colors";
+    }
+    return "flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600 dark:text-surface-300 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-500 transition-colors";
+  };
+
   return (
     <div className="relative hidden sm:block" ref={dropdownRef}>
       <button type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
         className={`flex items-center gap-2 pl-1 pr-3 py-1 rounded-xl transition-all border ${isDark
           ? 'border-white/15 bg-white/8 hover:bg-white/15 text-white'
-          : 'border-gray-100 bg-gray-50 hover:bg-white hover:shadow-sm'}`}
+          : 'border-gray-100 dark:border-surface-800 bg-gray-50 dark:bg-surface-800 hover:bg-white hover:shadow-sm'}`}
       >
-        <img src={avatarUrl} alt="Avatar" className="w-7 h-7 rounded-lg object-cover" />
-        <span className={`text-[12px] font-bold truncate max-w-[80px] ${isDark ? 'text-white' : 'text-gray-800'}`}>
+        <img src={avatarUrl} alt="Avatar" className="w-7 h-7 rounded-full object-cover shadow-sm" />
+        <span className={`text-[12px] font-bold truncate max-w-[80px] ${isDark ? 'text-white' : 'text-gray-800 dark:text-surface-100'}`}>
           {displayName}
         </span>
         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${dropdownOpen ? 'rotate-180' : ''} ${isDark ? 'text-white/50' : 'text-gray-400'}`} />
       </button>
 
       {dropdownOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.12)] border border-gray-100 py-2 z-50">
+        <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-surface-900 rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.12)] border border-gray-100 dark:border-surface-800 py-2 z-50">
           <div className="px-4 py-3 border-b border-gray-50 mb-1">
-            <p className="text-sm font-bold text-gray-900 truncate">{user?.fullName}</p>
+            <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user?.fullName}</p>
             <p className="text-xs text-gray-400 truncate mt-0.5">{user?.email}</p>
           </div>
-          <Link to="/profile" className="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+          <Link to="/profile" className={getLinkClass('/profile')}>
             <User className="w-4 h-4" /> Hồ sơ của tôi
           </Link>
-          <Link to="/saved" className="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+          <Link to="/saved" className={getLinkClass('/saved')}>
             <Heart className="w-4 h-4" /> Sản phẩm đã lưu
           </Link>
           {user?.role === 'ROLE_ADMIN' && (
-            <Link to="/admin/dashboard" className="flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-blue-600 hover:bg-blue-50 transition-colors">
+            <Link to="/admin/dashboard" className={getLinkClass('/admin/dashboard')}>
               <LayoutDashboard className="w-4 h-4" /> Quản lý Admin
             </Link>
           )}
-          <div className="h-px bg-gray-50 my-1 mx-3" />
-          <button type="button" onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 transition-colors">
+          <div className="h-px bg-gray-50 dark:bg-surface-800 my-1 mx-3" />
+          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
             <LogOut className="w-4 h-4" /> Đăng xuất
           </button>
         </div>
@@ -352,48 +365,62 @@ UserDropdown.propTypes = {
   handleLogout: PropTypes.func.isRequired,
   displayName: PropTypes.string.isRequired,
   avatarUrl: PropTypes.string.isRequired,
+  pathname: PropTypes.string,
 };
 
 /* ── Mobile Menu ── */
-function MobileMenu({ mobileOpen, isAuthenticated, user, avatarUrl, NAV_LINKS, savedCount, handleLogout }) {
+function MobileMenu({ mobileOpen, isAuthenticated, user, avatarUrl, NAV_LINKS, savedCount, handleLogout, pathname }) {
+  const getMenuClass = (path) => {
+    const isActive = path === '/admin/dashboard' ? pathname?.startsWith('/admin') : pathname === path;
+    if (isActive) {
+      return "flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-brand-600 dark:text-brand-500 bg-brand-50 dark:bg-brand-500/10 rounded-xl transition-all";
+    }
+    return "flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-500/10 rounded-xl transition-all";
+  };
+
   return (
     <div className={`lg:hidden fixed top-[76px] left-4 right-4 z-50 transition-all duration-300 ${mobileOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-3 pointer-events-none'}`}>
-      <div className="bg-white rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.15)] border border-gray-100 p-3 max-h-[75vh] overflow-y-auto">
+      <div className="bg-white dark:bg-surface-900 rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.15)] border border-gray-100 dark:border-surface-800 p-3 max-h-[75vh] overflow-y-auto">
         {isAuthenticated && (
-          <div className="flex items-center gap-3 px-3 py-3 mb-2 bg-gray-50 rounded-xl">
-            <img src={avatarUrl} alt="" className="w-9 h-9 rounded-xl object-cover" />
+          <div className="flex items-center gap-3 px-3 py-3 mb-2 bg-gray-50 dark:bg-surface-800 rounded-xl">
+            <img src={avatarUrl} alt="" className="w-9 h-9 rounded-full object-cover shadow-sm" />
             <div>
-              <p className="text-sm font-bold text-gray-900">{user?.fullName}</p>
+              <p className="text-sm font-bold text-gray-900 dark:text-white">{user?.fullName}</p>
               <p className="text-xs text-gray-400">{user?.email}</p>
             </div>
           </div>
         )}
 
         <div className="space-y-0.5">
-          {NAV_LINKS.map((link) => (
-            <Link key={link.path} to={link.path}
-              className="flex items-center gap-2 px-3 py-2.5 text-[15px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
-            >
-              {link.hot && <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />}
-              {link.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = pathname === link.path || (link.path === '/products' && pathname?.startsWith('/products'));
+            const linkClass = isActive
+              ? "flex items-center gap-2 px-3 py-2.5 text-[15px] font-bold text-brand-600 dark:text-brand-500 bg-brand-50 dark:bg-brand-500/10 rounded-xl transition-all"
+              : "flex items-center gap-2 px-3 py-2.5 text-[15px] font-semibold text-gray-700 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-500/10 rounded-xl transition-all";
+            
+            return (
+              <Link key={link.path} to={link.path} className={linkClass}>
+                {link.hot && <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />}
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
 
-        <div className="mt-2 pt-2 border-t border-gray-100 space-y-0.5">
+        <div className="mt-2 pt-2 border-t border-gray-100 dark:border-surface-800 space-y-0.5">
           {isAuthenticated ? (
             <>
-              <Link to="/saved" className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-xl transition-all">
-                <Heart className="w-4 h-4 text-gray-400" />
+              <Link to="/saved" className={getMenuClass('/saved')}>
+                <Heart className="w-4 h-4" />
                 Sản phẩm đã lưu
                 {savedCount > 0 && <span className="ml-auto text-xs font-bold text-red-500">{savedCount}</span>}
               </Link>
               {user?.role === 'ROLE_ADMIN' && (
-                <Link to="/admin/dashboard" className="flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-blue-600 hover:bg-blue-50 rounded-xl transition-all">
+                <Link to="/admin/dashboard" className={getMenuClass('/admin/dashboard')}>
                   <LayoutDashboard className="w-4 h-4" /> Quản lý Admin
                 </Link>
               )}
-              <button type="button" onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 rounded-xl transition-all">
+              <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl transition-all">
                 <LogOut className="w-4 h-4" /> Đăng xuất
               </button>
             </>
@@ -415,4 +442,5 @@ MobileMenu.propTypes = {
   NAV_LINKS: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, path: PropTypes.string.isRequired })).isRequired,
   savedCount: PropTypes.number.isRequired,
   handleLogout: PropTypes.func.isRequired,
+  pathname: PropTypes.string,
 };

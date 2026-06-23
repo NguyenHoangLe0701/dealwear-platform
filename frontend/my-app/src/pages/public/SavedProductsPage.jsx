@@ -66,25 +66,25 @@ export default function SavedProductsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFDFD] pt-[140px] pb-20">
+    <div className="min-h-screen bg-[#FDFDFD] dark:bg-surface-900 pt-[140px] pb-20">
       {/* Breadcrumbs & Simple Banner */}
-      <div className="bg-gray-50/50 border-b border-gray-100">
+      <div className="bg-gray-50/50 dark:bg-surface-800/50 border-b border-gray-100 dark:border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <nav className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">
             <Link to="/" className="hover:text-brand-600 transition-colors flex items-center gap-1">
               <Home className="w-3 h-3" /> Trang chủ
             </Link>
             <ChevronRight className="w-3 h-3" />
-            <span className="text-gray-900">Danh sách yêu thích</span>
+            <span className="text-gray-900 dark:text-white">Danh sách yêu thích</span>
           </nav>
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tighter flex items-center gap-4">
+              <h1 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tighter flex items-center gap-4">
                 {isViewingShared ? 'Danh sách được chia sẻ' : 'Sản phẩm đã lưu'}
                 <span className="text-lg font-medium text-gray-400 tracking-normal">({displayProducts.length})</span>
               </h1>
-              <p className="text-sm text-gray-500 font-medium max-w-lg">
+              <p className="text-sm text-gray-500 dark:text-surface-400 font-medium max-w-lg">
                 {isViewingShared 
                   ? 'Bạn đang xem những Deal hot nhất được bạn bè chia sẻ. Hãy chọn cho mình món đồ ưng ý nhé!' 
                   : 'Nơi lưu giữ những sản phẩm bạn yêu thích nhất. Đừng bỏ lỡ cơ hội sở hữu chúng trước khi hết hàng!'}
@@ -94,7 +94,7 @@ export default function SavedProductsPage() {
             <div className="flex flex-wrap items-center gap-3">
               <button type="button"
                 onClick={handleShare}
-                className="relative flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-gray-600 bg-white border border-gray-200 rounded-xl hover:border-brand-500 hover:text-brand-600 transition-all"
+                className="relative flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-gray-600 dark:text-surface-300 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 rounded-xl hover:border-brand-500 hover:text-brand-600 transition-all"
               >
                 <Share2 className="w-4 h-4" />
                 {copySuccess ? 'Đã sao chép!' : 'Chia sẻ'}
@@ -122,21 +122,21 @@ export default function SavedProductsPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.05 }}
-              className="bg-white rounded-[2.5rem] border border-gray-100 p-16 lg:p-24 text-center shadow-sm"
+              className="bg-white dark:bg-surface-900 rounded-[2.5rem] border border-gray-100 dark:border-surface-800 p-16 lg:p-24 text-center shadow-sm"
             >
               <div className="relative inline-block mb-8">
-                <div className="w-32 h-32 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
+                <div className="w-32 h-32 bg-gray-50 dark:bg-surface-800 rounded-full flex items-center justify-center mx-auto">
                   <PackageSearch className="w-14 h-14 text-gray-300" />
                 </div>
-                <div className="absolute -top-2 -right-2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center">
+                <div className="absolute -top-2 -right-2 w-10 h-10 bg-white dark:bg-surface-900 rounded-full shadow-lg flex items-center justify-center">
                   <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
                 </div>
               </div>
               
-              <h2 className="text-3xl font-black text-gray-900 mb-4 tracking-tight">
+              <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-4 tracking-tight">
                 {isViewingShared ? 'Danh sách không tìm thấy' : 'Danh sách đang trống'}
               </h2>
-              <p className="text-gray-500 mb-10 max-w-sm mx-auto font-medium leading-relaxed">
+              <p className="text-gray-500 dark:text-surface-400 mb-10 max-w-sm mx-auto font-medium leading-relaxed">
                 {isViewingShared 
                   ? 'Có vẻ như các sản phẩm trong link chia sẻ này không còn khả dụng hoặc ID không chính xác.' 
                   : 'Bạn chưa lưu sản phẩm nào. Hãy khám phá kho hàng DealWear và chọn cho mình những món đồ ưng ý nhất.'}
@@ -178,14 +178,14 @@ export default function SavedProductsPage() {
         </AnimatePresence>
 
         {/* Suggested Section */}
-        <div className="mt-24 pt-24 border-t border-gray-100">
+        <div className="mt-24 pt-24 border-t border-gray-100 dark:border-surface-800">
           <div className="flex items-center justify-between mb-10">
             <div className="space-y-1">
-              <h3 className="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-3">
+              <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
                 <Sparkles className="w-6 h-6 text-brand-500" />
                 Gợi ý cho bạn
               </h3>
-              <p className="text-sm text-gray-500 font-medium">Dựa trên những sản phẩm bạn đã lưu gần đây.</p>
+              <p className="text-sm text-gray-500 dark:text-surface-400 font-medium">Dựa trên những sản phẩm bạn đã lưu gần đây.</p>
             </div>
             <Link to="/products" className="text-sm font-bold text-brand-600 hover:underline flex items-center gap-1">
               Xem tất cả <ChevronRight className="w-4 h-4" />
@@ -195,7 +195,7 @@ export default function SavedProductsPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8 opacity-60 grayscale-[0.5] hover:opacity-100 hover:grayscale-0 transition-all duration-700">
              {/* Simulating suggested products */}
              {[1,2,3,4].map((i) => (
-               <div key={i} className="animate-pulse bg-gray-50 rounded-3xl aspect-[3/4] flex items-center justify-center border border-dashed border-gray-200">
+               <div key={i} className="animate-pulse bg-gray-50 dark:bg-surface-800 rounded-3xl aspect-[3/4] flex items-center justify-center border border-dashed border-gray-200 dark:border-surface-700">
                  <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Coming Soon</p>
                </div>
              ))}
@@ -210,12 +210,12 @@ export default function SavedProductsPage() {
         title="Xác nhận xóa"
       >
         <div className="space-y-6">
-          <div className="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 bg-rose-50 dark:bg-rose-900/20 rounded-2xl flex items-center justify-center mx-auto">
             <Trash2 className="w-8 h-8 text-rose-500" />
           </div>
           <div className="text-center">
-            <p className="text-gray-900 font-bold">Bạn có chắc muốn xóa tất cả?</p>
-            <p className="text-sm text-gray-500 mt-1">Hành động này không thể hoàn tác. Danh sách yêu thích của bạn sẽ bị làm trống.</p>
+            <p className="text-gray-900 dark:text-white font-bold">Bạn có chắc muốn xóa tất cả?</p>
+            <p className="text-sm text-gray-500 dark:text-surface-400 mt-1">Hành động này không thể hoàn tác. Danh sách yêu thích của bạn sẽ bị làm trống.</p>
           </div>
           <div className="flex gap-3 pt-2">
             <Button 
@@ -245,17 +245,17 @@ export default function SavedProductsPage() {
         title="Bỏ yêu thích sản phẩm"
       >
         <div className="space-y-6">
-          <div className="flex gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+          <div className="flex gap-4 p-4 bg-gray-50 dark:bg-surface-800 rounded-2xl border border-gray-100 dark:border-surface-800">
             <img src={productToRemove?.imageUrl} alt="" className="w-16 h-20 object-cover rounded-lg shadow-sm" />
             <div className="space-y-1">
               <p className="text-xs font-black text-brand-600 uppercase tracking-widest">{productToRemove?.category}</p>
-              <p className="text-sm font-bold text-gray-900 line-clamp-2 leading-tight">{productToRemove?.name}</p>
-              <p className="text-sm font-black text-gray-900 mt-2">{productToRemove?.price?.toLocaleString()} đ</p>
+              <p className="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 leading-tight">{productToRemove?.name}</p>
+              <p className="text-sm font-black text-gray-900 dark:text-white mt-2">{productToRemove?.price?.toLocaleString()} đ</p>
             </div>
           </div>
           <div className="text-center">
-            <p className="text-gray-900 font-bold">Xác nhận bỏ lưu sản phẩm này?</p>
-            <p className="text-xs text-gray-500 mt-1">Bạn có thể tìm lại sản phẩm này trong danh mục {productToRemove?.category}.</p>
+            <p className="text-gray-900 dark:text-white font-bold">Xác nhận bỏ lưu sản phẩm này?</p>
+            <p className="text-xs text-gray-500 dark:text-surface-400 mt-1">Bạn có thể tìm lại sản phẩm này trong danh mục {productToRemove?.category}.</p>
           </div>
           <div className="flex gap-3">
             <Button 

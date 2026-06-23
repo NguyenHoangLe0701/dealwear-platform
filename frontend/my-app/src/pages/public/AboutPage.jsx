@@ -39,9 +39,9 @@ const TEAM = [
 
 export default function AboutPage() {
   return (
-    <div className="bg-white">
+    <div className="bg-white dark:bg-surface-900">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-24 lg:py-32">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-32">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -77,21 +77,21 @@ export default function AboutPage() {
       <section className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-            <div className="group p-8 lg:p-10 bg-gradient-to-br from-brand-50 to-white rounded-3xl border border-brand-100 hover:shadow-2xl hover:shadow-brand-500/10 transition-all duration-500">
+            <div className="group p-8 lg:p-10 bg-brand-50 dark:bg-surface-800 rounded-3xl border border-brand-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-brand-500/10 transition-all duration-500">
               <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-500/25 group-hover:scale-110 transition-transform duration-300">
                 <Target className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">Sứ mệnh</h2>
-              <p className="text-gray-600 leading-relaxed text-lg">
+              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">Sứ mệnh</h2>
+              <p className="text-gray-600 dark:text-surface-300 leading-relaxed text-lg">
                 Kết nối người tiêu dùng Việt Nam với những sản phẩm chất lượng nhất, giá tốt nhất thông qua nền tảng công nghệ thông minh.
               </p>
             </div>
-            <div className="group p-8 lg:p-10 bg-gradient-to-br from-purple-50 to-white rounded-3xl border border-purple-100 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-500">
+            <div className="group p-8 lg:p-10 bg-purple-50 dark:bg-surface-800 rounded-3xl border border-purple-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-500">
               <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/25 group-hover:scale-110 transition-transform duration-300">
                 <Eye className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">Tầm nhìn</h2>
-              <p className="text-gray-600 leading-relaxed text-lg">
+              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">Tầm nhìn</h2>
+              <p className="text-gray-600 dark:text-surface-300 leading-relaxed text-lg">
                 Trở thành nền tảng mua sắm affiliate #1 tại Đông Nam Á, phục vụ 1 triệu khách hàng đến năm 2028.
               </p>
             </div>
@@ -100,26 +100,26 @@ export default function AboutPage() {
       </section>
 
       {/* Core Values */}
-      <section className="py-16 lg:py-24 bg-gray-50">
+      <section className="py-16 lg:py-24 bg-gray-50 dark:bg-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
               <Award className="w-3.5 h-3.5" />
               GIÁ TRỊ CỐT LÕI
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Những giá trị chúng tôi theo đuổi</h2>
-            <p className="text-gray-500 max-w-2xl mx-auto">Mỗi giá trị cốt lõi đều định hình cách chúng tôi xây dựng sản phẩm</p>
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Những giá trị chúng tôi theo đuổi</h2>
+            <p className="text-gray-500 dark:text-surface-400 max-w-2xl mx-auto">Mỗi giá trị cốt lõi đều định hình cách chúng tôi xây dựng sản phẩm</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             {VALUES.map((val) => {
               const Icon = val.icon;
               return (
-                <div key={val.title} className="group p-6 lg:p-8 bg-white rounded-2xl border border-gray-100 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2 text-center">
+                <div key={val.title} className="group p-6 lg:p-8 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2 text-center">
                   <div className={`w-14 h-14 mx-auto mb-5 bg-gradient-to-br ${val.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{val.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">{val.desc}</p>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{val.title}</h3>
+                  <p className="text-sm text-gray-500 dark:text-surface-400 leading-relaxed">{val.desc}</p>
                 </div>
               );
             })}
@@ -128,14 +128,14 @@ export default function AboutPage() {
       </section>
 
       {/* Timeline */}
-      <section className="py-16 lg:py-24 bg-white">
+      <section className="py-16 lg:py-24 bg-white dark:bg-surface-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
               <TrendingUp className="w-3.5 h-3.5" />
               HÀNH TRÌNH
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Hành trình phát triển</h2>
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Hành trình phát triển</h2>
           </div>
           <div className="relative">
             <div className="absolute left-6 lg:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-500 via-purple-500 to-pink-500 -translate-x-1/2" />
@@ -144,9 +144,9 @@ export default function AboutPage() {
                 <div key={item.year} className={`relative flex items-start gap-6 lg:gap-12 ${i % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
                   <div className="absolute left-6 lg:left-1/2 w-4 h-4 bg-brand-500 rounded-full border-4 border-white shadow-lg shadow-brand-500/30 -translate-x-1/2 z-10" />
                   <div className={`ml-14 lg:ml-0 lg:w-[calc(50%-2rem)] ${i % 2 === 0 ? 'lg:text-right lg:pr-8' : 'lg:text-left lg:pl-8'}`}>
-                    <span className="inline-block px-3 py-1 bg-brand-50 text-brand-600 text-sm font-bold rounded-full mb-2">{item.year}</span>
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">{item.title}</h3>
-                    <p className="text-gray-500">{item.desc}</p>
+                    <span className="inline-block px-3 py-1 bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-sm font-bold rounded-full mb-2">{item.year}</span>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{item.title}</h3>
+                    <p className="text-gray-500 dark:text-surface-400">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -156,14 +156,14 @@ export default function AboutPage() {
       </section>
 
       {/* Team */}
-      <section className="py-16 lg:py-24 bg-gray-50">
+      <section className="py-16 lg:py-24 bg-gray-50 dark:bg-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
               <Users className="w-3.5 h-3.5" />
               ĐỘI NGŨ
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">Đội ngũ của chúng tôi</h2>
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Đội ngũ của chúng tôi</h2>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             {TEAM.map((member) => (
@@ -186,7 +186,7 @@ export default function AboutPage() {
                   {/* Subtle overlay for better consistency */}
                   <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 group-hover:text-brand-600 transition-colors">{member.name}</h3>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-brand-600 transition-colors">{member.name}</h3>
                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">{member.role}</p>
               </div>
             ))}

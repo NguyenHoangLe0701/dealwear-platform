@@ -91,7 +91,7 @@ function generatePalette(baseHex) {
  * Each category gets a 72° hue offset (full wheel ÷ 5) so they look distinct
  * but still feel cohesive as a set.
  */
-export function generateCategoryColors(brandHex) {
+export function generateCategoryColors(brandHex, isDark = false) {
   const [h, s] = hexToHsl(brandHex);
   // Clamp saturation: keep vibrant but not overwhelming
   const sat = Math.max(55, Math.min(s, 80));
@@ -101,11 +101,11 @@ export function generateCategoryColors(brandHex) {
 
     const accent       = hslToHex(hue, sat, 44);
     const accentMid    = hslToHex(hue, sat, 52);
-    const accentLight  = hslToHex(hue, Math.min(sat, 50), 94);
+    const accentLight  = isDark ? hslToHex(hue, sat * 0.5, 20) : hslToHex(hue, Math.min(sat, 50), 94);
     
     // Premium, grounded linear gradient - deeper and less "AI"
-    const bgStart = hslToHex(hue, sat, 86);
-    const bgEnd   = hslToHex(hue, sat - 15, 95);
+    const bgStart = isDark ? hslToHex(hue, sat * 0.4, 12) : hslToHex(hue, sat, 86);
+    const bgEnd   = isDark ? hslToHex(hue, sat * 0.3, 8) : hslToHex(hue, sat - 15, 95);
     
     const premiumGradient = `linear-gradient(135deg, ${bgStart} 0%, ${bgEnd} 100%)`;
 
@@ -177,7 +177,7 @@ export function ThemeProvider({ children }) {
         return next;
       });
     },
-    categoryColors: generateCategoryColors(brandColor),
+    categoryColors: generateCategoryColors(brandColor, themeMode === 'dark'),
   }), [themeMode, brandColor, saveSettings, resetSettings]);
 
   return (

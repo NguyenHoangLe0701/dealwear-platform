@@ -202,7 +202,7 @@ export default function AristideGallery() {
                       <p className="text-white font-black text-base tracking-tight leading-none">
                         {project.title}
                       </p>
-                      <p className="text-gray-500 text-[9px] tracking-widest mt-1">
+                      <p className="text-gray-500 dark:text-surface-400 text-[9px] tracking-widest mt-1">
                         {project.date}
                       </p>
                     </div>
@@ -326,7 +326,7 @@ export default function AristideGallery() {
               </div>
 
               <div className="w-full md:w-1/4 flex gap-4">
-                <div className="flex flex-col gap-1 text-gray-600">
+                <div className="flex flex-col gap-1 text-gray-600 dark:text-surface-300">
                   <span>A</span>
                   <span>B</span>
                   <span>C</span>
@@ -358,7 +358,7 @@ export default function AristideGallery() {
                 </div>
               </button>
 
-              <div className="hidden md:flex w-1/4 leading-relaxed pl-10 text-gray-500">
+              <div className="hidden md:flex w-1/4 leading-relaxed pl-10 text-gray-500 dark:text-surface-400">
                 {currentProject.desc}
               </div>
 

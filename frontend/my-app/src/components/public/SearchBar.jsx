@@ -23,10 +23,10 @@ export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm 
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         placeholder={placeholder}
-        className={`w-full pl-12 pr-10 py-3.5 text-sm rounded-2xl border-2 bg-white text-gray-800 placeholder:text-gray-400 transition-all duration-300 outline-none ${
+        className={`w-full pl-12 pr-10 py-3.5 text-sm rounded-2xl border-2 bg-white dark:bg-surface-900 text-gray-800 dark:text-surface-100 placeholder:text-gray-400 dark:placeholder:text-surface-500 transition-all duration-300 outline-none ${
           focused
-            ? 'border-brand-500 shadow-lg shadow-brand-500/10 bg-white'
-            : 'border-gray-200 hover:border-gray-300'
+            ? 'border-brand-500 shadow-lg shadow-brand-500/10 bg-white dark:bg-surface-900'
+            : 'border-gray-200 dark:border-surface-700 hover:border-gray-300'
         }`}
       />
       {value && (
@@ -35,7 +35,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm 
             onChange('');
             inputRef.current?.focus();
           }}
-          className="absolute right-4 w-6 h-6 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-400 hover:text-gray-600 transition-all"
+          className="absolute right-4 w-6 h-6 flex items-center justify-center rounded-full bg-gray-100 dark:bg-surface-700 hover:bg-gray-200 text-gray-400 hover:text-gray-600 transition-all"
         >
           <X className="w-3.5 h-3.5" />
         </button>

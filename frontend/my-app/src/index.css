@@ -375,12 +375,4 @@ html.dark .public-site-root {
   letter-spacing: 0.02em;
 }
 
-/* Accessibility: Reduce Motion */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+@custom-variant dark (&:is(.dark *));

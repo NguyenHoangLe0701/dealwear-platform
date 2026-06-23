@@ -24,7 +24,9 @@ export default function SettingsPage() {
       url: 'https://dealwear.vn',
       bio: 'DealWear - Nền tảng Affiliate Marketing chuyên nghiệp.',
       email: 'support@dealwear.vn',
-      phone: '0969581049'
+      phone: '0969581049',
+      address: 'UTH Cơ sở 3, Quận 12, TP.HCM',
+      workingHours: '8:00 - 22:00'
     };
   });
 
@@ -34,8 +36,10 @@ export default function SettingsPage() {
     const bio = document.getElementById('set-bio').value;
     const email = document.getElementById('set-email-contact').value;
     const phone = document.getElementById('set-phone-hotline').value;
+    const address = document.getElementById('set-address').value;
+    const workingHours = document.getElementById('set-working-hours').value;
     
-    const newSettings = { sitename, url, bio, email, phone };
+    const newSettings = { sitename, url, bio, email, phone, address, workingHours };
     setGeneralSettings(newSettings);
     localStorage.setItem('dealwear_general_settings', JSON.stringify(newSettings));
     toast.success('Cài đặt đã được lưu thành công!');
@@ -128,7 +132,9 @@ export default function SettingsPage() {
                   </div>
                   <div className="space-y-4">
                     <Input id="set-email-contact" label="Email hỗ trợ" icon={Mail} defaultValue={generalSettings.email} />
-                    <Input id="set-phone-hotline" label="Liên hệ" icon={Phone} defaultValue={generalSettings.phone} />
+                    <Input id="set-phone-hotline" label="Điện thoại (Hotline)" icon={Phone} defaultValue={generalSettings.phone} />
+                    <Input id="set-address" label="Địa chỉ văn phòng" defaultValue={generalSettings.address} />
+                    <Input id="set-working-hours" label="Giờ làm việc" defaultValue={generalSettings.workingHours} />
                     <div className="p-4 rounded-xl bg-surface-700/20 border border-surface-700 border-dashed">
                       <p className="text-[11px] text-surface-500 leading-relaxed italic">
                         Thông tin này sẽ xuất hiện trên trang Landing và nội dung Email.

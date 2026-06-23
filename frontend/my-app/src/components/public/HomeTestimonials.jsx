@@ -37,18 +37,18 @@ const TESTIMONIALS = [
 
 export default function HomeTestimonials() {
   return (
-    <section className="py-12 lg:py-20 bg-gray-50 relative overflow-hidden flex flex-col items-center">
+    <section className="py-12 lg:py-20 bg-gray-50 dark:bg-surface-800 relative overflow-hidden flex flex-col items-center">
       {/* Decorative Blur Backgrounds */}
       <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-brand-100/50 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-blue-100/40 rounded-full blur-[80px] translate-x-1/3 translate-y-1/3 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <div className="text-center mb-10">
-          <h2 className="text-3xl lg:text-5xl font-black text-gray-900 mb-6 tracking-tight">
+          <h2 className="text-3xl lg:text-5xl font-black text-gray-900 dark:text-white mb-6 tracking-tight">
             Khách hàng nói gì về <br className="hidden lg:block" />
             <span className="text-brand-600">DealWear</span>
           </h2>
-          <p className="text-gray-500 font-medium max-w-2xl mx-auto text-lg">
+          <p className="text-gray-500 dark:text-surface-400 font-medium max-w-2xl mx-auto text-lg">
             Hàng ngàn người đã trải nghiệm và hài lòng với quy trình mua sắm an toàn, minh bạch của chúng tôi. Kéo ngang để khám phá thư nhé!
           </p>
         </div>
@@ -69,8 +69,7 @@ export default function HomeTestimonials() {
               {TESTIMONIALS.map((t) => (
                 <div
                   key={t.id}
-                  className="snap-center shrink-0 w-[280px] sm:w-[340px] bg-[#fdfdfc] p-6 sm:p-8 rounded-[1.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.08)] border border-gray-100/50 flex flex-col justify-between h-[320px] sm:h-[350px] rotate-[-3deg] hover:rotate-0 hover:-translate-y-16 sm:hover:-translate-y-24 transition-all duration-500 origin-bottom"
-                  style={{ backgroundImage: 'linear-gradient(to bottom, #ffffff, #fafafa)' }}
+                  className="snap-center shrink-0 w-[280px] sm:w-[340px] bg-gray-100 p-6 sm:p-8 rounded-[1.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.08)] border border-gray-200 flex flex-col justify-between h-[320px] sm:h-[350px] rotate-[-3deg] hover:rotate-0 hover:-translate-y-16 sm:hover:-translate-y-24 transition-all duration-500 origin-bottom"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center gap-1">
@@ -78,21 +77,21 @@ export default function HomeTestimonials() {
                         <Star key={`${t.id}-star-${i}`} className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
-                    <p className="text-gray-700 font-medium leading-relaxed italic relative text-sm sm:text-base">
-                      <Quote className="w-8 h-8 sm:w-10 sm:h-10 text-gray-100 absolute -top-3 -left-3 -z-10 rotate-180" />
+                    <p className="text-gray-800 font-medium leading-relaxed italic relative text-sm sm:text-base">
+                      <Quote className="w-8 h-8 sm:w-10 sm:h-10 text-gray-300 absolute -top-3 -left-3 -z-10 rotate-180" />
                       &quot;{t.text}&quot;
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4 pt-4 border-t border-gray-100">
+                  <div className="flex items-center gap-4 pt-4 border-t border-gray-300">
                     <img
                       src={t.avatar}
                       alt={t.name}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shadow-sm ring-2 ring-brand-50"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shadow-sm ring-2 ring-brand-500/20"
                     />
                     <div>
                       <h4 className="font-bold text-gray-900 text-sm">{t.name}</h4>
-                      <p className="text-[10px] sm:text-xs text-gray-500 font-medium mt-0.5">{t.role}</p>
+                      <p className="text-[10px] sm:text-xs text-gray-600 font-medium mt-0.5">{t.role}</p>
                     </div>
                   </div>
                 </div>

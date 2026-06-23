@@ -59,7 +59,7 @@ export default function NotificationHub() {
         setNotifications(notificationList.map(n => ({
           ...n,
           time: formatTime(n.createdAt),
-          read: n.read !== undefined ? n.read : n.isRead
+          read: n.read === undefined ? n.isRead : n.read
         })));
       } catch (error) {
         // Lỗi mạng hoặc chưa có thông báo — không log để tránh spam console
@@ -72,10 +72,10 @@ export default function NotificationHub() {
 
     // Listen for cross-component sync events
     const handleSync = () => fetchNotifications();
-    window.addEventListener('dealwear_notification_read', handleSync);
+    globalThis.addEventListener('dealwear_notification_read', handleSync);
 
     return () => {
-      window.removeEventListener('dealwear_notification_read', handleSync);
+      globalThis.removeEventListener('dealwear_notification_read', handleSync);
     };
   }, [user]);
 
@@ -131,7 +131,7 @@ export default function NotificationHub() {
   const handleNotificationClick = (n) => {
     if (!n.read) handleMarkAsRead(n.id);
     if (n.actionUrl) {
-      const url = new URL(n.actionUrl, window.location.origin);
+      const url = new URL(n.actionUrl, globalThis.location.origin);
       navigate(url.pathname + url.search + url.hash);
     } else if (n.title?.includes('Chiến dịch') || n.title?.includes('SALE') || n.title?.includes('DEAL')) {
       navigate('/admin/campaigns');
@@ -159,8 +159,11 @@ export default function NotificationHub() {
   return (
     <Dropdown
       trigger={
-        <button type="button" className="relative p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-colors">
-          <Bell className="w-5 h-5" />
+        <button 
+          className="relative p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group"
+          title="Thông báo"
+        >
+          <Bell className="w-5 h-5 group-hover:scale-110 transition-transform" />
           {unreadCount > 0 && (
             <motion.span 
               initial={{ scale: 0 }}
@@ -186,13 +189,13 @@ export default function NotificationHub() {
 
           <div className="flex-1 overflow-y-auto custom-scrollbar py-2">
             <AnimatePresence initial={false}>
-              {notifications.filter(n => !n.read && !n.isRead).length === 0 ? (
+              {notifications.length === 0 ? (
                 <div className="py-12 text-center">
                    <Sparkles className="w-8 h-8 text-surface-600 mx-auto mb-2" />
                    <p className="text-surface-500 text-sm">Hộp thư trống</p>
                 </div>
               ) : (
-                notifications.filter(n => !n.read && !n.isRead).map((n) => (
+                notifications.slice(0, 3).map((n) => (
                   <motion.div
                     key={n.id}
                     initial={{ opacity: 0, x: -10 }}

@@ -168,7 +168,7 @@ export default function AllbirdsSplitHero() {
                   to={slide.ctaLeft.to}
                   className="flex items-center justify-center px-5 py-2.5 rounded-full border border-white bg-white/10 backdrop-blur-sm
                              text-white text-[11px] font-black uppercase tracking-[0.15em]
-                             hover:bg-white hover:text-gray-900 transition-all duration-200 whitespace-nowrap"
+                             hover:bg-white hover:text-gray-900 dark:hover:text-white transition-all duration-200 whitespace-nowrap"
                 >
                   {slide.ctaLeft.label}
                 </Link>
@@ -176,7 +176,7 @@ export default function AllbirdsSplitHero() {
                   to={slide.ctaRight.to}
                   className="flex items-center justify-center px-5 py-2.5 rounded-full border border-white bg-white/10 backdrop-blur-sm
                              text-white text-[11px] font-black uppercase tracking-[0.15em]
-                             hover:bg-white hover:text-gray-900 transition-all duration-200 whitespace-nowrap"
+                             hover:bg-white hover:text-gray-900 dark:hover:text-white transition-all duration-200 whitespace-nowrap"
                 >
                   {slide.ctaRight.label}
                 </Link>
@@ -201,7 +201,7 @@ export default function AllbirdsSplitHero() {
             >
               {/* Fill bar */}
               <span
-                className="absolute left-0 top-0 h-full rounded-full bg-white transition-none"
+                className="absolute left-0 top-0 h-full rounded-full bg-white dark:bg-surface-900 transition-none"
                 style={{
                   width: getProgressBarWidth(i),
                   transition: i === active ? 'none' : 'width 0.3s ease',

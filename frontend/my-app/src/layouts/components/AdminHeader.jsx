@@ -4,14 +4,15 @@
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { 
+import {
   Search, Menu, LogOut, User, Settings, ChevronDown,
   Package, Users, Zap, TrendingUp, ShoppingBag, Home,
-  Plus, MessageSquare
+  Plus
 } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Dropdown from '../../components/ui/Dropdown';
 import NotificationHub from '../../components/common/NotificationHub';
+import ComplaintHub from '../../components/common/ComplaintHub';
 import SearchDropdown from '../../components/common/SearchDropdown';
 import useAuth from '../../hooks/useAuth';
 import { useProducts } from '../../store/ProductContext';
@@ -26,22 +27,6 @@ export default function AdminHeader({ onMenuToggle }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const searchRef = useRef(null);
-  const [complaints, setComplaints] = useState([]);
-
-  useEffect(() => {
-    const loadComplaints = () => {
-      setComplaints(JSON.parse(localStorage.getItem('dealwear_complaints') || '[]'));
-    };
-    loadComplaints();
-    globalThis.addEventListener('storage', loadComplaints);
-    globalThis.addEventListener('complaint_added', loadComplaints);
-    return () => {
-      globalThis.removeEventListener('storage', loadComplaints);
-      globalThis.removeEventListener('complaint_added', loadComplaints);
-    };
-  }, []);
-
-  const unreadCount = complaints.filter(c => !c.read).length;
 
   // Traditional search items
   const results = useMemo(() => {
@@ -158,22 +143,7 @@ export default function AdminHeader({ onMenuToggle }) {
         </Dropdown>
 
         {/* Hộp thư Hỗ trợ / Khiếu nại */}
-        <button type="button" 
-          onClick={() => navigate('/admin/complaints')}
-          className="p-2.5 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-colors relative group" 
-          title="Tin nhắn / Khiếu nại"
-        >
-          <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
-          {unreadCount > 0 && (
-            <motion.span 
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
-            >
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </motion.span>
-          )}
-        </button>
+        <ComplaintHub />
 
         <NotificationHub />
 
@@ -209,7 +179,7 @@ export default function AdminHeader({ onMenuToggle }) {
         >
           {(close) => (
             <>
-              <Dropdown.Item icon={User} onClick={() => { close(); navigate('/admin/settings'); }}>
+              <Dropdown.Item icon={User} onClick={() => { close(); navigate('/profile'); }}>
                 Hồ sơ cá nhân
               </Dropdown.Item>
               <Dropdown.Item icon={Settings} onClick={() => { close(); navigate('/admin/settings'); }}>

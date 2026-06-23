@@ -8,7 +8,6 @@ import {
   Users,
   Settings,
   Link as LinkIcon,
-  TrendingUp,
   RefreshCw,
   ShoppingBag,
   Database,
@@ -16,27 +15,26 @@ import {
 
 const adminMenuGroups = [
   {
-    group: 'Phân tích & Tracking',
+    group: 'Thống kê & Phân tích',
     items: [
-      { id: 'dashboard', label: 'Dashboard Tổng quan', icon: LayoutDashboard, path: '/admin/dashboard' },
-      { id: 'reports', label: 'Analytics & Báo cáo', icon: TrendingUp, path: '/admin/reports' },
+      { id: 'dashboard', label: 'Tổng quan hệ thống', icon: LayoutDashboard, path: '/admin/dashboard' },
     ],
   },
   {
-    group: 'AI Commerce Operations',
+    group: 'Vận hành AI Thương mại',
     items: [
-      { id: 'partner-shops', label: 'Partner Shops', icon: ShoppingBag, path: '/admin/partner-shops' },
-      { id: 'products', label: 'Products', icon: Box, path: '/admin/products' },
-      { id: 'crawler-jobs', label: 'Crawler Jobs', icon: RefreshCw, path: '/admin/crawler-jobs' },
-      { id: 'ai-processing', label: 'AI Processing', icon: Database, path: '/admin/ai-processing' },
-      { id: 'workflow-status', label: 'Workflow Status', icon: LinkIcon, path: '/admin/workflow-status' },
+      { id: 'partner-shops', label: 'Cửa hàng đối tác', icon: ShoppingBag, path: '/admin/partner-shops' },
+      { id: 'products', label: 'Quản lý Sản phẩm', icon: Box, path: '/admin/products' },
+      { id: 'crawler-jobs', label: 'Tiến trình Crawler', icon: RefreshCw, path: '/admin/crawler-jobs' },
+      { id: 'ai-processing', label: 'Xử lý dữ liệu AI', icon: Database, path: '/admin/ai-processing' },
+      { id: 'workflow-status', label: 'Trạng thái công việc', icon: LinkIcon, path: '/admin/workflow-status' },
     ],
   },
   {
     group: 'Hệ thống Quản trị',
     items: [
       { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
-      { id: 'logs', label: 'Logs & Webhooks', icon: Database, path: '/admin/webhook-logs' },
+      { id: 'logs', label: 'Nhật ký & Webhooks', icon: Database, path: '/admin/webhook-logs' },
       { id: 'settings', label: 'Cài đặt hệ thống', icon: Settings, path: '/admin/settings' },
     ],
   },
