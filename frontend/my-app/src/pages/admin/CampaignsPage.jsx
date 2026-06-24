@@ -6,7 +6,7 @@ import { useState, useMemo, useCallback } from 'react';
 import {
   Plus, Search, Edit2, Trash2, Target, TrendingUp, MousePointerClick,
   CalendarDays, Filter, Eye, Power, PowerOff, AlertTriangle, Megaphone,
-  Link2, Package, ExternalLink, DollarSign, BarChart3, Mail, Send, Users
+  Link2, Package, ExternalLink, DollarSign, BarChart3, Mail, Send, Users, Copy, Check
 } from 'lucide-react';
 import api from '../../services/api';
 import { Card, Button, Badge, Modal, Input } from '../../components/ui';
@@ -45,6 +45,18 @@ export default function CampaignsPage() {
   const [sendingEmail, setSendingEmail] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [toast, setToast] = useState(null);
+  const [copiedLinkMap, setCopiedLinkMap] = useState({});
+
+  const handleCopyTrackingLink = useCallback((campaign, product) => {
+    const domain = window.location.origin; // or a fixed domain like "https://dealwear.vn"
+    const url = `${domain}/api/v1/affiliates/products/${product.id}/redirect?utm_source=${encodeURIComponent(campaign.platform)}&utm_campaign=${campaign.id}`;
+    navigator.clipboard.writeText(url);
+    setCopiedLinkMap(prev => ({ ...prev, [product.id]: true }));
+    showToast("Đã copy link thành công!");
+    setTimeout(() => {
+      setCopiedLinkMap(prev => ({ ...prev, [product.id]: false }));
+    }, 2000);
+  }, []);
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
@@ -330,10 +342,20 @@ export default function CampaignsPage() {
                   {viewingCampaign.linkedProducts.map((pid) => {
                     const p = products.find((pr) => pr.id === pid);
                     if (!p) return null;
+                    const isCopied = copiedLinkMap[pid];
                     return (
                       <div key={pid} className="flex items-center gap-3 p-2.5 bg-surface-800/30 rounded-xl">
                         {p.imageUrl && <img src={p.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />}
                         <div className="flex-1 min-w-0"><p className="text-sm font-medium text-surface-200 truncate">{p.name}</p><p className="text-xs text-surface-500">{formatCurrency(p.price)}</p></div>
+                        <button 
+                          onClick={() => handleCopyTrackingLink(viewingCampaign, p)}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                            isCopied ? 'bg-success-500/20 text-success-400' : 'bg-brand-500/10 text-brand-400 hover:bg-brand-500/20'
+                          }`}
+                        >
+                          {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                          {isCopied ? 'Đã Copy' : 'Copy Tracking Link'}
+                        </button>
                       </div>
                     );
                   })}
@@ -513,7 +535,7 @@ export default function CampaignsPage() {
       {toast && (
         <div className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium transition-all animate-fade-in ${
           toast.type === 'error'
-            ? 'bg-error-500/90 text-white border border-error-400/30'
+            ? 'bg-danger-500/90 text-white border border-danger-400/30'
             : 'bg-brand-500/90 text-white border border-brand-400/30'
         }`}>
           {toast.message}

@@ -10,8 +10,14 @@ import {
   Link as LinkIcon,
   RefreshCw,
   ShoppingBag,
-  Database,
   DollarSign,
+  FileBarChart,
+  Target,
+  ShoppingCart,
+  MessageSquare,
+  Bell,
+  Store,
+  Database,
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -19,7 +25,9 @@ const adminMenuGroups = [
     group: 'Thống kê & Phân tích',
     items: [
       { id: 'dashboard', label: 'Tổng quan hệ thống', icon: LayoutDashboard, path: '/admin/dashboard' },
+      { id: 'reports', label: 'Báo cáo hiệu suất', icon: FileBarChart, path: '/admin/reports' },
       { id: 'commissions', label: 'Hoa hồng & Đối soát', icon: DollarSign, path: '/admin/commissions' },
+      { id: 'campaigns', label: 'Chiến dịch Affiliate', icon: Target, path: '/admin/campaigns' },
     ],
   },
   {
@@ -38,6 +46,15 @@ const adminMenuGroups = [
       { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
       { id: 'logs', label: 'Nhật ký & Webhooks', icon: Database, path: '/admin/webhook-logs' },
       { id: 'settings', label: 'Cài đặt hệ thống', icon: Settings, path: '/admin/settings' },
+      { id: 'notifications', label: 'Thông báo Push', icon: Bell, path: '/admin/notifications' },
+    ],
+  },
+  {
+    group: 'Hệ thống Cũ (Legacy)',
+    items: [
+      { id: 'orders', label: 'Đơn hàng (Truyền thống)', icon: ShoppingCart, path: '/admin/orders' },
+      { id: 'secondhand', label: 'Chợ đồ cũ', icon: Store, path: '/admin/secondhand' },
+      { id: 'complaints', label: 'Khiếu nại', icon: MessageSquare, path: '/admin/complaints' },
     ],
   },
 ];

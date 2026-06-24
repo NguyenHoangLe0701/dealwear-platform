@@ -127,10 +127,10 @@ export default function AdminHeader({ onMenuToggle }) {
         {/* Nút Thêm Nhanh (Quick Add) */}
         <Dropdown
           trigger={
-            <button type="button" className="hidden sm:flex items-center gap-2 px-3 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl transition-all duration-200">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl transition-all duration-200 cursor-pointer">
               <Plus className="w-4 h-4" />
               <span className="text-sm font-semibold">Tạo mới</span>
-            </button>
+            </div>
           }
         >
           {(close) => (

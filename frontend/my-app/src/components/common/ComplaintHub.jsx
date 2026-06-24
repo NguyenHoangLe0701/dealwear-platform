@@ -60,8 +60,8 @@ export default function ComplaintHub() {
   return (
     <Dropdown
       trigger={
-        <button 
-          className="relative p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group"
+        <div 
+          className="relative p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group cursor-pointer"
           title="Tin nhắn / Khiếu nại"
         >
           <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
@@ -74,7 +74,7 @@ export default function ComplaintHub() {
               {unreadCount > 99 ? '99+' : unreadCount}
             </motion.span>
           )}
-        </button>
+        </div>
       }
       align="right"
       width="w-80 sm:w-96"
