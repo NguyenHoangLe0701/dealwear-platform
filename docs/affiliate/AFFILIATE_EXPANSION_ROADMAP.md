@@ -46,20 +46,17 @@
 **Mục đích**: Cho phép Admin cào thông tin sản phẩm từ link Shopee thay vì nhập tay
 
 **Thực tế hiện tại**:
-- File `ShopeeCrawlerService.java` chỉ crawler Flash Sale deals (notification-service)
+- File `ShopeeCrawlerService.java` chỉ crawler Flash Sale deals (notification-service) -> ĐÃ XÓA
 - Không có service riêng cho việc cào từ URL sản phẩm cụ thể
-- Không tích hợp với affiliate-service
+- ĐÃ CÓ API Backend nhận dữ liệu hàng loạt: `POST /bulk-import-from-data`
 
 **Công việc cần làm (ĐÃ CẬP NHẬT TRÁNH CHẶN IP)**:
 
 > [!WARNING]
-> **KHÔNG NÊN** code logic Crawler trực tiếp vào backend chạy trên VPS (như dùng Jsoup/WebClient). Shopee sẽ block IP của Data Center. Vui lòng xem tài liệu [CRAWLER_STRATEGY.md](file:///d:/Workspace/dealwear-platform/docs/affiliate/CRAWLER_STRATEGY.md) để biết hướng triển khai cào dữ liệu qua Chrome Extension hoặc Script ở Local!
+> **KHÔNG NÊN** code logic Crawler trực tiếp vào backend chạy trên VPS. Shopee sẽ block IP của Data Center.
 
-Do đó, Endpoint ở backend chỉ có nhiệm vụ **NHẬN** dữ liệu đã cào:
-- Thay vì gửi `shopeeUrl` lên VPS bắt VPS đi cào, hãy đổi payload thành:
-  - Input (từ Chrome Extension gửi lên): `{ name: "Áo thun", price: 150000, imageUrl: "...", affiliateLink: "...", discount: 10 }`
-  - Đầu cuối (Endpoint): `POST /api/v1/affiliates/products/import-from-data`
-- Backend chỉ kiểm tra tính hợp lệ và lưu Database.
+- [x] **Backend**: Xây dựng API `POST /api/v1/affiliates/products/bulk-import-from-data` hứng dữ liệu từ bên ngoài truyền vào.
+- [ ] **Frontend (Tool cào)**: Viết tiện ích **Chrome Extension** để tạo giao diện nút bấm "Cào & Lưu lên DealWear" ngay trên trang web Shopee.
 
 **Độ khó**: 🟠 Trung bình | **Thời gian**: 2-3 ngày
 
@@ -740,7 +737,7 @@ public class ReportUploadService {
 
 | Giai đoạn | Công việc | Thời lượng | Ngày bắt đầu | Ngày kết thúc | Trạng thái |
 |-------|-------|----------|------------|----------|--------|
-| **Giai đoạn 1** | 1.1 + 1.2 + 1.3 | 5-7 ngày | Hôm nay | 2026-07-01 | 🔴 CHƯA LÀM |
+| **Giai đoạn 1** | 1.1 + 1.2 + 1.3 | 5-7 ngày | Hôm nay | 2026-07-01 | 🟡 ĐANG TIẾN HÀNH (Đã xong BE 1.1 & 1.2) |
 | **Giai đoạn 2** | 2.1 + 2.2 + 2.3 | 4-6 ngày | 2026-07-01 | 2026-07-07 | ⏳ CHỜ XỬ LÝ |
 | **Giai đoạn 3** | 3.1 + 3.2 + 3.3 | 3-4 ngày | 2026-07-07 | 2026-07-11 | ⏳ CHỜ XỬ LÝ |
 

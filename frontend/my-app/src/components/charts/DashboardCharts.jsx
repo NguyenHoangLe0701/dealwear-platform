@@ -16,8 +16,8 @@ function CustomTooltip({ active, payload, label }) {
   return (
     <div className="bg-surface-800/90 backdrop-blur-md border border-surface-700/50 rounded-xl px-4 py-3 shadow-2xl">
       <p className="text-xs font-semibold text-surface-400 mb-2">{label}</p>
-      {payload.map((p, i) => (
-        <p key={i} className="text-sm font-medium" style={{ color: p.color }}>
+      {payload.map((p) => (
+        <p key={p.name} className="text-sm font-medium" style={{ color: p.color }}>
           {p.name}: {abbreviateNumber(p.value)}₫
         </p>
       ))}
@@ -44,36 +44,47 @@ export function RevenueChart({ data }) {
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.4} />
         <XAxis 
-          dataKey="month" 
+          dataKey="date" 
           tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }} 
           axisLine={false} 
           tickLine={false} 
           dy={10}
         />
         <YAxis 
+          yAxisId="left"
           tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }} 
           axisLine={false} 
           tickLine={false} 
           tickFormatter={abbreviateNumber}
           dx={-5}
         />
+        <YAxis 
+          yAxisId="right"
+          orientation="right"
+          tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }} 
+          axisLine={false} 
+          tickLine={false} 
+          dx={5}
+        />
         <Tooltip content={<CustomTooltip />} />
         <Area 
-          type="monotone" 
-          dataKey="revenue" 
-          name="Doanh thu" 
-          stroke="#6366f1" 
-          strokeWidth={3} 
-          fill="url(#gradRevenue)" 
-          activeDot={{ r: 6, strokeWidth: 0 }}
-        />
-        <Area 
+          yAxisId="left"
           type="monotone" 
           dataKey="commission" 
-          name="Hoa hồng" 
+          name="Hoa hồng (₫)" 
           stroke="#10b981" 
           strokeWidth={3} 
           fill="url(#gradCommission)" 
+          activeDot={{ r: 6, strokeWidth: 0 }}
+        />
+        <Area 
+          yAxisId="right"
+          type="monotone" 
+          dataKey="clicks" 
+          name="Lượt Click" 
+          stroke="#6366f1" 
+          strokeWidth={3} 
+          fill="url(#gradRevenue)" 
           activeDot={{ r: 6, strokeWidth: 0 }}
         />
       </AreaChart>
@@ -98,8 +109,8 @@ export function CommissionPieChart({ data }) {
           dataKey="value"
           stroke="none"
         >
-          {data.map((entry, i) => (
-            <Cell key={i} fill={entry.color} />
+          {data.map((entry) => (
+            <Cell key={entry.name} fill={entry.color} />
           ))}
         </Pie>
         <Tooltip
@@ -120,9 +131,17 @@ export function CommissionPieChart({ data }) {
           iconType="circle"
           iconSize={8}
           wrapperStyle={{ paddingTop: '20px' }}
-          formatter={(value) => <span className="text-xs font-medium text-surface-400 hover:text-surface-200 transition-colors">{value}</span>}
+          formatter={renderLegendText}
         />
       </PieChart>
     </ResponsiveContainer>
+  );
+}
+
+function renderLegendText(value) {
+  return (
+    <span className="text-xs font-medium text-surface-400 hover:text-surface-200 transition-colors">
+      {value}
+    </span>
   );
 }

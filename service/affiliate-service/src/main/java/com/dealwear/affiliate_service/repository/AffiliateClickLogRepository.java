@@ -18,6 +18,29 @@ public interface AffiliateClickLogRepository extends JpaRepository<AffiliateClic
     @Query(value = "SELECT product_id as productId, COUNT(id) as clicks FROM affiliate_click_logs GROUP BY product_id ORDER BY clicks DESC LIMIT 5", nativeQuery = true)
     List<Map<String, Object>> findTopClickedProducts();
 
+    @Query("SELECT COUNT(c) FROM AffiliateClickLog c WHERE (:startDate IS NULL OR CAST(c.clickedAt AS timestamp) >= :startDate)")
+    long count(@Param("startDate") java.time.LocalDateTime startDate);
+
+    @Query(value = "SELECT TO_CHAR(clicked_at, 'YYYY-MM-DD') as date, COUNT(id) as clicks " +
+                   "FROM affiliate_click_logs " +
+                   "WHERE clicked_at >= CURRENT_DATE - INTERVAL '7 days' " +
+                   "GROUP BY TO_CHAR(clicked_at, 'YYYY-MM-DD') " +
+                   "ORDER BY date ASC", nativeQuery = true)
+    List<Map<String, Object>> getClicksLast7Days();
+
+    @Query(value = "SELECT " +
+                   "  COALESCE(c.utm_campaign, 'Khác') as name, " +
+                   "  COALESCE(c.utm_source, 'Trực tiếp') as type, " +
+                   "  COUNT(c.id) as clicks, " +
+                   "  COUNT(o.id) as conversions, " +
+                   "  COALESCE(SUM(o.commission), 0) as commission " +
+                   "FROM affiliate_click_logs c " +
+                   "LEFT JOIN affiliate_orders o ON c.id = o.click_id AND o.status = 'COMPLETED' " +
+                   "WHERE CAST(:startDate AS timestamp) IS NULL OR c.clicked_at >= CAST(:startDate AS timestamp) " +
+                   "GROUP BY c.utm_campaign, c.utm_source " +
+                   "ORDER BY clicks DESC", nativeQuery = true)
+    List<Map<String, Object>> getCampaignPerformance(@Param("startDate") java.time.LocalDateTime startDate);
+
     java.util.Optional<AffiliateClickLog> findByTrackingId(String trackingId);
 
     @Modifying

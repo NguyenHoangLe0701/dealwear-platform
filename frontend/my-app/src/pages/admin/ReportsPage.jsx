@@ -120,9 +120,8 @@ export default function ReportsPage() {
           <Button 
             variant="outline" 
             icon={RefreshCcw} 
-            size="md" 
-            onClick={fetchReportsData}
-            className={loading ? 'animate-spin' : ''}
+            onClick={fetchReportsData} 
+            loading={loading}
           >
             Làm mới
           </Button>

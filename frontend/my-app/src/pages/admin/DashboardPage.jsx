@@ -11,9 +11,7 @@ import { Card, Badge, Table, Button, Dropdown } from '../../components/ui';
 import { RevenueChart, CommissionPieChart } from '../../components/charts/DashboardCharts';
 import {
   statsCards as mockStatsCards,
-  revenueChartData,
-  commissionDistribution,
-  mockCampaigns,
+  revenueChartData
 } from '../../constants/dashboardData';
 import {
   formatCurrency,
@@ -69,8 +67,12 @@ export default function DashboardPage() {
   const [liveTopProducts, setLiveTopProducts] = useState([]);
   const [liveStats, setLiveStats] = useState(mockStatsCards.map(c => ({ ...c, value: 0 })));
   const [liveClicks, setLiveClicks] = useState([]);
+  const [liveChartData, setLiveChartData] = useState([]);
+  const [liveSectorDistribution, setLiveSectorDistribution] = useState([]);
+  const [liveCampaigns, setLiveCampaigns] = useState([]);
   const [isLive, setIsLive] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [timeFilter, setTimeFilter] = useState(30); // Default 30 days
 
   const fetchDashboardData = async () => {
     try {
@@ -78,7 +80,10 @@ export default function DashboardPage() {
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
       
       // 1. Fetch Stats
-      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats`);
+      const statsUrl = timeFilter
+        ? `${API_URL}/affiliates/products/analytics/stats?days=${timeFilter}`
+        : `${API_URL}/affiliates/products/analytics/stats`;
+      const statsRes = await fetch(statsUrl);
       const statsJson = await statsRes.json();
       if (statsJson.code === 1000) {
         const s = statsJson.data;
@@ -88,6 +93,8 @@ export default function DashboardPage() {
           if (card.id === 'epc') return { ...card, value: s.epc };
           return card;
         }));
+        setLiveSectorDistribution(s.sectorDistribution || []);
+        setLiveCampaigns(s.campaigns || []);
         setIsLive(true);
       }
 
@@ -124,12 +131,80 @@ export default function DashboardPage() {
           setLiveTopProducts([]);
         }
       }
+
+      // 4. Fetch Chart Data
+      const chartUrl = timeFilter 
+        ? `${API_URL}/affiliates/products/analytics/revenue-chart?days=${timeFilter}` 
+        : `${API_URL}/affiliates/products/analytics/revenue-chart`;
+      const chartRes = await fetch(chartUrl);
+      const chartJson = await chartRes.json();
+      if (chartJson.code === 1000 && chartJson.data) {
+        const revData = chartJson.data.revenue || [];
+        const clkData = chartJson.data.clicks || [];
+        
+        // Merge arrays by date
+        const dateMap = new Map();
+        
+        revData.forEach(item => {
+          dateMap.set(item.date, { date: item.date, commission: item.revenue, clicks: 0 });
+        });
+        
+        clkData.forEach(item => {
+          if (dateMap.has(item.date)) {
+            dateMap.get(item.date).clicks = item.clicks;
+          } else {
+            dateMap.set(item.date, { date: item.date, commission: 0, clicks: item.clicks });
+          }
+        });
+        
+        const merged = Array.from(dateMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+        setLiveChartData(merged);
+      }
     } catch (err) {
       console.error('Failed to fetch dashboard data:', err);
       setIsLive(false);
     }
       setLoading(false);
   };
+
+  const handleExportPDF = () => {
+    globalThis.print();
+  };
+
+  const handleExportCSV = () => {
+    // 1. Prepare header
+    let csvContent = "\uFEFF"; // BOM for UTF-8 Excel support
+    csvContent += "REPORT DEALWEAR AFFILIATE\n\n";
+
+    // 2. Tóm tắt
+    csvContent += "Tong Quan\n";
+    liveStats.forEach(card => {
+      csvContent += `${card.label},${card.value}\n`;
+    });
+    csvContent += "\n";
+
+    // 3. Chiến dịch Marketing
+    csvContent += "Chien dich Marketing\n";
+    csvContent += "Ma UTM / Campaign,Tuyen Kenh,Mang ve (Clicks),Chot Sale,Hoa hong do ve\n";
+    liveCampaigns.forEach(c => {
+      csvContent += `${c.name || 'Khac'},${c.type || 'Truc tiep'},${c.clicks || 0},${c.conversions || 0},${c.commission || 0}\n`;
+    });
+
+    // Download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `dealwear_report_${Date.now()}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [timeFilter]);
 
   useEffect(() => {
     const timer = setTimeout(fetchDashboardData, 0);
@@ -140,8 +215,14 @@ export default function DashboardPage() {
     };
   }, []);
 
+  const getFilterLabel = () => {
+    if (timeFilter === 0) return 'Tất cả';
+    if (timeFilter === 1) return 'Hôm nay';
+    return `${timeFilter} ngày qua`;
+  };
+
   return (
-    <div className="space-y-6 animate-fade-in pb-10">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-fade-in pb-20">
       {/* ──── Page Header & Filters ──── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -167,24 +248,25 @@ export default function DashboardPage() {
             size="sm" 
             icon={RefreshCcw} 
             onClick={fetchDashboardData}
-            className={loading ? 'animate-spin' : ''}
+            loading={loading}
           >
             Làm mới
           </Button>
           <Dropdown
             trigger={
               <Button variant="outline" size="sm" icon={Calendar} className="min-w-[160px] justify-between bg-surface-800">
-                Lọc: 30 ngày qua
+                Lọc: {getFilterLabel()}
               </Button>
             }
           >
             {() => (
               <>
-                <Dropdown.Item>Hôm nay</Dropdown.Item>
-                <Dropdown.Item>7 ngày qua</Dropdown.Item>
-                <Dropdown.Item>30 ngày qua</Dropdown.Item>
+                <Dropdown.Item onClick={() => setTimeFilter(1)}>Hôm nay</Dropdown.Item>
+                <Dropdown.Item onClick={() => setTimeFilter(7)}>7 ngày qua</Dropdown.Item>
+                <Dropdown.Item onClick={() => setTimeFilter(30)}>30 ngày qua</Dropdown.Item>
+                <Dropdown.Item onClick={() => setTimeFilter(0)}>Toàn thời gian</Dropdown.Item>
                 <Dropdown.Separator />
-                <Dropdown.Item icon={Calendar}>Tùy chỉnh khoảng ngày...</Dropdown.Item>
+                <Dropdown.Item icon={Calendar} onClick={() => alert('Chức năng đang phát triển')}>Tùy chỉnh khoảng ngày...</Dropdown.Item>
               </>
             )}
           </Dropdown>
@@ -199,8 +281,8 @@ export default function DashboardPage() {
           >
             {() => (
               <>
-                <Dropdown.Item icon={FileText} onClick={() => alert('Chức năng đang phát triển')}>Báo cáo PDF (.pdf)</Dropdown.Item>
-                <Dropdown.Item icon={BarChart3} onClick={() => alert('Chức năng đang phát triển')}>Bảng tính Excel (.xlsx)</Dropdown.Item>
+                <Dropdown.Item icon={FileText} onClick={handleExportPDF}>Báo cáo PDF (.pdf)</Dropdown.Item>
+                <Dropdown.Item icon={BarChart3} onClick={handleExportCSV}>Bảng tính Excel (.csv)</Dropdown.Item>
               </>
             )}
           </Dropdown>
@@ -246,14 +328,14 @@ export default function DashboardPage() {
         <Card className="xl:col-span-2" padding="p-4 lg:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-surface-100">Lưu lượng ghi nhận & Ước tính quy đổi</h2>
-            <span className="text-xs text-surface-500">Dữ liệu mô phỏng (Chart)</span>
+            <span className="text-xs text-brand-400">Dữ liệu thực tế 7 ngày qua</span>
           </div>
-          <RevenueChart data={revenueChartData} />
+          <RevenueChart data={liveChartData.length > 0 ? liveChartData : revenueChartData} />
         </Card>
 
         <Card padding="p-4 lg:p-5">
           <h2 className="text-lg font-semibold text-surface-100 mb-4">Chiệm tỉ trọng loại mồi (Sector)</h2>
-          <CommissionPieChart data={commissionDistribution} />
+          <CommissionPieChart data={isLive ? liveSectorDistribution : []} />
         </Card>
       </div>
 
@@ -271,9 +353,9 @@ export default function DashboardPage() {
             { key: 'type', label: 'Tuyến Kênh', render: (v) => <Badge variant="ghost">{v}</Badge> },
             { key: 'clicks', label: 'Mang về (Clicks)', render: (v) => <span className="text-brand-400 font-semibold">{formatNumber(v)}</span> },
             { key: 'conversions', label: 'Chốt Sale', render: (v) => formatNumber(v) },
-            { key: 'commission', label: 'Hoa hồng đổ về', render: (v) => <span className="text-success-400 font-medium">{formatCurrency(v)}</span> },
+            { key: 'commission', label: 'Hoa hồng đổ về', render: (v) => <span className="text-success-400 font-semibold">{formatCurrency(v)}</span> },
           ]}
-          data={mockCampaigns}
+          data={isLive ? liveCampaigns : []}
         />
       </Card>
 

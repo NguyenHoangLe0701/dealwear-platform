@@ -1,6 +1,10 @@
 spring:
   application:
     name: affiliate-service
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 8MB
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}

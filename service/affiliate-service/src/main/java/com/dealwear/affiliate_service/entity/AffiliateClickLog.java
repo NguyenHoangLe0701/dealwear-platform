@@ -32,4 +32,10 @@ public class AffiliateClickLog {
 
     @Column(nullable = false)
     private LocalDateTime clickedAt;
+
+    @Column(name = "utm_source", length = 255)
+    private String utmSource;
+
+    @Column(name = "utm_campaign", length = 255)
+    private String utmCampaign;
 }

@@ -4,10 +4,11 @@
 import { useState, useEffect } from 'react';
 import { 
   DollarSign, ShoppingBag, Clock, CheckCircle, 
-  XCircle, Filter, RefreshCcw, Activity, Search, ExternalLink 
+  XCircle, Filter, RefreshCcw, Activity, Search, ExternalLink, UploadCloud 
 } from 'lucide-react';
-import { Card, Badge, Table, Button, Input } from '../../components/ui';
+import { Card, Badge, Table, Button, Input, Modal } from '../../components/ui';
 import { formatCurrency, formatDateTime, formatNumber } from '../../utils/formatters';
+import { toast } from 'react-hot-toast';
 
 const statusMap = {
   'PENDING': { label: 'Chờ duyệt', variant: 'warning', icon: Clock },
@@ -20,6 +21,9 @@ export default function CommissionsPage() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLive, setIsLive] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const fetchOrders = async () => {
     try {
@@ -47,6 +51,52 @@ export default function CommissionsPage() {
       clearInterval(interval);
     };
   }, []);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        toast.error('Vui lòng chọn file có định dạng .csv');
+        e.target.value = null; // reset input
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        toast.error('Dung lượng file quá lớn. Vui lòng chọn file dưới 8MB');
+        e.target.value = null; // reset input
+        return;
+      }
+      setSelectedFile(file);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!selectedFile) return;
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
+      const res = await fetch(`${API_URL}/affiliates/products/analytics/orders/import`, {
+        method: 'POST',
+        body: formData,
+      });
+      const json = await res.json();
+      
+      if (res.ok && json.code === 1000) {
+        toast.success(`Đã đối soát thành công ${json.data.success}/${json.data.processed} đơn hàng!`);
+        setUploadModalOpen(false);
+        setSelectedFile(null);
+        fetchOrders(); // Tải lại dữ liệu
+      } else {
+        toast.error(json.message || 'Lỗi khi import báo cáo');
+      }
+    } catch (err) {
+      console.error('Upload error:', err);
+      toast.error('Không thể kết nối đến server');
+    }
+    setIsUploading(false);
+  };
 
   const filteredOrders = orders.filter(o => 
     o.orderSn?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -130,14 +180,24 @@ export default function CommissionsPage() {
           <p className="text-sm text-surface-400">Theo dõi trạng thái đơn hàng và doanh thu từ Shopee Affiliate</p>
         </div>
 
-        <Button 
-          variant="outline" 
-          icon={RefreshCcw} 
-          onClick={fetchOrders}
-          className={loading ? 'animate-spin' : ''}
-        >
-          Làm mới dữ liệu
-        </Button>
+        <div className="flex gap-3">
+          <Button 
+            variant="outline" 
+            icon={UploadCloud} 
+            onClick={() => setUploadModalOpen(true)}
+            className="border-brand-500/30 text-brand-400 hover:bg-brand-500/10"
+          >
+            Nhập đối soát (CSV)
+          </Button>
+          <Button 
+            variant="outline" 
+            icon={RefreshCcw} 
+            onClick={fetchOrders}
+            loading={loading}
+          >
+            Làm mới
+          </Button>
+        </div>
       </div>
 
       {/* Summary Cards */}
@@ -188,6 +248,93 @@ export default function CommissionsPage() {
           <Table columns={columns} data={filteredOrders} />
         )}
       </Card>
+
+      {/* Upload File Modal */}
+      <Modal
+        isOpen={uploadModalOpen}
+        onClose={() => !isUploading && setUploadModalOpen(false)}
+        title="Tải Báo cáo Đối soát Shopee (CSV)"
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setUploadModalOpen(false)} disabled={isUploading} className="text-surface-300 hover:text-white">
+              Hủy bỏ
+            </Button>
+            <Button 
+              onClick={handleUpload} 
+              disabled={!selectedFile || isUploading} 
+              className={`
+                min-w-[140px] shadow-lg transition-all duration-300
+                ${isUploading ? 'bg-surface-700 text-surface-400' : 'bg-gradient-to-r from-brand-500 to-info-500 hover:from-brand-400 hover:to-info-400 text-white hover:shadow-brand-500/25'}
+              `}
+            >
+              {isUploading ? (
+                <div className="flex items-center justify-center gap-2">
+                  <span className="w-4 h-4 border-2 border-surface-500 border-t-white rounded-full animate-spin"></span>
+                  <span>Đang xử lý...</span>
+                </div>
+              ) : (
+                <div className="flex items-center justify-center gap-2">
+                  <Activity className="w-4 h-4" />
+                  <span>Bắt đầu đối soát</span>
+                </div>
+              )}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-6">
+          <div className="bg-brand-500/10 border border-brand-500/20 rounded-2xl p-4">
+            <p className="text-sm text-surface-200 leading-relaxed">
+              Bạn có thể tải file đối soát định dạng <code className="text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded text-xs">.csv</code> từ hệ thống Shopee Affiliate. Hệ thống sẽ tự động quét, khớp <strong className="text-brand-400 font-semibold">Tracking ID</strong> và cập nhật trạng thái đơn hàng cũng như cộng doanh thu.
+            </p>
+          </div>
+          
+          <div className="relative group mt-2">
+            <div className="absolute inset-0 bg-gradient-to-r from-brand-500/20 via-info-500/20 to-brand-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className={`
+              relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300
+              ${selectedFile ? 'border-success-500/50 bg-success-500/5' : 'border-surface-600 hover:border-brand-500/50 bg-surface-800/30 hover:bg-surface-800/60'}
+            `}>
+              <input 
+                type="file" 
+                accept=".csv"
+                onChange={handleFileChange}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                disabled={isUploading}
+              />
+              
+              <div className="relative z-0 flex flex-col items-center pointer-events-none">
+                <div className={`
+                  w-16 h-16 rounded-full flex items-center justify-center mb-4 transition-transform duration-300
+                  ${selectedFile ? 'bg-success-500/10 text-success-500 scale-110' : 'bg-surface-700/30 text-surface-500 group-hover:scale-110 group-hover:text-brand-500'}
+                `}>
+                  {selectedFile ? <CheckCircle className="w-8 h-8" /> : <UploadCloud className="w-8 h-8" />}
+                </div>
+                
+                {selectedFile ? (
+                  <div className="animate-fade-in">
+                    <p className="text-surface-100 font-bold text-lg mb-1">{selectedFile.name}</p>
+                    <p className="text-success-500 text-sm font-medium">Sẵn sàng đối soát ({(selectedFile.size / 1024).toFixed(1)} KB)</p>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-surface-200 font-bold text-lg mb-1 group-hover:text-brand-400 transition-colors">Kéo thả hoặc bấm để chọn file CSV</p>
+                    <p className="text-surface-500 text-sm">Chỉ hỗ trợ định dạng file <span className="text-surface-400">.csv</span> (Tối đa 8MB)</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-warning-500/10 border border-warning-500/20 rounded-lg p-3 mt-4">
+            <p className="text-xs text-warning-400 flex gap-2 items-start">
+              <Activity className="w-4 h-4 flex-shrink-0" />
+              <span>Quá trình đối soát có thể mất vài giây tùy vào kích thước file. Vui lòng không tắt hộp thoại khi đang xử lý!</span>
+            </p>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

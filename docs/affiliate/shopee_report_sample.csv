@@ -1,0 +1,4 @@
+Mã đơn hàng,Tracking ID,Giá trị đơn hàng,Hoa hồng,Trạng thái
+12345ABCD,tracking_123,500000,25000,COMPLETED
+67890EFGH,tracking_456,200000,10000,PENDING
+11223IJKL,tracking_789,100000,5000,CANCELLED

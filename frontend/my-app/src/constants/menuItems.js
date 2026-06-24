@@ -11,6 +11,7 @@ import {
   RefreshCw,
   ShoppingBag,
   Database,
+  DollarSign,
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -18,6 +19,7 @@ const adminMenuGroups = [
     group: 'Thống kê & Phân tích',
     items: [
       { id: 'dashboard', label: 'Tổng quan hệ thống', icon: LayoutDashboard, path: '/admin/dashboard' },
+      { id: 'commissions', label: 'Hoa hồng & Đối soát', icon: DollarSign, path: '/admin/commissions' },
     ],
   },
   {

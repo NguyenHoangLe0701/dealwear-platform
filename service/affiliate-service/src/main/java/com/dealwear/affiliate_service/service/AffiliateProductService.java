@@ -56,13 +56,13 @@ public class AffiliateProductService {
     }
 
     /**
-     * Lấy sản phẩm CÓ PHÂN TRANG — Endpoint chính cho Production.
+     * Lấy sản phẩm CÓ TÌM KIẾM VÀ PHÂN TRANG — Endpoint chính cho Production.
      * Tránh OOM khi có hàng chục ngàn sản phẩm.
-     * Cache theo page number + size để tránh cache cục bộ.
+     * Cache theo page number + size + search params để tránh cache cục bộ.
      */
-    @Cacheable(value = "affiliate_products", key = "'page_' + #pageable.pageNumber + '_' + #pageable.pageSize")
-    public Page<AffiliateProductResponseDTO> getProducts(Pageable pageable) {
-        return productRepository.findAll(pageable)
+    @Cacheable(value = "affiliate_products", key = "'page_' + #pageable.pageNumber + '_' + #pageable.pageSize + '_' + (#keyword ?: '') + '_' + (#categoryId ?: '') + '_' + (#status ?: '')")
+    public Page<AffiliateProductResponseDTO> getProducts(String keyword, String categoryId, String status, Pageable pageable) {
+        return productRepository.searchProducts(keyword, categoryId, status, pageable)
                 .map(this::mapToResponse);
     }
 
@@ -76,6 +76,35 @@ public class AffiliateProductService {
             return mapToResponse(saved);
         } catch (Exception e) {
             log.error("CRITICAL ERROR adding product: {}. Reason: {}", request.getName(), e.getMessage(), e);
+            throw new AppException(CommonErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public List<AffiliateProductResponseDTO> addBulkProducts(List<AffiliateProductRequestDTO> requests) {
+        try {
+            log.info("Attempting to bulk save {} products", requests.size());
+            
+            // Validate & Map
+            List<AffiliateProduct> products = requests.stream()
+                    .filter(req -> req.getName() != null && !req.getName().isEmpty() && req.getAffiliateLink() != null)
+                    .map(this::mapToEntity)
+                    .collect(Collectors.toList());
+
+            if (products.isEmpty()) {
+                throw new AppException(CommonErrorCode.BAD_REQUEST);
+            }
+
+            List<AffiliateProduct> savedProducts = productRepository.saveAll(products);
+            log.info("Successfully bulk saved {} products", savedProducts.size());
+            
+            return savedProducts.stream()
+                    .map(this::mapToResponse)
+                    .collect(Collectors.toList());
+        } catch (AppException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("CRITICAL ERROR bulk adding products. Reason: {}", e.getMessage(), e);
             throw new AppException(CommonErrorCode.INTERNAL_SERVER_ERROR);
         }
     }
@@ -121,16 +150,18 @@ public class AffiliateProductService {
      */
     @org.springframework.scheduling.annotation.Async("clickTrackingExecutor")
     @org.springframework.transaction.annotation.Transactional
-    public void logClickAsync(Long productId, String ipAddress, String userAgent, String trackingId) {
+    public void logClickAsync(Long productId, String ip, String ua, String trackingId, String utmSource, String utmCampaign) {
         try {
-            AffiliateClickLog clickLog = AffiliateClickLog.builder()
+            AffiliateClickLog logEntity = AffiliateClickLog.builder()
                     .productId(productId)
-                    .ipAddress(ipAddress)
-                    .userAgent(userAgent)
+                    .ipAddress(ip)
+                    .userAgent(ua)
                     .trackingId(trackingId)
+                    .utmSource(utmSource)
+                    .utmCampaign(utmCampaign)
                     .clickedAt(LocalDateTime.now(VN_ZONE))
                     .build();
-            clickLogRepository.save(clickLog);
+            clickLogRepository.save(logEntity);
 
             // Atomic increment: DB tự cộng 1, không cần đọc lên rồi ghi lại
             productRepository.incrementClickCount(productId);
@@ -165,23 +196,40 @@ public class AffiliateProductService {
         return clickLogRepository.findTopClickedProducts();
     }
 
-    public Map<String, Object> getDashboardStats() {
-        long totalClicks = clickLogRepository.count();
-        
-        // Tính hoa hồng thật từ bảng affiliate_orders bằng Query DB
-        Double totalCommission = orderRepository.getTotalCompletedCommission();
-        if (totalCommission == null) totalCommission = 0.0;
+    public Map<String, Object> getDashboardStats(Integer days) {
+        java.time.LocalDateTime startDate = null;
+        if (days != null && days > 0) {
+            startDate = java.time.LocalDateTime.now().minusDays(days);
+        }
 
-        double epc = totalClicks > 0 ? totalCommission / totalClicks : 0;
-        long conversionCount = orderRepository.countConversionOrders();
-        double conversionRate = totalClicks > 0 ? (double) conversionCount / totalClicks * 100 : 0;
+        long activeProducts = productRepository.countByStatus("active");
+        long totalClicks = clickLogRepository.count(startDate);
+        long totalConversions = orderRepository.countConversionOrders(startDate);
+        
+        Double commissionResult = orderRepository.getTotalCompletedCommission(startDate);
+        double totalCommission = commissionResult != null ? commissionResult : 0.0;
+
+        double epc = totalClicks > 0 ? totalCommission / totalClicks : 0.0;
+        double conversionRate = totalClicks > 0 ? (double) totalConversions / totalClicks * 100 : 0.0;
 
         return Map.of(
+            "totalProducts", activeProducts,
             "totalClicks", totalClicks,
             "totalCommission", totalCommission,
             "epc", epc,
-            "conversionRate", Math.round(conversionRate * 100.0) / 100.0
+            "conversionRate", Math.round(conversionRate * 100.0) / 100.0,
+            "sectorDistribution", orderRepository.getSectorDistribution(startDate),
+            "campaigns", clickLogRepository.getCampaignPerformance(startDate)
         );
+    }
+
+    public Map<String, Object> getRevenueChartData(Integer days) {
+        // days parameter for revenue chart could be implemented if needed, 
+        // currently getRevenueLast7Days is hardcoded in repository, so we just return it.
+        Map<String, Object> result = new HashMap<>();
+        result.put("revenue", orderRepository.getRevenueLast7Days());
+        result.put("clicks", clickLogRepository.getClicksLast7Days());
+        return result;
     }
 
     public List<AffiliateClickLog> getRecentClicks() {

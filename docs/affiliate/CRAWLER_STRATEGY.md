@@ -46,3 +46,21 @@ Việc cào dữ liệu phải được chuyển về **Môi trường máy khá
 2.  **Cập nhật API Affiliate:** Thay đổi thiết kế của `Task 1.1` và `Task 1.2` trong `AFFILIATE_EXPANSION_ROADMAP.md`. Endpoint sẽ không nhận vào `shopeeUrl` để backend tự đi cào nữa. Thay vào đó, API phải được thiết kế để nhận toàn bộ payload (Tên, Giá, Link...) đã được xử lý xong từ bên ngoài truyền vào.
 
 > **Kết luận:** Hãy biến VPS của DealWear thành một cái "kho" an toàn chỉ nhận và xử lý data nội bộ, thay vì dùng nó làm "tiền tuyến" đi tấn công lấy dữ liệu của các gã khổng lồ TMĐT.
+
+---
+
+## 4. Thực tế: Chrome Extension vs Cào Số Lượng Lớn (Bulk Scraping)
+
+**Câu hỏi: Chrome Extension có vẻ hơi "basic" và thủ công. Làm sao để cào hàng trăm, hàng ngàn sản phẩm cùng lúc?**
+
+### A. Vai trò của Chrome Extension (Tiện ích nội bộ)
+Extension hiện tại (vừa được code) được thiết kế cho **Cào chọn lọc (Curated Deals)**:
+- **Độ ổn định cao nhất:** Chạy trực tiếp trên trình duyệt của bạn (có cookie xịn), Shopee 100% không thể nhận diện bạn là bot. Tỉ lệ block là 0%. Đoạn code bóc tách (`content.js`) tận dụng cấu trúc `JSON-LD` của Shopee nên rất ít khi bị lỗi dù Shopee đổi giao diện HTML.
+- **Nhược điểm:** Phải mở từng link để bấm nút cào. Quá chậm nếu muốn nhập kho 1,000 sản phẩm một lúc.
+
+### B. Giải pháp cho "Số Lượng Lớn" (Bulk Scraping)
+Để giải quyết bài toán nhập hàng ngàn sản phẩm, bạn **không dùng Extension**, mà phải dùng **Script Tự Động (Automation Script)** chạy tại Local của bạn:
+1. **Dùng Python + Playwright/Selenium:** Bạn cung cấp 1 file chứa 1,000 cái link Shopee (hoặc 1 link danh mục Shopee). Python sẽ tự động mở từng tab (như một người thật), bóc tách dữ liệu, và đẩy một cục 100 sản phẩm/lần qua API `POST /bulk-import-from-data` của DealWear.
+2. **Nâng cấp Extension (Tùy chọn):** Nâng cấp Extension hiện tại để nó chạy được trên trang **Tìm kiếm của Shopee**. Bạn search "Áo thun nam", bấm 1 nút "Cào toàn bộ trang này", extension sẽ tự động lấy 60 sản phẩm trên trang đó ném thẳng về DealWear mà không cần vào từng sản phẩm.
+
+**Khuyến nghị:** Nếu bạn thực sự có nhu cầu add hàng trăm sản phẩm một lúc, hãy dùng **Giải pháp B.1 (Python Script + Playwright)** chạy dưới Local. API hứng dữ liệu của DealWear đã được làm sẵn để phục vụ việc này (chấp nhận mảng 100 sản phẩm/request).

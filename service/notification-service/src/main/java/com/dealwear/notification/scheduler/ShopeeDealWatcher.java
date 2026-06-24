@@ -1,7 +1,6 @@
 package com.dealwear.notification.scheduler;
 
 import com.dealwear.notification.service.NotificationService;
-import com.dealwear.notification.service.ShopeeCrawlerService;
 import com.dealwear.notification.service.GeminiService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,7 +22,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ShopeeDealWatcher {
 
-    private final ShopeeCrawlerService crawlerService;
     private final NotificationService notificationService;
     private final GeminiService geminiService;
     private final ObjectMapper objectMapper;
@@ -41,7 +39,7 @@ public class ShopeeDealWatcher {
     @Getter
     private final List<Map<String, Object>> latestDeals = Collections.synchronizedList(new ArrayList<>());
     
-    @Scheduled(fixedRate = 30000)
+    // @Scheduled(fixedRate = 30000) // ĐÃ VÔ HIỆU HOÁ
     public void scheduledWatch() {
         performScan();
     }
@@ -51,50 +49,6 @@ public class ShopeeDealWatcher {
     }
 
     private void performScan() {
-        String rawData = crawlerService.getFlashSaleDealsRaw();
-        if (rawData == null || rawData.isEmpty()) return;
-
-        String jsonResult;
-        if (rawData.startsWith("EXTRACTED_JSON:")) {
-            jsonResult = rawData.substring("EXTRACTED_JSON:".length());
-        } else {
-            jsonResult = geminiService.analyzeFlashSaleDeals(rawData);
-        }
-        
-        try {
-            List<Map<String, Object>> deals = objectMapper.readValue(jsonResult, new TypeReference<>() {});
-            
-            if (deals.isEmpty()) return;
-
-            // CHIẾN THUẬT CỬA SỔ TRƯỢT: Chỉ giữ 20 deal mới nhất cho giao diện
-            synchronized (latestDeals) {
-                latestDeals.clear();
-                latestDeals.addAll(deals.subList(0, Math.min(deals.size(), 20)));
-            }
-
-            for (Map<String, Object> deal : deals) {
-                String title = (String) deal.get("title");
-                if (title == null || title.isEmpty() || notifiedDeals.contains(title)) continue;
-
-                String discount = String.valueOf(deal.get("discountPercentage"));
-                String price = String.valueOf(deal.get("price"));
-                
-                String message = String.format("🔥 KÈO THƠM: %s giảm %s chỉ còn %s! Xem ngay tại Shopee.", 
-                        title, discount, price);
-                
-                notificationService.processNotification(com.dealwear.notification.dto.NotificationRequest.builder()
-                        .type(com.dealwear.notification.dto.NotificationRequest.Type.PUSH)
-                        .recipient("ALL_USERS")
-                        .subject("Hot Deal Shopee!")
-                        .message(message)
-                        .build());
-                
-                notifiedDeals.add(title);
-            }
-            log.info("✅ Watcher: Scan success. Memory usage optimized.");
-            
-        } catch (Exception e) {
-            log.error("Watcher Error: {}", e.getMessage());
-        }
+        log.warn("⚠️ ShopeeCrawlerService đã bị gỡ bỏ để bảo vệ IP. Chức năng tự động quét Flash Sale tạm ngưng.");
     }
 }

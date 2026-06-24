@@ -3,10 +3,25 @@
  */
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { SlidersHorizontal, Search, ChevronDown, Package, X } from 'lucide-react';
+import { SlidersHorizontal, Search, ChevronDown, Package, X, Loader2 } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
 import AllbirdsSplitHero from '../../components/public/AllbirdsSplitHero';
 import { useProducts } from '../../store/ProductContext';
+import api from '../../services/api';
+
+// Custom hook for debounce
+function useDebounce(value, delay) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+  return debouncedValue;
+}
 
 const SORT_OPTIONS = [
   { value: 'popular',    label: 'Nổi bật' },
@@ -59,12 +74,17 @@ const FALLBACK = {
 
 export default function PublicProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { getFilteredProducts, getCategories } = useProducts();
+  const { getCategories } = useProducts();
 
   const [search, setSearch]         = useState('');
+  const debouncedSearch             = useDebounce(search, 500);
   const [category, setCategory]     = useState(searchParams.get('category') || 'Tất cả');
   const [sort, setSort]             = useState('popular');
   const [filterOpen, setFilterOpen] = useState(false);
+
+  // Server-side state
+  const [serverProducts, setServerProducts] = useState([]);
+  const [isLoadingServer, setIsLoadingServer] = useState(false);
 
   // Sync URL → state
   const currentUrlCat = searchParams.get('category') || 'Tất cả';
@@ -73,20 +93,50 @@ export default function PublicProductsPage() {
   }
 
   const categories = useMemo(() => getCategories(), [getCategories]);
-  const products   = useMemo(
-    () => getFilteredProducts({ category, search, sort }),
-    [getFilteredProducts, category, search, sort],
-  );
 
-  // Defer rendering of large lists to prevent main thread blocking
-  const [isDeferred, setIsDeferred] = useState(true);
+  // Fetch server-side search
   useEffect(() => {
-    setTimeout(() => setIsDeferred(true), 0);
-    const timer = setTimeout(() => setIsDeferred(false), 300);
-    return () => clearTimeout(timer);
-  }, [category, search, sort]);
+    const fetchServerProducts = async () => {
+      setIsLoadingServer(true);
+      try {
+        const params = {
+          page: 0,
+          size: 40,
+        };
+        if (debouncedSearch) {
+          params.keyword = debouncedSearch;
+        }
+        if (category && category !== 'Tất cả') {
+          // Pass category name as status or keyword? Wait, our backend AffiliateProductRepository searchProducts handles:
+          // keyword, categoryId, status.
+          params.categoryId = category;
+        }
+        
+        const response = await api.get('/affiliates/products/paged', { params });
+        if (response.data?.code === 1000) {
+          let fetchedProducts = response.data.data.content;
+          
+          // Apply local sorting since backend doesn't support generic sorting via simple params yet
+          if (sort) {
+            switch (sort) {
+              case 'price-asc': fetchedProducts.sort((a, b) => a.price - b.price); break;
+              case 'price-desc': fetchedProducts.sort((a, b) => b.price - a.price); break;
+              case 'newest': fetchedProducts.sort((a, b) => b.id - a.id); break;
+              case 'popular': fetchedProducts.sort((a, b) => (b.stock || 0) - (a.stock || 0)); break;
+            }
+          }
+          setServerProducts(fetchedProducts);
+        }
+      } catch (err) {
+        console.error('Failed to fetch paged products', err);
+      }
+      setIsLoadingServer(false);
+    };
 
-  const displayedProducts = isDeferred ? products.slice(0, 12) : products;
+    fetchServerProducts();
+  }, [debouncedSearch, category, sort]);
+
+  const displayedProducts = serverProducts;
 
   const handleCategoryChange = (cat) => {
     setCategory(cat);
@@ -203,7 +253,7 @@ export default function PublicProductsPage() {
                 className="text-3xl font-black tabular-nums"
                 style={{ color: theme.accent }}
               >
-                {String(products.length).padStart(2, '0')}
+                {String(displayedProducts.length).padStart(2, '0')}
               </span>
               <span className="text-[9px] font-black uppercase tracking-[0.3em] text-white/30">
                 sản phẩm
@@ -295,7 +345,7 @@ export default function PublicProductsPage() {
             >
               <SlidersHorizontal className="w-4 h-4" />
               <span className="text-[11px] font-black uppercase tracking-[0.14em] whitespace-nowrap">
-                Lọc ({products.length} sản phẩm)
+                Lọc ({displayedProducts.length} sản phẩm)
               </span>
             </button>
 
@@ -373,31 +423,44 @@ export default function PublicProductsPage() {
 
       {/* ══ Product Grid ══ */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        {products.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-36 text-center">
-            <div className="w-20 h-20 rounded-full bg-[#F0EDE8] dark:bg-surface-800 flex items-center justify-center mb-6">
-              <Package className="w-9 h-9 text-gray-300" />
+        {(() => {
+          if (isLoadingServer) {
+            return (
+              <div className="flex flex-col items-center justify-center py-36 text-center">
+                <Loader2 className="w-10 h-10 animate-spin text-brand-400 mb-4" />
+                <p className="text-gray-400 text-sm">Đang tìm kiếm...</p>
+              </div>
+            );
+          }
+          if (displayedProducts.length === 0) {
+            return (
+              <div className="flex flex-col items-center justify-center py-36 text-center">
+                <div className="w-20 h-20 rounded-full bg-[#F0EDE8] dark:bg-surface-800 flex items-center justify-center mb-6">
+                  <Package className="w-9 h-9 text-gray-300" />
+                </div>
+                <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-wide mb-2">
+                  Không tìm thấy sản phẩm
+                </h3>
+                <p className="text-gray-400 text-sm mb-8 max-w-xs leading-relaxed">
+                  Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
+                </p>
+                <button type="button"
+                  onClick={() => { setSearch(''); handleCategoryChange('Tất cả'); }}
+                  className="px-8 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-700 transition-colors"
+                >
+                  Xóa bộ lọc
+                </button>
+              </div>
+            );
+          }
+          return (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-16">
+              {displayedProducts.map((product, i) => (
+                <ProductCard key={product.id} product={product} index={i} />
+              ))}
             </div>
-            <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-wide mb-2">
-              Không tìm thấy sản phẩm
-            </h3>
-            <p className="text-gray-400 text-sm mb-8 max-w-xs leading-relaxed">
-              Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
-            </p>
-            <button type="button"
-              onClick={() => { setSearch(''); handleCategoryChange('Tất cả'); }}
-              className="px-8 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-700 transition-colors"
-            >
-              Xóa bộ lọc
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-16">
-            {displayedProducts.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
-            ))}
-          </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );

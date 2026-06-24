@@ -11,7 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.Map;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.dealwear.affiliate_service.entity.CommissionJournal;
 import com.dealwear.affiliate_service.repository.CommissionJournalRepository;
@@ -125,5 +135,70 @@ public class ReconciliationService {
 
         orderRepository.save(builder.build());
         log.info(">>> [RECONCILIATION] Created New Order: {}", orderSn);
+    }
+
+    public Map<String, Integer> processReconciliationFile(MultipartFile file) throws Exception {
+        int processed = 0;
+        int success = 0;
+        
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8));
+             CSVParser csvParser = new CSVParser(reader, CSVFormat.DEFAULT.withFirstRecordAsHeader().withIgnoreHeaderCase().withTrim())) {
+             
+             for (CSVRecord csvRecord : csvParser) {
+                 processed++;
+                 try {
+                     String orderSn = getColumnValue(csvRecord, "Order ID", "Mã đơn hàng", "Order Sn", "order_sn");
+                     String subId = getColumnValue(csvRecord, "SubId 1", "Tracking ID", "Sub ID 1", "sub_id_1");
+                     String orderValueStr = getColumnValue(csvRecord, "Order Amount", "Giá trị đơn hàng", "Order Value", "order_amount");
+                     String commissionStr = getColumnValue(csvRecord, "Estimated Commission", "Commission", "Hoa hồng", "estimated_commission");
+                     String status = getColumnValue(csvRecord, "Status", "Trạng thái", "status");
+
+                     if (orderSn == null || orderSn.isBlank()) {
+                         log.warn("Dòng {} thiếu mã đơn hàng, bỏ qua.", processed);
+                         continue;
+                     }
+
+                     BigDecimal orderValue = parseCurrency(orderValueStr);
+                     BigDecimal commission = parseCurrency(commissionStr);
+                     String normalizedStatus = normalizeStatus(status);
+
+                     reconcileOrder(orderSn, subId, orderValue, commission, normalizedStatus);
+                     success++;
+                 } catch (Exception e) {
+                     log.error("Lỗi khi xử lý dòng {}: {}", processed, e.getMessage());
+                 }
+             }
+        }
+        
+        log.info(">>> [RECONCILIATION] Processed {} rows, successfully reconciled {} orders.", processed, success);
+        return Map.of("processed", processed, "success", success);
+    }
+
+    private String getColumnValue(CSVRecord record, String... possibleNames) {
+        for (String name : possibleNames) {
+            if (record.isMapped(name)) {
+                return record.get(name);
+            }
+        }
+        return null;
+    }
+
+    private BigDecimal parseCurrency(String value) {
+        if (value == null || value.isBlank()) return BigDecimal.ZERO;
+        String cleanValue = value.replaceAll("[^\\d.]", ""); // Giữ lại số và dấu chấm
+        if (cleanValue.isBlank()) return BigDecimal.ZERO;
+        try {
+            return new BigDecimal(cleanValue);
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
+        }
+    }
+
+    private String normalizeStatus(String status) {
+        if (status == null) return "PENDING";
+        String s = status.toUpperCase();
+        if (s.contains("COMPLETED") || s.contains("THÀNH CÔNG") || s.contains("HOÀN THÀNH") || s.contains("ĐÃ GIAO")) return "COMPLETED";
+        if (s.contains("CANCELLED") || s.contains("ĐÃ HỦY") || s.contains("HỦY")) return "CANCELLED";
+        return "PENDING";
     }
 }

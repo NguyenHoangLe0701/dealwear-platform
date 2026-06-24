@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>DealWear Crawler</title>
+  <style>
+    body { width: 300px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 16px; background-color: #f8fafc; color: #1e293b; }
+    h3 { margin-top: 0; margin-bottom: 12px; font-size: 16px; color: #f97316; }
+    .btn { display: block; width: 100%; padding: 10px; background-color: #f97316; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+    .btn:hover { background-color: #ea580c; }
+    .btn:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+    .preview { background: white; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 12px; display: none; }
+    .preview img { max-width: 100%; border-radius: 4px; margin-bottom: 8px; }
+    .info { font-size: 12px; margin-bottom: 4px; }
+    .info strong { color: #334155; }
+    #status { font-size: 12px; text-align: center; color: #10b981; font-weight: bold; display: none; margin-top: 10px;}
+    #error { font-size: 12px; text-align: center; color: #ef4444; font-weight: bold; display: none; margin-top: 10px;}
+  </style>
+</head>
+<body>
+  <h3>🔥 DealWear Crawler</h3>
+  <button id="btn-extract" class="btn">1. Cào dữ liệu trang này</button>
+  
+  <div id="preview" class="preview">
+    <img id="p-img" src="" alt="Thumbnail" />
+    <div class="info"><strong>Tên:</strong> <span id="p-name">...</span></div>
+    <div class="info"><strong>Giá:</strong> <span id="p-price">...</span></div>
+  </div>
+
+  <button id="btn-save" class="btn" style="display: none;">2. Lưu lên DealWear</button>
+  <div id="status">✅ Import thành công!</div>
+  <div id="error">❌ Có lỗi xảy ra!</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,8 +1,9 @@
 /**
  * Reusable Modal/Dialog component with overlay & animations.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import PropTypes from 'prop-types';
 
 export default function Modal({
   isOpen,
@@ -12,8 +13,6 @@ export default function Modal({
   size = 'md',
   footer,
 }) {
-  const backdropRef = useRef(null);
-
   // Close on Escape key
   useEffect(() => {
     if (!isOpen) return;
@@ -42,35 +41,51 @@ export default function Modal({
   };
 
   return (
-    <div
-      ref={backdropRef}
-      onClick={(e) => e.target === backdropRef.current && onClose?.()}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop & Click handler */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" aria-hidden="true" />
+      <button
+        type="button"
+        className="absolute inset-0 w-full h-full cursor-default border-none bg-transparent"
+        onClick={() => onClose?.()}
+        tabIndex={-1}
+        aria-label="Close modal"
+      />
+
       <div
         className={`
-          w-full ${widths[size]}
-          bg-surface-850 border border-surface-700 rounded-2xl shadow-2xl
-          animate-slide-up
+          relative w-full ${widths[size]}
+          bg-surface-900/90 backdrop-blur-2xl 
+          border border-surface-700/50 
+          rounded-3xl shadow-[0_0_60px_-15px_rgba(0,0,0,0.5)]
+          animate-slide-up overflow-hidden
+          z-10
         `}
       >
+        {/* Subtle top glow */}
+        <div className="absolute -top-24 inset-x-0 h-48 bg-gradient-to-b from-brand-500/10 to-transparent blur-3xl pointer-events-none" />
+
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-700">
-          <h3 className="text-lg font-semibold text-surface-100">{title}</h3>
+        <div className="relative flex items-center justify-between px-8 py-5 border-b border-surface-700/50">
+          <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-surface-50 to-surface-300">
+            {title}
+          </h3>
           <button type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-700 transition-colors"
+            className="p-2 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-all duration-200"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-6 py-5 max-h-[70vh] overflow-y-auto">{children}</div>
+        <div className="relative px-8 py-6 max-h-[75vh] overflow-y-auto scrollbar-hide">
+          {children}
+        </div>
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-700">
+          <div className="relative flex items-center justify-end gap-3 px-8 py-5 bg-surface-900/50 border-t border-surface-700/50">
             {footer}
           </div>
         )}
@@ -78,3 +93,12 @@ export default function Modal({
     </div>
   );
 }
+
+Modal.propTypes = {
+  isOpen: PropTypes.bool,
+  onClose: PropTypes.func,
+  title: PropTypes.string,
+  children: PropTypes.node,
+  size: PropTypes.oneOf(['sm', 'md', 'lg', 'xl']),
+  footer: PropTypes.node,
+};

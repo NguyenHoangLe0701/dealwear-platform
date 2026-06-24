@@ -14,9 +14,19 @@ import java.util.List;
 @Repository
 public interface AffiliateProductRepository extends JpaRepository<AffiliateProduct, Long> {
     List<AffiliateProduct> findByStatus(String status);
+    long countByStatus(String status);
 
     /** Phân trang cho batch processing (Link Health Check) */
     Page<AffiliateProduct> findByStatus(String status, Pageable pageable);
+
+    @Query("SELECT p FROM AffiliateProduct p WHERE " +
+           "(:keyword IS NULL OR :keyword = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+           "AND (:categoryId IS NULL OR :categoryId = '' OR p.category = :categoryId) " +
+           "AND (:status IS NULL OR :status = '' OR p.status = :status)")
+    Page<AffiliateProduct> searchProducts(@Param("keyword") String keyword, 
+                                          @Param("categoryId") String categoryId, 
+                                          @Param("status") String status, 
+                                          Pageable pageable);
 
     /**
      * Atomic increment click_count trực tiếp trên DB.

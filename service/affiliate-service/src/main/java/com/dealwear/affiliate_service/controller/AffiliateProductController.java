@@ -4,6 +4,7 @@ import com.dealwear.affiliate_service.dto.request.AffiliateProductRequestDTO;
 import com.dealwear.affiliate_service.dto.response.AffiliateProductResponseDTO;
 import com.dealwear.affiliate_service.entity.AffiliateProduct;
 import com.dealwear.affiliate_service.service.AffiliateProductService;
+import com.dealwear.affiliate_service.service.ReconciliationService;
 import com.dealwear.common_lib.dto.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,18 +13,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.dealwear.common_lib.audit.AuditLog;
 
-import org.springframework.beans.factory.annotation.Value;
 import jakarta.servlet.http.HttpServletRequest;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -33,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 public class AffiliateProductController {
 
     private final AffiliateProductService affiliateProductService;
+    private final ReconciliationService reconciliationService;
     private final com.dealwear.affiliate_service.service.ShopeeApiService shopeeApiService;
     private final StringRedisTemplate redisTemplate;
 
@@ -70,14 +68,17 @@ public class AffiliateProductController {
     @GetMapping("/paged")
     public ApiResponse<org.springframework.data.domain.Page<AffiliateProductResponseDTO>> getProducts(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        log.info("Fetching affiliate products page={}, size={}", page, size);
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String categoryId,
+            @RequestParam(required = false) String status) {
+        log.info("Fetching affiliate products page={}, size={}, keyword={}", page, size, keyword);
         // Giới hạn tối đa 100 sản phẩm/trang để tránh abuse
         int safeSize = Math.min(size, 100);
         org.springframework.data.domain.Pageable pageable = 
             org.springframework.data.domain.PageRequest.of(page, safeSize, 
                 org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "clickCount"));
-        return ApiResponse.success(affiliateProductService.getProducts(pageable));
+        return ApiResponse.success(affiliateProductService.getProducts(keyword, categoryId, status, pageable));
     }
 
     /**
@@ -89,6 +90,33 @@ public class AffiliateProductController {
     public ApiResponse<AffiliateProductResponseDTO> addProduct(@Valid @RequestBody AffiliateProductRequestDTO request) {
         log.info("Admin adding affiliate product: {}", request.getName());
         return ApiResponse.success(affiliateProductService.addProduct(request));
+    }
+
+    /**
+     * Admin API: Import hàng loạt từ Crawler.
+     */
+    @PostMapping("/bulk-import-from-data")
+    @PreAuthorize("hasRole('ADMIN')")
+    @AuditLog(action = "BULK_IMPORT_PRODUCTS", description = "Admin import hàng loạt sản phẩm từ tool cào")
+    public ResponseEntity<ApiResponse<Integer>> bulkImportProducts(@Valid @RequestBody List<AffiliateProductRequestDTO> requestDTOs) {
+        log.info("Received request to bulk import {} products from scraped data", requestDTOs.size());
+        List<AffiliateProductResponseDTO> importedProducts = affiliateProductService.addBulkProducts(requestDTOs);
+        return ResponseEntity.ok(ApiResponse.success(importedProducts.size()));
+    }
+
+    @PostMapping("/analytics/orders/import")
+    public ResponseEntity<ApiResponse<Map<String, Integer>>> importOrdersReconciliation(@RequestParam("file") MultipartFile file) {
+        log.info("Received file for reconciliation: {}", file.getOriginalFilename());
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(400, "File is empty"));
+        }
+        try {
+            Map<String, Integer> result = reconciliationService.processReconciliationFile(file);
+            return ResponseEntity.ok(ApiResponse.success(result));
+        } catch (Exception e) {
+            log.error("Error processing reconciliation file", e);
+            return ResponseEntity.internalServerError().body(ApiResponse.error(500, "Error processing file: " + e.getMessage()));
+        }
     }
 
     /**
@@ -124,8 +152,8 @@ public class AffiliateProductController {
     }
 
     @GetMapping("/analytics/stats")
-    public ApiResponse<java.util.Map<String, Object>> getDashboardStats() {
-        return ApiResponse.success(affiliateProductService.getDashboardStats());
+    public ApiResponse<java.util.Map<String, Object>> getDashboardStats(@RequestParam(required = false) Integer days) {
+        return ApiResponse.success(affiliateProductService.getDashboardStats(days));
     }
 
     @GetMapping("/analytics/recent-clicks")
@@ -133,21 +161,33 @@ public class AffiliateProductController {
         return ApiResponse.success(affiliateProductService.getRecentClicks());
     }
 
-    @GetMapping("/analytics/orders")
+    @GetMapping("/analytics/recent-orders")
     public ApiResponse<java.util.List<com.dealwear.affiliate_service.entity.AffiliateOrder>> getRecentOrders() {
         return ApiResponse.success(affiliateProductService.getRecentOrders());
+    }
+
+    @GetMapping("/analytics/revenue-chart")
+    public ApiResponse<Map<String, Object>> getRevenueChartData(@RequestParam(required = false) Integer days) {
+        log.info("Fetching revenue chart data with days={}", days);
+        return ApiResponse.success(affiliateProductService.getRevenueChartData(days));
     }
 
     /**
      * API Tạo Link An Toàn (Được gọi bởi Frontend trước khi User click)
      */
     @GetMapping("/{id}/generate-secure-link")
-    public ApiResponse<String> generateSecureLink(@PathVariable Long id, HttpServletRequest request) {
+    public ApiResponse<String> generateSecureLink(
+            @PathVariable Long id, 
+            @RequestParam(required = false) String utmSource,
+            @RequestParam(required = false) String utmCampaign,
+            HttpServletRequest request) {
         String clientIp = getClientIp(request);
         long expires = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(5); // Link chỉ sống 5 phút
         String signature = affiliateProductService.generateHmac(id, expires, clientIp);
         
         String secureUrl = String.format("/api/v1/affiliates/products/secure-go/%d?exp=%d&sig=%s", id, expires, signature);
+        if (utmSource != null && !utmSource.isEmpty()) secureUrl += "&utmSource=" + utmSource;
+        if (utmCampaign != null && !utmCampaign.isEmpty()) secureUrl += "&utmCampaign=" + utmCampaign;
         return ApiResponse.success(secureUrl);
     }
 
@@ -159,6 +199,8 @@ public class AffiliateProductController {
             @PathVariable Long id,
             @RequestParam("exp") Long expires,
             @RequestParam("sig") String signature,
+            @RequestParam(required = false) String utmSource,
+            @RequestParam(required = false) String utmCampaign,
             HttpServletRequest request) {
             
         String userAgent = request.getHeader(HttpHeaders.USER_AGENT);
@@ -210,7 +252,7 @@ public class AffiliateProductController {
         String finalUrl = shopeeApiService.generateCustomLink(p.getAffiliateLink(), trackingId).join();
 
         // 6. Ghi log ASYNC (fire-and-forget): Redirect trả về ngay, log ghi ngầm phía sau
-        affiliateProductService.logClickAsync(id, clientIp, userAgent, trackingId);
+        affiliateProductService.logClickAsync(id, clientIp, userAgent, trackingId, utmSource, utmCampaign);
 
         log.info("Redirecting to affiliate: {} for IP: {}", p.getName(), clientIp);
         

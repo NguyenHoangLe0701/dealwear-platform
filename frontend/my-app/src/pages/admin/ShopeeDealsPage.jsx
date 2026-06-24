@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { 
   ShoppingBag, 
-  RefreshCw, 
   ExternalLink, 
   Zap, 
   TrendingUp,
@@ -158,10 +157,10 @@ export default function ShopeeDealsPage() {
            <Button 
             variant="primary" 
             size="lg" 
-            icon={isScanning ? RefreshCw : Zap}
+            icon={Zap}
             onClick={handleManualScan}
-            disabled={isScanning}
-            className={`px-8 rounded-xl shadow-xl shadow-brand-500/20 ${isScanning ? 'animate-spin-slow' : ''}`}
+            loading={isScanning}
+            className="px-8 rounded-xl shadow-xl shadow-brand-500/20"
           >
             {isScanning ? 'Đang truy vấn API...' : 'QUÉT DEAL NGAY'}
           </Button>
