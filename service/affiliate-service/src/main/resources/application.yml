@@ -66,6 +66,8 @@ server:
 
 # Actuator — Health & Metrics (Production)
 management:
+  tracing:
+    enabled: false
   endpoints:
     web:
       exposure:

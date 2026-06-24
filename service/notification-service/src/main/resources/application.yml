@@ -57,6 +57,8 @@ server:
     context-path: /api
 
 management:
+  tracing:
+    enabled: false
   endpoints:
     web:
       exposure:
