@@ -2,7 +2,7 @@
  * DashboardPage — Admin overview with stats, charts, tables.
  * Logic updated: DealWear is a Pro Affiliate platform, tracking Clicks, EPC, Campaigns.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { 
   TrendingUp, TrendingDown, ArrowRight, ExternalLink, 
   Calendar, Download, FileText, BarChart3, RefreshCcw, Activity 
@@ -74,7 +74,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
   const [timeFilter, setTimeFilter] = useState(30); // Default 30 days
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
@@ -163,9 +163,10 @@ export default function DashboardPage() {
     } catch (err) {
       console.error('Failed to fetch dashboard data:', err);
       setIsLive(false);
-    }
+    } finally {
       setLoading(false);
-  };
+    }
+  }, [timeFilter]);
 
   const handleExportPDF = () => {
     globalThis.print();
@@ -203,17 +204,13 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    fetchDashboardData();
-  }, [timeFilter]);
-
-  useEffect(() => {
     const timer = setTimeout(fetchDashboardData, 0);
     const interval = setInterval(fetchDashboardData, 30000);
     return () => {
       clearTimeout(timer);
       clearInterval(interval);
     };
-  }, []);
+  }, [fetchDashboardData]);
 
   const getFilterLabel = () => {
     if (timeFilter === 0) return 'Tất cả';
