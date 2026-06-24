@@ -47,6 +47,11 @@ export default function CampaignsPage() {
   const [toast, setToast] = useState(null);
   const [copiedLinkMap, setCopiedLinkMap] = useState({});
 
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 4000);
+  }, []);
+
   const handleCopyTrackingLink = useCallback((campaign, product) => {
     const domain = window.location.origin; // or a fixed domain like "https://dealwear.vn"
     const url = `${domain}/api/v1/affiliates/products/${product.id}/redirect?utm_source=${encodeURIComponent(campaign.platform)}&utm_campaign=${campaign.id}`;
@@ -56,12 +61,7 @@ export default function CampaignsPage() {
     setTimeout(() => {
       setCopiedLinkMap(prev => ({ ...prev, [product.id]: false }));
     }, 2000);
-  }, []);
-
-  const showToast = useCallback((message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
-  }, []);
+  }, [showToast]);
 
   const filtered = useMemo(() => {
     return campaigns.filter((c) => {
