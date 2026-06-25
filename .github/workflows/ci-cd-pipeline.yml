@@ -19,7 +19,7 @@ jobs:
     name: 🔧 Backend Build & Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
@@ -36,8 +36,8 @@ jobs:
           DB_USERNAME: sa
           DB_PASSWORD: sa
 
-      - name: Upload build artifacts
-        if: success()
+      - name: Upload build artifacts (Disabled due to storage quota)
+        if: false
         uses: actions/upload-artifact@v4
         with:
           name: backend-jars
@@ -53,7 +53,7 @@ jobs:
     name: 🎨 Frontend Build & Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v4
@@ -71,8 +71,8 @@ jobs:
       - name: Build Frontend
         run: cd frontend/my-app && npm run build
 
-      - name: Upload build artifacts
-        if: success()
+      - name: Upload build artifacts (Disabled due to storage quota)
+        if: false
         uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
@@ -100,7 +100,7 @@ jobs:
           - { name: notification-service, dockerfile: service/notification-service/Dockerfile }
           - { name: frontend, dockerfile: frontend/my-app/Dockerfile }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -137,7 +137,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           
