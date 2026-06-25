@@ -119,7 +119,7 @@ function checkIsActive(linkPath, location) {
 function DesktopUserMenu({ user, dropdownOpen, setDropdownOpen, dropdownRef, handleLogout, isDark, userBtn, ddMenu, ddItem, ddDivider }) {
   return (
     <div className="relative hidden sm:block" ref={dropdownRef}>
-      <button
+      <button type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
         className={`flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border transition-colors duration-200 ${userBtn}`}
       >
@@ -152,7 +152,7 @@ function DesktopUserMenu({ user, dropdownOpen, setDropdownOpen, dropdownRef, han
             </Link>
           )}
           <div className={`h-px my-1 mx-4 ${ddDivider}`} />
-          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors">
+          <button type="button" onClick={handleLogout} className="w-full flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors">
             <LogOut className="w-4 h-4" /> Đăng xuất
           </button>
         </div>
@@ -236,7 +236,7 @@ function MobileMenu({ mobileOpen, searchQuery, setSearchQuery, handleSearch, isA
               <Link to="/profile" className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${isDark ? 'text-surface-300 hover:bg-surface-800' : 'text-gray-700 hover:bg-gray-50'}`}>
                 <User className="w-4 h-4 opacity-60" /> Hồ sơ của tôi
               </Link>
-              <button
+              <button type="button"
                 onClick={handleLogout}
                 className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors"
               >
@@ -273,6 +273,7 @@ MobileMenu.propTypes = {
 };
 
 export default function PublicNavbar() {
+  'use no memo';
   const [scrolled, setScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -297,11 +298,14 @@ export default function PublicNavbar() {
 
   // Khi chuyển trang, lập tức cập nhật trạng thái cuộn và đóng các menu để tránh giật lag/layout shift
   useEffect(() => {
-    setScrolled(window.scrollY > 40);
-    setIsHovered(false);
-    setMobileOpen(false);
-    setDropdownOpen(false);
-  }, [location.pathname]);
+    const timer = setTimeout(() => {
+      setScrolled(window.scrollY > 40);
+      setIsHovered(false);
+      setMobileOpen(false);
+      setDropdownOpen(false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [location]);
 
   useEffect(() => {
     function handleOutside(e) {
@@ -425,7 +429,7 @@ export default function PublicNavbar() {
               )}
 
               {/* Mobile toggle */}
-              <button onClick={() => setMobileOpen(!mobileOpen)} className={`lg:hidden p-2.5 rounded-xl transition-colors ${styles.iconBtn}`}>
+              <button type="button" onClick={() => setMobileOpen(!mobileOpen)} className={`lg:hidden p-2.5 rounded-xl transition-colors ${styles.iconBtn}`}>
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>

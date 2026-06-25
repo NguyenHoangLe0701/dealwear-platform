@@ -140,7 +140,9 @@ const storageCache = {
     this[key] = value;
     try {
       localStorage.setItem(key, value);
-    } catch {}
+    } catch (e) {
+      console.warn('localStorage error:', e);
+    }
   }
 };
 

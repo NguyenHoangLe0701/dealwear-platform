@@ -10,14 +10,16 @@ import LoadingOverlay from '../components/common/LoadingOverlay';
 
 export const AuthContext = createContext(null);
 
+const AUTH_KEY = 'dealwear_user:v1';
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('dealwear_user');
+    const savedUser = localStorage.getItem(AUTH_KEY);
     if (savedUser) {
       try {
         return JSON.parse(savedUser);
       } catch {
-        localStorage.removeItem('dealwear_user');
+        localStorage.removeItem(AUTH_KEY);
         return null;
       }
     }
@@ -42,7 +44,7 @@ export function AuthProvider({ children }) {
       const u = res.data.data.user;
       
       setUser(u);
-      localStorage.setItem('dealwear_user', JSON.stringify(u));
+      localStorage.setItem(AUTH_KEY, JSON.stringify(u));
       
       setTimeout(() => setLoading(false), 500);
       return u;
@@ -59,7 +61,7 @@ export function AuthProvider({ children }) {
       const u = res.data.data.user;
       
       setUser(u);
-      localStorage.setItem('dealwear_user', JSON.stringify(u));
+      localStorage.setItem(AUTH_KEY, JSON.stringify(u));
       
       setTimeout(() => setLoading(false), 500);
       return u;
@@ -74,26 +76,26 @@ export function AuthProvider({ children }) {
     try {
       await authService.logout();
       setUser(null);
-      localStorage.removeItem('dealwear_user');
+      localStorage.removeItem(AUTH_KEY);
       setTimeout(() => setLoading(false), 500);
     } catch (e) {
       console.error(e);
       setUser(null);
-      localStorage.removeItem('dealwear_user');
+      localStorage.removeItem(AUTH_KEY);
       setTimeout(() => setLoading(false), 500);
     }
   }, []);
   
   const handleOAuth2LoginAction = useCallback((u) => {
     setUser(u);
-    localStorage.setItem('dealwear_user', JSON.stringify(u));
+    localStorage.setItem(AUTH_KEY, JSON.stringify(u));
   }, []);
 
   const updateProfileAction = useCallback(async (profileData) => {
     const res = await authService.updateProfile(profileData);
     const updatedUser = res.data.data;
     setUser(updatedUser);
-    localStorage.setItem('dealwear_user', JSON.stringify(updatedUser));
+    localStorage.setItem(AUTH_KEY, JSON.stringify(updatedUser));
     return updatedUser;
   }, []);
 
@@ -109,7 +111,7 @@ export function AuthProvider({ children }) {
     setUser((prev) => {
       if (!prev) return prev;
       const newUser = { ...prev, ...updates };
-      localStorage.setItem('dealwear_user', JSON.stringify(newUser));
+      localStorage.setItem(AUTH_KEY, JSON.stringify(newUser));
       return newUser;
     });
   }, []);
@@ -121,7 +123,7 @@ export function AuthProvider({ children }) {
       const u = res.data.data.user;
       
       setUser(u);
-      localStorage.setItem('dealwear_user', JSON.stringify(u));
+      localStorage.setItem(AUTH_KEY, JSON.stringify(u));
       
       setTimeout(() => setLoading(false), 500);
       return u;

@@ -2,7 +2,7 @@
  * Admin Header bar — search, notifications, user dropdown.
  * Redesigned for professional visual weight and clarity.
  */
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
   Search, Menu, LogOut, User, Settings, ChevronDown,
@@ -29,7 +29,7 @@ export default function AdminHeader({ onMenuToggle }) {
   const searchRef = useRef(null);
 
   // Traditional search items
-  const results = useMemo(() => {
+  const results = (() => {
     if (!query) return [];
     const q = query.toLowerCase();
     const items = [
@@ -40,7 +40,7 @@ export default function AdminHeader({ onMenuToggle }) {
       { id: 'n-2nd', label: 'Hàng Secondhand', category: 'Kho', icon: ShoppingBag, path: '/admin/secondhand' },
     ];
     return items.filter(i => i.label.toLowerCase().includes(q)).slice(0, 6);
-  }, [query, products]);
+  })();
 
   // Handle outside click to close dropdown
   useEffect(() => {
@@ -105,6 +105,7 @@ export default function AdminHeader({ onMenuToggle }) {
             onFocus={() => setIsDropdownOpen(true)}
             onKeyDown={handleKeyDown}
             placeholder="Tìm kiếm nhanh..."
+            aria-label="Tìm kiếm nhanh"
             className="w-full h-[42px] pl-11 pr-4 text-[13px] rounded-xl bg-surface-700/20 border border-surface-700/50 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 focus:bg-surface-700/40 transition-all duration-200"
           />
           
