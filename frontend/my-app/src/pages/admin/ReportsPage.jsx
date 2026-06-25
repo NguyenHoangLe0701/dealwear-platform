@@ -1,19 +1,100 @@
 /**
  * ReportsPage — Professional analytics & reporting dashboard.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { 
   Download, Calendar, TrendingUp, 
   ArrowUpRight, FileText, 
   Table as TableIcon, FileBarChart, Filter, RefreshCcw, Activity
 } from 'lucide-react';
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, AreaChart, Area,
-} from 'recharts';
-import { Card, Button, Dropdown, Badge } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Dropdown from '../../components/ui/Dropdown';
+import Badge from '../../components/ui/Badge';
 import { revenueChartData, statsCards as mockStatsCards } from '../../constants/dashboardData';
 import { formatCurrency, abbreviateNumber, formatNumber } from '../../utils/formatters';
+
+const LazySparkline = lazy(() => import('recharts').then(m => {
+  const { ResponsiveContainer, AreaChart, Area } = m;
+  return {
+    default: function SparklineInner({ card, revenueChartData }) {
+      return (
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={revenueChartData.slice(-6)}>
+            <defs>
+              <linearGradient id={`gradient-${card.id}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={card.id === 'commission' ? '#22c55e' : '#8b5cf6'} stopOpacity={0.3}/>
+                <stop offset="95%" stopColor={card.id === 'commission' ? '#22c55e' : '#8b5cf6'} stopOpacity={0}/>
+              </linearGradient>
+            </defs>
+            <Area 
+              type="monotone" 
+              dataKey={card.id === 'commission' ? 'commission' : 'revenue'} 
+              stroke={card.id === 'commission' ? '#22c55e' : '#8b5cf6'} 
+              strokeWidth={2} 
+              fillOpacity={1} 
+              fill={`url(#gradient-${card.id})`} 
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      );
+    }
+  };
+}));
+
+const LazyReportsAreaChart = lazy(() => import('recharts').then(m => {
+  const { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip } = m;
+  return {
+    default: function ReportsAreaInner({ revenueChartData, abbreviateNumber, formatCurrency }) {
+      return (
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={revenueChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <defs>
+              <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.2}/>
+                <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.3} />
+            <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} dy={10} />
+            <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} />
+            <Tooltip
+              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#f8fafc', fontSize: '13px' }}
+              itemStyle={{ color: '#a78bfa' }}
+              formatter={(v) => [formatCurrency(v), 'Doanh thu']}
+            />
+            <Area type="monotone" dataKey="revenue" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" />
+          </AreaChart>
+        </ResponsiveContainer>
+      );
+    }
+  };
+}));
+
+const LazyReportsBarChart = lazy(() => import('recharts').then(m => {
+  const { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } = m;
+  return {
+    default: function ReportsBarInner({ revenueChartData, abbreviateNumber, formatCurrency }) {
+      return (
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={revenueChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.3} />
+            <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} dy={10} />
+            <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} />
+            <Tooltip
+              cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#f8fafc', fontSize: '13px' }}
+              itemStyle={{ color: '#22c55e' }}
+              formatter={(v) => [formatCurrency(v), 'Hoa hồng']}
+            />
+            <Bar dataKey="commission" fill="#22c55e" radius={[6, 6, 0, 0]} barSize={20} />
+          </BarChart>
+        </ResponsiveContainer>
+      );
+    }
+  };
+}));
+
 
 const periods = ['7 ngày', '30 ngày', '3 tháng', '6 tháng', '1 năm'];
 const categories = ['Tất cả', 'Thời trang', 'Điện tử', 'Mỹ phẩm', 'Gia dụng'];
@@ -164,24 +245,9 @@ export default function ReportsPage() {
             
             {/* Simple sparkline simulation using AreaChart */}
             <div className="h-10 -mx-5 -mb-5 opacity-40 group-hover:opacity-100 transition-opacity">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={revenueChartData.slice(-6)}>
-                  <defs>
-                    <linearGradient id={`gradient-${card.id}`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={card.id === 'commission' ? '#22c55e' : '#8b5cf6'} stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor={card.id === 'commission' ? '#22c55e' : '#8b5cf6'} stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <Area 
-                    type="monotone" 
-                    dataKey={card.id === 'commission' ? 'commission' : 'revenue'} 
-                    stroke={card.id === 'commission' ? '#22c55e' : '#8b5cf6'} 
-                    strokeWidth={2} 
-                    fillOpacity={1} 
-                    fill={`url(#gradient-${card.id})`} 
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+              <Suspense fallback={<div className="h-full w-full bg-surface-700/20" />}>
+                <LazySparkline card={card} revenueChartData={revenueChartData} />
+              </Suspense>
             </div>
           </Card>
         ))}
@@ -241,25 +307,9 @@ export default function ReportsPage() {
             </div>
           </div>
           <div className="h-[350px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={revenueChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.2}/>
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.3} />
-                <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} dy={10} />
-                <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} />
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#f8fafc', fontSize: '13px' }}
-                  itemStyle={{ color: '#a78bfa' }}
-                  formatter={(v) => [formatCurrency(v), 'Doanh thu']}
-                />
-                <Area type="monotone" dataKey="revenue" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" />
-              </AreaChart>
-            </ResponsiveContainer>
+            <Suspense fallback={<div className="h-full w-full flex items-center justify-center text-surface-500">Đang tải biểu đồ...</div>}>
+              <LazyReportsAreaChart revenueChartData={revenueChartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
+            </Suspense>
           </div>
         </Card>
 
@@ -272,20 +322,9 @@ export default function ReportsPage() {
             </div>
           </div>
           <div className="h-[350px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={revenueChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.3} />
-                <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} dy={10} />
-                <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} />
-                <Tooltip
-                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                  contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#f8fafc', fontSize: '13px' }}
-                  itemStyle={{ color: '#22c55e' }}
-                  formatter={(v) => [formatCurrency(v), 'Hoa hồng']}
-                />
-                <Bar dataKey="commission" fill="#22c55e" radius={[6, 6, 0, 0]} barSize={20} />
-              </BarChart>
-            </ResponsiveContainer>
+            <Suspense fallback={<div className="h-full w-full flex items-center justify-center text-surface-500">Đang tải biểu đồ...</div>}>
+              <LazyReportsBarChart revenueChartData={revenueChartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
+            </Suspense>
           </div>
         </Card>
       </div>

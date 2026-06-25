@@ -7,7 +7,11 @@ import {
   TrendingUp, TrendingDown, ArrowRight, ExternalLink, 
   Calendar, Download, FileText, BarChart3, RefreshCcw, Activity 
 } from 'lucide-react';
-import { Card, Badge, Table, Button, Dropdown } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Badge from '../../components/ui/Badge';
+import Table from '../../components/ui/Table';
+import Button from '../../components/ui/Button';
+import Dropdown from '../../components/ui/Dropdown';
 import { RevenueChart, CommissionPieChart } from '../../components/charts/DashboardCharts';
 import {
   statsCards as mockStatsCards,
@@ -62,6 +66,10 @@ const clickColumns = [
     render: (v) => formatDateTime(v),
   },
 ];
+
+const handleExportPDF = () => {
+  globalThis.print();
+};
 
 export default function DashboardPage() {
   const [liveTopProducts, setLiveTopProducts] = useState([]);
@@ -168,10 +176,6 @@ export default function DashboardPage() {
     }
   }, [timeFilter]);
 
-  const handleExportPDF = () => {
-    globalThis.print();
-  };
-
   const handleExportCSV = () => {
     // 1. Prepare header
     let csvContent = "\uFEFF"; // BOM for UTF-8 Excel support
@@ -219,7 +223,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-fade-in pb-20">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in pb-20">
       {/* ──── Page Header & Filters ──── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

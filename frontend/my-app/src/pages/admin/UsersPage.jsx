@@ -1,6 +1,12 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Search, Plus, UserCheck, UserX, Shield, Trash2, Edit2, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
-import { Card, Badge, Table, Button, Avatar, Modal, Input } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Badge from '../../components/ui/Badge';
+import Table from '../../components/ui/Table';
+import Button from '../../components/ui/Button';
+import Avatar from '../../components/ui/Avatar';
+import Modal from '../../components/ui/Modal';
+import Input from '../../components/ui/Input';
 import api from '../../services/api';
 import { formatDate } from '../../utils/formatters';
 
@@ -108,7 +114,7 @@ export default function UsersPage() {
     if (selectedIds.length >= usersData.filter(u => String(u.id) !== String(currentUser?.id)).length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(usersData.filter(u => String(u.id) !== String(currentUser?.id)).map(u => u.id));
+      setSelectedIds(usersData.flatMap(u => String(u.id) === String(currentUser?.id) ? [] : [u.id]));
     }
 
   };

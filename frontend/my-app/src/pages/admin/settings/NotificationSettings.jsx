@@ -6,7 +6,9 @@ import {
   Package, DollarSign, Users, Megaphone
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Card, Button, Badge } from '../../../components/ui';
+import Card from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button';
+import Badge from '../../../components/ui/Badge';
 import api from '../../../services/api';
 
 /* ── Toggle Switch ───────────────────────────────────────── */
@@ -91,6 +93,12 @@ SectionHeader.propTypes = {
 };
 
 /* ── Main Component ──────────────────────────────────────── */
+const channelLabel = {
+  all: 'Tất cả kênh',
+  push: 'Push Notification (App)',
+  email: 'Email',
+};
+
 export default function NotificationSettings() {
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
@@ -182,12 +190,6 @@ export default function NotificationSettings() {
       toast.error('Gửi thông báo thất bại. Vui lòng thử lại.');
       setSending(false);
     }
-  };
-
-  const channelLabel = {
-    all: 'Tất cả kênh',
-    push: 'Push Notification (App)',
-    email: 'Email',
   };
 
   return (

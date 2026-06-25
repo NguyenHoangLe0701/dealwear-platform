@@ -5,7 +5,11 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, AlertTriangle, Percent, Tag, Camera, LayoutGrid } from 'lucide-react';
-import { Card, Button, Badge, Modal, Input } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import Modal from '../../components/ui/Modal';
+import Input from '../../components/ui/Input';
 import { useShops } from '../../store/ShopContext';
 import { crawlerService } from '../../services/crawlerService';
 import { toast } from 'react-hot-toast';
@@ -14,6 +18,23 @@ import { shopCategories, productCategories } from '../../constants/partnerShops'
 
 const EMPTY_SHOP = { name:'', description:'', logo:'', coverImage:'', category:'Thời trang', contactPhone:'', contactZalo:'', contactMessenger:'', website:'', address:'', commissionRate:15, discountCode:'', discountPercent:5, featured:false, status:'active' };
 const EMPTY_PRODUCT = { name:'', shopPrice:'', dealwearPrice:'', imageUrl:'', description:'', category:'', sizes:'', colors:'', status:'active' };
+
+const getDiscountedPrice = (shop, prod) => Math.round(prod.dealwearPrice * (1 - (shop.discountPercent||0)/100));
+const getProfit = (shop, prod) => prod.dealwearPrice - prod.shopPrice;
+
+const handleInstagramCrawl = async (shop) => {
+  // Lấy username từ website hoặc tên shop (giả định username giống tên slug)
+  const target = shop.website?.split('instagram.com/')?.[1]?.replace(/\/$/, '') || shop.slug;
+  
+  try {
+    toast.loading(`Đang khởi động cào cho ${target}...`, { id: 'crawl' });
+    await crawlerService.startCrawl(target, shop.id);
+    toast.success('Yêu cầu cào đã được gửi! Dữ liệu sẽ xuất hiện trong danh sách chờ duyệt sau ít phút.', { id: 'crawl' });
+  } catch (err) {
+    console.error('Crawl error:', err);
+    toast.error('Không thể kết nối tới Crawler Service', { id: 'crawl' });
+  }
+};
 
 export default function PartnerShopsPage() {
   const navigate = useNavigate();
@@ -31,20 +52,6 @@ export default function PartnerShopsPage() {
   const [deletingItem, setDeletingItem] = useState(null);
   const [shopForm, setShopForm] = useState(EMPTY_SHOP);
   const [prodForm, setProdForm] = useState(EMPTY_PRODUCT);
-
-  const handleInstagramCrawl = async (shop) => {
-    // Lấy username từ website hoặc tên shop (giả định username giống tên slug)
-    const target = shop.website?.split('instagram.com/')?.[1]?.replace(/\/$/, '') || shop.slug;
-    
-    try {
-      toast.loading(`Đang khởi động cào cho ${target}...`, { id: 'crawl' });
-      await crawlerService.startCrawl(target, shop.id);
-      toast.success('Yêu cầu cào đã được gửi! Dữ liệu sẽ xuất hiện trong danh sách chờ duyệt sau ít phút.', { id: 'crawl' });
-    } catch (err) {
-      console.error('Crawl error:', err);
-      toast.error('Không thể kết nối tới Crawler Service', { id: 'crawl' });
-    }
-  };
 
   const filtered = useMemo(() => shops.filter(s => {
     const matchSearch = s.name.toLowerCase().includes(search.toLowerCase());
@@ -95,7 +102,7 @@ export default function PartnerShopsPage() {
     setProductModal(true);
   };
   const saveProduct = async () => {
-    const data = {...prodForm, shopPrice: Number(prodForm.shopPrice), dealwearPrice: Number(prodForm.dealwearPrice), sizes: typeof prodForm.sizes === 'string' ? prodForm.sizes.split(',').map(s=>s.trim()).filter(Boolean) : prodForm.sizes, colors: typeof prodForm.colors === 'string' ? prodForm.colors.split(',').map(s=>s.trim()).filter(Boolean) : prodForm.colors};
+    const data = {...prodForm, shopPrice: Number(prodForm.shopPrice), dealwearPrice: Number(prodForm.dealwearPrice), sizes: typeof prodForm.sizes === 'string' ? prodForm.sizes.split(',').flatMap(s => s.trim() ? [s.trim()] : []) : prodForm.sizes, colors: typeof prodForm.colors === 'string' ? prodForm.colors.split(',').flatMap(s => s.trim() ? [s.trim()] : []) : prodForm.colors};
     try {
       if (editingProduct) await updateShopProduct(activeShopId, editingProduct.id, data);
       else await addShopProduct(activeShopId, data);
@@ -119,9 +126,6 @@ export default function PartnerShopsPage() {
       // Detailed error handled in context
     }
   };
-
-  const getDiscountedPrice = (shop, prod) => Math.round(prod.dealwearPrice * (1 - (shop.discountPercent||0)/100));
-  const getProfit = (shop, prod) => prod.dealwearPrice - prod.shopPrice;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -290,7 +294,7 @@ export default function PartnerShopsPage() {
             <div className="flex flex-col gap-1.5">
               <label htmlFor="shop-category" className="text-sm font-medium text-surface-300">Danh mục</label>
               <select id="shop-category" value={shopForm.category} onChange={e => setShopField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">
-                {shopCategories.filter(c => c !== 'Tất cả').map(c => <option key={c} value={c}>{c}</option>)}
+                {shopCategories.flatMap(c => c === 'Tất cả' ? [] : [<option key={c} value={c}>{c}</option>])}
               </select>
             </div>
           </div>
@@ -347,7 +351,7 @@ export default function PartnerShopsPage() {
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5"><label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục SP</label><select id="prod-category" value={prodForm.category} onChange={e => setProdField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">{productCategories.filter(c => c !== 'Tất cả').map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+            <div className="flex flex-col gap-1.5"><label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục SP</label><select id="prod-category" value={prodForm.category} onChange={e => setProdField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">{productCategories.flatMap(c => c === 'Tất cả' ? [] : [<option key={c} value={c}>{c}</option>])}</select></div>
             <Input id="prod-img" label="URL ảnh" value={prodForm.imageUrl} onChange={e => setProdField('imageUrl', e.target.value)} placeholder="https://..." />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

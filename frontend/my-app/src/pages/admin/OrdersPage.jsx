@@ -3,7 +3,9 @@
  */
 import { useState, useMemo } from 'react';
 import { Search, Filter } from 'lucide-react';
-import { Card, Badge, Table } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Badge from '../../components/ui/Badge';
+import Table from '../../components/ui/Table';
 import { recentOrders } from '../../constants/dashboardData';
 import { formatCurrency, formatDateTime } from '../../utils/formatters';
 

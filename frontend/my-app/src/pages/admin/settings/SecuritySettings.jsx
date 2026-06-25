@@ -6,7 +6,10 @@ import {
   AppWindow, Wifi, MapPin, Clock, ShieldCheck, ShieldAlert,
   QrCode, Copy, CheckCircle2, Mail, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { Card, Button, Badge, Input } from '../../../components/ui';
+import Card from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button';
+import Badge from '../../../components/ui/Badge';
+import Input from '../../../components/ui/Input';
 import * as authService from '../../../services/authService';
 import useAuth from '../../../hooks/useAuth';
 import { toast } from 'react-hot-toast';
@@ -45,6 +48,9 @@ ToggleSwitch.propTypes = {
 };
 
 /* ── Password Strength Indicator ─────────────────────────── */
+const labels = ['Yếu', 'Trung bình', 'Khá', 'Mạnh'];
+const colors = ['bg-danger-500', 'bg-warning-500', 'bg-info-500', 'bg-success-500'];
+
 function PasswordStrength({ password }) {
   if (!password) return null;
 
@@ -53,9 +59,6 @@ function PasswordStrength({ password }) {
   if (/[A-Z]/.test(password)) strength += 1;
   if (/\d/.test(password)) strength += 1;
   if (/[^A-Za-z0-9]/.test(password)) strength += 1;
-
-  const labels = ['Yếu', 'Trung bình', 'Khá', 'Mạnh'];
-  const colors = ['bg-danger-500', 'bg-warning-500', 'bg-info-500', 'bg-success-500'];
   
   const strengthColor = strength > 0 ? colors[strength - 1] : '';
   const strengthLabel = strength > 0 ? labels[strength - 1] : '';
@@ -569,18 +572,18 @@ function TwoFactorCard() {
   )
 }
 
+const getDeviceIcon = (name) => {
+  const n = name.toLowerCase();
+  if (n.includes('chrome') || n.includes('firefox') || n.includes('edge')) return AppWindow;
+  if (n.includes('iphone') || n.includes('android')) return Smartphone;
+  if (n.includes('mac') || n.includes('windows')) return Monitor;
+  return Globe;
+};
+
 function LoggedDevicesCard() {
   const [devices, setDevices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(3);
-
-  const getDeviceIcon = (name) => {
-    const n = name.toLowerCase();
-    if (n.includes('chrome') || n.includes('firefox') || n.includes('edge')) return AppWindow;
-    if (n.includes('iphone') || n.includes('android')) return Smartphone;
-    if (n.includes('mac') || n.includes('windows')) return Monitor;
-    return Globe;
-  };
 
   useEffect(() => {
     let isMounted = true;
@@ -627,9 +630,7 @@ function LoggedDevicesCard() {
     const otherDevices = devices.filter((d) => !d.current);
     try {
       setLoading(true);
-      for (const d of otherDevices) {
-        await authService.revokeSession(d.id);
-      }
+      await Promise.all(otherDevices.map((d) => authService.revokeSession(d.id)));
       setDevices((prev) => prev.filter((d) => d.current));
       showAlertModal({ type: 'success', title: 'Thành công!', description: 'Đã đăng xuất tất cả thiết bị khác!' });
       setLoading(false);

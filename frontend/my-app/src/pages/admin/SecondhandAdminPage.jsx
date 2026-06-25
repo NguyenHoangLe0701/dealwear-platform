@@ -3,7 +3,11 @@ import {
   Search, Filter, Image as ImageIcon, Recycle,
   Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle
 } from 'lucide-react';
-import { Card, Button, Badge, Modal, Table } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import Modal from '../../components/ui/Modal';
+import Table from '../../components/ui/Table';
 import { formatCurrency } from '../../utils/formatters';
 
 const MOCK_SECONDHAND_ITEMS = [

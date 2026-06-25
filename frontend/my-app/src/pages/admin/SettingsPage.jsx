@@ -5,7 +5,9 @@ import {
   ChevronRight, Settings
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Card, Button, Input } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
 import CommissionSettings from './settings/CommissionSettings';
 import NotificationSettings from './settings/NotificationSettings';
 
@@ -46,7 +48,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-fade-in pb-12">
+    <div className="space-y-6 animate-fade-in pb-12">
       {/* Concise Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
         <div className="flex items-center gap-3">

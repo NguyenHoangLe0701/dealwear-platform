@@ -10,14 +10,15 @@ import Logo from '../../components/common/Logo';
 import adminMenuGroups from '../../constants/menuItems';
 import useAuth from '../../hooks/useAuth';
 
+const linkBase =
+  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200';
+const linkInactive =
+  'text-surface-400 hover:text-surface-100 hover:bg-surface-700/50';
+const linkActive =
+  'text-white bg-gradient-to-r from-brand-600 to-brand-500 shadow-lg shadow-brand-500/20';
+
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const { user } = useAuth();
-  const linkBase =
-    'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200';
-  const linkInactive =
-    'text-surface-400 hover:text-surface-100 hover:bg-surface-700/50';
-  const linkActive =
-    'text-white bg-gradient-to-r from-brand-600 to-brand-500 shadow-lg shadow-brand-500/20';
 
   const navContent = (
     <>

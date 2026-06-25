@@ -6,7 +6,12 @@ import {
   DollarSign, ShoppingBag, Clock, CheckCircle, 
   XCircle, Filter, RefreshCcw, Activity, Search, ExternalLink, UploadCloud 
 } from 'lucide-react';
-import { Card, Badge, Table, Button, Input, Modal } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Badge from '../../components/ui/Badge';
+import Table from '../../components/ui/Table';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import Modal from '../../components/ui/Modal';
 import { formatCurrency, formatDateTime, formatNumber } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 

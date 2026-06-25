@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Search, RefreshCw, AlertCircle, CheckCircle, Database } from 'lucide-react';
-import { Card, Table, Button, Badge } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Table from '../../components/ui/Table';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
 import api from '../../services/api';
 
 export default function WebhookLogsPage() {

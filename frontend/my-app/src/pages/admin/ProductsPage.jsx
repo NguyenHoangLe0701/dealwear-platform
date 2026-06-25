@@ -7,7 +7,11 @@ import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
   Copy, CheckCheck, Package, Link2, AlertTriangle, ChartNoAxesCombined, MousePointerClick, TrendingUp, ChevronLeft, ChevronRight
 } from 'lucide-react';
-import { Card, Button, Badge, Modal, Input } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import Modal from '../../components/ui/Modal';
+import Input from '../../components/ui/Input';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
@@ -60,6 +64,223 @@ const generateSku = (name) => {
     .replace(/-{2,}/g, '-') + '-' + randomStr;
 };
 
+// Helper để hiển thị giá có dấu chấm cho người dùng dễ nhìn khi gõ
+const formatInputDisplay = (val) => {
+  if (!val) return '';
+  const num = Number(String(val).replace(/\D/g, ''));
+  return Number.isNaN(num) ? '' : num.toLocaleString('vi-VN');
+};
+
+const getStockColor = (stock) => {
+  if (stock === 0) return 'text-danger-400';
+  if (stock < 20) return 'text-warning-400';
+  return 'text-surface-300';
+};
+
+let cachedDraft = null;
+try {
+  cachedDraft = localStorage.getItem('affiliate_product_draft');
+} catch {}
+
+const getDraft = () => {
+  if (cachedDraft) {
+    try { return JSON.parse(cachedDraft); } catch {}
+  }
+  return EMPTY_FORM;
+};
+
+const saveDraft = (val) => {
+  const str = JSON.stringify(val);
+  cachedDraft = str;
+  try { localStorage.setItem('affiliate_product_draft', str); } catch {}
+};
+
+const clearDraft = () => {
+  cachedDraft = null;
+  try { localStorage.removeItem('affiliate_product_draft'); } catch {}
+};
+
+/* eslint-disable react/prop-types */
+const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink, copiedId, openEdit, openDelete }) => {
+  if (productsLoading) {
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-surface-700/50">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Danh mục</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Số Click</th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
+              <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5'].map((skeletonId) => (
+              <tr key={skeletonId} className="animate-pulse border-b border-surface-800/50">
+                <td className="px-4 py-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-surface-700 rounded-xl"></div>
+                    <div className="space-y-2">
+                      <div className="h-4 w-32 bg-surface-700 rounded"></div>
+                      <div className="h-3 w-16 bg-surface-800 rounded"></div>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4 py-4"><div className="h-6 w-20 bg-surface-700 rounded-md"></div></td>
+                <td className="px-4 py-4"><div className="h-4 w-24 bg-surface-700 rounded"></div></td>
+                <td className="px-4 py-4 text-center"><div className="h-6 w-12 bg-surface-700 rounded-md mx-auto"></div></td>
+                <td className="px-4 py-4 text-center"><div className="h-6 w-16 bg-surface-700 rounded-full mx-auto"></div></td>
+                <td className="px-4 py-4"><div className="h-8 w-20 bg-surface-700 rounded-lg ml-auto"></div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  if (filtered.length === 0) {
+    return (
+      <div className="py-16 text-center">
+        <Package className="w-12 h-12 text-surface-600 mx-auto mb-3" />
+        <p className="text-surface-400 font-medium">Không tìm thấy sản phẩm</p>
+        <p className="text-surface-500 text-sm mt-1">Thử thay đổi bộ lọc hoặc thêm sản phẩm mới</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-surface-700/50">
+            <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden md:table-cell">Danh mục</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Giá gốc</th>
+            <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Hoa hồng</th>
+            <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Tồn kho</th>
+            <th className="text-center px-4 py-3 text-xs font-semibold text-brand-400 uppercase tracking-wider">Số Click</th>
+            <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
+            <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
+            <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-surface-800/50">
+          {filtered.map((p) => (
+            <tr key={p.id} className="hover:bg-surface-800/30 transition-colors group">
+              <td className="px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
+                    {p.imageUrl ? (
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                      />
+                    ) : null}
+                    <div className={`w-full h-full items-center justify-center ${p.imageUrl ? 'hidden' : 'flex'}`}>
+                      <Image className="w-5 h-5 text-surface-500" />
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-surface-200 truncate max-w-[200px]">{p.name}</p>
+                    <p className="text-xs text-surface-500 mt-0.5">SKU: {p.sku}</p>
+                  </div>
+                </div>
+              </td>
+              <td className="px-4 py-3 hidden md:table-cell">
+                <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-md">{p.category}</span>
+              </td>
+              <td className="px-4 py-3">
+                <span className="font-semibold text-surface-200">{formatCurrency(p.price)}</span>
+              </td>
+              <td className="px-4 py-3 hidden lg:table-cell">
+                {p.originalPrice ? (
+                  <span className="text-surface-500 line-through text-xs">{formatCurrency(p.originalPrice)}</span>
+                ) : (
+                  <span className="text-surface-600">—</span>
+                )}
+              </td>
+              <td className="px-4 py-3 text-center">
+                <Badge variant="brand">{p.commission}%</Badge>
+              </td>
+              <td className="px-4 py-3 text-center hidden lg:table-cell">
+                <span className={`font-medium ${getStockColor(p.stock)}`}>
+                  {p.stock}
+                </span>
+              </td>
+              <td className="px-4 py-3 text-center">
+                <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-bold bg-brand-500/10 text-brand-400 rounded-md border border-brand-500/20">
+                  {p.clickCount || 0}
+                </span>
+              </td>
+              <td className="px-4 py-3 text-center">
+                <Badge status={p.status}>{statusLabels[p.status]}</Badge>
+              </td>
+              <td className="px-4 py-3 text-center hidden xl:table-cell">
+                {p.affiliateLink ? (
+                  <button
+                    onClick={() => copyLink(p.id)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
+                    title="Copy Link Redirector"
+                  >
+                    {copiedId === p.id ? (
+                      <>
+                        <CheckCheck className="w-3.5 h-3.5 text-success-400" />{' '}
+                        <span className="text-success-400">Đã copy!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />{' '}
+                        <span>Copy link</span>
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <span className="text-surface-600 text-xs">Chưa có</span>
+                )}
+              </td>
+              <td className="px-4 py-3">
+                <div className="flex items-center justify-end gap-1">
+                  <button
+                    onClick={() => openEdit(p)}
+                    className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"
+                    title="Sửa"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                  {p.affiliateLink && (
+                    <a
+                      href={p.affiliateLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-2 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors"
+                      title="Xem trên Shopee"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                  <button
+                    onClick={() => openDelete(p)}
+                    className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"
+                    title="Xóa"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
 export default function ProductsPage() {
   const { addProduct, updateProduct, deleteProduct, getAffiliateUrl, loading: productsLoading } = useProducts();
 
@@ -69,17 +290,7 @@ export default function ProductsPage() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deletingProduct, setDeletingProduct] = useState(null);
-  const [form, setForm] = useState(() => {
-    try {
-      const savedDraft = localStorage.getItem('affiliate_product_draft');
-      if (savedDraft) {
-        return JSON.parse(savedDraft);
-      }
-    } catch (e) {
-      console.error("Failed to load draft", e);
-    }
-    return EMPTY_FORM;
-  });
+  const [form, setForm] = useState(getDraft);
   const [copiedId, setCopiedId] = useState(null);
   const [imagePreviewError, setImagePreviewError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -133,7 +344,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     if (!editingProduct && form !== EMPTY_FORM) {
-      localStorage.setItem('affiliate_product_draft', JSON.stringify(form));
+      saveDraft(form);
     }
   }, [form, editingProduct]);
 
@@ -171,25 +382,9 @@ export default function ProductsPage() {
     });
   }, []);
 
-  // Helper để hiển thị giá có dấu chấm cho người dùng dễ nhìn khi gõ
-  const formatInputDisplay = (val) => {
-    if (!val) return '';
-    const num = Number(String(val).replace(/\D/g, ''));
-    return Number.isNaN(num) ? '' : num.toLocaleString('vi-VN');
-  };
-
   const openAdd = () => {
     setEditingProduct(null);
-    try {
-      const savedDraft = localStorage.getItem('affiliate_product_draft');
-      if (savedDraft) {
-        setForm(JSON.parse(savedDraft));
-      } else {
-        setForm(EMPTY_FORM);
-      }
-    } catch {
-      setForm(EMPTY_FORM);
-    }
+    setForm(getDraft());
     setImagePreviewError(false);
     setModalOpen(true);
   };
@@ -262,7 +457,7 @@ export default function ProductsPage() {
         if (res.success) {
           toast.success('Thêm sản phẩm thành công!');
           setForm(EMPTY_FORM);
-          localStorage.removeItem('affiliate_product_draft');
+          clearDraft();
           setModalOpen(false);
         } else {
           toast.error(res.message || 'Lỗi: SKU đã tồn tại hoặc bạn không có quyền Admin');
@@ -300,195 +495,9 @@ export default function ProductsPage() {
     }
   };
 
-  const getStockColor = (stock) => {
-    if (stock === 0) return 'text-danger-400';
-    if (stock < 20) return 'text-warning-400';
-    return 'text-surface-300';
-  };
-
   const isFormValid = form.name && form.sku && form.price && form.affiliateLink;
 
   // ──── Render Helpers ────
-  const renderTableContent = () => {
-    if (productsLoading) {
-      return (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-surface-700/50">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Danh mục</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
-                <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Số Click</th>
-                <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5'].map((skeletonId) => (
-                <tr key={skeletonId} className="animate-pulse border-b border-surface-800/50">
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-surface-700 rounded-xl"></div>
-                      <div className="space-y-2">
-                        <div className="h-4 w-32 bg-surface-700 rounded"></div>
-                        <div className="h-3 w-16 bg-surface-800 rounded"></div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4"><div className="h-6 w-20 bg-surface-700 rounded-md"></div></td>
-                  <td className="px-4 py-4"><div className="h-4 w-24 bg-surface-700 rounded"></div></td>
-                  <td className="px-4 py-4 text-center"><div className="h-6 w-12 bg-surface-700 rounded-md mx-auto"></div></td>
-                  <td className="px-4 py-4 text-center"><div className="h-6 w-16 bg-surface-700 rounded-full mx-auto"></div></td>
-                  <td className="px-4 py-4"><div className="h-8 w-20 bg-surface-700 rounded-lg ml-auto"></div></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
-    }
-
-    if (filtered.length === 0) {
-      return (
-        <div className="py-16 text-center">
-          <Package className="w-12 h-12 text-surface-600 mx-auto mb-3" />
-          <p className="text-surface-400 font-medium">Không tìm thấy sản phẩm</p>
-          <p className="text-surface-500 text-sm mt-1">Thử thay đổi bộ lọc hoặc thêm sản phẩm mới</p>
-        </div>
-      );
-    }
-
-    return (
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-surface-700/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden md:table-cell">Danh mục</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Giá gốc</th>
-              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Hoa hồng</th>
-              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Tồn kho</th>
-              <th className="text-center px-4 py-3 text-xs font-semibold text-brand-400 uppercase tracking-wider">Số Click</th>
-              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
-              <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-surface-800/50">
-            {filtered.map((p) => (
-              <tr key={p.id} className="hover:bg-surface-800/30 transition-colors group">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
-                      {p.imageUrl ? (
-                        <img
-                          src={p.imageUrl}
-                          alt={p.name}
-                          className="w-full h-full object-cover"
-                          onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
-                        />
-                      ) : null}
-                      <div className={`w-full h-full items-center justify-center ${p.imageUrl ? 'hidden' : 'flex'}`}>
-                        <Image className="w-5 h-5 text-surface-500" />
-                      </div>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-surface-200 truncate max-w-[200px]">{p.name}</p>
-                      <p className="text-xs text-surface-500 mt-0.5">SKU: {p.sku}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-4 py-3 hidden md:table-cell">
-                  <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-md">{p.category}</span>
-                </td>
-                <td className="px-4 py-3">
-                  <span className="font-semibold text-surface-200">{formatCurrency(p.price)}</span>
-                </td>
-                <td className="px-4 py-3 hidden lg:table-cell">
-                  {p.originalPrice ? (
-                    <span className="text-surface-500 line-through text-xs">{formatCurrency(p.originalPrice)}</span>
-                  ) : (
-                    <span className="text-surface-600">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-center">
-                  <Badge variant="brand">{p.commission}%</Badge>
-                </td>
-                <td className="px-4 py-3 text-center hidden lg:table-cell">
-                  <span className={`font-medium ${getStockColor(p.stock)}`}>
-                    {p.stock}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-center">
-                  <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-bold bg-brand-500/10 text-brand-400 rounded-md border border-brand-500/20">
-                    {p.clickCount || 0}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-center">
-                  <Badge status={p.status}>{statusLabels[p.status]}</Badge>
-                </td>
-                <td className="px-4 py-3 text-center hidden xl:table-cell">
-                  {p.affiliateLink ? (
-                    <button
-                      onClick={() => copyLink(p.id)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
-                      title="Copy Link Redirector"
-                    >
-                      {copiedId === p.id ? (
-                        <>
-                          <CheckCheck className="w-3.5 h-3.5 text-success-400" />{' '}
-                          <span className="text-success-400">Đã copy!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />{' '}
-                          <span>Copy link</span>
-                        </>
-                      )}
-                    </button>
-                  ) : (
-                    <span className="text-surface-600 text-xs">Chưa có</span>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-1">
-                    <button
-                      onClick={() => openEdit(p)}
-                      className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"
-                      title="Sửa"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                    {p.affiliateLink && (
-                      <a
-                        href={p.affiliateLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="p-2 rounded-lg text-surface-400 hover:text-info-400 hover:bg-surface-700 transition-colors"
-                        title="Xem trên Shopee"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
-                    <button
-                      onClick={() => openDelete(p)}
-                      className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"
-                      title="Xóa"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  };
-
     const saveButtonLabel = editingProduct ? 'Cập nhật' : 'Thêm mới';
 
     return (
@@ -570,7 +579,7 @@ export default function ProductsPage() {
 
       {/* Product Table */}
       <Card padding="p-0">
-        {renderTableContent()}
+        <ProductTableContent productsLoading={productsLoading} filtered={filtered} statusLabels={statusLabels} copyLink={copyLink} copiedId={copiedId} openEdit={openEdit} openDelete={openDelete} />
         
         {/* Pagination Controls */}
         {activeTab === 'all' && totalPages > 1 && (

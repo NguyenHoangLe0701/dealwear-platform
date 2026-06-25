@@ -18,7 +18,11 @@ import {
   Camera,
   Package
 } from 'lucide-react';
-import { Card, Button, Badge, Modal, Input } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import Modal from '../../components/ui/Modal';
+import Input from '../../components/ui/Input';
 import { useShops } from '../../store/ShopContext';
 import { crawlerService } from '../../services/crawlerService';
 import { toast } from 'react-hot-toast';

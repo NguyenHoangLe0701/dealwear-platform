@@ -5,11 +5,15 @@
 import { useState, useMemo, useCallback } from 'react';
 import {
   Plus, Search, Edit2, Trash2, Target, TrendingUp, MousePointerClick,
-  CalendarDays, Filter, Eye, Power, PowerOff, AlertTriangle, Megaphone,
-  Link2, Package, ExternalLink, DollarSign, BarChart3, Mail, Send, Users, Copy, Check
+  Filter, Eye, Power, PowerOff, AlertTriangle, Megaphone,
+  Link2, Package, DollarSign, Mail, Send, Copy, Check
 } from 'lucide-react';
 import api from '../../services/api';
-import { Card, Button, Badge, Modal, Input } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import Modal from '../../components/ui/Modal';
+import Input from '../../components/ui/Input';
 import { useCampaigns } from '../../store/CampaignContext';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency, formatNumber, formatDate } from '../../utils/formatters';
@@ -21,6 +25,30 @@ const filterStatuses = ['Tất cả', 'active', 'paused', 'completed'];
 const EMPTY_FORM = {
   name: '', platform: 'TikTok', status: 'active', budget: '', description: '',
   startDate: '', endDate: '', targetConversions: '', linkedProducts: [],
+};
+
+/* eslint-disable react/prop-types */
+const UserList = ({ fetchingUsers, filteredUsersForEmail, selectedUserIds, setSelectedUserIds }) => {
+  if (fetchingUsers) return <div className="p-4 text-center text-surface-500 text-xs">Đang tải danh sách...</div>;
+  if (filteredUsersForEmail.length === 0) return <div className="p-4 text-center text-surface-500 text-xs">Không tìm thấy người dùng</div>;
+  return filteredUsersForEmail.map(u => (
+    <label key={u.id} htmlFor={`user-chk-${u.id}`} aria-label={`Chọn ${u.email}`} className="flex items-center gap-3 p-2 rounded hover:bg-surface-800 cursor-pointer transition-colors group">
+      <input 
+        id={`user-chk-${u.id}`}
+        type="checkbox" 
+        className="rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
+        checked={selectedUserIds.includes(u.id)}
+        onChange={(e) => {
+          if (e.target.checked) setSelectedUserIds([...selectedUserIds, u.id]);
+          else setSelectedUserIds(selectedUserIds.filter(id => id !== u.id));
+        }}
+      />
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-surface-200 truncate group-hover:text-brand-400 transition-colors">{u.email}</p>
+        <p className="text-[10px] text-surface-500 truncate">{u.fullName || 'Thành viên'}</p>
+      </div>
+    </label>
+  ));
 };
 
 export default function CampaignsPage() {
@@ -53,7 +81,7 @@ export default function CampaignsPage() {
   }, []);
 
   const handleCopyTrackingLink = useCallback((campaign, product) => {
-    const domain = window.location.origin; // or a fixed domain like "https://dealwear.vn"
+    const domain = globalThis.location.origin; // or a fixed domain like "https://dealwear.vn"
     const url = `${domain}/api/v1/affiliates/products/${product.id}/redirect?utm_source=${encodeURIComponent(campaign.platform)}&utm_campaign=${campaign.id}`;
     navigator.clipboard.writeText(url);
     setCopiedLinkMap(prev => ({ ...prev, [product.id]: true }));
@@ -76,7 +104,7 @@ export default function CampaignsPage() {
     const lower = emailUserSearch.toLowerCase();
     return users.filter(u => 
       u.email.toLowerCase().includes(lower) || 
-      (u.fullName && u.fullName.toLowerCase().includes(lower))
+      (u.fullName?.toLowerCase().includes(lower))
     );
   }, [users, emailUserSearch]);
 
@@ -132,15 +160,15 @@ export default function CampaignsPage() {
 
     try {
       setSendingEmail(true);
-      const selectedProducts = (emailingCampaign.linkedProducts || []).map(pid => {
+      const selectedProducts = (emailingCampaign.linkedProducts || []).flatMap(pid => {
         const p = products.find(pr => pr.id === pid);
-        return p ? {
+        return p ? [{
           name: p.name,
           description: p.description || p.name,
           imageUrl: p.imageUrl || "https://dealwear.vn/placeholder.png",
           affiliateUrl: `https://dealwear.vn/product/${p.id}`
-        } : null;
-      }).filter(Boolean);
+        }] : [];
+      });
 
       if (selectedProducts.length === 0) {
         showToast("Chiến dịch chưa có sản phẩm. Vui lòng thêm sản phẩm trước khi gửi mail.", "error");
@@ -148,9 +176,7 @@ export default function CampaignsPage() {
         return;
       }
 
-      const recipients = users
-        .filter(u => selectedUserIds.includes(u.id))
-        .map(u => ({ userId: String(u.id), email: u.email }));
+      const recipients = users.flatMap(u => selectedUserIds.includes(u.id) ? [{ userId: String(u.id), email: u.email }] : []);
 
       const payload = {
         subject: emailForm.subject,
@@ -176,7 +202,12 @@ export default function CampaignsPage() {
     setModalOpen(false);
   };
 
-  const confirmDelete = () => { if (deletingCampaign) deleteCampaign(deletingCampaign.id); setDeleteModalOpen(false); };
+  const confirmDelete = () => { 
+    if (deletingCampaign) {
+      deleteCampaign(deletingCampaign.id); 
+    }
+    setDeleteModalOpen(false); 
+  };
   const toggleProduct = (pid) => {
     setForm((p) => ({
       ...p, linkedProducts: p.linkedProducts.includes(pid)
@@ -373,15 +404,15 @@ export default function CampaignsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="camp-name" label="Tên chiến dịch *" value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="VD: tiktok_review_summer" className="sm:col-span-2" />
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-surface-300">Nền tảng</label>
-              <select value={form.platform} onChange={(e) => setField('platform', e.target.value)}
+              <label htmlFor="camp-platform" className="text-sm font-medium text-surface-300">Nền tảng</label>
+              <select id="camp-platform" value={form.platform} onChange={(e) => setField('platform', e.target.value)}
                 className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all">
                 {platformOptions.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-surface-300">Trạng thái</label>
-              <select value={form.status} onChange={(e) => setField('status', e.target.value)}
+              <label htmlFor="camp-status" className="text-sm font-medium text-surface-300">Trạng thái</label>
+              <select id="camp-status" value={form.status} onChange={(e) => setField('status', e.target.value)}
                 className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all">
                 <option value="active">Đang chạy</option><option value="paused">Tạm dừng</option><option value="scheduled">Đã lên lịch</option>
               </select>
@@ -392,8 +423,8 @@ export default function CampaignsPage() {
             <Input id="camp-target" label="Mục tiêu chuyển đổi" type="number" value={form.targetConversions} onChange={(e) => setField('targetConversions', e.target.value)} placeholder="500" />
           </div>
           <div>
-            <label className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả chiến dịch</label>
-            <textarea value={form.description} onChange={(e) => setField('description', e.target.value)} rows={2} placeholder="Mô tả mục tiêu, kênh, đối tượng..."
+            <label htmlFor="camp-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả chiến dịch</label>
+            <textarea id="camp-desc" value={form.description} onChange={(e) => setField('description', e.target.value)} rows={2} placeholder="Mô tả mục tiêu, kênh, đối tượng..."
               className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 placeholder:text-surface-500 resize-none" />
           </div>
           {/* Product Linking */}
@@ -403,9 +434,10 @@ export default function CampaignsPage() {
               <span className="text-xs text-surface-500">({form.linkedProducts.length} đã chọn)</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-1">
-              {products.filter((p) => p.status === 'active').map((p) => {
+              {products.flatMap((p) => {
+                if (p.status !== 'active') return [];
                 const selected = form.linkedProducts.includes(p.id);
-                return (
+                return [
                   <button key={p.id} type="button" onClick={() => toggleProduct(p.id)}
                     className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${selected ? 'border-brand-500/50 bg-brand-500/10' : 'border-surface-700 bg-surface-800/30 hover:border-surface-600'}`}>
                     {p.imageUrl ? <img src={p.imageUrl} alt="" className="w-9 h-9 rounded-lg object-cover flex-shrink-0" /> :
@@ -416,7 +448,7 @@ export default function CampaignsPage() {
                     </div>
                     {selected && <div className="w-5 h-5 bg-brand-500 rounded-full flex items-center justify-center flex-shrink-0"><svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg></div>}
                   </button>
-                );
+                ];
               })}
             </div>
             <p className="text-xs text-surface-500 mt-2">💡 Sản phẩm được gắn sẽ hiển thị trong banner chiến dịch trên website</p>
@@ -452,8 +484,8 @@ export default function CampaignsPage() {
             />
             
             <div>
-              <label className="text-sm font-medium text-surface-300 block mb-1.5">Lời nhắn / Lời chào *</label>
-              <textarea value={emailForm.message} onChange={(e) => setEmailForm({...emailForm, message: e.target.value})} rows={3}
+              <label htmlFor="camp-msg" className="text-sm font-medium text-surface-300 block mb-1.5">Lời nhắn / Lời chào *</label>
+              <textarea id="camp-msg" value={emailForm.message} onChange={(e) => setEmailForm({...emailForm, message: e.target.value})} rows={3}
                 className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 placeholder:text-surface-500 resize-none" />
             </div>
             
@@ -473,7 +505,7 @@ export default function CampaignsPage() {
           
           {/* Right: Select Users */}
           <div className="w-full lg:w-[280px] flex flex-col h-[400px]">
-            <label className="text-sm font-medium text-surface-300 flex items-center justify-between mb-2">
+            <label htmlFor="camp-user-search" className="text-sm font-medium text-surface-300 flex items-center justify-between mb-2">
               <span>Chọn người nhận</span>
               <span className="text-xs bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full">{selectedUserIds.length} / {users.length}</span>
             </label>
@@ -481,6 +513,7 @@ export default function CampaignsPage() {
             <div className="relative mb-2">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-surface-500" />
               <input 
+                id="camp-user-search"
                 type="text" 
                 placeholder="Tìm kiếm email / tên..." 
                 value={emailUserSearch}
@@ -496,36 +529,14 @@ export default function CampaignsPage() {
                 Tất cả
               </button>
               <button type="button" 
-                onClick={() => setSelectedUserIds(selectedUserIds.filter(id => !filteredUsersForEmail.find(u => u.id === id)))}
+                onClick={() => setSelectedUserIds(selectedUserIds.filter(id => !filteredUsersForEmail.some(u => u.id === id)))}
                 className="flex-1 py-1.5 text-xs font-medium bg-surface-800 hover:bg-surface-700 text-surface-400 hover:text-surface-200 rounded transition-colors border border-surface-700">
                 Bỏ chọn
               </button>
             </div>
             
             <div className="flex-1 overflow-y-auto border border-surface-700 rounded-lg bg-surface-800/30 p-2 space-y-1">
-              {fetchingUsers ? (
-                <div className="p-4 text-center text-surface-500 text-xs">Đang tải danh sách...</div>
-              ) : filteredUsersForEmail.length === 0 ? (
-                <div className="p-4 text-center text-surface-500 text-xs">Không tìm thấy người dùng</div>
-              ) : (
-                filteredUsersForEmail.map(u => (
-                  <label key={u.id} className="flex items-center gap-3 p-2 rounded hover:bg-surface-800 cursor-pointer transition-colors group">
-                    <input 
-                      type="checkbox" 
-                      className="rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
-                      checked={selectedUserIds.includes(u.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) setSelectedUserIds([...selectedUserIds, u.id]);
-                        else setSelectedUserIds(selectedUserIds.filter(id => id !== u.id));
-                      }}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-surface-200 truncate group-hover:text-brand-400 transition-colors">{u.email}</p>
-                      <p className="text-[10px] text-surface-500 truncate">{u.fullName || 'Thành viên'}</p>
-                    </div>
-                  </label>
-                ))
-              )}
+              <UserList fetchingUsers={fetchingUsers} filteredUsersForEmail={filteredUsersForEmail} selectedUserIds={selectedUserIds} setSelectedUserIds={setSelectedUserIds} />
             </div>
           </div>
         </div>

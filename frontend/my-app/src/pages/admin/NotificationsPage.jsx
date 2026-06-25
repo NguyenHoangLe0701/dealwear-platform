@@ -1,13 +1,49 @@
 import React, { useState, useEffect } from 'react';
 // eslint-disable-next-line no-unused-vars
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { 
   Bell, ShieldCheck, Link as LinkIcon, Megaphone, ShoppingBag, 
   CheckCircle2, Trash2, Search, Loader2, AlertTriangle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Modal, Button } from '../../components/ui';
+import Modal from '../../components/ui/Modal';
+import Button from '../../components/ui/Button';
 import api from '../../services/api';
+
+const formatTime = (dateString) => {
+  if (!dateString) return 'Vừa xong';
+  const now = new Date();
+  const past = new Date(dateString);
+  const diffInMs = now - past;
+  const diffInMins = Math.floor(diffInMs / 60000);
+  
+  if (diffInMins < 1) return 'Vừa xong';
+  if (diffInMins < 60) return `${diffInMins} phút trước`;
+  const diffInHours = Math.floor(diffInMins / 60);
+  if (diffInHours < 24) return `${diffInHours} giờ trước`;
+  return past.toLocaleDateString('vi-VN');
+};
+
+// Dựa trên trường `type` từ API: EMAIL | SMS | PUSH | SYSTEM
+const getNotificationIcon = (type) => {
+  switch (type) {
+    case 'EMAIL': return <LinkIcon className="w-5 h-5" />;
+    case 'SMS':   return <Megaphone className="w-5 h-5" />;
+    case 'PUSH':  return <ShoppingBag className="w-5 h-5" />;
+    case 'SYSTEM': return <ShieldCheck className="w-5 h-5" />;
+    default:       return <Bell className="w-5 h-5" />;
+  }
+};
+
+const getNotificationColor = (type) => {
+  switch (type) {
+    case 'EMAIL':  return 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20';
+    case 'SMS':    return 'bg-orange-500/10 text-orange-400 border-orange-500/20';
+    case 'PUSH':   return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+    case 'SYSTEM': return 'bg-red-500/10 text-red-400 border-red-500/20';
+    default:       return 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+  }
+};
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
@@ -21,20 +57,6 @@ export default function NotificationsPage() {
     const userDataStr = localStorage.getItem('dealwear_user');
     return userDataStr ? JSON.parse(userDataStr) : { id: 'guest' };
   });
-
-  const formatTime = (dateString) => {
-    if (!dateString) return 'Vừa xong';
-    const now = new Date();
-    const past = new Date(dateString);
-    const diffInMs = now - past;
-    const diffInMins = Math.floor(diffInMs / 60000);
-    
-    if (diffInMins < 1) return 'Vừa xong';
-    if (diffInMins < 60) return `${diffInMins} phút trước`;
-    const diffInHours = Math.floor(diffInMins / 60);
-    if (diffInHours < 24) return `${diffInHours} giờ trước`;
-    return past.toLocaleDateString('vi-VN');
-  };
 
   useEffect(() => {
     if (!user || user.id === 'guest') {
@@ -73,7 +95,7 @@ export default function NotificationsPage() {
   };
 
   const handleMarkAllAsRead = async () => {
-    const unreadIds = notifications.filter(n => !n.read).map(n => n.id);
+    const unreadIds = notifications.flatMap(n => n.read ? [] : [n.id]);
     if (unreadIds.length === 0) return;
     
     try {
@@ -124,27 +146,13 @@ export default function NotificationsPage() {
   const handleNotificationClick = (n) => {
     if (!n.read) handleMarkAsRead(n.id);
     if (n.actionUrl) {
-      const url = new URL(n.actionUrl, globalThis.location.origin);
-      navigate(url.pathname + url.search + url.hash);
-    } else if (n.title?.includes('Chiến dịch') || n.title?.includes('SALE') || n.title?.includes('DEAL')) {
-      navigate('/admin/campaigns');
+      try {
+        const url = new URL(n.actionUrl, globalThis.location.origin);
+        navigate(url.pathname + url.search + url.hash);
+      } catch {
+        navigate(n.actionUrl);
+      }
     }
-  };
-
-  const getNotificationIcon = (title) => {
-    if (!title) return <Megaphone className="w-5 h-5" />;
-    if (title.includes('Shopee') || title.includes('SALE')) return <ShoppingBag className="w-5 h-5" />;
-    if (title.includes('Mật khẩu') || title.includes('bảo mật')) return <ShieldCheck className="w-5 h-5" />;
-    if (title.includes('Chiến dịch')) return <LinkIcon className="w-5 h-5" />;
-    return <Megaphone className="w-5 h-5" />;
-  };
-
-  const getNotificationColor = (title) => {
-    if (!title) return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
-    if (title.includes('Shopee') || title.includes('SALE')) return 'bg-orange-500/10 text-orange-500 border-orange-500/20';
-    if (title.includes('Mật khẩu') || title.includes('bảo mật')) return 'bg-red-500/10 text-red-500 border-red-500/20';
-    if (title.includes('Chiến dịch')) return 'bg-green-500/10 text-green-500 border-green-500/20';
-    return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
   };
 
   const filteredNotifications = notifications.filter(n => {
@@ -157,7 +165,7 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
+    <div className="space-y-6 animate-fade-in pb-10">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-800 p-6 rounded-2xl border border-surface-700/50 shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
@@ -253,7 +261,7 @@ export default function NotificationsPage() {
         {!loading && filteredNotifications.length > 0 && (
           <AnimatePresence initial={false}>
             {filteredNotifications.map((n) => (
-              <motion.div
+              <m.div
                 key={n.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -269,8 +277,8 @@ export default function NotificationsPage() {
                   <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-500" />
                 )}
                 
-                <div className={`mt-1 w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 border ${getNotificationColor(n.title)}`}>
-                  {getNotificationIcon(n.title)}
+                <div className={`mt-1 w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 border ${getNotificationColor(n.type)}`}>
+                  {getNotificationIcon(n.type)}
                 </div>
                 
                 <div className="flex-1 min-w-0">
@@ -303,7 +311,7 @@ export default function NotificationsPage() {
                      <Trash2 className="w-4 h-4" />
                    </button>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
         )}

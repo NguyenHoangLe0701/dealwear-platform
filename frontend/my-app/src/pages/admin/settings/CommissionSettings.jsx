@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import PropTypes from 'prop-types';
 import {
-  Save, Percent, History, Edit3, Check, X, TrendingUp,
+  Save, Percent, History, Edit3, Check, X,
   Award, ChevronDown, ChevronUp, ArrowRight
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Card, Button, Badge } from '../../../components/ui';
+import Card from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button';
+import Badge from '../../../components/ui/Badge';
 
 /* ── Mock Data ───────────────────────────────────────────── */
 const initialProductCommissions = [
@@ -85,6 +88,11 @@ function StatusToggle({ active, onChange }) {
   );
 }
 
+StatusToggle.propTypes = {
+  active: PropTypes.bool.isRequired,
+  onChange: PropTypes.func.isRequired,
+};
+
 /* ── Main Component ──────────────────────────────────────── */
 export default function CommissionSettings() {
   const [commissions, setCommissions] = useState(initialProductCommissions);
@@ -109,8 +117,8 @@ export default function CommissionSettings() {
   };
 
   const confirmEdit = (id) => {
-    const val = parseFloat(editValue);
-    if (isNaN(val) || val < 0 || val > 100) return;
+    const val = Number.parseFloat(editValue);
+    if (Number.isNaN(val) || val < 0 || val > 100) return;
     setCommissions((prev) =>
       prev.map((c) => (c.id === id ? { ...c, rate: val } : c))
     );
@@ -142,8 +150,8 @@ export default function CommissionSettings() {
   };
 
   const confirmTierEdit = (id) => {
-    const val = parseFloat(editValue);
-    if (isNaN(val) || val < 0 || val > 100) return;
+    const val = Number.parseFloat(editValue);
+    if (Number.isNaN(val) || val < 0 || val > 100) return;
     setTiers((prev) =>
       prev.map((t) => (t.id === id ? { ...t, bonus: val } : t))
     );

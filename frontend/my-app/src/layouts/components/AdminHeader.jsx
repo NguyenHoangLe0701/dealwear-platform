@@ -97,7 +97,7 @@ export default function AdminHeader({ onMenuToggle }) {
       {/* Search bar — Traditional Dropdown Style */}
       <div className="flex-1 hidden sm:block mr-2 lg:mr-8" ref={searchRef}>
         <div className="relative group max-w-5xl">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-surface-500 group-focus-within:text-brand-400 transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-surface-500 group-focus-within:text-brand-400 transition-colors" />
           <input
             type="text"
             value={query}
@@ -105,7 +105,7 @@ export default function AdminHeader({ onMenuToggle }) {
             onFocus={() => setIsDropdownOpen(true)}
             onKeyDown={handleKeyDown}
             placeholder="Tìm kiếm nhanh..."
-            className="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl bg-surface-700/40 border border-surface-600/40 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/60 focus:bg-surface-700/60 transition-all duration-200"
+            className="w-full h-[42px] pl-11 pr-4 text-[13px] rounded-xl bg-surface-700/20 border border-surface-700/50 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 focus:bg-surface-700/40 transition-all duration-200"
           />
           
           {isDropdownOpen && query && (
@@ -123,13 +123,13 @@ export default function AdminHeader({ onMenuToggle }) {
       <div className="flex-1 sm:hidden" />
 
       {/* Right actions — better spacing and visual hierarchy */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         {/* Nút Thêm Nhanh (Quick Add) */}
         <Dropdown
           trigger={
-            <div className="hidden sm:flex items-center gap-2 px-3 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl transition-all duration-200 cursor-pointer">
+            <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/25 hover:border-brand-500/40 transition-all duration-200 cursor-pointer">
               <Plus className="w-4 h-4" />
-              <span className="text-sm font-semibold">Tạo mới</span>
+              <span className="text-[13px] font-bold">Tạo mới</span>
             </div>
           }
         >
@@ -150,10 +150,10 @@ export default function AdminHeader({ onMenuToggle }) {
         {/* View Public Site Action */}
         <button type="button"
           onClick={() => navigate('/')}
-          className="p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group"
+          className="p-2.5 rounded-xl border border-surface-700/50 bg-surface-700/20 hover:bg-brand-500/10 hover:border-brand-500/30 text-surface-400 hover:text-brand-400 transition-all duration-200 group"
           title="Trang Chủ Website"
         >
-          <Home className="w-5 h-5 group-hover:scale-110 transition-transform" />
+          <Home className="w-[18px] h-[18px] group-hover:scale-110 transition-transform" />
         </button>
 
 

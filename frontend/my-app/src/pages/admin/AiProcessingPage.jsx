@@ -1,7 +1,14 @@
 import React, { useState, useCallback } from 'react';
 import { Sparkles, Copy, Loader2, Check } from 'lucide-react';
 import api from '../../services/api';
-import { Card, Button } from '../../components/ui';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+
+const getCopyButtonClass = (res, isCopied) => {
+  if (!res) return 'text-surface-600 bg-surface-800 cursor-not-allowed';
+  if (isCopied) return 'bg-success-500/20 text-success-400';
+  return 'bg-brand-500/10 text-brand-400 hover:bg-brand-500/20';
+};
 
 export default function AiProcessingPage() {
   const [productName, setProductName] = useState('');
@@ -51,14 +58,8 @@ export default function AiProcessingPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const getCopyButtonClass = (res, isCopied) => {
-    if (!res) return 'text-surface-600 bg-surface-800 cursor-not-allowed';
-    if (isCopied) return 'bg-success-500/20 text-success-400';
-    return 'bg-brand-500/10 text-brand-400 hover:bg-brand-500/20';
-  };
-
   return (
-    <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
+    <div className="space-y-6 animate-fade-in pb-10">
       <div>
         <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
           <Sparkles className="w-6 h-6 text-brand-400" /> AI Content Generator
