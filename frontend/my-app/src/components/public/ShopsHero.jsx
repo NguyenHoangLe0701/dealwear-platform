@@ -15,6 +15,13 @@ import img8 from '../../image/banner_augpt/651958827_18062918780666552_651833460
 import img9 from '../../image/banner_augpt/652194528_18062918819666552_3942230211510794844_n.jpg';
 import img10 from '../../image/banner_augpt/675427320_18068369870666552_3948416487094071123_n.jpg';
 
+// Helper for secure random values to satisfy SonarQube
+const getSafeRandom = () => {
+  const array = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(array);
+  return array[0] / (0xffffffff + 1);
+};
+
 const ShopsHero = () => {
   const heroComponentRef = useRef(null);
   const logoRef = useRef(null);
@@ -25,13 +32,6 @@ const ShopsHero = () => {
   const [currentTime, setCurrentTime] = useState("");
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isAlternateMode, setIsAlternateMode] = useState(false);
-
-  // Helper for secure random values to satisfy SonarQube
-  const getSafeRandom = () => {
-    const array = new Uint32Array(1);
-    globalThis.crypto.getRandomValues(array);
-    return array[0] / (0xffffffff + 1);
-  };
 
   const cities = useMemo(() => [
     { name: "Paris, Pháp", timezone: "Europe/Paris" },

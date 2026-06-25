@@ -1,15 +1,15 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import auagptImg from '../../image/auagpt.jpg';
 import beyondImg from '../../image/beyond.jpg';
 
 // Named motion aliases — satisfies both ESLint no-unused-vars & SonarLint S6770 PascalCase rule
-const MotionDiv = motion.div;
-const MotionButton = motion.button;
-const MotionImg = motion.img;
-const MotionH1 = motion.h1;
+const MotionDiv = m.div;
+const MotionButton = m.button;
+const MotionImg = m.img;
+const MotionH1 = m.h1;
 
 const FASHION_BRANDS = [
   { id: 1, title: 'AU AGPT', type: 'DESIGN STUDIO', role: 'CREATIVE', date: 'EST 2026', image: auagptImg, desc: 'A BOLD CREATIVE STUDIO REBORN FOR THE DIGITAL AGE.', isPartner: true },

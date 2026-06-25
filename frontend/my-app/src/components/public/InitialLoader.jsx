@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import logoDarkUrl from '../../assets/logo DW-04.png';
 import logoLightUrl from '../../assets/logo DW-05.png';
@@ -19,7 +19,7 @@ export default function InitialLoader() {
   return (
     <AnimatePresence>
       {isLoading && (
-        <motion.div
+        <m.div
           key="loader"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -48,7 +48,7 @@ export default function InitialLoader() {
               ĐANG TẢI...
             </p>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

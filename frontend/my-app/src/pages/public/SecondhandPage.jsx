@@ -5,9 +5,9 @@
 import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
-const MotionImg = motion.img;
-const MotionDiv = motion.div;
+import { m } from 'framer-motion';
+const MotionImg = m.img;
+const MotionDiv = m.div;
 import { 
   Recycle, ShieldCheck, ShoppingBag, 
   MessageCircle, Gem, Clock, Award,
@@ -403,10 +403,10 @@ export default function SecondhandPage() {
                     {(isSubmitting || isSuccess) && (
                       <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center">
                         {isSuccess ? (
-                          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex flex-col items-center">
+                          <m.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex flex-col items-center">
                             <CheckCircle2 className="w-16 h-16 text-emerald-500 mb-4" />
                             <p className="font-black text-gray-900 dark:text-white uppercase tracking-widest">Đã gửi yêu cầu</p>
-                          </motion.div>
+                          </m.div>
                         ) : (
                           <div className="flex flex-col items-center">
                             <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />

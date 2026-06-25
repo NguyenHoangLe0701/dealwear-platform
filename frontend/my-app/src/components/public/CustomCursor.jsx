@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 // eslint-disable-next-line no-unused-vars
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 export default function CustomCursor() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -56,7 +56,7 @@ export default function CustomCursor() {
   };
 
   return (
-    <motion.div
+    <m.div
       className="fixed top-0 left-0 rounded-full pointer-events-none z-[9999] hidden lg:block"
       variants={variants}
       animate={isHovering ? "hover" : "default"}

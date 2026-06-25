@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Check, Palette, Save } from 'lucide-react';
-import { Button } from '../../components/ui';
+import Button from '../../components/ui/Button';
 import { useTheme, PRESET_COLORS } from '../../store/ThemeContext';
 import { toast } from 'react-hot-toast';
 

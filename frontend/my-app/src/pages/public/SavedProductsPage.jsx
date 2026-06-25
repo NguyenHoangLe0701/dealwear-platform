@@ -1,12 +1,35 @@
 import { useState, useMemo } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Heart, PackageSearch, Trash2, ChevronRight, Home, ShoppingBag, Share2, Sparkles } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 import ProductCard from '../../components/public/ProductCard';
-import { Modal, Button } from '../../components/ui';
+import Modal from '../../components/ui/Modal';
+import Button from '../../components/ui/Button';
 
-const MotionDiv = motion.div;
+const MotionDiv = m.div;
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: 'spring',
+      stiffness: 100
+    }
+  }
+};
 
 export default function SavedProductsPage() {
   const location = useLocation();
@@ -41,28 +64,6 @@ export default function SavedProductsPage() {
     navigator.clipboard.writeText(shareUrl);
     setCopySuccess(true);
     setTimeout(() => setCopySuccess(false), 2000);
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: 'spring',
-        stiffness: 100
-      }
-    }
   };
 
   return (

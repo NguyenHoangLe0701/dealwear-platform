@@ -3,7 +3,8 @@
  */
 import { useMemo, useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Star, TrendingUp, Zap } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
+
 import HeroBanner from '../../components/public/HeroBanner';
 import ProductCard from '../../components/public/ProductCard';
 import CategoryCard from '../../components/public/CategoryCard';
@@ -46,9 +47,9 @@ export default function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
-                <TrendingUp className="w-3.5 h-3.5" />
-                HOT DEALS
+              <div className="flex items-center gap-3 mb-3">
+                <span className="h-px w-6 bg-brand-500" />
+                <span className="text-brand-600 dark:text-brand-400 text-xs font-bold tracking-[0.25em] uppercase">Hot Deals</span>
               </div>
               <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white">
                 Sản phẩm nổi bật
@@ -79,9 +80,10 @@ export default function HomePage() {
       <section className="pt-8 lg:pt-10 pb-12 lg:pb-16 bg-gray-50 dark:bg-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
-              <Zap className="w-3.5 h-3.5" />
-              DANH MỤC
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <span className="h-px w-8 bg-brand-500" />
+              <span className="text-brand-600 dark:text-brand-400 text-xs font-bold tracking-[0.25em] uppercase">Danh mục</span>
+              <span className="h-px w-8 bg-brand-500" />
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">
               Khám phá theo danh mục

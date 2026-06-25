@@ -8,7 +8,7 @@ import {
   ChevronRight, MessageCircle, RefreshCcw
 } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
-import { Button } from '../../components/ui';
+import Button from '../../components/ui/Button';
 import SecuritySettings from '../admin/settings/SecuritySettings';
 import AppearanceSettings from './AppearanceSettings';
 import { toast } from 'react-hot-toast';
@@ -248,6 +248,7 @@ export default function ProfilePage() {
                           id="emailInput"
                           type="email"
                           value={user.email}
+                          readOnly
                           disabled
                           className="w-full pl-14 pr-6 py-5 bg-gray-50 dark:bg-surface-900 border border-gray-100 dark:border-surface-700 rounded-2xl text-gray-400 dark:text-surface-500 font-bold cursor-not-allowed shadow-inner"
                         />

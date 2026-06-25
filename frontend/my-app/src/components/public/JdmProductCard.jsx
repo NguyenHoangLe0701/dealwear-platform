@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Heart } from 'lucide-react';
 import PropTypes from 'prop-types';
 
-const MotionDiv = motion.div;
+const MotionDiv = m.div;
 
 const JdmProductCard = ({ product, isDark }) => {
   const [hovered, setHovered] = useState(false);

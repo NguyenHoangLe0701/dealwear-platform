@@ -4,9 +4,10 @@
 
 import {
   Briefcase, MapPin, Clock, ArrowRight, Users,
-  Sparkles, Heart, Rocket, Coffee, Gift,
+  Heart, Rocket, Coffee, Gift,
   Monitor, ChevronRight, Star,
 } from 'lucide-react';
+
 
 const BENEFITS = [
   { icon: Coffee, title: 'Môi trường tuyệt vời', desc: 'Văn phòng hiện đại, năng động, sáng tạo', gradient: 'from-amber-500 to-orange-500' },
@@ -65,9 +66,10 @@ export default function CareersPage() {
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
         </div>
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-brand-300 text-sm font-medium mb-6 hero-slide-up">
-            <Briefcase className="w-4 h-4" />
-            Tuyển dụng
+          <div className="flex items-center justify-center gap-3 mb-6 hero-slide-up">
+            <span className="h-px w-8 bg-brand-400" />
+            <span className="text-brand-300 text-xs font-bold tracking-[0.25em] uppercase">Tuyển dụng</span>
+            <span className="h-px w-8 bg-brand-400" />
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
             Cùng xây dựng <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">tương lai</span>
@@ -87,9 +89,10 @@ export default function CareersPage() {
       <section className="py-16 lg:py-24 bg-gray-50 dark:bg-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              TẠI SAO CHỌN DEALWEAR?
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <span className="h-px w-8 bg-brand-500" />
+              <span className="text-brand-600 dark:text-brand-400 text-xs font-bold tracking-[0.25em] uppercase">Tại sao chọn DealWear?</span>
+              <span className="h-px w-8 bg-brand-500" />
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Quyền lợi khi gia nhập</h2>
             <p className="text-gray-500 dark:text-surface-400 max-w-2xl mx-auto">Chúng tôi tin rằng nhân viên hạnh phúc sẽ tạo ra sản phẩm tuyệt vời</p>
@@ -115,9 +118,10 @@ export default function CareersPage() {
       <section className="py-16 lg:py-24 bg-white dark:bg-surface-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
-              <Briefcase className="w-3.5 h-3.5" />
-              VỊ TRÍ ĐANG TUYỂN
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <span className="h-px w-8 bg-brand-500" />
+              <span className="text-brand-600 dark:text-brand-400 text-xs font-bold tracking-[0.25em] uppercase">Vị trí đang tuyển</span>
+              <span className="h-px w-8 bg-brand-500" />
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Tìm vị trí phù hợp với bạn</h2>
           </div>

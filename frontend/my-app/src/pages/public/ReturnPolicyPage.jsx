@@ -4,9 +4,10 @@
 import { Link } from 'react-router-dom';
 import {
   RotateCcw, Clock, CheckCircle, XCircle, AlertTriangle,
-  ArrowRight, Package, Shield, Sparkles,
+  ArrowRight, Package, Shield,
   FileText, Phone, Truck,
 } from 'lucide-react';
+
 
 const ELIGIBLE = [
   'Sản phẩm bị lỗi kỹ thuật do nhà sản xuất',
@@ -48,9 +49,10 @@ export default function ReturnPolicyPage() {
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
         </div>
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-brand-300 text-sm font-medium mb-6 hero-slide-up">
-            <RotateCcw className="w-4 h-4" />
-            Chính sách
+          <div className="flex items-center justify-center gap-3 mb-6 hero-slide-up">
+            <span className="h-px w-8 bg-brand-400" />
+            <span className="text-brand-300 text-xs font-bold tracking-[0.25em] uppercase">Chính sách</span>
+            <span className="h-px w-8 bg-brand-400" />
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
             Chính sách <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">đổi trả</span>
@@ -132,9 +134,10 @@ export default function ReturnPolicyPage() {
       <section className="py-16 lg:py-24 bg-white dark:bg-surface-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 text-brand-600 text-xs font-semibold mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              QUY TRÌNH
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <span className="h-px w-8 bg-brand-500" />
+              <span className="text-brand-600 dark:text-brand-400 text-xs font-bold tracking-[0.25em] uppercase">Quy trình</span>
+              <span className="h-px w-8 bg-brand-500" />
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Quy trình đổi trả</h2>
             <p className="text-gray-500 dark:text-surface-400">4 bước đơn giản để hoàn tất đổi trả sản phẩm</p>

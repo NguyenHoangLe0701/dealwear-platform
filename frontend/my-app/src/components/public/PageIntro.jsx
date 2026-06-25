@@ -3,12 +3,12 @@
  * Hai tấm panel đen tách đôi từ giữa màn hình, hiện chữ DEALWEAR rồi biến mất.
  */
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import PropTypes from 'prop-types';
 
 // Named aliases — satisfies ESLint no-unused-vars & SonarLint S6770 PascalCase rule
-const MotionDiv = motion.div;
-const MotionSpan = motion.span;
+const MotionDiv = m.div;
+const MotionSpan = m.span;
 
 const PANEL_EASE = [0.76, 0, 0.24, 1];
 

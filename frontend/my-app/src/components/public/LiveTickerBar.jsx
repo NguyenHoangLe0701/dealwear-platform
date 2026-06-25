@@ -19,10 +19,10 @@ const PLATFORM_COLORS = {
   'Lazada': '#0F136D',
 };
 
-export default function LiveTickerBar() {
-  // Nhân đôi items để tạo seamless loop
-  const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS];
+// Nhân đôi items để tạo seamless loop
+const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS];
 
+export default function LiveTickerBar() {
   return (
     <div className="live-ticker-bar overflow-hidden bg-[#111827] dark:bg-black select-none fixed top-0 left-0 right-0 z-[60]">
       <div className="flex items-center h-[30px]">

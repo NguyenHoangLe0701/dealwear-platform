@@ -151,8 +151,10 @@ PromoProductCard.propTypes = {
 function CampaignCard({ campaign, allProducts }) {
   const meta = platformMeta[campaign.platform] || platformMeta.Khác;
   const linkedProds = (campaign.linkedProducts || [])
-    .map((pid) => allProducts.find((p) => p.id === pid))
-    .filter(Boolean)
+    .flatMap((pid) => {
+      const p = allProducts.find((item) => item.id === pid);
+      return p ? [p] : [];
+    })
     .slice(0, 4);
 
   if (linkedProds.length === 0) return null;

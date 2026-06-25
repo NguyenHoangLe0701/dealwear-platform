@@ -4,6 +4,7 @@
  */
 import { useEffect } from 'react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import PropTypes from 'prop-types';
 
 export default function BuyTransitionOverlay({ onDone }) {
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function BuyTransitionOverlay({ onDone }) {
       {/* Loading text */}
       <p style={{
         marginTop: '8px',
-        fontSize: '11px',
+        fontSize: '12px',
         fontWeight: 700,
         letterSpacing: '0.2em',
         textTransform: 'uppercase',
@@ -77,4 +78,8 @@ export default function BuyTransitionOverlay({ onDone }) {
     </div>
   );
 }
+
+BuyTransitionOverlay.propTypes = {
+  onDone: PropTypes.func,
+};
 

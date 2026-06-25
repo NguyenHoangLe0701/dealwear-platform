@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { motion as Motion } from 'framer-motion';
+import { m as Motion } from 'framer-motion';
 import { ChevronRight, Truck, MessageCircle } from 'lucide-react';
 import { useParams, Link } from 'react-router-dom';
 import { useShops } from '../../store/ShopContext';
 
 const MotionDiv = Motion.div;
 const MotionImg = Motion.img;
+
+const artTypes = ['Hàng chính hãng'];
 
 const JdmProductDetailPage = () => {
   const { id } = useParams();
@@ -16,13 +18,17 @@ const JdmProductDetailPage = () => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  // Find product across all partner shops
+  // Find product across all partner shops using Map index
   const product = (() => {
+    const productMap = new Map();
     for (const shop of shops) {
-      const found = shop.products?.find(p => p.id.toString() === id);
-      if (found) return { ...found, shopName: shop.name, shopSlug: shop.slug };
+      if (shop.products) {
+        for (const p of shop.products) {
+          productMap.set(p.id.toString(), { ...p, shopName: shop.name, shopSlug: shop.slug });
+        }
+      }
     }
-    return null;
+    return productMap.get(id) || null;
   })();
   
   // Gallery State
@@ -48,7 +54,6 @@ const JdmProductDetailPage = () => {
   }
 
   const thumbnails = (product.gallery && product.gallery.length > 0) ? product.gallery : [mainImage];
-  const artTypes = ['Hàng chính hãng'];
   
   // Parse sizes if it's a JSON string, otherwise use default
   let sizes = ['XL'];
