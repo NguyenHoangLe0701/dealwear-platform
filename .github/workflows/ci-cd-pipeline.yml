@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
@@ -56,14 +56,14 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Set up Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
           cache-dependency-path: frontend/my-app/package-lock.json
 
       - name: Install dependencies
-        run: cd frontend/my-app && npm ci --ignore-scripts
+        run: cd frontend/my-app && npm install --ignore-scripts
 
       - name: Lint check
         run: cd frontend/my-app && ./node_modules/.bin/eslint src/ --max-warnings=0
