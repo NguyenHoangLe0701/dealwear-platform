@@ -14,6 +14,7 @@ scrape_configs:
           - 'host.docker.internal:8761' # Discovery
           - 'host.docker.internal:8888' # Config
           - 'host.docker.internal:8080' # Gateway
+          - 'host.docker.internal:8081' # Gateway Direct
     relabel_configs:
       - source_labels: [__address__]
         target_label: application
@@ -27,12 +28,15 @@ scrape_configs:
         target_label: application
         regex: '.*:8080'
         replacement: 'gateway-service'
+      - source_labels: [__address__]
+        target_label: application
+        regex: '.*:8081'
+        replacement: 'gateway-service-direct'
 
   - job_name: 'business-services' # Nhóm có /api
     metrics_path: '/api/actuator/prometheus'
     static_configs:
       - targets: 
-          - 'host.docker.internal:8081' # User
           - 'host.docker.internal:8082' # Auth
           - 'host.docker.internal:8084' # Notification
           - 'host.docker.internal:8085' # Product

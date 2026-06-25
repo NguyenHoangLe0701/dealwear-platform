@@ -21,6 +21,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = Exception.class)
     public ResponseEntity<ApiResponse<Void>> handlingRuntimeException(Exception exception) {
+        if (exception.getClass().getSimpleName().contains("NoResourceFoundException")) {
+            log.warn("Resource not found (404): {}", exception.getMessage());
+            ApiResponse<Void> apiResponse = ApiResponse.error(
+                    CommonErrorCode.NOT_FOUND.getCode(),
+                    CommonErrorCode.NOT_FOUND.getMessage()
+            );
+            return ResponseEntity.status(CommonErrorCode.NOT_FOUND.getHttpStatus()).body(apiResponse);
+        }
         log.error("Unhandled RuntimeException: ", exception);
         ApiResponse<Void> apiResponse = ApiResponse.error(
                 CommonErrorCode.UNCATEGORIZED_EXCEPTION.getCode(),

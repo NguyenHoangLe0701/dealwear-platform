@@ -14,7 +14,7 @@ export class InstagramEngine {
   }
 
   private setupResponseListener() {
-    this.page.on('response', async (response) => {
+    this.page.on('response', async (response: any) => {
       const url = response.url();
       if (url.includes('graphql') || url.includes('feed') || url.includes('api/v1')) {
         try {
@@ -64,11 +64,13 @@ export class InstagramEngine {
     let lastScrollHeight = 0;
     let retries = 0;
 
-    while (this.postMap.size < limit && retries < 5) {
+    const scrollLoop = async (currentRetries: number, prevScrollHeight: number): Promise<void> => {
+      if (this.postMap.size >= limit || currentRetries >= 5) return;
+
       this.logger.info(`Collected ${this.postMap.size}/${limit} posts...`);
       // NOSONAR: Math.random() is used for human-like scroll jitter, not security purposes
       const scrollAmount = (globalThis as Window & typeof globalThis).innerHeight * (1 + Math.random()); // NOSONAR
-      await this.page.evaluate((amount) => globalThis.scrollBy(0, amount), scrollAmount);
+      await this.page.evaluate((amount: number) => globalThis.scrollBy(0, amount), scrollAmount);
       // NOSONAR: Math.random() is used for human-like timing delay, not security purposes
       const delay = 3000 + Math.random() * 3000; // NOSONAR
       await this.page.waitForTimeout(delay);
@@ -77,13 +79,14 @@ export class InstagramEngine {
       await this.extractFromDOM();
 
       const currentScrollHeight = await this.page.evaluate(() => document.body.scrollHeight);
-      if (currentScrollHeight === lastScrollHeight) {
-        retries++;
+      if (currentScrollHeight === prevScrollHeight) {
+        await scrollLoop(currentRetries + 1, prevScrollHeight);
       } else {
-        retries = 0;
-        lastScrollHeight = currentScrollHeight;
+        await scrollLoop(0, currentScrollHeight);
       }
-    }
+    };
+
+    await scrollLoop(retries, lastScrollHeight);
 
     return Array.from(this.postMap.values()).slice(0, limit);
   }
@@ -96,10 +99,10 @@ export class InstagramEngine {
     try {
       const shortcodes = await this.page.evaluate(() => {
         const links = Array.from(document.querySelectorAll('a[href^="/p/"]'));
-        return links.map(a => {
+        return links.flatMap(a => {
           const href = a.getAttribute('href');
-          return href ? href.split('/')[2] : null;
-        }).filter(Boolean);
+          return href ? [href.split('/')[2]] : [];
+        });
       });
 
       // Log shortcodes found; listener is expected to capture the full JSON data
@@ -209,7 +212,7 @@ export class InstagramEngine {
   }
 
   async login(username: string, password: string, targetUsername?: string): Promise<any[]> {
-    const cookiePath = path.join(process.cwd(), 'session.json');
+    const cookiePath = path.join((globalThis as any).process.cwd(), 'session.json');
 
     // 1. Kiểm tra nếu đã có session cũ
     if (fs.existsSync(cookiePath)) {
