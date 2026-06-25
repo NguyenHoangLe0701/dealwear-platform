@@ -46,7 +46,7 @@ const INPUT_CLS = 'w-full px-5 py-4 bg-gray-50/80 dark:bg-surface-800 border bor
 export default function ContactPage() {
   const { themeMode } = useTheme();
 
-  const savedSettingsStr = localStorage.getItem('dealwear_general_settings');
+  const savedSettingsStr = localStorage.getItem('dealwear_general_settings:v1');
   const gs = savedSettingsStr ? JSON.parse(savedSettingsStr) : {
     email: 'support@dealwear.vn',
     phone: '0969 581 049',
@@ -117,8 +117,8 @@ export default function ContactPage() {
       console.error('Contact email error:', err);
     }
     const newComplaint = { id: Date.now(), name, email, topic, message, date: new Date().toISOString(), read: false };
-    const complaints = JSON.parse(localStorage.getItem('dealwear_complaints') || '[]');
-    localStorage.setItem('dealwear_complaints', JSON.stringify([newComplaint, ...complaints]));
+    const complaints = JSON.parse(localStorage.getItem('dealwear_complaints:v1') || '[]');
+    localStorage.setItem('dealwear_complaints:v1', JSON.stringify([newComplaint, ...complaints]));
     globalThis.dispatchEvent(new Event('complaint_added'));
     
     setSubmitted(true);
@@ -221,7 +221,7 @@ export default function ContactPage() {
                     <p className="text-gray-600 dark:text-surface-300 max-w-md mx-auto text-base leading-relaxed mb-8">
                       Cảm ơn bạn đã liên hệ với DealWear. Yêu cầu của bạn đã được chuyển đến bộ phận chuyên trách. Chúng tôi sẽ phản hồi sớm nhất có thể.
                     </p>
-                    <button 
+                    <button type="button" 
                       onClick={() => setSubmitted(false)} 
                       className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-surface-700 dark:hover:bg-surface-600 text-gray-800 dark:text-surface-200 font-bold rounded-2xl transition-all duration-200 text-sm"
                     >

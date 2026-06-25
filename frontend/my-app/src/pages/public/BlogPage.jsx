@@ -257,7 +257,7 @@ export default function BlogPage() {
 
           {/* Load More */}
           <div className="text-center mt-12">
-            <button className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 dark:bg-surface-700 hover:bg-gray-200 text-gray-700 dark:text-surface-200 font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5">
+            <button type="button" className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 dark:bg-surface-700 hover:bg-gray-200 text-gray-700 dark:text-surface-200 font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5">
               Xem thêm bài viết
               <ArrowRight className="w-4 h-4" />
             </button>

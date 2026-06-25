@@ -52,7 +52,7 @@ function ProductCard({ product, shop }) {
             {discountedPrice < product.dealwearPrice && <span className="text-[10px] text-gray-400 line-through">{formatCurrency(product.dealwearPrice)}</span>}
           </div>
           {shop.discountCode && (
-            <button onClick={copyCode} className="flex items-center gap-1.5 px-2 py-1 bg-emerald-50 border border-emerald-200 rounded-md text-[9px] font-bold text-emerald-700 hover:bg-emerald-100 transition-colors w-fit">
+            <button type="button" onClick={copyCode} className="flex items-center gap-1.5 px-2 py-1 bg-emerald-50 border border-emerald-200 rounded-md text-[9px] font-bold text-emerald-700 hover:bg-emerald-100 transition-colors w-fit">
               {copied ? <><CheckCheck className="w-3 h-3" />Đã copy!</> : <><Tag className="w-3 h-3" />Mã: {shop.discountCode}<Copy className="w-2.5 h-2.5 ml-1 text-emerald-400" /></>}
             </button>
           )}
@@ -104,7 +104,7 @@ export default function ShopDetailPage() {
   
   const [products, setProducts] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
-  const [page, setPage] = useState(0);
+  const pageRef = useRef(0);
   const [hasMore, setHasMore] = useState(false);
   const [loadingProducts, setLoadingProducts] = useState(false);
 
@@ -146,7 +146,7 @@ export default function ShopDetailPage() {
     if (!shop) return;
     setLoadingProducts(true);
     try {
-      const currentPage = isReset ? 0 : page;
+      const currentPage = isReset ? 0 : pageRef.current;
       const params = {
         size: PRODUCTS_PER_PAGE,
         page: currentPage,
@@ -161,14 +161,14 @@ export default function ShopDetailPage() {
       setTotalProducts(res.totalElements);
       setHasMore(!res.last);
       
-      if (isReset) setPage(1);
-      else setPage(prev => prev + 1);
+      if (isReset) pageRef.current = 1;
+      else pageRef.current += 1;
     } catch (err) {
       console.error('Lỗi khi tải sản phẩm:', err);
     }
       setLoadingProducts(false);
     
-  }, [shop, page, debouncedSearch, activeCategory]);
+  }, [shop, debouncedSearch, activeCategory]);
 
   // Initial products load and filter changes
   useEffect(() => {
@@ -177,8 +177,7 @@ export default function ShopDetailPage() {
       timer = setTimeout(() => fetchProducts(true), 0);
     }
     return () => timer && clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shop, debouncedSearch, activeCategory]); // Trigger reset when filters change
+  }, [shop, fetchProducts]); // Trigger reset when filters change
 
   // Intersection Observer for Infinite Scroll
   useEffect(() => {
@@ -242,7 +241,7 @@ export default function ShopDetailPage() {
             <h1 className="text-5xl sm:text-6xl lg:text-[7rem] font-black text-white uppercase tracking-tighter leading-none mb-3">{shop.name}</h1>
             <p className="text-white/60 text-sm italic max-w-2xl mb-3">{shop.description}</p>
             {shop.discountCode && (
-              <button onClick={copyCode} className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 rounded-full text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition-all">
+              <button type="button" onClick={copyCode} className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 rounded-full text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition-all">
                 <Tag className="w-3.5 h-3.5" />{copied ? 'Đã copy mã!' : `Mã giảm giá: ${shop.discountCode} (-${shop.discountPercent}%)`}{!copied && <Copy className="w-3 h-3" />}
               </button>
             )}
@@ -292,7 +291,7 @@ export default function ShopDetailPage() {
             {/* Category pills */}
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
               {productCategories.map(cat => (
-                <button key={cat} onClick={() => setActiveCategory(cat)} className={`flex-shrink-0 px-4 py-2 text-[10px] font-black uppercase tracking-[0.1em] rounded-full transition-all duration-200 ${activeCategory === cat ? 'bg-gray-900 text-white shadow-lg' : 'bg-white dark:bg-surface-900 text-gray-500 dark:text-surface-400 border border-gray-200 dark:border-surface-700 hover:border-gray-300 hover:text-gray-700'}`}>
+                <button type="button" key={cat} onClick={() => setActiveCategory(cat)} className={`flex-shrink-0 px-4 py-2 text-[10px] font-black uppercase tracking-[0.1em] rounded-full transition-all duration-200 ${activeCategory === cat ? 'bg-gray-900 text-white shadow-lg' : 'bg-white dark:bg-surface-900 text-gray-500 dark:text-surface-400 border border-gray-200 dark:border-surface-700 hover:border-gray-300 hover:text-gray-700'}`}>
                   {cat}
                 </button>
               ))}
@@ -309,7 +308,7 @@ export default function ShopDetailPage() {
             <div className="py-16 text-center">
               <p className="text-4xl mb-3">🔍</p>
               <p className="text-sm font-semibold text-gray-500 dark:text-surface-400">Không tìm thấy sản phẩm phù hợp</p>
-              <button onClick={() => { setSearch(''); setActiveCategory('Tất cả'); }} className="mt-4 text-xs font-bold text-brand-600 hover:text-brand-700 underline">Xóa bộ lọc</button>
+              <button type="button" onClick={() => { setSearch(''); setActiveCategory('Tất cả'); }} className="mt-4 text-xs font-bold text-brand-600 hover:text-brand-700 underline">Xóa bộ lọc</button>
             </div>
           ) : (
             <>

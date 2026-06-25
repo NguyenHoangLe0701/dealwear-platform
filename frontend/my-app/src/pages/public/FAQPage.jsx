@@ -86,7 +86,7 @@ function FAQItem({ faq }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border border-gray-100 dark:border-surface-800 rounded-2xl overflow-hidden hover:border-brand-200 transition-colors duration-300">
-      <button
+      <button type="button"
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between gap-4 p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors"
       >

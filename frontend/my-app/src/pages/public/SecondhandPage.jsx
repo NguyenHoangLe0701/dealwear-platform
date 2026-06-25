@@ -403,7 +403,7 @@ export default function SecondhandPage() {
                     {(isSubmitting || isSuccess) && (
                       <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center">
                         {isSuccess ? (
-                          <m.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex flex-col items-center">
+                          <m.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center">
                             <CheckCircle2 className="w-16 h-16 text-emerald-500 mb-4" />
                             <p className="font-black text-gray-900 dark:text-white uppercase tracking-widest">Đã gửi yêu cầu</p>
                           </m.div>

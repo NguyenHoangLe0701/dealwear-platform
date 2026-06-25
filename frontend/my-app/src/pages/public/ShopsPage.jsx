@@ -2,7 +2,7 @@
  * ShopsPage — Public partner shops directory.
  * Uses REST API for server-side search and filtering.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { Search, ExternalLink } from 'lucide-react';
@@ -178,7 +178,7 @@ function ShopGrid({ shops = [], loading, hasMore, loadMore, totalElements, textM
       
       {hasMore && (
         <div className="mt-24 text-center">
-          <button onClick={loadMore} disabled={loading} className="px-12 py-4 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-full hover:scale-105 transition-transform disabled:opacity-50">
+          <button type="button" onClick={loadMore} disabled={loading} className="px-12 py-4 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-full hover:scale-105 transition-transform disabled:opacity-50">
             {loading ? 'LOADING...' : 'EXPLORE MORE SHOPS'}
           </button>
         </div>
@@ -223,7 +223,7 @@ function ShopFilters({ search, setSearch, activeCategory, setActiveCategory, isD
           {shopCategories.map(cat => {
             const isActive = activeCategory === cat;
             return (
-              <button key={cat} onClick={() => setActiveCategory(cat)} className="flex-shrink-0 px-4 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] border-b-2 transition-all duration-200" style={{ borderColor: isActive ? 'var(--color-brand-500)' : 'transparent', color: isActive ? 'var(--color-brand-500)' : textMuted }}>
+              <button type="button" key={cat} onClick={() => setActiveCategory(cat)} className="flex-shrink-0 px-4 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] border-b-2 transition-all duration-200" style={{ borderColor: isActive ? 'var(--color-brand-500)' : 'transparent', color: isActive ? 'var(--color-brand-500)' : textMuted }}>
                 {cat}
               </button>
             );
@@ -278,7 +278,7 @@ export default function ShopsPage() {
 
   const [shops, setShops] = useState([]);
   const [totalElements, setTotalElements] = useState(0);
-  const [page, setPage] = useState(0);
+  const pageRef = useRef(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
   
@@ -297,7 +297,7 @@ export default function ShopsPage() {
   const fetchShops = useCallback(async (isReset = false) => {
     setLoading(true);
     try {
-      const currentPage = isReset ? 0 : page;
+      const currentPage = isReset ? 0 : pageRef.current;
       const params = {
         size: 12,
         page: currentPage,
@@ -311,21 +311,20 @@ export default function ShopsPage() {
       setShops(prev => isReset ? res.content : [...prev, ...res.content]);
       setTotalElements(res.totalElements);
       setHasMore(!res.last);
-      if (isReset) setPage(1);
-      else setPage(prev => prev + 1);
+      if (isReset) pageRef.current = 1;
+      else pageRef.current += 1;
     } catch (err) {
       console.error('Lỗi khi tải danh sách cửa hàng:', err);
     }
       setLoading(false);
     
-  }, [page, debouncedSearch, activeCategory]);
+  }, [debouncedSearch, activeCategory]);
 
   // Initial load and filter changes
   useEffect(() => {
     const timer = setTimeout(() => fetchShops(true), 0);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, activeCategory]); // Trigger reset when filters change
+  }, [fetchShops]); // Trigger reset when filters change
 
   const loadMore = () => {
     if (!loading && hasMore) {

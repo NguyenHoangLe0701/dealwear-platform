@@ -45,7 +45,6 @@ const getValidationError = (name, value, currentForm) => {
   }
 };
 
-/* eslint-disable react/prop-types */
 const OtpButtonText = ({ countdown }) => {
   if (countdown > 0) return `${countdown}s`;
   return 'Gửi lại mã';

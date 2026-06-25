@@ -13,10 +13,14 @@ import api from '../../services/api';
 function useDebounce(value, delay) {
   const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {
+    let active = true;
     const handler = setTimeout(() => {
-      setDebouncedValue(value);
+      if (active) {
+        setDebouncedValue(value);
+      }
     }, delay);
     return () => {
+      active = false;
       clearTimeout(handler);
     };
   }, [value, delay]);
@@ -96,6 +100,7 @@ export default function PublicProductsPage() {
 
   // Fetch server-side search
   useEffect(() => {
+    let active = true;
     const fetchServerProducts = async () => {
       setIsLoadingServer(true);
       try {
@@ -113,7 +118,7 @@ export default function PublicProductsPage() {
         }
         
         const response = await api.get('/affiliates/products/paged', { params });
-        if (response.data?.code === 1000) {
+        if (active && response.data?.code === 1000) {
           let fetchedProducts = response.data.data.content;
           
           // Apply local sorting since backend doesn't support generic sorting via simple params yet
@@ -130,10 +135,11 @@ export default function PublicProductsPage() {
       } catch (err) {
         console.error('Failed to fetch paged products', err);
       }
-      setIsLoadingServer(false);
+      if (active) setIsLoadingServer(false);
     };
 
     fetchServerProducts();
+    return () => { active = false; };
   }, [debouncedSearch, category, sort]);
 
   const displayedProducts = serverProducts;
@@ -393,11 +399,12 @@ export default function PublicProductsPage() {
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
               <input
+                ref={(el) => { if (el && document.activeElement !== el) el.focus(); }}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm kiếm..."
-                autoFocus={filterOpen}
+                aria-label="Tìm kiếm sản phẩm"
                 className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-surface-900 border border-[#D8D0C8] rounded-full text-sm text-gray-700 dark:text-surface-200 placeholder:text-gray-300 focus:outline-none focus:border-gray-400 transition-colors"
               />
               {search && (
