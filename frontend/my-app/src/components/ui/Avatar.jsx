@@ -8,6 +8,24 @@ const sizeClasses = {
   lg: 'w-12 h-12 text-base',
 };
 
+const statusColors = {
+  online: 'bg-success-400',
+  offline: 'bg-surface-500',
+  busy: 'bg-danger-400',
+};
+
+const getFullSrc = (url) => {
+  if (!url) return null;
+  const cleanUrl = url.trim();
+  if (cleanUrl.startsWith('/api')) {
+    const baseUrl = import.meta.env.VITE_API_URL 
+      ? import.meta.env.VITE_API_URL.replace('/api/v1', '') 
+      : 'http://localhost:8080';
+    return baseUrl + cleanUrl;
+  }
+  return cleanUrl;
+};
+
 export default function Avatar({
   src,
   name = '',
@@ -21,24 +39,6 @@ export default function Avatar({
     .slice(0, 2)
     .join('')
     .toUpperCase();
-
-  const statusColors = {
-    online: 'bg-success-400',
-    offline: 'bg-surface-500',
-    busy: 'bg-danger-400',
-  };
-
-  const getFullSrc = (url) => {
-    if (!url) return null;
-    const cleanUrl = url.trim();
-    if (cleanUrl.startsWith('/api')) {
-      const baseUrl = import.meta.env.VITE_API_URL 
-        ? import.meta.env.VITE_API_URL.replace('/api/v1', '') 
-        : 'http://localhost:8080';
-      return baseUrl + cleanUrl;
-    }
-    return cleanUrl;
-  };
 
   const finalSrc = getFullSrc(src);
 

@@ -6,6 +6,8 @@ import PropTypes from 'prop-types';
  * Features: Auto-focus next, backspace support, paste support,
  * per-digit color feedback (green = filled, red = error).
  */
+const OTP_FIELDS = ['otp-1', 'otp-2', 'otp-3', 'otp-4', 'otp-5', 'otp-6'];
+
 export default function OtpInput({ value, onChange, length = 6, error, isSuccess = false }) {
   const [focusedIndex, setFocusedIndex] = useState(null);
   const inputRefs = useRef([]);
@@ -72,8 +74,6 @@ export default function OtpInput({ value, onChange, length = 6, error, isSuccess
     }
     return `${base} bg-surface-800/50 border-surface-700 text-surface-100 hover:border-surface-500`;
   };
-
-  const OTP_FIELDS = ['otp-1', 'otp-2', 'otp-3', 'otp-4', 'otp-5', 'otp-6'];
 
   return (
     <div className="flex flex-col items-center gap-3 w-full">

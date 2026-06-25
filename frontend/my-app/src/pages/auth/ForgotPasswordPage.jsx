@@ -4,7 +4,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, ArrowLeft, Lock } from 'lucide-react';
-import { Button, Input, OtpInput } from '../../components/ui';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import OtpInput from '../../components/ui/OtpInput';
 import { validateEmail, validatePassword, validateConfirmPassword } from '../../utils/validators';
 import { forgotPassword as apiForgotPassword, resetPassword as apiResetPassword } from '../../services/authService';
 import api from '../../services/api';

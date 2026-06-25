@@ -3,6 +3,17 @@
  * Used across admin dashboard and future public pages.
  */
 
+const currencyFormatter = new Intl.NumberFormat('vi-VN', {
+  style: 'currency',
+  currency: 'VND',
+  maximumFractionDigits: 0,
+});
+
+const numberFormatter = new Intl.NumberFormat('vi-VN');
+
+const defaultDateFormatter = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const dateTimeFormatter = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
 /**
  * Format number as Vietnamese Dong currency.
  * @param {number} amount
@@ -10,11 +21,7 @@
  */
 export const formatCurrency = (amount) => {
   if (amount == null) return '0₫';
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return currencyFormatter.format(amount);
 };
 
 /**
@@ -24,7 +31,7 @@ export const formatCurrency = (amount) => {
  */
 export const formatNumber = (num) => {
   if (num == null) return '0';
-  return new Intl.NumberFormat('vi-VN').format(num);
+  return numberFormatter.format(num);
 };
 
 /**
@@ -46,10 +53,15 @@ export const formatPercent = (value, digits = 1) => {
  */
 export const formatDate = (dateStr, opts = {}) => {
   if (!dateStr) return '—';
+  const keys = Object.keys(opts);
+  if (keys.length === 0) {
+    return defaultDateFormatter.format(new Date(dateStr));
+  }
+  if (keys.length === 2 && opts.hour === '2-digit' && opts.minute === '2-digit') {
+    return dateTimeFormatter.format(new Date(dateStr));
+  }
   const defaults = { day: '2-digit', month: '2-digit', year: 'numeric' };
-  return new Intl.DateTimeFormat('vi-VN', { ...defaults, ...opts }).format(
-    new Date(dateStr),
-  );
+  return Intl.DateTimeFormat('vi-VN', { ...defaults, ...opts }).format(new Date(dateStr));
 };
 
 /**

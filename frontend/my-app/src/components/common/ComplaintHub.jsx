@@ -3,9 +3,23 @@ import {
   MessageSquare, ChevronRight, Sparkles, Trash2, Mail
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import Dropdown from '../ui/Dropdown';
 import { useNavigate } from 'react-router-dom';
+
+const formatTime = (dateString) => {
+  if (!dateString) return 'Vừa xong';
+  const now = new Date();
+  const past = new Date(dateString);
+  const diffInMs = now - past;
+  const diffInMins = Math.floor(diffInMs / 60000);
+  
+  if (diffInMins < 1) return 'Vừa xong';
+  if (diffInMins < 60) return `${diffInMins} phút trước`;
+  const diffInHours = Math.floor(diffInMins / 60);
+  if (diffInHours < 24) return `${diffInHours} giờ trước`;
+  return past.toLocaleDateString('vi-VN');
+};
 
 export default function ComplaintHub() {
   const navigate = useNavigate();
@@ -43,36 +57,22 @@ export default function ComplaintHub() {
     globalThis.dispatchEvent(new Event('storage'));
   };
 
-  const formatTime = (dateString) => {
-    if (!dateString) return 'Vừa xong';
-    const now = new Date();
-    const past = new Date(dateString);
-    const diffInMs = now - past;
-    const diffInMins = Math.floor(diffInMs / 60000);
-    
-    if (diffInMins < 1) return 'Vừa xong';
-    if (diffInMins < 60) return `${diffInMins} phút trước`;
-    const diffInHours = Math.floor(diffInMins / 60);
-    if (diffInHours < 24) return `${diffInHours} giờ trước`;
-    return past.toLocaleDateString('vi-VN');
-  };
-
   return (
     <Dropdown
       trigger={
         <div 
-          className="relative p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group cursor-pointer"
+          className="relative p-2.5 rounded-xl border border-surface-700/50 bg-surface-700/20 text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 hover:border-brand-500/30 transition-all duration-200 group cursor-pointer"
           title="Tin nhắn / Khiếu nại"
         >
           <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
           {unreadCount > 0 && (
-            <motion.span 
+            <m.span 
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
-            </motion.span>
+            </m.span>
           )}
         </div>
       }
@@ -97,7 +97,7 @@ export default function ComplaintHub() {
                 </div>
               ) : (
                 complaints.slice(0, 3).map((c) => (
-                  <motion.div
+                  <m.div
                     key={c.id}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -132,7 +132,7 @@ export default function ComplaintHub() {
                          <Trash2 className="w-3.5 h-3.5" />
                        </button>
                     </div>
-                  </motion.div>
+                  </m.div>
                 ))
               )}
             </AnimatePresence>

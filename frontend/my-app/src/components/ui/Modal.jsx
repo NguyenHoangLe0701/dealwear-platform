@@ -5,6 +5,13 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import PropTypes from 'prop-types';
 
+const widths = {
+  sm: 'max-w-md',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+};
+
 export default function Modal({
   isOpen,
   onClose,
@@ -32,13 +39,6 @@ export default function Modal({
   }, [isOpen]);
 
   if (!isOpen) return null;
-
-  const widths = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

@@ -103,10 +103,14 @@ export function generateCategoryColors(brandHex, isDark = false) {
     const accentMid    = hslToHex(hue, sat, 52);
     const accentLight  = isDark ? hslToHex(hue, sat * 0.5, 20) : hslToHex(hue, Math.min(sat, 50), 94);
     
-    // Premium, grounded linear gradient - deeper and less "AI"
-    const bgStart = isDark ? hslToHex(hue, sat * 0.4, 12) : hslToHex(hue, sat, 86);
-    const bgEnd   = isDark ? hslToHex(hue, sat * 0.3, 8) : hslToHex(hue, sat - 15, 95);
-    
+    // Light: pastel rõ màu (không trắng), Dark: jewel tone sâu
+    const bgStart = isDark
+      ? hslToHex(hue, Math.min(sat * 0.55, 50), 11)  // dark: jewel tone đậm
+      : hslToHex(hue, Math.min(sat * 0.65, 55), 87); // light: pastel đủ màu, không nhạt nhẽo
+    const bgEnd   = isDark
+      ? hslToHex(hue, Math.min(sat * 0.4, 38), 7)    // dark: rất sâu, gần đen nhưng có màu
+      : hslToHex(hue, Math.min(sat * 0.35, 30), 94); // light: nhạt hơn nhưng vẫn có sắc
+
     const premiumGradient = `linear-gradient(135deg, ${bgStart} 0%, ${bgEnd} 100%)`;
 
     return {
@@ -121,14 +125,33 @@ export function generateCategoryColors(brandHex, isDark = false) {
   });
 }
 
+const storageCache = {
+  get(key, defaultValue) {
+    if (this[key] === undefined) {
+      try {
+        this[key] = localStorage.getItem(key) || defaultValue;
+      } catch {
+        this[key] = defaultValue;
+      }
+    }
+    return this[key];
+  },
+  set(key, value) {
+    this[key] = value;
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+};
+
 export function ThemeProvider({ children }) {
-  // Load initial state from localStorage
+  // Load initial state from localStorage cache
   const [themeMode, setThemeMode] = useState(() => {
-    return localStorage.getItem('themeMode') || DEFAULTS.mode;
+    return storageCache.get('themeMode', DEFAULTS.mode);
   });
   
   const [brandColor, setBrandColor] = useState(() => {
-    return localStorage.getItem('brandColor') || DEFAULTS.brandColor;
+    return storageCache.get('brandColor', DEFAULTS.brandColor);
   });
 
   // Apply changes to Document Root
@@ -149,18 +172,16 @@ export function ThemeProvider({ children }) {
     Object.entries(palette).forEach(([shade, hex]) => {
       root.style.setProperty(`--color-brand-${shade}`, hex);
     });
-
-    // Remove auto-persistence from here
   }, [themeMode, brandColor]);
 
   const saveSettings = useCallback(() => {
-    localStorage.setItem('themeMode', themeMode);
-    localStorage.setItem('brandColor', brandColor);
+    storageCache.set('themeMode', themeMode);
+    storageCache.set('brandColor', brandColor);
   }, [themeMode, brandColor]);
 
   const resetSettings = useCallback(() => {
-    setThemeMode(localStorage.getItem('themeMode') || DEFAULTS.mode);
-    setBrandColor(localStorage.getItem('brandColor') || DEFAULTS.brandColor);
+    setThemeMode(storageCache.get('themeMode', DEFAULTS.mode));
+    setBrandColor(storageCache.get('brandColor', DEFAULTS.brandColor));
   }, []);
 
   const value = useMemo(() => ({

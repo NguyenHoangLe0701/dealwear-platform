@@ -9,7 +9,7 @@ import {
   TrendingUp, ArrowRight, Zap, ShoppingBag
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../../store/ProductContext';
 
@@ -81,7 +81,7 @@ export default function CommandPalette({ isOpen, onClose }) {
     <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] px-4">
         {/* Backdrop */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -90,7 +90,7 @@ export default function CommandPalette({ isOpen, onClose }) {
         />
 
         {/* Modal */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95, y: -20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: -20 }}
@@ -178,7 +178,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                 <span className="px-1.5 py-0.5 rounded bg-surface-800 border border-surface-700">ESC</span> Close
              </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </AnimatePresence>
   );

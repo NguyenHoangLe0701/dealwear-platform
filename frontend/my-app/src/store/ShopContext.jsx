@@ -147,21 +147,23 @@ export function ShopProvider({ children }) {
 
   const getAllShopProducts = useCallback(() => {
     return activeShops.flatMap((s) =>
-      (s.products || [])
-        .filter((p) => p.status === 'ACTIVE' || p.status === 'active')
-        .map((p) => ({
-          ...p,
-          shopId: s.id,
-          shopName: s.name,
-          shopSlug: s.slug,
-          shopLogo: s.logo,
-          discountCode: s.discountCode,
-          discountPercent: s.discountPercent,
-          commissionRate: s.commissionRate,
-          // Calculate discounted price
-          discountedPrice: Math.round(p.dealwearPrice * (1 - s.discountPercent / 100)),
-          savings: p.dealwearPrice - Math.round(p.dealwearPrice * (1 - s.discountPercent / 100)),
-        }))
+      (s.products || []).flatMap((p) =>
+        (p.status === 'ACTIVE' || p.status === 'active')
+          ? [{
+              ...p,
+              shopId: s.id,
+              shopName: s.name,
+              shopSlug: s.slug,
+              shopLogo: s.logo,
+              discountCode: s.discountCode,
+              discountPercent: s.discountPercent,
+              commissionRate: s.commissionRate,
+              // Calculate discounted price
+              discountedPrice: Math.round(p.dealwearPrice * (1 - s.discountPercent / 100)),
+              savings: p.dealwearPrice - Math.round(p.dealwearPrice * (1 - s.discountPercent / 100)),
+            }]
+          : []
+      )
     );
   }, [activeShops]);
 

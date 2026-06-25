@@ -4,7 +4,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, Mail, Lock, Phone } from 'lucide-react';
-import { Button, Input, OtpInput } from '../../components/ui';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import OtpInput from '../../components/ui/OtpInput';
 import useAuth from '../../hooks/useAuth';
 import {
   validateEmail,
@@ -17,6 +19,37 @@ import { GOOGLE_AUTH_URL, FACEBOOK_AUTH_URL, sendOtp } from '../../services/auth
 import ReCAPTCHA from 'react-google-recaptcha';
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+
+const truncateValue = (name, value) => {
+  const limits = { name: 50, email: 100, phone: 15, password: 40, confirmPassword: 40, otp: 6 };
+  return (limits[name] && value.length > limits[name]) ? value.slice(0, limits[name]) : value;
+};
+
+const getValidationError = (name, value, currentForm) => {
+  switch (name) {
+    case 'name':
+      return value.length === 50 ? 'Họ tên không được vượt quá 50 ký tự' : validateRequired(value, 'Họ tên');
+    case 'email':
+      if (value.length === 100) return 'Email không được vượt quá 100 ký tự';
+      return value ? validateEmail(value) : 'Email không được để trống';
+    case 'phone':
+      return value ? validatePhone(value) : 'Số điện thoại không được để trống';
+    case 'password':
+      return validatePassword(value);
+    case 'confirmPassword':
+      return validateConfirmPassword(currentForm.password, value);
+    case 'otp':
+      return /^\d{6}$/.test(value) ? '' : 'Mã OTP phải là 6 chữ số';
+    default:
+      return '';
+  }
+};
+
+/* eslint-disable react/prop-types */
+const OtpButtonText = ({ countdown }) => {
+  if (countdown > 0) return `${countdown}s`;
+  return 'Gửi lại mã';
+};
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -64,31 +97,6 @@ export default function RegisterPage() {
       setServerError(err.response?.data?.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
     }
       setLoading(false);
-  };
-
-  const getValidationError = (name, value, currentForm) => {
-    switch (name) {
-      case 'name':
-        return value.length === 50 ? 'Họ tên không được vượt quá 50 ký tự' : validateRequired(value, 'Họ tên');
-      case 'email':
-        if (value.length === 100) return 'Email không được vượt quá 100 ký tự';
-        return value ? validateEmail(value) : 'Email không được để trống';
-      case 'phone':
-        return value ? validatePhone(value) : 'Số điện thoại không được để trống';
-      case 'password':
-        return validatePassword(value);
-      case 'confirmPassword':
-        return validateConfirmPassword(currentForm.password, value);
-      case 'otp':
-        return /^\d{6}$/.test(value) ? '' : 'Mã OTP phải là 6 chữ số';
-      default:
-        return '';
-    }
-  };
-
-  const truncateValue = (name, value) => {
-    const limits = { name: 50, email: 100, phone: 15, password: 40, confirmPassword: 40, otp: 6 };
-    return (limits[name] && value.length > limits[name]) ? value.slice(0, limits[name]) : value;
   };
 
   const handleChange = (e) => {
@@ -174,11 +182,6 @@ export default function RegisterPage() {
       setServerError(serverMsg);
     }
       setLoading(false);
-  };
-
-  const renderOtpButtonText = () => {
-    if (countdown > 0) return `${countdown}s`;
-    return 'Gửi lại mã';
   };
 
   return (
@@ -343,7 +346,7 @@ export default function RegisterPage() {
                   className="flex-1"
                   disabled={loading || countdown > 0}
                 >
-                  {renderOtpButtonText()}
+                  <OtpButtonText countdown={countdown} />
                 </Button>
               </div>
             </div>

@@ -4,7 +4,7 @@ import {
   ChevronRight, Sparkles, Trash2, ShieldCheck, Megaphone
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import Dropdown from '../ui/Dropdown';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
@@ -14,6 +14,40 @@ import { useNavigate } from 'react-router-dom';
 // Strip /api/v1 or /api suffix to get bare host, then append WebSocket path
 const WS_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1')
   .replace(/\/api(\/v\d+)?$/, '') + '/ws-notifications';
+
+const formatTime = (dateString) => {
+  if (!dateString) return 'Vừa xong';
+  const now = new Date();
+  const past = new Date(dateString);
+  const diffInMs = now - past;
+  const diffInMins = Math.floor(diffInMs / 60000);
+  
+  if (diffInMins < 1) return 'Vừa xong';
+  if (diffInMins < 60) return `${diffInMins} phút trước`;
+  const diffInHours = Math.floor(diffInMins / 60);
+  if (diffInHours < 24) return `${diffInHours} giờ trước`;
+  return past.toLocaleDateString('vi-VN');
+};
+
+const getNotificationIcon = (type) => {
+  switch (type) {
+    case 'EMAIL':  return <LinkIcon className="w-5 h-5" />;
+    case 'SMS':    return <Megaphone className="w-5 h-5" />;
+    case 'PUSH':   return <ShoppingBag className="w-5 h-5" />;
+    case 'SYSTEM': return <ShieldCheck className="w-5 h-5" />;
+    default:       return <Bell className="w-5 h-5" />;
+  }
+};
+
+const getNotificationColor = (type) => {
+  switch (type) {
+    case 'EMAIL':  return 'bg-indigo-500/10 text-indigo-400';
+    case 'SMS':    return 'bg-orange-500/10 text-orange-400';
+    case 'PUSH':   return 'bg-emerald-500/10 text-emerald-400';
+    case 'SYSTEM': return 'bg-red-500/10 text-red-400';
+    default:       return 'bg-blue-500/10 text-blue-400';
+  }
+};
 
 export default function NotificationHub() {
   const navigate = useNavigate();
@@ -33,20 +67,6 @@ export default function NotificationHub() {
   });
   const unreadCount = notifications.filter(n => !n.read && !n.isRead).length;
   const stompClient = useRef(null);
-
-  const formatTime = (dateString) => {
-    if (!dateString) return 'Vừa xong';
-    const now = new Date();
-    const past = new Date(dateString);
-    const diffInMs = now - past;
-    const diffInMins = Math.floor(diffInMs / 60000);
-    
-    if (diffInMins < 1) return 'Vừa xong';
-    if (diffInMins < 60) return `${diffInMins} phút trước`;
-    const diffInHours = Math.floor(diffInMins / 60);
-    if (diffInHours < 24) return `${diffInHours} giờ trước`;
-    return past.toLocaleDateString('vi-VN');
-  };
 
   // Lấy lịch sử thông báo
   useEffect(() => {
@@ -131,10 +151,12 @@ export default function NotificationHub() {
   const handleNotificationClick = (n) => {
     if (!n.read) handleMarkAsRead(n.id);
     if (n.actionUrl) {
-      const url = new URL(n.actionUrl, globalThis.location.origin);
-      navigate(url.pathname + url.search + url.hash);
-    } else if (n.title?.includes('Chiến dịch') || n.title?.includes('SALE') || n.title?.includes('DEAL')) {
-      navigate('/admin/campaigns');
+      try {
+        const url = new URL(n.actionUrl, globalThis.location.origin);
+        navigate(url.pathname + url.search + url.hash);
+      } catch {
+        navigate(n.actionUrl);
+      }
     }
   };
 
@@ -142,36 +164,22 @@ export default function NotificationHub() {
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
 
-  const getNotificationIcon = (title) => {
-    if (title.includes('Shopee') || title.includes('SALE')) return <ShoppingBag className="w-5 h-5" />;
-    if (title.includes('Mật khẩu') || title.includes('bảo mật')) return <ShieldCheck className="w-5 h-5" />;
-    if (title.includes('Chiến dịch')) return <LinkIcon className="w-5 h-5" />;
-    return <Megaphone className="w-5 h-5" />;
-  };
-
-  const getNotificationColor = (title) => {
-    if (title.includes('Shopee') || title.includes('SALE')) return 'bg-orange-500/10 text-orange-500';
-    if (title.includes('Mật khẩu') || title.includes('bảo mật')) return 'bg-red-500/10 text-red-500';
-    if (title.includes('Chiến dịch')) return 'bg-green-500/10 text-green-500';
-    return 'bg-blue-500/10 text-blue-500';
-  };
-
   return (
     <Dropdown
       trigger={
         <div 
-          className="relative p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all duration-200 group cursor-pointer"
+          className="relative p-2.5 rounded-xl border border-surface-700/50 bg-surface-700/20 text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 hover:border-brand-500/30 transition-all duration-200 group cursor-pointer"
           title="Thông báo"
         >
           <Bell className="w-5 h-5 group-hover:scale-110 transition-transform" />
           {unreadCount > 0 && (
-            <motion.span 
+            <m.span 
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
             >
               {unreadCount}
-            </motion.span>
+            </m.span>
           )}
         </div>
       }
@@ -196,15 +204,15 @@ export default function NotificationHub() {
                 </div>
               ) : (
                 notifications.slice(0, 3).map((n) => (
-                  <motion.div
+                  <m.div
                     key={n.id}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     onClick={() => handleNotificationClick(n)}
                     className={`group relative flex gap-4 px-4 py-3 hover:bg-surface-700/30 transition-all cursor-pointer ${n.read ? '' : 'bg-brand-500/5'}`}
                   >
-                    <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getNotificationColor(n.title)}`}>
-                      {getNotificationIcon(n.title)}
+                    <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getNotificationColor(n.type)}`}>
+                      {getNotificationIcon(n.type)}
                     </div>
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
@@ -226,7 +234,7 @@ export default function NotificationHub() {
                          <Trash2 className="w-3.5 h-3.5" />
                        </button>
                     </div>
-                  </motion.div>
+                  </m.div>
                 ))
               )}
             </AnimatePresence>

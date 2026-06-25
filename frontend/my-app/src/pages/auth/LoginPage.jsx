@@ -4,7 +4,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock } from 'lucide-react';
-import { Button, Input } from '../../components/ui';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
 import useAuth from '../../hooks/useAuth';
 import { validateEmail, validatePassword } from '../../utils/validators';
 import { GOOGLE_AUTH_URL, FACEBOOK_AUTH_URL } from '../../services/authService';
@@ -38,12 +39,12 @@ export default function LoginPage() {
   }, [isAuthenticated, user, navigate]);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(globalThis.location.search);
     const errorParam = params.get('error');
     let timer;
     if (errorParam) {
       timer = setTimeout(() => setServerError(decodeURIComponent(errorParam)), 0);
-      window.history.replaceState({}, document.title, window.location.pathname);
+      globalThis.history.replaceState({}, document.title, globalThis.location.pathname);
     }
     return () => timer && clearTimeout(timer);
   }, []);
@@ -78,12 +79,10 @@ export default function LoginPage() {
       if (u?.requiresMfa) {
         setMfaInfo(u);
         setStep(2);
+      } else if (u?.role === 'ROLE_ADMIN') {
+        navigate('/admin/dashboard');
       } else {
-        if (u.role === 'ROLE_ADMIN') {
-          navigate('/admin/dashboard');
-        } else {
-          navigate('/');
-        }
+        navigate('/');
       }
     } catch (err) {
       setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Email hoặc mật khẩu không chính xác.');
@@ -96,7 +95,7 @@ export default function LoginPage() {
 
   const handleVerifyMfa = async (e) => {
     e.preventDefault();
-    if (!mfaCode || mfaCode.length !== 6) {
+    if (mfaCode?.length !== 6) {
       setServerError('Mã xác thực phải gồm 6 chữ số');
       return;
     }
