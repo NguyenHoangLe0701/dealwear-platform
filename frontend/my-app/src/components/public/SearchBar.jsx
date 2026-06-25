@@ -23,6 +23,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm 
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         placeholder={placeholder}
+        aria-label="Tìm kiếm sản phẩm"
         className={`w-full pl-12 pr-10 py-3.5 text-sm rounded-2xl border-2 bg-white dark:bg-surface-900 text-gray-800 dark:text-surface-100 placeholder:text-gray-400 dark:placeholder:text-surface-500 transition-all duration-300 outline-none ${
           focused
             ? 'border-brand-500 shadow-lg shadow-brand-500/10 bg-white dark:bg-surface-900'

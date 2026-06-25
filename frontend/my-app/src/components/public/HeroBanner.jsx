@@ -5,9 +5,10 @@
  */
 import { ArrowRight, TrendingUp, Zap, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import LottiePlayer from './LottiePlayer';
 import { useTheme } from '../../store/ThemeContext';
+/* eslint-disable no-unused-vars */
 import { m, AnimatePresence } from 'framer-motion';
 
 /* Static category config — chỉ có label, path, badge, desc. Màu sắc do ThemeContext sinh */
@@ -47,15 +48,16 @@ const STATS = [
 ];
 
 export default function HeroBanner() {
+  'use no memo';
   const [active, setActive] = useState(0);
-  const prevActiveRef = useRef(0);
+  const [prevActive, setPrevActive] = useState(0);
   const { categoryColors, themeMode } = useTheme();
 
   // Chuyển slide chậm 15s một lần, lưu slide cũ vào ref
   useEffect(() => {
     const timer = setInterval(() => {
       setActive((prev) => {
-        prevActiveRef.current = prev;
+        setPrevActive(prev);
         return (prev + 1) % CATEGORIES.length;
       });
     }, 15000);
@@ -65,7 +67,7 @@ export default function HeroBanner() {
   // Merge static config + dynamic colors from theme
   const cats = CATEGORIES.map((c, i) => ({ ...c, ...categoryColors[i] }));
   const cat = cats[active];
-  const prevCat = cats[prevActiveRef.current];
+  const prevCat = cats[prevActive];
 
   return (
     <section

@@ -21,15 +21,23 @@ const formatTime = (dateString) => {
   return past.toLocaleDateString('vi-VN');
 };
 
+const STORAGE_KEY = 'dealwear_complaints:v1';
+const getComplaintsStorage = () => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+};
+
 export default function ComplaintHub() {
   const navigate = useNavigate();
-  const [complaints, setComplaints] = useState([]);
+  const [complaints, setComplaints] = useState(getComplaintsStorage);
 
   useEffect(() => {
     const loadComplaints = () => {
-      setComplaints(JSON.parse(localStorage.getItem('dealwear_complaints') || '[]'));
+      setComplaints(getComplaintsStorage());
     };
-    loadComplaints();
     globalThis.addEventListener('storage', loadComplaints);
     globalThis.addEventListener('complaint_added', loadComplaints);
     return () => {
@@ -44,7 +52,7 @@ export default function ComplaintHub() {
     if (!c.read) {
       const updated = complaints.map(item => item.id === c.id ? { ...item, read: true } : item);
       setComplaints(updated);
-      localStorage.setItem('dealwear_complaints', JSON.stringify(updated));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       globalThis.dispatchEvent(new Event('storage'));
     }
     navigate('/admin/complaints');
@@ -53,7 +61,7 @@ export default function ComplaintHub() {
   const deleteComplaint = (id) => {
     const updated = complaints.filter(c => c.id !== id);
     setComplaints(updated);
-    localStorage.setItem('dealwear_complaints', JSON.stringify(updated));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     globalThis.dispatchEvent(new Event('storage'));
   };
 
@@ -67,8 +75,8 @@ export default function ComplaintHub() {
           <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
           {unreadCount > 0 && (
             <m.span 
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
               className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
@@ -126,6 +134,7 @@ export default function ComplaintHub() {
 
                     <div className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity">
                        <button 
+                        type="button"
                         onClick={(e) => { e.stopPropagation(); deleteComplaint(c.id); }}
                         className="p-1.5 rounded-lg bg-surface-800 text-surface-500 hover:text-danger-400 transition-colors"
                        >
@@ -139,7 +148,7 @@ export default function ComplaintHub() {
           </div>
 
           <div className="px-4 py-3 border-t border-surface-700/50 bg-surface-800/30">
-             <button 
+             <button type="button" 
                 onClick={() => navigate('/admin/complaints')}
                 className="w-full flex items-center justify-center gap-2 text-xs font-bold text-surface-400 hover:text-surface-100 transition-colors"
              >

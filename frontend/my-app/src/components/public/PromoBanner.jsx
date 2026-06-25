@@ -1,7 +1,7 @@
 /**
  * PromoBanner — Campaign section with Allbirds-inspired product cards.
  */
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, ImageOff } from 'lucide-react';
 import LottiePlayer from './LottiePlayer';
@@ -275,10 +275,7 @@ export default function PromoBanner() {
   const { campaigns } = useCampaigns();
   const { products } = useProducts();
 
-  const activeCampaigns = useMemo(
-    () => campaigns.filter((c) => c.status === 'active' && (c.linkedProducts || []).length > 0),
-    [campaigns],
-  );
+  const activeCampaigns = campaigns.filter((c) => c.status === 'active' && (c.linkedProducts || []).length > 0);
 
   if (activeCampaigns.length === 0) return null;
 

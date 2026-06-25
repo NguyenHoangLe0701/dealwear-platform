@@ -4,7 +4,7 @@
  *  - renderConfig.autoResize to handle canvas pixel-ratio issues
  *  - IntersectionObserver to re-trigger play when scrolled into view
  */
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
@@ -15,9 +15,9 @@ export default function LottiePlayer({ src, style, loop = true, autoplay = true,
   const containerRef = useRef(null);
 
   // Auto-retry once on load error (handles network blips)
-  const handleLoadError = useCallback(() => {
+  const handleLoadError = () => {
     setRetryKey((k) => (k < 3 ? k + 1 : k)); // max 3 retries
-  }, []);
+  };
 
   useEffect(() => {
     if (defer) {
@@ -27,9 +27,9 @@ export default function LottiePlayer({ src, style, loop = true, autoplay = true,
   }, [defer]);
 
   // Store dotLottie instance
-  const dotLottieRefCallback = useCallback((instance) => {
+  const dotLottieRefCallback = (instance) => {
     dotLottieRef.current = instance;
-  }, []);
+  };
 
   // Re-play when element scrolls back into view (fixes freeze after off-screen)
   useEffect(() => {

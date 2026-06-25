@@ -15,20 +15,11 @@ export default function BuyTransitionOverlay({ onDone }) {
   }, [onDone]);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        backgroundColor: '#ffffff',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        animation: 'overlayFadeIn 0.2s ease-out forwards',
-      }}
-    >
+    <div className="fixed inset-0 z-[9999] bg-white flex flex-col items-center justify-center overlay-fade-in">
       <style>{`
+        .overlay-fade-in {
+          animation: overlayFadeIn 0.2s ease-out forwards;
+        }
         @keyframes overlayFadeIn {
           from { opacity: 0; transform: scale(1.02); }
           to   { opacity: 1; transform: scale(1); }
@@ -48,28 +39,17 @@ export default function BuyTransitionOverlay({ onDone }) {
       />
 
       {/* Loading text */}
-      <p style={{
-        marginTop: '8px',
-        fontSize: '12px',
-        fontWeight: 700,
-        letterSpacing: '0.2em',
-        textTransform: 'uppercase',
-        color: '#9ca3af',
-      }}>
+      <p className="mt-2 text-xs font-bold tracking-[0.2em] uppercase text-gray-400">
         Đang kết nối đối tác
       </p>
 
       {/* Animated dots */}
-      <div style={{ display: 'flex', gap: '6px', marginTop: '12px' }}>
+      <div className="flex gap-1.5 mt-3">
         {[0, 1, 2].map((i) => (
           <span
             key={i}
+            className="w-1.5 h-1.5 rounded-full bg-indigo-500 block"
             style={{
-              width: 6,
-              height: 6,
-              borderRadius: '50%',
-              backgroundColor: '#6366f1',
-              display: 'block',
               animation: `dotPulse 1.2s ease-in-out ${i * 0.2}s infinite`,
             }}
           />

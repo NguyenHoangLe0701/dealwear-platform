@@ -1,4 +1,4 @@
-import { useState, useCallback, memo, useContext } from 'react';
+import { useState, useContext } from 'react';
 import PropTypes from 'prop-types';
 import { useNavigate, Link } from 'react-router-dom';
 import { Heart, ImageOff, ShoppingBag, Trash2 } from 'lucide-react';
@@ -23,7 +23,7 @@ const isExpiredProduct = (product) => {
   return product.stock === 0 || ['OUT_OF_STOCK', 'EXPIRED', 'HIDDEN'].includes(product.status);
 };
 
-const WishlistButton = memo(({ isSavedPage, saved, onClick, title }) => {
+const WishlistButton = ({ isSavedPage, saved, onClick, title }) => {
   let btnStyles = 'bg-white/90 backdrop-blur-sm text-gray-500 dark:text-surface-400 hover:text-rose-500 translate-y-0 opacity-100 sm:translate-y-1 sm:opacity-0 group-hover:translate-y-0 group-hover:opacity-100';
   
   if (isSavedPage) {
@@ -47,7 +47,7 @@ const WishlistButton = memo(({ isSavedPage, saved, onClick, title }) => {
       )}
     </button>
   );
-});
+};
 
 WishlistButton.displayName = 'WishlistButton';
 WishlistButton.propTypes = {
@@ -57,7 +57,7 @@ WishlistButton.propTypes = {
   title: PropTypes.string.isRequired,
 };
 
-const QuickShopButton = memo(({ opacity, transform, onClick }) => (
+const QuickShopButton = ({ opacity, transform, onClick }) => (
   <div
     className="absolute bottom-0 left-0 right-0 z-10 transition-all duration-400"
     style={{ opacity, transform }}
@@ -70,7 +70,7 @@ const QuickShopButton = memo(({ opacity, transform, onClick }) => (
       Mua ngay
     </button>
   </div>
-));
+);
 
 QuickShopButton.displayName = 'QuickShopButton';
 QuickShopButton.propTypes = {
@@ -88,7 +88,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
   const { getAffiliateUrl } = useProducts();
   const { isAuthenticated } = useContext(AuthContext);
 
-  const handleHeartClick = useCallback((e) => {
+  const handleHeartClick = (e) => {
     e.stopPropagation();
     if (isSavedPage && onRemoveClick) {
       onRemoveClick(product);
@@ -99,7 +99,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
       setShowHeartAnim(true);
       setTimeout(() => setShowHeartAnim(false), 1500);
     }
-  }, [isSaved, product, toggleSaveProduct, isSavedPage, onRemoveClick]);
+  };
 
   const { id, name, price, originalPrice, category, imageUrl } = product;
 

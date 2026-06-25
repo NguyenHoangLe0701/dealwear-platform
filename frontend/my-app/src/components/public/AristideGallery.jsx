@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -40,7 +40,7 @@ export default function AristideGallery() {
   const containerRef = useRef(null);
   const isThrottled = useRef(false);
 
-  const handleScrollExit = useCallback((e) => {
+  const handleScrollExit = (e) => {
     if (isThrottled.current) return;
     if (e.deltaY <= 0) return; // chỉ phản ứng khi lăn xuống
 
@@ -54,18 +54,23 @@ export default function AristideGallery() {
       // Bước 2: thoát gallery, cuộn xuống phần tiếp theo
       window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
     }
-  }, [isDetailView]);
+  };
+
+  const handleScrollExitRef = useRef(handleScrollExit);
+  useEffect(() => {
+    handleScrollExitRef.current = handleScrollExit;
+  });
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    el.addEventListener('wheel', handleScrollExit, { passive: true });
-    return () => el.removeEventListener('wheel', handleScrollExit);
-  }, [handleScrollExit]);
+    const listener = (e) => handleScrollExitRef.current(e);
+    el.addEventListener('wheel', listener, { passive: true });
+    return () => el.removeEventListener('wheel', listener);
+  }, []);
 
   return (
     <div ref={containerRef} className="relative w-full flex-1 bg-[#0a0a0c] text-white overflow-hidden font-sans">
-      
       {/* Header - hidden on mobile (app navbar is enough), visible on desktop */}
       <header className="hidden md:flex absolute top-0 left-0 right-0 px-8 py-8 justify-center items-center z-50 pointer-events-none">
         {isDetailView && (
@@ -80,298 +85,313 @@ export default function AristideGallery() {
       {/* Grid View — Desktop: accordion strips | Mobile: snap carousel */}
       <AnimatePresence>
         {!isDetailView && (
-          <MotionDiv
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className="absolute inset-0 z-10"
-          >
-            {/* ── DESKTOP: accordion strips ── */}
-            <div className="hidden md:flex absolute inset-0 items-center justify-center mt-4">
-              <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 h-[45vh] max-h-[350px] min-h-[200px]">
-                {FASHION_BRANDS.map((project, index) => (
-                  <MotionButton
-                    key={project.id}
-                    layoutId={`image-container-${project.id}`}
-                    onClick={() => !project.isComingSoon && setActiveIndex(index)}
-                    onKeyDown={(e) => { if (!project.isComingSoon && (e.key === 'Enter' || e.key === ' ')) setActiveIndex(index); }}
-                    className={`relative h-full transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group overflow-hidden bg-[#111] border-none p-0 ${project.isComingSoon ? 'cursor-default' : 'cursor-pointer'} ${project.isPartner ? 'flex-[1.8] hover:flex-[2.2]' : 'flex-[1] hover:flex-[1.5]'}`}
-                  >
-                    {project.isComingSoon ? (
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#0d0d0f] border-x border-[#1a1a1c]">
-                         <div className="flex flex-col items-center gap-4 opacity-30 group-hover:opacity-60 transition-opacity">
-                           <span className="text-[9px] font-black uppercase tracking-[0.4em] text-white rotate-90 whitespace-nowrap">COMING SOON</span>
-                           <div className="h-12 w-px bg-white/20" />
-                         </div>
-                      </div>
-                    ) : (
-                      <MotionImg
-                        layoutId={`image-${project.id}`}
-                        src={project.image}
-                        alt={project.title}
-                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ${project.isPartner ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
-                        style={{ 
-                          filter: project.isPartner ? 'grayscale(0%)' : 'grayscale(100%)', 
-                          transition: 'filter 0.5s ease, opacity 0.5s ease' 
-                        }}
-                        onMouseEnter={(e) => {
-                          if (!project.isPartner) e.currentTarget.style.filter = 'grayscale(0%)';
-                        }}
-                        onMouseLeave={(e) => {
-                          if (!project.isPartner) e.currentTarget.style.filter = 'grayscale(100%)';
-                        }}
-                      />
-                    )}
-                  </MotionButton>
-                ))}
-              </div>
-            </div>
-
-            {/* ── MOBILE: horizontal snap carousel ── */}
-            <div className="md:hidden absolute inset-0 flex flex-col justify-start pt-4 pb-6 px-0">
-
-              {/* Mobile hero heading */}
-              <div className="px-5 mb-6">
-                <p
-                  className="text-[9px] font-black uppercase tracking-[0.3em] mb-2 opacity-50"
-                  style={{ color: 'var(--color-brand-400)' }}
-                >
-                  Thương hiệu nổi bật
-                </p>
-                <h2
-                  className="text-3xl font-black uppercase tracking-tighter leading-none"
-                  style={{ color: '#ffffff' }}
-                >
-                  DEALWEAR
-                </h2>
-                <div
-                  className="w-8 h-px mt-3 opacity-60"
-                  style={{ background: 'var(--color-brand-500)' }}
-                />
-              </div>
-
-              {/* Hint text */}
-              <p
-                className="text-center text-[9px] tracking-[0.25em] uppercase mb-4 opacity-40"
-                style={{ color: 'var(--color-brand-300)' }}
-              >
-                vuốt để xem thêm
-              </p>
-
-              {/* Scrollable track */}
-              <div
-                className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-4"
-                style={{
-                  paddingLeft: '20px',
-                  paddingRight: '20px',
-                  scrollbarWidth: 'none',
-                  msOverflowStyle: 'none',
-                  WebkitOverflowScrolling: 'touch',
-                }}
-              >
-                {FASHION_BRANDS.map((project, index) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    onClick={() => setActiveIndex(index)}
-                    className="snap-center shrink-0 relative border-none p-0 bg-transparent cursor-pointer outline-none"
-                    style={{ width: '62vw', height: '70vw', maxWidth: '260px', maxHeight: '290px' }}
-                  >
-                    {/* Image */}
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="absolute inset-0 w-full h-full object-cover"
-                      style={{ 
-                        filter: project.isPartner ? 'grayscale(0%)' : 'grayscale(80%)', 
-                        opacity: project.isPartner ? 1 : 0.7,
-                        transition: 'filter 0.4s ease, opacity 0.4s ease' 
-                      }}
-                    />
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                    {/* Brand info */}
-                    <div className="absolute bottom-0 left-0 right-0 p-3 text-left">
-                      <p
-                        className="text-[10px] tracking-[0.2em] uppercase mb-0.5 opacity-60"
-                        style={{ color: 'var(--color-brand-300)' }}
-                      >
-                        {project.type}
-                      </p>
-                      <p className="text-white font-black text-base tracking-tight leading-none">
-                        {project.title}
-                      </p>
-                      <p className="text-gray-500 dark:text-surface-400 text-[9px] tracking-widest mt-1">
-                        {project.date}
-                      </p>
-                    </div>
-
-                    {/* Index number top-right */}
-                    <div
-                      className="absolute top-3 right-3 text-[10px] font-bold tracking-widest opacity-50"
-                      style={{ color: 'var(--color-brand-400)' }}
-                    >
-                      {(index + 1).toString().padStart(2, '0')}
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              {/* Dot indicators */}
-              <div className="flex justify-center gap-1.5 mt-3">
-                {FASHION_BRANDS.map((project) => (
-                  <div
-                    key={project.id}
-                    className="rounded-full transition-all duration-300"
-                    style={{
-                      width: '4px',
-                      height: '4px',
-                      backgroundColor: 'var(--color-brand-500)',
-                      opacity: 0.4,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </MotionDiv>
+          <GalleryGridView brands={FASHION_BRANDS} setActiveIndex={setActiveIndex} />
         )}
       </AnimatePresence>
 
       {/* Detail View */}
       <AnimatePresence>
         {isDetailView && (
-          <MotionDiv
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center"
-          >
-            {/* Huge Overlay Typography */}
-            <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none z-20 select-none">
-              <MotionH1
-                key={currentProject.id}
-                initial={{ y: 50, opacity: 0, scale: 0.9 }}
-                animate={{ y: 0, opacity: 1, scale: 1 }}
-                exit={{ y: -50, opacity: 0, scale: 1.1 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="text-[12vw] md:text-[15vw] font-black tracking-[0.2em] text-white whitespace-nowrap opacity-90 drop-shadow-2xl"
-                style={{ fontFamily: "'Impact', 'Arial Black', sans-serif" }}
-              >
-                {currentProject.title.split('').join(' ')}
-              </MotionH1>
-            </div>
-
-            {/* Center Main Image */}
-            <div className="relative w-[85vw] md:w-[60vw] lg:w-[45vw] h-[50vh] md:h-[60vh] z-10 flex items-center justify-center">
-              
-              {/* Prev Image Glimpse */}
-              <button 
-                type="button"
-                className="absolute -left-[30vw] md:-left-[25vw] w-[20vw] h-[40vh] opacity-20 grayscale cursor-pointer hover:opacity-40 transition-opacity hidden md:block border-none bg-transparent p-0"
-                onClick={handlePrev}
-              >
-                <img 
-                  src={FASHION_BRANDS[activeIndex === 0 ? FASHION_BRANDS.length - 1 : activeIndex - 1].image} 
-                  alt="Previous" 
-                  className="w-full h-full object-cover"
-                />
-              </button>
-
-              {/* Current Image */}
-              <MotionDiv
-                layoutId={`image-container-${currentProject.id}`}
-                className="w-full h-full relative overflow-hidden shadow-2xl"
-              >
-                <MotionImg
-                  layoutId={`image-${currentProject.id}`}
-                  src={currentProject.image}
-                  alt={currentProject.title}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              </MotionDiv>
-
-              {/* Next Image Glimpse */}
-              <button 
-                type="button"
-                className="absolute -right-[30vw] md:-right-[25vw] w-[20vw] h-[40vh] opacity-20 grayscale cursor-pointer hover:opacity-40 transition-opacity hidden md:block border-none bg-transparent p-0"
-                onClick={handleNext}
-              >
-                <img 
-                  src={FASHION_BRANDS[activeIndex === FASHION_BRANDS.length - 1 ? 0 : activeIndex + 1].image} 
-                  alt="Next" 
-                  className="w-full h-full object-cover"
-                />
-              </button>
-
-              {/* Mobile Navigation Controls */}
-              <button type="button" onClick={handlePrev} className="absolute left-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
-                <ChevronLeft size={24} />
-              </button>
-              <button type="button" onClick={handleNext} className="absolute right-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
-                <ChevronRight size={24} />
-              </button>
-            </div>
-
-            {/* Bottom Info Bar */}
-              <MotionDiv
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.6 }}
-                className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex flex-col md:flex-row justify-between items-end md:items-start text-[10px] md:text-xs tracking-widest text-gray-400 gap-4 z-20 bg-gradient-to-t from-[#0a0a0c] to-transparent pt-12"
-              >
-              <div className="hidden md:block w-1/4 leading-relaxed">
-                THƯƠNG HIỆU NỔI BẬT <br />
-                ƯU ĐÃI ĐỘC QUYỀN
-              </div>
-
-              <div className="w-full md:w-1/4 flex gap-4">
-                <div className="flex flex-col gap-1 text-gray-600 dark:text-surface-300">
-                  <span>A</span>
-                  <span>B</span>
-                  <span>C</span>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span>NGÀY</span>
-                  <span>LOẠI</span>
-                  <span>PHÂN KHÚC</span>
-                </div>
-                <div className="flex flex-col gap-1 text-white">
-                  <span>{currentProject.date}</span>
-                  <span>{currentProject.type}</span>
-                  <span>{currentProject.role}</span>
-                </div>
-              </div>
-
-              <button 
-                type="button"
-                className="w-full md:w-auto flex flex-col items-center justify-center group cursor-pointer border-none bg-transparent p-0 outline-none"
-              >
-                <span
-                  className="border-b pb-1 mb-4 transition-colors"
-                  style={{ color: 'var(--color-brand-300)', borderColor: 'var(--color-brand-500)' }}
-                >
-                  KHÁM PHÁ
-                </span>
-                <div className="h-10 border-l relative" style={{ borderColor: 'var(--color-brand-700)' }}>
-                   <div className="absolute top-full left-1/2 -translate-x-1/2 text-lg" style={{ color: 'var(--color-brand-400)' }}>+</div>
-                </div>
-              </button>
-
-              <div className="hidden md:flex w-1/4 leading-relaxed pl-10 text-gray-500 dark:text-surface-400">
-                {currentProject.desc}
-              </div>
-
-              <div className="w-full md:w-auto flex justify-center md:flex-col md:justify-between md:text-right gap-4 md:gap-1 text-white">
-                <a href="/explore" className="hover:text-gray-300">KHÁM PHÁ</a>
-                <a href="/shop" className="hover:text-gray-300">MUA NGAY</a>
-                <a href="/products" className="hover:text-gray-300">SẢN PHẨM</a>
-              </div>
-              </MotionDiv>
-            </MotionDiv>
+          <GalleryDetailView
+            brands={FASHION_BRANDS}
+            activeIndex={activeIndex}
+            currentProject={currentProject}
+            handlePrev={handlePrev}
+            handleNext={handleNext}
+          />
         )}
       </AnimatePresence>
-      {/* Bottom Footer Text in Grid View removed per user request */}
     </div>
+  );
+}
+
+function GalleryGridView({ brands, setActiveIndex }) {
+  return (
+    <MotionDiv
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
+      className="absolute inset-0 z-10"
+    >
+      {/* ── DESKTOP: accordion strips ── */}
+      <div className="hidden md:flex absolute inset-0 items-center justify-center mt-4">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 h-[45vh] max-h-[350px] min-h-[200px]">
+          {brands.map((project, index) => (
+            <MotionButton
+              key={project.id}
+              layoutId={`image-container-${project.id}`}
+              onClick={() => !project.isComingSoon && setActiveIndex(index)}
+              onKeyDown={(e) => { if (!project.isComingSoon && (e.key === 'Enter' || e.key === ' ')) setActiveIndex(index); }}
+              className={`relative h-full transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group overflow-hidden bg-[#111] border-none p-0 ${project.isComingSoon ? 'cursor-default' : 'cursor-pointer'} ${project.isPartner ? 'flex-[1.8] hover:flex-[2.2]' : 'flex-[1] hover:flex-[1.5]'}`}
+            >
+              {project.isComingSoon ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-[#0d0d0f] border-x border-[#1a1a1c]">
+                   <div className="flex flex-col items-center gap-4 opacity-30 group-hover:opacity-60 transition-opacity">
+                     <span className="text-[9px] font-black uppercase tracking-[0.4em] text-white rotate-90 whitespace-nowrap">COMING SOON</span>
+                     <div className="h-12 w-px bg-white/20" />
+                   </div>
+                </div>
+              ) : (
+                <MotionImg
+                  layoutId={`image-${project.id}`}
+                  src={project.image}
+                  alt={project.title}
+                  className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ${project.isPartner ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
+                  style={{ 
+                    filter: project.isPartner ? 'grayscale(0%)' : 'grayscale(100%)', 
+                    transition: 'filter 0.5s ease, opacity 0.5s ease' 
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!project.isPartner) e.currentTarget.style.filter = 'grayscale(0%)';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!project.isPartner) e.currentTarget.style.filter = 'grayscale(100%)';
+                  }}
+                />
+              )}
+            </MotionButton>
+          ))}
+        </div>
+      </div>
+
+      {/* ── MOBILE: horizontal snap carousel ── */}
+      <div className="md:hidden absolute inset-0 flex flex-col justify-start pt-4 pb-6 px-0">
+        {/* Mobile hero heading */}
+        <div className="px-5 mb-6">
+          <p
+            className="text-[9px] font-black uppercase tracking-[0.3em] mb-2 opacity-50"
+            style={{ color: 'var(--color-brand-400)' }}
+          >
+            Thương hiệu nổi bật
+          </p>
+          <h2
+            className="text-3xl font-black uppercase tracking-tighter leading-none"
+            style={{ color: '#ffffff' }}
+          >
+            DEALWEAR
+          </h2>
+          <div
+            className="w-8 h-px mt-3 opacity-60"
+            style={{ background: 'var(--color-brand-500)' }}
+          />
+        </div>
+
+        {/* Hint text */}
+        <p
+          className="text-center text-[9px] tracking-[0.25em] uppercase mb-4 opacity-40"
+          style={{ color: 'var(--color-brand-300)' }}
+        >
+          vuốt để xem thêm
+        </p>
+
+        {/* Scrollable track */}
+        <div
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-4"
+          style={{
+            paddingLeft: '20px',
+            paddingRight: '20px',
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
+          {brands.map((project, index) => (
+            <button
+              key={project.id}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              className="snap-center shrink-0 relative border-none p-0 bg-transparent cursor-pointer outline-none"
+              style={{ width: '62vw', height: '70vw', maxWidth: '260px', maxHeight: '290px' }}
+            >
+              {/* Image */}
+              <img
+                src={project.image}
+                alt={project.title}
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{ 
+                  filter: project.isPartner ? 'grayscale(0%)' : 'grayscale(80%)', 
+                  opacity: project.isPartner ? 1 : 0.7,
+                  transition: 'filter 0.4s ease, opacity 0.4s ease' 
+                }}
+              />
+              {/* Gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+              {/* Brand info */}
+              <div className="absolute bottom-0 left-0 right-0 p-3 text-left">
+                <p
+                  className="text-[10px] tracking-[0.2em] uppercase mb-0.5 opacity-60"
+                  style={{ color: 'var(--color-brand-300)' }}
+                >
+                  {project.type}
+                </p>
+                <p className="text-white font-black text-base tracking-tight leading-none">
+                  {project.title}
+                </p>
+                <p className="text-gray-500 dark:text-surface-400 text-[9px] tracking-widest mt-1">
+                  {project.date}
+                </p>
+              </div>
+
+              {/* Index number top-right */}
+              <div
+                className="absolute top-3 right-3 text-[10px] font-bold tracking-widest opacity-50"
+                style={{ color: 'var(--color-brand-400)' }}
+              >
+                {(index + 1).toString().padStart(2, '0')}
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Dot indicators */}
+        <div className="flex justify-center gap-1.5 mt-3">
+          {brands.map((project) => (
+            <div
+              key={project.id}
+              className="rounded-full transition-all duration-300"
+              style={{
+                width: '4px',
+                height: '4px',
+                backgroundColor: 'var(--color-brand-500)',
+                opacity: 0.4,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </MotionDiv>
+  );
+}
+
+function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, handleNext }) {
+  return (
+    <MotionDiv
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
+      className="absolute inset-0 z-20 flex flex-col items-center justify-center"
+    >
+      {/* Huge Overlay Typography */}
+      <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none z-20 select-none">
+        <MotionH1
+          key={currentProject.id}
+          initial={{ y: 50, opacity: 0, scale: 0.9 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: -50, opacity: 0, scale: 1.1 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="text-[12vw] md:text-[15vw] font-black tracking-[0.2em] text-white whitespace-nowrap opacity-90 drop-shadow-2xl"
+          style={{ fontFamily: "'Impact', 'Arial Black', sans-serif" }}
+        >
+          {currentProject.title.split('').join(' ')}
+        </MotionH1>
+      </div>
+
+      {/* Center Main Image */}
+      <div className="relative w-[85vw] md:w-[60vw] lg:w-[45vw] h-[50vh] md:h-[60vh] z-10 flex items-center justify-center">
+        {/* Prev Image Glimpse */}
+        <button 
+          type="button"
+          className="absolute -left-[30vw] md:-left-[25vw] w-[20vw] h-[40vh] opacity-20 grayscale cursor-pointer hover:opacity-40 transition-opacity hidden md:block border-none bg-transparent p-0"
+          onClick={handlePrev}
+        >
+          <img 
+            src={brands[activeIndex === 0 ? brands.length - 1 : activeIndex - 1].image} 
+            alt="Previous" 
+            className="w-full h-full object-cover"
+          />
+        </button>
+
+        {/* Current Image */}
+        <MotionDiv
+          layoutId={`image-container-${currentProject.id}`}
+          className="w-full h-full relative overflow-hidden shadow-2xl"
+        >
+          <MotionImg
+            layoutId={`image-${currentProject.id}`}
+            src={currentProject.image}
+            alt={currentProject.title}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        </MotionDiv>
+
+        {/* Next Image Glimpse */}
+        <button 
+          type="button"
+          className="absolute -right-[30vw] md:-right-[25vw] w-[20vw] h-[40vh] opacity-20 grayscale cursor-pointer hover:opacity-40 transition-opacity hidden md:block border-none bg-transparent p-0"
+          onClick={handleNext}
+        >
+          <img 
+            src={brands[activeIndex === brands.length - 1 ? 0 : activeIndex + 1].image} 
+            alt="Next" 
+            className="w-full h-full object-cover"
+          />
+        </button>
+
+        {/* Mobile Navigation Controls */}
+        <button type="button" onClick={handlePrev} className="absolute left-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
+          <ChevronLeft size={24} />
+        </button>
+        <button type="button" onClick={handleNext} className="absolute right-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
+          <ChevronRight size={24} />
+        </button>
+      </div>
+
+      {/* Bottom Info Bar */}
+      <MotionDiv
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4, duration: 0.6 }}
+        className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex flex-col md:flex-row justify-between items-end md:items-start text-[10px] md:text-xs tracking-widest text-gray-400 gap-4 z-20 bg-gradient-to-t from-[#0a0a0c] to-transparent pt-12"
+      >
+        <div className="hidden md:block w-1/4 leading-relaxed">
+          THƯƠNG HIỆU NỔI BẬT <br />
+          ƯU ĐÃI ĐỘC QUYỀN
+        </div>
+
+        <div className="w-full md:w-1/4 flex gap-4">
+          <div className="flex flex-col gap-1 text-gray-600 dark:text-surface-300">
+            <span>A</span>
+            <span>B</span>
+            <span>C</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span>NGÀY</span>
+            <span>LOẠI</span>
+            <span>PHÂN KHÚC</span>
+          </div>
+          <div className="flex flex-col gap-1 text-white">
+            <span>{currentProject.date}</span>
+            <span>{currentProject.type}</span>
+            <span>{currentProject.role}</span>
+          </div>
+        </div>
+
+        <button 
+          type="button"
+          className="w-full md:w-auto flex flex-col items-center justify-center group cursor-pointer border-none bg-transparent p-0 outline-none"
+        >
+          <span
+            className="border-b pb-1 mb-4 transition-colors"
+            style={{ color: 'var(--color-brand-300)', borderColor: 'var(--color-brand-500)' }}
+          >
+            KHÁM PHÁ
+          </span>
+          <div className="h-10 border-l relative" style={{ borderColor: 'var(--color-brand-700)' }}>
+             <div className="absolute top-full left-1/2 -translate-x-1/2 text-lg" style={{ color: 'var(--color-brand-400)' }}>+</div>
+          </div>
+        </button>
+
+        <div className="hidden md:flex w-1/4 leading-relaxed pl-10 text-gray-500 dark:text-surface-400">
+          {currentProject.desc}
+        </div>
+
+        <div className="w-full md:w-auto flex justify-center md:flex-col md:justify-between md:text-right gap-4 md:gap-1 text-white">
+          <a href="/explore" className="hover:text-gray-300">KHÁM PHÁ</a>
+          <a href="/shop" className="hover:text-gray-300">MUA NGAY</a>
+          <a href="/products" className="hover:text-gray-300">SẢN PHẨM</a>
+        </div>
+      </MotionDiv>
+    </MotionDiv>
   );
 }

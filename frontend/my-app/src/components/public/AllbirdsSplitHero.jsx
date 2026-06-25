@@ -5,7 +5,8 @@
  * - Scrollbar progress bar + pause/play circle button
  * - Rounded card with 10px margin (matches Allbirds m-2.5 rounded)
  */
-import { useState, useEffect, useRef, useCallback } from 'react';
+'use no memo';
+import { useState, useEffect, useRef, useReducer } from 'react';
 import { Link } from 'react-router-dom';
 
 /* ─── Slides config ─────────────────────────────────────────── */
@@ -63,28 +64,29 @@ function PlayIcon() {
   );
 }
 
+const initialHeroState = { active: 0, progress: 0 };
+function heroReducer(state, action) {
+  switch (action.type) {
+    case 'GO_TO':
+      return { active: action.payload, progress: 0 };
+    case 'NEXT':
+      return { active: (state.active + 1) % action.payload, progress: 0 };
+    case 'TICK':
+      return { ...state, progress: action.payload };
+    default:
+      return state;
+  }
+}
+
+const getNow = () => globalThis.performance.now();
+
 export default function AllbirdsSplitHero() {
-  const [active, setActive]   = useState(0);
-  const [paused, setPaused]   = useState(false);
-  const [progress, setProgress] = useState(0); // 0–100
+  const [state, dispatch] = useReducer(heroReducer, initialHeroState);
+  const { active, progress } = state;
+  const [paused, setPaused] = useState(false);
   const intervalRef  = useRef(null);
   const progressRef  = useRef(null);
   const startTimeRef = useRef(null);
-
-  const goTo = useCallback((idx) => {
-    setActive(idx);
-    setProgress(0);
-    startTimeRef.current = performance.now();
-  }, []);
-
-  const next = useCallback(() => {
-    setActive((a) => {
-      const n = (a + 1) % SLIDES.length;
-      setProgress(0);
-      startTimeRef.current = performance.now();
-      return n;
-    });
-  }, []);
 
   /* ── Autoplay timer ── */
   useEffect(() => {
@@ -93,13 +95,18 @@ export default function AllbirdsSplitHero() {
       cancelAnimationFrame(progressRef.current);
       return;
     }
-    startTimeRef.current = performance.now();
+    startTimeRef.current = getNow();
+
+    const next = () => {
+      startTimeRef.current = getNow();
+      dispatch({ type: 'NEXT', payload: SLIDES.length });
+    };
 
     intervalRef.current = setInterval(next, AUTOPLAY_DELAY);
 
     const tick = (now) => {
       const elapsed = now - (startTimeRef.current ?? now);
-      setProgress(Math.min((elapsed / AUTOPLAY_DELAY) * 100, 100));
+      dispatch({ type: 'TICK', payload: Math.min((elapsed / AUTOPLAY_DELAY) * 100, 100) });
       progressRef.current = requestAnimationFrame(tick);
     };
     progressRef.current = requestAnimationFrame(tick);
@@ -108,7 +115,7 @@ export default function AllbirdsSplitHero() {
       clearInterval(intervalRef.current);
       cancelAnimationFrame(progressRef.current);
     };
-  }, [paused, next]);
+  }, [paused]);
 
   const getProgressBarWidth = (i) => {
     if (i < active) return '100%';
@@ -195,7 +202,10 @@ export default function AllbirdsSplitHero() {
           {SLIDES.map((slide, i) => (
             <button type="button"
               key={`nav-${slide.desktopSrc}`}
-              onClick={() => goTo(i)}
+              onClick={() => {
+                dispatch({ type: 'GO_TO', payload: i });
+                startTimeRef.current = getNow();
+              }}
               aria-label={`Chuyển slide ${i + 1}`}
               className="relative flex-1 h-[3px] rounded-full bg-white/30 overflow-hidden cursor-pointer"
             >

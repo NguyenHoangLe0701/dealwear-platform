@@ -3,7 +3,7 @@
  * Searches across products, users, campaigns and settings.
  */
 import PropTypes from 'prop-types';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useEffectEvent } from 'react';
 import { 
   Search, X, Package, Users, Settings, 
   TrendingUp, ArrowRight, Zap, ShoppingBag
@@ -20,7 +20,7 @@ export default function CommandPalette({ isOpen, onClose }) {
   const { products } = useProducts();
 
   // Search logic
-  const results = useMemo(() => {
+  const results = (() => {
     if (!query) return [];
     
     const q = query.toLowerCase();
@@ -47,13 +47,16 @@ export default function CommandPalette({ isOpen, onClose }) {
       item.category.toLowerCase().includes(q) ||
       item.meta?.toLowerCase().includes(q)
     ).slice(0, 8);
-  }, [query, products]);
+  })();
 
-  const handleSelect = useCallback((item) => {
+  const handleSelect = (item) => {
     navigate(item.path);
     onClose();
     setQuery('');
-  }, [navigate, onClose]);
+  };
+
+  const onCloseEvent = useEffectEvent(() => onClose());
+  const handleSelectEvent = useEffectEvent((item) => handleSelect(item));
 
   // Keyboard navigation
   useEffect(() => {
@@ -66,14 +69,14 @@ export default function CommandPalette({ isOpen, onClose }) {
         setSelectedIndex(i => (i - 1 + results.length) % results.length);
         e.preventDefault();
       } else if (e.key === 'Enter' && results?.[selectedIndex]) {
-        handleSelect(results[selectedIndex]);
+        handleSelectEvent(results[selectedIndex]);
       } else if (e.key === 'Escape') {
-        onClose();
+        onCloseEvent();
       }
     };
     globalThis.addEventListener('keydown', handleKeyDown);
     return () => globalThis.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, results, selectedIndex, onClose, handleSelect]);
+  }, [isOpen, results, selectedIndex]);
 
   if (!isOpen) return null;
 
@@ -100,11 +103,12 @@ export default function CommandPalette({ isOpen, onClose }) {
           <div className="flex items-center px-4 py-4 border-b border-surface-700/50">
             <Search className="w-5 h-5 text-surface-400 mr-3" />
             <input
-              autoFocus
+              ref={(el) => { if (el && document.activeElement !== el) el.focus(); }}
               type="text"
               value={query}
               onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
               placeholder="Tìm kiếm mọi thứ (Cmd+K)..."
+              aria-label="Tìm kiếm mọi thứ"
               className="flex-1 bg-transparent border-none text-surface-100 placeholder:text-surface-500 focus:ring-0 text-lg"
             />
             <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-surface-500 hover:text-surface-200 transition-colors">

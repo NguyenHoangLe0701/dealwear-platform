@@ -1,7 +1,7 @@
 /**
  * Reusable Modal/Dialog component with overlay & animations.
  */
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { X } from 'lucide-react';
 import PropTypes from 'prop-types';
 
@@ -20,13 +20,15 @@ export default function Modal({
   size = 'md',
   footer,
 }) {
+  const onCloseEvent = useEffectEvent(() => onClose?.());
+
   // Close on Escape key
   useEffect(() => {
     if (!isOpen) return;
-    const handler = (e) => e.key === 'Escape' && onClose?.();
+    const handler = (e) => e.key === 'Escape' && onCloseEvent();
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   // Prevent body scroll when open
   useEffect(() => {

@@ -174,8 +174,8 @@ export default function NotificationHub() {
           <Bell className="w-5 h-5 group-hover:scale-110 transition-transform" />
           {unreadCount > 0 && (
             <m.span 
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
               className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
             >
               {unreadCount}

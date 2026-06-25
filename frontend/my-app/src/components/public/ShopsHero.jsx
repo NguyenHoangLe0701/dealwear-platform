@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import './ShopsHero.css';
 import ContactOverlay from './ContactOverlay';
@@ -22,6 +22,26 @@ const getSafeRandom = () => {
   return array[0] / (0xffffffff + 1);
 };
 
+const cities = [
+  { name: "Paris, Pháp", timezone: "Europe/Paris" },
+  { name: "Hà Nội, Việt Nam", timezone: "Asia/Ho_Chi_Minh" },
+  { name: "Barcelona, Tây Ban Nha", timezone: "Europe/Madrid" },
+  { name: "TP. Hồ Chí Minh, Việt Nam", timezone: "Asia/Ho_Chi_Minh" }
+];
+
+const heroImages = [
+  img1,
+  img2,
+  img3,
+  img4,
+  img5,
+  img6,
+  img7,
+  img8,
+  img9,
+  img10
+];
+
 const ShopsHero = () => {
   const heroComponentRef = useRef(null);
   const logoRef = useRef(null);
@@ -32,30 +52,6 @@ const ShopsHero = () => {
   const [currentTime, setCurrentTime] = useState("");
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isAlternateMode, setIsAlternateMode] = useState(false);
-
-  const cities = useMemo(() => [
-    { name: "Paris, Pháp", timezone: "Europe/Paris" },
-    { name: "Hà Nội, Việt Nam", timezone: "Asia/Ho_Chi_Minh" },
-    { name: "Barcelona, Tây Ban Nha", timezone: "Europe/Madrid" },
-    { name: "TP. Hồ Chí Minh, Việt Nam", timezone: "Asia/Ho_Chi_Minh" }
-  ], []);
-
-  const rotateCity = useCallback(() => {
-    if (!cityContainerRef.current) return;
-    gsap.to(cityContainerRef.current, {
-      opacity: 0,
-      y: -10,
-      duration: 0.5,
-      onComplete: () => {
-        setCurrentCityIndex((prev) => (prev + 1) % cities.length);
-        if (!cityContainerRef.current) return;
-        gsap.fromTo(cityContainerRef.current, 
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.5 }
-        );
-      }
-    });
-  }, [cities.length]);
 
   const toggleMode = () => {
     const tl = gsap.timeline();
@@ -76,20 +72,24 @@ const ShopsHero = () => {
     );
   };
 
-  const heroImages = useMemo(() => [
-    img1,
-    img2,
-    img3,
-    img4,
-    img5,
-    img6,
-    img7,
-    img8,
-    img9,
-    img10
-  ], []);
-
   useEffect(() => {
+    const rotateCity = () => {
+      if (!cityContainerRef.current) return;
+      gsap.to(cityContainerRef.current, {
+        opacity: 0,
+        y: -10,
+        duration: 0.5,
+        onComplete: () => {
+          setCurrentCityIndex((prev) => (prev + 1) % cities.length);
+          if (!cityContainerRef.current) return;
+          gsap.fromTo(cityContainerRef.current, 
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.5 }
+          );
+        }
+      });
+    };
+
     const updateTime = () => {
       const city = cities[currentCityIndex];
       const now = new Date();
@@ -110,7 +110,7 @@ const ShopsHero = () => {
       clearInterval(timeInterval);
       clearInterval(cityInterval);
     };
-  }, [currentCityIndex, rotateCity, cities]);
+  }, [currentCityIndex]);
 
   useEffect(() => {
     if (logoRef.current) {
@@ -244,25 +244,12 @@ const ShopsHero = () => {
     return () => {
       root.removeEventListener('mousemove', handleMouseMove);
     };
-  }, [isAlternateMode, heroImages, rotateCity]);
+  }, [isAlternateMode]);
 
   return (
     <section className="section_hero_shops" ref={heroComponentRef}>
-
       {/* ── Top nav bar ── */}
-      <div className="shero_nav">
-        <div className="shero_nav_group">
-          <span className="shero_mono">DEALWEAR</span>
-        </div>
-        <span className="shero_mono shero_center">MENU</span>
-        <button 
-          type="button" 
-          className="shero_mono shero_clickable" 
-          onClick={() => setIsContactOpen(true)}
-        >
-          CÙNG TRÒ CHUYỆN!
-        </button>
-      </div>
+      <ShopsHeroNav onContactClick={() => setIsContactOpen(true)} />
 
       {/* ── Main Content (Logo or Alternate) ── */}
       <div className="shero_main_content">
@@ -271,48 +258,7 @@ const ShopsHero = () => {
           ref={logoRef}
           style={{ display: isAlternateMode ? 'none' : 'flex' }}
         >
-          <svg
-            version="1.0"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 420 420"
-            preserveAspectRatio="xMidYMid meet"
-            className="shero_logo_svg"
-          >
-            <g transform="translate(0,420) scale(0.1,-0.1)" fill="currentColor" stroke="none">
-              <path d="M1902 3980 l-63 -59 -24 -128 c-13 -70 -74 -393 -135 -717 -61 -324
-              -110 -596 -108 -604 2 -11 25 -20 72 -29 39 -7 72 -11 74 -9 2 2 45 254 96
-              560 51 306 95 558 97 561 3 2 48 -248 101 -557 53 -308 99 -562 101 -564 6 -6
-              121 18 131 27 8 7 -264 1579 -274 1579 -3 -1 -33 -27 -68 -60z"/>
-              <path d="M2362 3013 c3 -359 4 -380 24 -423 42 -91 126 -148 234 -157 128 -12
-              236 54 279 170 20 55 21 75 21 422 l0 365 -70 0 -70 0 0 -323 c0 -370 -6 -413
-              -63 -447 -67 -41 -166 -17 -195 47 -15 33 -17 83 -20 381 l-3 342 -70 0 -70 0
-              3 -377z"/>
-              <path d="M1213 2801 l-63 -58 -110 -584 c-61 -321 -122 -646 -136 -721 -15
-              -76 -24 -144 -21 -151 5 -13 136 -42 145 -32 2 2 45 254 96 559 51 306 95 558
-              97 561 3 2 48 -248 101 -556 53 -309 98 -563 101 -565 5 -6 120 17 130 26 9 8
-              -263 1580 -273 1580 -3 -1 -33 -27 -67 -59z"/>
-              <path d="M1777 2678 c5 -7 38 -50 73 -95 l63 -82 31 42 c18 23 49 66 70 95
-              l38 52 -142 0 c-112 0 -140 -3 -133 -12z"/>
-              <path d="M3060 2060 l0 -370 -50 0 c-27 0 -50 -1 -50 -3 0 -1 -9 -32 -19 -70
-              l-20 -67 70 0 69 0 0 -395 0 -395 65 0 65 0 2 393 3 392 69 5 69 5 23 67 22
-              67 -91 3 -92 3 -3 368 -2 367 -65 0 -65 0 0 -370z"/>
-              <path d="M2320 1531 l0 -771 70 0 70 0 0 279 c0 153 3 293 6 310 6 31 7 31 68
-              31 80 0 169 23 211 56 77 59 110 201 102 444 -8 243 -48 337 -170 391 -45 20
-              -72 24 -204 27 l-153 4 0 -771z m277 590 c56 -26 81 -77 95 -193 8 -66 8 -115
-              0 -184 -18 -159 -55 -206 -164 -208 l-63 -1 -3 280 c-2 154 0 290 3 303 4 18
-              12 22 48 22 23 0 61 -9 84 -19z"/>
-              <path d="M1866 2225 c-128 -46 -206 -229 -206 -486 0 -179 32 -313 96 -396 74
-              -97 243 -123 314 -48 13 14 28 25 33 25 14 0 2 -238 -14 -284 -18 -51 -56 -78
-              -116 -83 -61 -6 -108 23 -140 85 l-21 43 -20 -53 c-49 -134 -49 -129 -11 -160
-              66 -56 186 -73 290 -42 73 22 121 73 151 161 22 67 22 78 26 646 l3 578 -73
-              -3 c-73 -3 -73 -3 -71 -30 2 -35 -10 -36 -31 -3 -40 61 -124 81 -210 50z m190
-              -208 c46 -50 57 -115 52 -316 -3 -149 -6 -170 -26 -209 -38 -72 -135 -93 -201
-              -44 -40 29 -71 118 -79 230 -9 121 0 203 30 278 31 78 73 108 142 101 41 -4
-              55 -11 82 -40z"/>
-              <path d="M1092 1493 c8 -10 40 -53 72 -95 l58 -78 32 43 c18 23 49 66 70 95
-              l38 52 -143 0 c-134 0 -141 -1 -127 -17z"/>
-            </g>
-          </svg>
+          <ShopsHeroLogo />
         </div>
 
         <div 
@@ -326,13 +272,11 @@ const ShopsHero = () => {
       </div>
 
       {/* ── Bottom bar ── */}
-      <div className="shero_bottom">
-        <span className="shero_mono shero_muted">THIẾT KẾ TÁO BẠO &amp; WEBFLOW TINH GỌN.</span>
-        <div className="shero_city_container" ref={cityContainerRef}>
-            <span className="shero_mono shero_muted">{cities[currentCityIndex].name}</span>
-            <span className="shero_mono shero_muted ml-4">{currentTime}</span>
-        </div>
-      </div>
+      <ShopsHeroBottom
+        cityContainerRef={cityContainerRef}
+        cityName={cities[currentCityIndex].name}
+        currentTime={currentTime}
+      />
 
       {/* ── Contact Overlay ── */}
       <ContactOverlay isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
@@ -356,5 +300,82 @@ const ShopsHero = () => {
     </section>
   );
 };
+
+function ShopsHeroNav({ onContactClick }) {
+  return (
+    <div className="shero_nav">
+      <div className="shero_nav_group">
+        <span className="shero_mono">DEALWEAR</span>
+      </div>
+      <span className="shero_mono shero_center">MENU</span>
+      <button 
+        type="button" 
+        className="shero_mono shero_clickable" 
+        onClick={onContactClick}
+      >
+        CÙNG TRÒ CHUYỆN!
+      </button>
+    </div>
+  );
+}
+
+function ShopsHeroLogo() {
+  return (
+    <svg
+      version="1.0"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 420 420"
+      preserveAspectRatio="xMidYMid meet"
+      className="shero_logo_svg"
+    >
+      <g transform="translate(0,420) scale(0.1,-0.1)" fill="currentColor" stroke="none">
+        <path d="M1902 3980 l-63 -59 -24 -128 c-13 -70 -74 -393 -135 -717 -61 -324
+        -110 -596 -108 -604 2 -11 25 -20 72 -29 39 -7 72 -11 74 -9 2 2 45 254 96
+        560 51 306 95 558 97 561 3 2 48 -248 101 -557 53 -308 99 -562 101 -564 6 -6
+        121 18 131 27 8 7 -264 1579 -274 1579 -3 -1 -33 -27 -68 -60z"/>
+        <path d="M2362 3013 c3 -359 4 -380 24 -423 42 -91 126 -148 234 -157 128 -12
+        236 54 279 170 20 55 21 75 21 422 l0 365 -70 0 -70 0 0 -323 c0 -370 -6 -413
+        -63 -447 -67 -41 -166 -17 -195 47 -15 33 -17 83 -20 381 l-3 342 -70 0 -70 0
+        3 -377z"/>
+        <path d="M1213 2801 l-63 -58 -110 -584 c-61 -321 -122 -646 -136 -721 -15
+        -76 -24 -144 -21 -151 5 -13 136 -42 145 -32 2 2 45 254 96 559 51 306 95 558
+        97 561 3 2 48 -248 101 -556 53 -309 98 -563 101 -565 5 -6 120 17 130 26 9 8
+        -263 1580 -273 1580 -3 -1 -33 -27 -67 -59z"/>
+        <path d="M1777 2678 c5 -7 38 -50 73 -95 l63 -82 31 42 c18 23 49 66 70 95
+        l38 52 -142 0 c-112 0 -140 -3 -133 -12z"/>
+        <path d="M3060 2060 l0 -370 -50 0 c-27 0 -50 -1 -50 -3 0 -1 -9 -32 -19 -70
+        l-20 -67 70 0 69 0 0 -395 0 -395 65 0 65 0 2 393 3 392 69 5 69 5 23 67 22
+        67 -91 3 -92 3 -3 368 -2 367 -65 0 -65 0 0 -370z"/>
+        <path d="M2320 1531 l0 -771 70 0 70 0 0 279 c0 153 3 293 6 310 6 31 7 31 68
+        31 80 0 169 23 211 56 77 59 110 201 102 444 -8 243 -48 337 -170 391 -45 20
+        -72 24 -204 27 l-153 4 0 -771z m277 590 c56 -26 81 -77 95 -193 8 -66 8 -115
+        0 -184 -18 -159 -55 -206 -164 -208 l-63 -1 -3 280 c-2 154 0 290 3 303 4 18
+        12 22 48 22 23 0 61 -9 84 -19z"/>
+        <path d="M1866 2225 c-128 -46 -206 -229 -206 -486 0 -179 32 -313 96 -396 74
+        -97 243 -123 314 -48 13 14 28 25 33 25 14 0 2 -238 -14 -284 -18 -51 -56 -78
+        -116 -83 -61 -6 -108 23 -140 85 l-21 43 -20 -53 c-49 -134 -49 -129 -11 -160
+        66 -56 186 -73 290 -42 73 22 121 73 151 161 22 67 22 78 26 646 l3 578 -73
+        -3 c-73 -3 -73 -3 -71 -30 2 -35 -10 -36 -31 -3 -40 61 -124 81 -210 50z m190
+        -208 c46 -50 57 -115 52 -316 -3 -149 -6 -170 -26 -209 -38 -72 -135 -93 -201
+        -44 -40 29 -71 118 -79 230 -9 121 0 203 30 278 31 78 73 108 142 101 41 -4
+        55 -11 82 -40z"/>
+        <path d="M1092 1493 c8 -10 40 -53 72 -95 l58 -78 32 43 c18 23 49 66 70 95
+        l38 52 -143 0 c-134 0 -141 -1 -127 -17z"/>
+      </g>
+    </svg>
+  );
+}
+
+function ShopsHeroBottom({ cityContainerRef, cityName, currentTime }) {
+  return (
+    <div className="shero_bottom">
+      <span className="shero_mono shero_muted">THIẾT KẾ TÁO BẠO &amp; WEBFLOW TINH GỌN.</span>
+      <div className="shero_city_container" ref={cityContainerRef}>
+        <span className="shero_mono shero_muted">{cityName}</span>
+        <span className="shero_mono shero_muted ml-4">{currentTime}</span>
+      </div>
+    </div>
+  );
+}
 
 export default ShopsHero;
