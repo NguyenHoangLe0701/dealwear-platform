@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   Search, Filter, Image as ImageIcon, Recycle,
   Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle
@@ -81,13 +81,13 @@ export default function SecondhandAdminPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [actionType, setActionType] = useState('NONE'); // NONE, APPROVE, REJECT
 
-  const filteredItems = useMemo(() => {
+  const filteredItems = (() => {
     return items.filter(item => 
       item.status === activeTab &&
       (item.name.toLowerCase().includes(search.toLowerCase()) || 
        item.id.toLowerCase().includes(search.toLowerCase()))
     );
-  }, [items, activeTab, search]);
+  })();
 
   const handleReview = (item) => {
     setCurrentItem(item);

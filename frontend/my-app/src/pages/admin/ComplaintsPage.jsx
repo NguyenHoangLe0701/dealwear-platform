@@ -7,8 +7,17 @@ import Modal from '../../components/ui/Modal';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 
+const STORAGE_KEY = 'dealwear_complaints:v1';
+const getComplaintsStorage = () => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+};
+
 export default function ComplaintsPage() {
-  const [complaints, setComplaints] = useState([]);
+  const [complaints, setComplaints] = useState(getComplaintsStorage);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [replyingTo, setReplyingTo] = useState(null);
@@ -18,9 +27,8 @@ export default function ComplaintsPage() {
 
   useEffect(() => {
     const loadComplaints = () => {
-      setComplaints(JSON.parse(localStorage.getItem('dealwear_complaints') || '[]'));
+      setComplaints(getComplaintsStorage());
     };
-    loadComplaints();
     globalThis.addEventListener('storage', loadComplaints);
     globalThis.addEventListener('complaint_added', loadComplaints);
     return () => {
@@ -40,7 +48,7 @@ export default function ComplaintsPage() {
       ? []
       : complaints.filter(c => c.id !== deleteTarget);
     setComplaints(updated);
-    localStorage.setItem('dealwear_complaints', JSON.stringify(updated));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     globalThis.dispatchEvent(new Event('storage'));
     setDeleteTarget(null);
   };
@@ -72,7 +80,7 @@ export default function ComplaintsPage() {
         ? { ...x, read: true, replies: [...(x.replies || []), { message: replyMessage, date: new Date().toISOString() }] }
         : x);
       setComplaints(updated);
-      localStorage.setItem('dealwear_complaints', JSON.stringify(updated));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       toast.success(`Đã gửi phản hồi đến ${c.email}`);
       setReplyingTo(null);
       setReplyMessage('');
@@ -85,14 +93,14 @@ export default function ComplaintsPage() {
   const handleMarkRead = (id) => {
     const updated = complaints.map(c => c.id === id ? { ...c, read: true } : c);
     setComplaints(updated);
-    localStorage.setItem('dealwear_complaints', JSON.stringify(updated));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     globalThis.dispatchEvent(new Event('storage'));
   };
 
   const handleMarkAllRead = () => {
     const updated = complaints.map(c => ({ ...c, read: true }));
     setComplaints(updated);
-    localStorage.setItem('dealwear_complaints', JSON.stringify(updated));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     globalThis.dispatchEvent(new Event('storage'));
   };
 

@@ -1,7 +1,7 @@
 /**
  * OrdersPage — order management with filtering & status tracking.
  */
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Search, Filter } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
@@ -17,7 +17,7 @@ export default function OrdersPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('Tất cả');
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     return recentOrders.filter((o) => {
       const matchSearch =
         o.id.toLowerCase().includes(search.toLowerCase()) ||
@@ -26,7 +26,7 @@ export default function OrdersPage() {
       const matchStatus = statusFilter === 'Tất cả' || o.status === statusFilter;
       return matchSearch && matchStatus;
     });
-  }, [search, statusFilter]);
+  })();
 
   const columns = [
     { key: 'id', label: 'Mã đơn', render: (v) => <span className="font-mono text-surface-200 font-medium">{v}</span> },

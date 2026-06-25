@@ -2,7 +2,7 @@
  * PartnerShopsPage — Admin CRUD for Partner Shops.
  * DealWear marks up shop prices, gives discount codes to customers.
  */
-import { useState, useMemo, useCallback } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, AlertTriangle, Percent, Tag, Camera, LayoutGrid } from 'lucide-react';
 import Card from '../../components/ui/Card';
@@ -53,20 +53,20 @@ export default function PartnerShopsPage() {
   const [shopForm, setShopForm] = useState(EMPTY_SHOP);
   const [prodForm, setProdForm] = useState(EMPTY_PRODUCT);
 
-  const filtered = useMemo(() => shops.filter(s => {
+  const filtered = (() => shops.filter(s => {
     const matchSearch = s.name.toLowerCase().includes(search.toLowerCase());
     const matchCat = catFilter === 'Tất cả' || s.category === catFilter;
     return matchSearch && matchCat;
-  }), [shops, search, catFilter]);
+  }))();
 
-  const setShopField = useCallback((f,v) => {
+  const setShopField = (f,v) => {
     setShopForm(p => {
       const next = {...p, [f]: v};
       return next;
     });
-  }, []);
+  };
 
-  const setProdField = useCallback((f,v) => {
+  const setProdField = (f,v) => {
     setProdForm(p => {
       const next = {...p, [f]: v};
       if (f === 'shopPrice') {
@@ -76,7 +76,7 @@ export default function PartnerShopsPage() {
       }
       return next;
     });
-  }, [activeShopId, shops]);
+  };
 
   // Shop handlers
   const openAddShop = () => { setEditingShop(null); setShopForm(EMPTY_SHOP); setShopModal(true); };

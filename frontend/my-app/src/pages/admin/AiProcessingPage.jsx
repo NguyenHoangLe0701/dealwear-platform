@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Sparkles, Copy, Loader2, Check } from 'lucide-react';
 import api from '../../services/api';
 import Card from '../../components/ui/Card';
@@ -11,6 +11,7 @@ const getCopyButtonClass = (res, isCopied) => {
 };
 
 export default function AiProcessingPage() {
+  'use no memo';
   const [productName, setProductName] = useState('');
   const [platform, setPlatform] = useState('Facebook');
   const [tone, setTone] = useState('Giật gân, chốt sale');
@@ -19,10 +20,10 @@ export default function AiProcessingPage() {
   const [toast, setToast] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const showToast = useCallback((message, type = 'success') => {
+  const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
-  }, []);
+  };
 
   const handleGenerate = async () => {
     if (!productName.trim()) {
@@ -42,10 +43,10 @@ export default function AiProcessingPage() {
       }, { timeout: 30000 });
       setResult(response.data.content);
       showToast('Tạo nội dung thành công!');
+      setLoading(false);
     } catch (error) {
       console.error(error);
       showToast('Lỗi khi gọi AI: ' + (error.response?.data?.message || error.message), 'error');
-    } finally {
       setLoading(false);
     }
   };
@@ -130,7 +131,7 @@ export default function AiProcessingPage() {
           <Card padding="p-0" className="h-full flex flex-col overflow-hidden border-surface-700">
             <div className="p-4 border-b border-surface-700/50 bg-surface-800/30 flex items-center justify-between">
               <h3 className="font-semibold text-surface-200">Kết quả (Output)</h3>
-              <button 
+              <button type="button" 
                 onClick={handleCopy}
                 disabled={!result || loading}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${

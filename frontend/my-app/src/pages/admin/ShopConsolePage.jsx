@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, 
@@ -41,7 +41,7 @@ export default function ShopConsolePage() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [editFormData, setEditFormData] = useState({});
 
-  const shop = useMemo(() => shops.find(s => s.id.toString() === id), [shops, id]);
+  const shop = shops.find(s => s.id.toString() === id);
 
   // Sync data on load
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function ShopConsolePage() {
     }
   }, [shop, loading, refreshShops]);
 
-  const filteredProducts = useMemo(() => {
+  const filteredProducts = (() => {
     if (!shop) return [];
     return shop.products.filter(p => {
       const matchStatus = p.status.toLowerCase() === activeTab.toLowerCase();
@@ -58,7 +58,7 @@ export default function ShopConsolePage() {
                           p.description?.toLowerCase().includes(search.toLowerCase());
       return matchStatus && matchSearch;
     });
-  }, [shop, activeTab, search]);
+  })();
 
   const handleStartCrawl = async () => {
     if (!shop) return;

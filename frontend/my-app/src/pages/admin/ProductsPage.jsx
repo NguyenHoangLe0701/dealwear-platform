@@ -2,7 +2,8 @@
  * ProductsPage — Professional product management with full CRUD,
  * image thumbnails, preview, search, filter, and data flows to public site.
  */
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
   Copy, CheckCheck, Package, Link2, AlertTriangle, ChartNoAxesCombined, MousePointerClick, TrendingUp, ChevronLeft, ChevronRight
@@ -80,11 +81,11 @@ const getStockColor = (stock) => {
 let cachedDraft = null;
 try {
   cachedDraft = localStorage.getItem('affiliate_product_draft');
-} catch {}
+} catch (e) { console.warn('Storage error:', e); }
 
 const getDraft = () => {
   if (cachedDraft) {
-    try { return JSON.parse(cachedDraft); } catch {}
+    try { return JSON.parse(cachedDraft); } catch (e) { console.warn('Storage error:', e); }
   }
   return EMPTY_FORM;
 };
@@ -92,15 +93,14 @@ const getDraft = () => {
 const saveDraft = (val) => {
   const str = JSON.stringify(val);
   cachedDraft = str;
-  try { localStorage.setItem('affiliate_product_draft', str); } catch {}
+  try { localStorage.setItem('affiliate_product_draft', str); } catch (e) { console.warn('Storage error:', e); }
 };
 
 const clearDraft = () => {
   cachedDraft = null;
-  try { localStorage.removeItem('affiliate_product_draft'); } catch {}
+  try { localStorage.removeItem('affiliate_product_draft'); } catch (e) { console.warn('Storage error:', e); }
 };
 
-/* eslint-disable react/prop-types */
 const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink, copiedId, openEdit, openDelete }) => {
   if (productsLoading) {
     return (
@@ -223,7 +223,7 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
               </td>
               <td className="px-4 py-3 text-center hidden xl:table-cell">
                 {p.affiliateLink ? (
-                  <button
+                  <button type="button"
                     onClick={() => copyLink(p.id)}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
                     title="Copy Link Redirector"
@@ -246,7 +246,7 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
               </td>
               <td className="px-4 py-3">
                 <div className="flex items-center justify-end gap-1">
-                  <button
+                  <button type="button"
                     onClick={() => openEdit(p)}
                     className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"
                     title="Sửa"
@@ -264,7 +264,7 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   )}
-                  <button
+                  <button type="button"
                     onClick={() => openDelete(p)}
                     className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"
                     title="Xóa"
@@ -279,6 +279,16 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
       </table>
     </div>
   );
+};
+
+ProductTableContent.propTypes = {
+  productsLoading: PropTypes.bool.isRequired,
+  filtered: PropTypes.array.isRequired,
+  statusLabels: PropTypes.object.isRequired,
+  copyLink: PropTypes.func.isRequired,
+  copiedId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  openEdit: PropTypes.func.isRequired,
+  openDelete: PropTypes.func.isRequired,
 };
 
 export default function ProductsPage() {
@@ -324,32 +334,28 @@ export default function ProductsPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     async function fetchPagedProducts() {
       setIsPagedLoading(true);
       try {
         const res = await api.get(`/affiliates/products/paged?page=${page}&size=${size}`);
-        if (res.data?.code === 1000) {
+        if (active && res.data?.code === 1000) {
           setPagedProducts(res.data.data.content);
           setTotalPages(res.data.data.totalPages);
         }
       } catch (err) {
         console.error('Failed to load paged products', err);
       }
-      setIsPagedLoading(false);
+      if (active) setIsPagedLoading(false);
     }
     fetchPagedProducts();
+    return () => { active = false; };
   }, [page, size]);
 
   // ──── Draft Preservation ────
 
-  useEffect(() => {
-    if (!editingProduct && form !== EMPTY_FORM) {
-      saveDraft(form);
-    }
-  }, [form, editingProduct]);
-
   // ──── Filter products ────
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     const listToFilter = activeTab === 'top' ? topDeals : pagedProducts;
     return listToFilter.filter((p) => {
       const matchSearch =
@@ -358,11 +364,11 @@ export default function ProductsPage() {
       const matchCat = categoryFilter === 'Tất cả' || p.category === categoryFilter;
       return matchSearch && matchCat;
     });
-  }, [pagedProducts, topDeals, activeTab, search, categoryFilter]);
+  })();
 
 
   // ──── Form helpers ────
-  const setField = useCallback((field, value) => {
+  const setField = (field, value) => {
     setForm((prev) => {
       let processedValue = value;
       if (['price', 'originalPrice', 'stock', 'commission', 'discount'].includes(field)) {
@@ -378,9 +384,13 @@ export default function ProductsPage() {
         next.sku = generateSku(value);
       }
       
+      if (!editingProduct && next !== EMPTY_FORM) {
+        saveDraft(next);
+      }
+
       return next;
     });
-  }, []);
+  };
 
   const openAdd = () => {
     setEditingProduct(null);
@@ -531,15 +541,15 @@ export default function ProductsPage() {
 
       {/* Tabs for All Products / Top Deals */}
       <div className="flex border-b border-surface-700/50">
-        <button
+        <button type="button"
           onClick={() => { setActiveTab('all'); setPage(0); }}
-          className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'all' ? 'border-brand-500 text-brand-400' : 'border-transparent text-surface-400 hover:text-surface-200'}`}
+          className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'all' ? 'border-brand-50 text-brand-400' : 'border-transparent text-surface-400 hover:text-surface-200'}`}
         >
           Tất cả sản phẩm {activeTab === 'all' && `(Trang ${page + 1})`}
         </button>
-        <button
+        <button type="button"
           onClick={() => setActiveTab('top')}
-          className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'top' ? 'border-brand-500 text-brand-400' : 'border-transparent text-surface-400 hover:text-surface-200'}`}
+          className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'top' ? 'border-brand-50 text-brand-400' : 'border-transparent text-surface-400 hover:text-surface-200'}`}
         >
           Top 5 Clicked Deals
         </button>
@@ -561,7 +571,7 @@ export default function ProductsPage() {
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             <Filter className="w-4 h-4 text-surface-500 flex-shrink-0" />
             {filterCategories.map((cat) => (
-              <button
+              <button type="button"
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${
@@ -598,250 +608,325 @@ export default function ProductsPage() {
       </Card>
 
       {/* ──── Add/Edit Product Modal ──── */}
-      <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editingProduct ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}
-        size="xl"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={isSaving}>Hủy</Button>
-            <Button onClick={handleSave} disabled={!isFormValid || isSaving} className="min-w-[120px]">
-              {isSaving ? (
-                <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>{' '}
-                  Đang lưu...
-                </div>
-              ) : saveButtonLabel}
-            </Button>
-          </>
-        }
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Image preview */}
-          <div className="lg:col-span-1">
-            <label htmlFor="prod-image-url" className="text-sm font-medium text-surface-300 block mb-2">Ảnh sản phẩm</label>
-            <div className="aspect-square rounded-xl overflow-hidden bg-surface-800/60 border-2 border-dashed border-surface-600 flex items-center justify-center">
-              {form.imageUrl && !imagePreviewError ? (
-                <img
-                  src={form.imageUrl}
-                  alt="Preview"
-                  className="w-full h-full object-cover"
-                  onError={() => setImagePreviewError(true)}
-                />
-              ) : (
-                <div className="text-center p-4">
-                  <Image className="w-10 h-10 text-surface-600 mx-auto mb-2" />
-                  <p className="text-xs text-surface-500">Nhập URL ảnh bên dưới</p>
-                  <p className="text-xs text-surface-600 mt-1">Hỗ trợ JPG, PNG, WebP</p>
-                </div>
-              )}
-            </div>
-            <div className="mt-3">
-              <input
-                id="prod-image-url"
-                type="text"
-                value={form.imageUrl}
-                onChange={(e) => { setField('imageUrl', e.target.value); setImagePreviewError(false); }}
-                placeholder="https://images.unsplash.com/..."
-                className="w-full px-3 py-2 text-xs rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
-              />
-            </div>
-
-            {/* Status */}
-            <div className="mt-4">
-              <span className="text-sm font-medium text-surface-300 block mb-2">Trạng thái</span>
-              <div className="space-y-2">
-                {statusOptions.map((opt) => (
-                  <label
-                    key={opt.value}
-                    className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer border transition-all ${
-                      form.status === opt.value
-                        ? 'border-brand-500/50 bg-brand-500/10'
-                        : 'border-surface-700 bg-surface-800/30 hover:border-surface-600'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="status"
-                      value={opt.value}
-                      checked={form.status === opt.value}
-                      onChange={(e) => setField('status', e.target.value)}
-                      className="accent-brand-500"
-                    />
-                    <span className="text-sm text-surface-200">{opt.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Form fields */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Row: Name */}
-            <Input
-              id="prod-name"
-              label="Tên sản phẩm *"
-              value={form.name}
-              onChange={(e) => setField('name', e.target.value)}
-              placeholder="VD: Áo Hoodie Streetwear Premium"
-            />
-
-            {/* Row: SKU + Category */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                id="prod-sku"
-                label="SKU *"
-                value={form.sku}
-                onChange={(e) => setField('sku', e.target.value)}
-                placeholder="VD: HW-001"
-              />
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục</label>
-                <select
-                  id="prod-category"
-                  value={form.category}
-                  onChange={(e) => setField('category', e.target.value)}
-                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
-                >
-                  {categoryOptions.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Row: Prices */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Input
-                id="prod-price"
-                label="Giá bán (₫) *"
-                type="text"
-                value={formatInputDisplay(form.price)}
-                onChange={(e) => setField('price', e.target.value)}
-                placeholder="450.000"
-              />
-              <Input
-                id="prod-original-price"
-                label="Giá gốc (₫)"
-                type="text"
-                value={formatInputDisplay(form.originalPrice)}
-                onChange={(e) => setField('originalPrice', e.target.value)}
-                placeholder="650.000"
-              />
-              <Input
-                id="prod-commission"
-                label="% Hoa hồng"
-                type="number"
-                value={form.commission}
-                onChange={(e) => setField('commission', e.target.value)}
-                placeholder="15"
-              />
-            </div>
-
-            {/* Row: Stock + Discount */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Input
-                id="prod-stock"
-                label="Tồn kho"
-                type="number"
-                value={form.stock}
-                onChange={(e) => setField('stock', e.target.value)}
-                placeholder="100"
-              />
-              <div className="sm:col-span-2">
-                <Input
-                  id="prod-discount"
-                  label="% Giảm giá"
-                  type="number"
-                  value={form.discount}
-                  onChange={(e) => setField('discount', e.target.value)}
-                  placeholder="33"
-                  className="!bg-success-500/5 !border-success-500/20 text-success-400 font-bold"
-                />
-                {form.price && form.originalPrice && Number(form.originalPrice) > Number(form.price) && (
-                  <p className="text-[10px] text-success-500 mt-1.5 font-medium ml-1">
-                    Tiết kiệm {formatCurrency(Number(form.originalPrice) - Number(form.price))} so với giá gốc
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Affiliate Link */}
-            <div>
-              <label className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-1.5">
-                <Link2 className="w-4 h-4 text-brand-400" />
-                Link Affiliate (Shopee)
-              </label>
-              <input
-                type="text"
-                value={form.affiliateLink}
-                onChange={(e) => setField('affiliateLink', e.target.value)}
-                placeholder="https://shope.ee/aff-..."
-                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500"
-              />
-              <p className="text-xs text-surface-500 mt-1.5">
-                💡 Link này sẽ được dùng làm nút "Mua ngay" trên website công khai
-              </p>
-            </div>
-
-            {/* Description */}
-            <div>
-              <label htmlFor="prod-description" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả sản phẩm</label>
-              <textarea
-                id="prod-description"
-                value={form.description}
-                onChange={(e) => setField('description', e.target.value)}
-                placeholder="Mô tả chi tiết sản phẩm, chất liệu, kích thước, tính năng..."
-                rows={3}
-                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500 resize-none"
-              />
-            </div>
-          </div>
-        </div>
-      </Modal>
+      <ProductAddEditModal
+        modalOpen={modalOpen}
+        setModalOpen={setModalOpen}
+        editingProduct={editingProduct}
+        form={form}
+        setField={setField}
+        imagePreviewError={imagePreviewError}
+        setImagePreviewError={setImagePreviewError}
+        isSaving={isSaving}
+        isFormValid={isFormValid}
+        handleSave={handleSave}
+        saveButtonLabel={saveButtonLabel}
+        statusOptions={statusOptions}
+        categoryOptions={categoryOptions}
+        formatInputDisplay={formatInputDisplay}
+        formatCurrency={formatCurrency}
+      />
 
       {/* ──── Delete Confirmation Modal ──── */}
-      <Modal
-        isOpen={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        title="Xác nhận xóa sản phẩm"
-        size="sm"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDeleteModalOpen(false)}>Hủy</Button>
-            <button
-              onClick={confirmDelete}
-              className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors"
-            >
-              Xóa vĩnh viễn
-            </button>
-          </>
-        }
-      >
-        <div className="text-center py-4">
-          <div className="w-14 h-14 mx-auto mb-4 bg-danger-500/10 rounded-2xl flex items-center justify-center">
-            <AlertTriangle className="w-7 h-7 text-danger-400" />
-          </div>
-          <p className="text-surface-200 font-medium mb-2">
-            Bạn có chắc chắn muốn xóa sản phẩm này?
-          </p>
-          {deletingProduct && (
-            <div className="flex items-center justify-center gap-3 p-3 bg-surface-800/50 rounded-xl mt-3">
-              {deletingProduct.imageUrl && (
-                <img src={deletingProduct.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />
-              )}
-              <div className="text-left">
-                <p className="text-sm font-semibold text-surface-200">{deletingProduct.name}</p>
-                <p className="text-xs text-surface-500">SKU: {deletingProduct.sku}</p>
-              </div>
-            </div>
-          )}
-          <p className="text-xs text-surface-500 mt-3">
-            Sản phẩm sẽ bị xóa khỏi cả Admin lẫn website công khai. Thao tác này không thể hoàn tác.
-          </p>
-        </div>
-      </Modal>
+      <ProductDeleteModal
+        deleteModalOpen={deleteModalOpen}
+        setDeleteModalOpen={setDeleteModalOpen}
+        deletingProduct={deletingProduct}
+        confirmDelete={confirmDelete}
+      />
     </div>
   );
 }
+
+function ProductAddEditModal({
+  modalOpen,
+  setModalOpen,
+  editingProduct,
+  form,
+  setField,
+  imagePreviewError,
+  setImagePreviewError,
+  isSaving,
+  isFormValid,
+  handleSave,
+  saveButtonLabel,
+  statusOptions,
+  categoryOptions,
+  formatInputDisplay,
+  formatCurrency,
+}) {
+  return (
+    <Modal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={editingProduct ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}
+      size="xl"
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={isSaving}>Hủy</Button>
+          <Button onClick={handleSave} disabled={!isFormValid || isSaving} className="min-w-[120px]">
+            {isSaving ? (
+              <div className="flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>{' '}
+                Đang lưu...
+              </div>
+            ) : saveButtonLabel}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left: Image preview */}
+        <div className="lg:col-span-1">
+          <label htmlFor="prod-image-url" className="text-sm font-medium text-surface-300 block mb-2">Ảnh sản phẩm</label>
+          <div className="aspect-square rounded-xl overflow-hidden bg-surface-800/60 border-2 border-dashed border-surface-600 flex items-center justify-center">
+            {form.imageUrl && !imagePreviewError ? (
+              <img
+                src={form.imageUrl}
+                alt="Preview"
+                className="w-full h-full object-cover"
+                onError={() => setImagePreviewError(true)}
+              />
+            ) : (
+              <div className="text-center p-4">
+                <Image className="w-10 h-10 text-surface-600 mx-auto mb-2" />
+                <p className="text-xs text-surface-500">Nhập URL ảnh bên dưới</p>
+                <p className="text-xs text-surface-600 mt-1">Hỗ trợ JPG, PNG, WebP</p>
+              </div>
+            )}
+          </div>
+          <div className="mt-3">
+            <input
+              id="prod-image-url"
+              type="text"
+              value={form.imageUrl}
+              onChange={(e) => { setField('imageUrl', e.target.value); setImagePreviewError(false); }}
+              placeholder="https://images.unsplash.com/..."
+              className="w-full px-3 py-2 text-xs rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+            />
+          </div>
+
+          {/* Status */}
+          <div className="mt-4">
+            <span className="text-sm font-medium text-surface-300 block mb-2">Trạng thái</span>
+            <div className="space-y-2">
+              {statusOptions.map((opt) => (
+                <label
+                  key={opt.value}
+                  className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer border transition-all ${
+                    form.status === opt.value
+                      ? 'border-brand-500/50 bg-brand-500/10'
+                      : 'border-surface-700 bg-surface-800/30 hover:border-surface-600'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="status"
+                    value={opt.value}
+                    checked={form.status === opt.value}
+                    onChange={(e) => setField('status', e.target.value)}
+                    className="accent-brand-500"
+                  />
+                  <span className="text-sm text-surface-200">{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Form fields */}
+        <div className="lg:col-span-2 space-y-4">
+          {/* Row: Name */}
+          <Input
+            id="prod-name"
+            label="Tên sản phẩm *"
+            value={form.name}
+            onChange={(e) => setField('name', e.target.value)}
+            placeholder="VD: Áo Hoodie Streetwear Premium"
+          />
+
+          {/* Row: SKU + Category */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              id="prod-sku"
+              label="SKU *"
+              value={form.sku}
+              onChange={(e) => setField('sku', e.target.value)}
+              placeholder="VD: HW-001"
+            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục</label>
+              <select
+                id="prod-category"
+                value={form.category}
+                onChange={(e) => setField('category', e.target.value)}
+                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+              >
+                {categoryOptions.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Row: Prices */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Input
+              id="prod-price"
+              label="Giá bán (₫) *"
+              type="text"
+              value={formatInputDisplay(form.price)}
+              onChange={(e) => setField('price', e.target.value)}
+              placeholder="450.000"
+            />
+            <Input
+              id="prod-original-price"
+              label="Giá gốc (₫)"
+              type="text"
+              value={formatInputDisplay(form.originalPrice)}
+              onChange={(e) => setField('originalPrice', e.target.value)}
+              placeholder="650.000"
+            />
+            <Input
+              id="prod-commission"
+              label="% Hoa hồng"
+              type="number"
+              value={form.commission}
+              onChange={(e) => setField('commission', e.target.value)}
+              placeholder="15"
+            />
+          </div>
+
+          {/* Row: Stock + Discount */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Input
+              id="prod-stock"
+              label="Tồn kho"
+              type="number"
+              value={form.stock}
+              onChange={(e) => setField('stock', e.target.value)}
+              placeholder="100"
+            />
+            <div className="sm:col-span-2">
+              <Input
+                id="prod-discount"
+                label="% Giảm giá"
+                type="number"
+                value={form.discount}
+                onChange={(e) => setField('discount', e.target.value)}
+                placeholder="33"
+                className="!bg-success-500/5 !border-success-500/20 text-success-400 font-bold"
+              />
+              {form.price && form.originalPrice && Number(form.originalPrice) > Number(form.price) && (
+                <p className="text-[10px] text-success-500 mt-1.5 font-medium ml-1">
+                  Tiết kiệm {formatCurrency(Number(form.originalPrice) - Number(form.price))} so với giá gốc
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Affiliate Link */}
+          <div>
+            <label className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-1.5">
+              <Link2 className="w-4 h-4 text-brand-400" />
+              Link Affiliate (Shopee)
+            </label>
+            <input
+              type="text"
+              value={form.affiliateLink}
+              onChange={(e) => setField('affiliateLink', e.target.value)}
+              placeholder="https://shope.ee/aff-..."
+              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500"
+            />
+            <p className="text-xs text-surface-500 mt-1.5">
+              💡 Link này sẽ được dùng làm nút "Mua ngay" trên website công khai
+            </p>
+          </div>
+
+          {/* Description */}
+          <div>
+            <label htmlFor="prod-description" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả sản phẩm</label>
+            <textarea
+              id="prod-description"
+              value={form.description}
+              onChange={(e) => setField('description', e.target.value)}
+              placeholder="Mô tả chi tiết sản phẩm, chất liệu, kích thước, tính năng..."
+              rows={3}
+              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500 resize-none"
+            />
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+ProductAddEditModal.propTypes = {
+  modalOpen: PropTypes.bool.isRequired,
+  setModalOpen: PropTypes.func.isRequired,
+  editingProduct: PropTypes.object,
+  form: PropTypes.object.isRequired,
+  setField: PropTypes.func.isRequired,
+  imagePreviewError: PropTypes.bool.isRequired,
+  setImagePreviewError: PropTypes.func.isRequired,
+  isSaving: PropTypes.bool.isRequired,
+  isFormValid: PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
+  handleSave: PropTypes.func.isRequired,
+  saveButtonLabel: PropTypes.string.isRequired,
+  statusOptions: PropTypes.array.isRequired,
+  categoryOptions: PropTypes.array.isRequired,
+  formatInputDisplay: PropTypes.func.isRequired,
+  formatCurrency: PropTypes.func.isRequired,
+};
+
+function ProductDeleteModal({ deleteModalOpen, setDeleteModalOpen, deletingProduct, confirmDelete }) {
+  return (
+    <Modal
+      isOpen={deleteModalOpen}
+      onClose={() => setDeleteModalOpen(false)}
+      title="Xác nhận xóa sản phẩm"
+      size="sm"
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => setDeleteModalOpen(false)}>Hủy</Button>
+          <button type="button"
+            onClick={confirmDelete}
+            className="px-4 py-2 text-sm font-semibold bg-danger-500 hover:bg-danger-600 text-white rounded-lg transition-colors"
+          >
+            Xóa vĩnh viễn
+          </button>
+        </>
+      }
+    >
+      <div className="text-center py-4">
+        <div className="w-14 h-14 mx-auto mb-4 bg-danger-500/10 rounded-2xl flex items-center justify-center">
+          <AlertTriangle className="w-7 h-7 text-danger-400" />
+        </div>
+        <p className="text-surface-200 font-medium mb-2">
+          Bạn có chắc chắn muốn xóa sản phẩm này?
+        </p>
+        {deletingProduct && (
+          <div className="flex items-center justify-center gap-3 p-3 bg-surface-800/50 rounded-xl mt-3">
+            {deletingProduct.imageUrl && (
+              <img src={deletingProduct.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />
+            )}
+            <div className="text-left">
+              <p className="text-sm font-semibold text-surface-200">{deletingProduct.name}</p>
+              <p className="text-xs text-surface-500">SKU: {deletingProduct.sku}</p>
+            </div>
+          </div>
+        )}
+        <p className="text-xs text-surface-500 mt-3">
+          Sản phẩm sẽ bị xóa khỏi cả Admin lẫn website công khai. Thao tác này không thể hoàn tác.
+        </p>
+      </div>
+    </Modal>
+  );
+}
+
+ProductDeleteModal.propTypes = {
+  deleteModalOpen: PropTypes.bool.isRequired,
+  setDeleteModalOpen: PropTypes.func.isRequired,
+  deletingProduct: PropTypes.object,
+  confirmDelete: PropTypes.func.isRequired,
+};
+

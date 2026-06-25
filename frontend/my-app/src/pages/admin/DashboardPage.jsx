@@ -72,6 +72,7 @@ const handleExportPDF = () => {
 };
 
 export default function DashboardPage() {
+  'use no memo';
   const [liveTopProducts, setLiveTopProducts] = useState([]);
   const [liveStats, setLiveStats] = useState(mockStatsCards.map(c => ({ ...c, value: 0 })));
   const [liveClicks, setLiveClicks] = useState([]);
@@ -168,10 +169,10 @@ export default function DashboardPage() {
         const merged = Array.from(dateMap.values()).sort((a, b) => a.date.localeCompare(b.date));
         setLiveChartData(merged);
       }
+      setLoading(false);
     } catch (err) {
       console.error('Failed to fetch dashboard data:', err);
       setIsLive(false);
-    } finally {
       setLoading(false);
     }
   }, [timeFilter]);

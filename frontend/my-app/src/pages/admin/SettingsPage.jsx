@@ -20,7 +20,7 @@ const tabs = [
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('general');
   const [generalSettings, setGeneralSettings] = useState(() => {
-    const saved = localStorage.getItem('dealwear_general_settings');
+    const saved = localStorage.getItem('dealwear_general_settings:v1');
     return saved ? JSON.parse(saved) : {
       sitename: 'DealWear',
       url: 'https://dealwear.vn',
@@ -43,7 +43,7 @@ export default function SettingsPage() {
     
     const newSettings = { sitename, url, bio, email, phone, address, workingHours };
     setGeneralSettings(newSettings);
-    localStorage.setItem('dealwear_general_settings', JSON.stringify(newSettings));
+    localStorage.setItem('dealwear_general_settings:v1', JSON.stringify(newSettings));
     toast.success('Cài đặt đã được lưu thành công!');
   };
 

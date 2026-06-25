@@ -70,6 +70,7 @@ function StatusToggle({ active, onChange }) {
   return (
     <button type="button"
       onClick={onChange}
+      aria-label={active ? 'Tạm dừng' : 'Kích hoạt'}
       className={`
         relative w-10 h-[22px] rounded-full transition-all duration-300 cursor-pointer
         ${active
@@ -208,6 +209,7 @@ export default function CommissionSettings() {
                     {editingId === item.id ? (
                       <div className="inline-flex items-center gap-1.5">
                         <input
+                          ref={(el) => { if (el && document.activeElement !== el) el.focus(); }}
                           type="number"
                           value={editValue}
                           onChange={(e) => setEditValue(e.target.value)}
@@ -216,7 +218,7 @@ export default function CommissionSettings() {
                             if (e.key === 'Escape') cancelEdit();
                           }}
                           className="w-16 text-center rounded-lg border border-brand-500/50 bg-surface-800 text-surface-100 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-                          autoFocus
+                          aria-label="Tỷ lệ hoa hồng"
                           min="0"
                           max="100"
                         />
@@ -310,6 +312,7 @@ export default function CommissionSettings() {
                 <div className="flex items-center gap-1.5">
                   <span className="text-surface-400 text-sm">+</span>
                   <input
+                    ref={(el) => { if (el && document.activeElement !== el) el.focus(); }}
                     type="number"
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
@@ -318,7 +321,7 @@ export default function CommissionSettings() {
                       if (e.key === 'Escape') cancelTierEdit();
                     }}
                     className="w-14 text-center rounded-lg border border-brand-500/50 bg-surface-800 text-surface-100 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-                    autoFocus
+                    aria-label="Tỷ lệ bonus"
                     min="0"
                     max="100"
                   />

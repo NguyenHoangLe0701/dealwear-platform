@@ -106,7 +106,7 @@ export default function NotificationSettings() {
   const [bulkChannel, setBulkChannel] = useState('all');
 
   const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('dealwear_notification_settings');
+    const saved = localStorage.getItem('dealwear_notification_settings:v1');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -134,7 +134,7 @@ export default function NotificationSettings() {
 
   const handleSave = async () => {
     setSaving(true);
-    localStorage.setItem('dealwear_notification_settings', JSON.stringify(notifications));
+    localStorage.setItem('dealwear_notification_settings:v1', JSON.stringify(notifications));
     await new Promise((r) => setTimeout(r, 600));
     setSaving(false);
     toast.success('Đã lưu cài đặt thông báo thành công!');

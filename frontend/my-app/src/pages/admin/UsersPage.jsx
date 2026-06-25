@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Search, Plus, UserCheck, UserX, Shield, Trash2, Edit2, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
@@ -33,7 +33,7 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
-  const currentUser = useMemo(() => {
+  const currentUser = (() => {
     try {
       const stored = localStorage.getItem('dealwear_user');
       // Trong AuthContext.jsx, dealwear_user được lưu trực tiếp là object user (u)
@@ -42,14 +42,14 @@ export default function UsersPage() {
     } catch {
       return null;
     }
-  }, []);
+  })();
 
 
 
-  const showToast = useCallback((message, type = 'success') => {
+  const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
-  }, []);
+  };
 
   const fetchRealUsers = useCallback(async () => {
     setLoading(true);
@@ -102,13 +102,13 @@ export default function UsersPage() {
     return () => clearTimeout(timer);
   }, [fetchRealUsers]);
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     if (!search) return usersData;
     return usersData.filter((u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) ||
       u.email.toLowerCase().includes(search.toLowerCase()),
     );
-  }, [search, usersData]);
+  })();
 
   const toggleSelectAll = () => {
     if (selectedIds.length >= usersData.filter(u => String(u.id) !== String(currentUser?.id)).length) {

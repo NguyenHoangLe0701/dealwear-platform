@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, RefreshCw, AlertCircle, CheckCircle, Database } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Table from '../../components/ui/Table';
@@ -14,7 +14,7 @@ export default function WebhookLogsPage() {
   const page = 0;
   const size = 10;
 
-  const fetchLogs = useCallback(async () => {
+  const fetchLogs = async () => {
     setLoading(true);
     try {
       const response = await api.get('/webhook-logs', { params: { page, size } });
@@ -25,12 +25,12 @@ export default function WebhookLogsPage() {
       console.error('Error fetching logs:', error);
     }
       setLoading(false);
-  }, [page, size]);
+  };
 
   useEffect(() => {
     const timer = setTimeout(fetchLogs, 0);
     return () => clearTimeout(timer);
-  }, [fetchLogs]);
+  }, [page, size]);
 
   const handleManualSync = async () => {
     if (!syncOrderSn) return alert('Vui lòng nhập mã đơn hàng');
