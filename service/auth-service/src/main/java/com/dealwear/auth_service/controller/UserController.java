@@ -22,7 +22,7 @@ import java.util.List;
 import io.hypersistence.tsid.TSID;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/v1/users")
 @RequiredArgsConstructor
 @Slf4j
 public class UserController {

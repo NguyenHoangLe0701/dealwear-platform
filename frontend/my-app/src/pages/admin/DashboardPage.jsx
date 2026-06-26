@@ -24,6 +24,7 @@ import {
   formatDateTime,
   abbreviateNumber,
 } from '../../utils/formatters';
+import DateRangePickerModal from '../../components/ui/DateRangePickerModal';
 
 /** Format stat value based on type */
 const fmtValue = (value, format) => {
@@ -81,17 +82,24 @@ export default function DashboardPage() {
   const [liveCampaigns, setLiveCampaigns] = useState([]);
   const [isLive, setIsLive] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [timeFilter, setTimeFilter] = useState(30); // Default 30 days
+  const [dateRange, setDateRange] = useState({ type: 'days', value: 30 });
+  const [isDateModalOpen, setIsDateModalOpen] = useState(false);
 
   const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
       
+      // Build query params
+      let queryParams = '';
+      if (dateRange.type === 'days' && dateRange.value > 0) {
+        queryParams = `?days=${dateRange.value}`;
+      } else if (dateRange.type === 'custom') {
+        queryParams = `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
+      }
+
       // 1. Fetch Stats
-      const statsUrl = timeFilter
-        ? `${API_URL}/affiliates/products/analytics/stats?days=${timeFilter}`
-        : `${API_URL}/affiliates/products/analytics/stats`;
+      const statsUrl = `${API_URL}/affiliates/products/analytics/stats${queryParams}`;
       const statsRes = await fetch(statsUrl);
       const statsJson = await statsRes.json();
       if (statsJson.code === 1000) {
@@ -142,9 +150,7 @@ export default function DashboardPage() {
       }
 
       // 4. Fetch Chart Data
-      const chartUrl = timeFilter 
-        ? `${API_URL}/affiliates/products/analytics/revenue-chart?days=${timeFilter}` 
-        : `${API_URL}/affiliates/products/analytics/revenue-chart`;
+      const chartUrl = `${API_URL}/affiliates/products/analytics/revenue-chart${queryParams}`;
       const chartRes = await fetch(chartUrl);
       const chartJson = await chartRes.json();
       if (chartJson.code === 1000 && chartJson.data) {
@@ -175,7 +181,7 @@ export default function DashboardPage() {
       setIsLive(false);
       setLoading(false);
     }
-  }, [timeFilter]);
+  }, [dateRange]);
 
   const handleExportCSV = () => {
     // 1. Prepare header
@@ -218,9 +224,14 @@ export default function DashboardPage() {
   }, [fetchDashboardData]);
 
   const getFilterLabel = () => {
-    if (timeFilter === 0) return 'Tất cả';
-    if (timeFilter === 1) return 'Hôm nay';
-    return `${timeFilter} ngày qua`;
+    if (dateRange.type === 'custom') {
+      // Format as DD/MM/YYYY
+      const format = (d) => d.split('-').reverse().join('/');
+      return `${format(dateRange.start)} - ${format(dateRange.end)}`;
+    }
+    if (dateRange.value === 0) return 'Toàn thời gian';
+    if (dateRange.value === 1) return 'Hôm nay';
+    return `${dateRange.value} ngày qua`;
   };
 
   return (
@@ -263,12 +274,12 @@ export default function DashboardPage() {
           >
             {() => (
               <>
-                <Dropdown.Item onClick={() => setTimeFilter(1)}>Hôm nay</Dropdown.Item>
-                <Dropdown.Item onClick={() => setTimeFilter(7)}>7 ngày qua</Dropdown.Item>
-                <Dropdown.Item onClick={() => setTimeFilter(30)}>30 ngày qua</Dropdown.Item>
-                <Dropdown.Item onClick={() => setTimeFilter(0)}>Toàn thời gian</Dropdown.Item>
+                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 1 })}>Hôm nay</Dropdown.Item>
+                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 7 })}>7 ngày qua</Dropdown.Item>
+                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 30 })}>30 ngày qua</Dropdown.Item>
+                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 0 })}>Toàn thời gian</Dropdown.Item>
                 <Dropdown.Separator />
-                <Dropdown.Item icon={Calendar} onClick={() => alert('Chức năng đang phát triển')}>Tùy chỉnh khoảng ngày...</Dropdown.Item>
+                <Dropdown.Item icon={Calendar} onClick={() => setIsDateModalOpen(true)}>Tùy chỉnh khoảng ngày...</Dropdown.Item>
               </>
             )}
           </Dropdown>
@@ -398,6 +409,13 @@ export default function DashboardPage() {
           <Table columns={clickColumns} data={liveClicks} />
         )}
       </Card>
+
+      <DateRangePickerModal 
+        isOpen={isDateModalOpen}
+        onClose={() => setIsDateModalOpen(false)}
+        onApply={(range) => setDateRange(range)}
+        currentRange={dateRange}
+      />
     </div>
   );
 }

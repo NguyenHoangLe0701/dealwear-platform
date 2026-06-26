@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
  *  - GET  /ai/chat/history → lấy lịch sử chat theo sessionId
  */
 @RestController
-@RequestMapping("/api/ai/chat")
+@RequestMapping("/v1/ai/chat")
 @RequiredArgsConstructor
 public class ChatController {
 

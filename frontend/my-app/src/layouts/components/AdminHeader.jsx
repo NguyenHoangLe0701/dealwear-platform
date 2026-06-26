@@ -128,7 +128,7 @@ export default function AdminHeader({ onMenuToggle }) {
         {/* Nút Thêm Nhanh (Quick Add) */}
         <Dropdown
           trigger={
-            <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/25 hover:border-brand-500/40 transition-all duration-200 cursor-pointer">
+            <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 border border-surface-500 rounded-lg text-surface-200 hover:text-black transition-colors cursor-pointer">
               <Plus className="w-4 h-4" />
               <span className="text-[13px] font-bold">Tạo mới</span>
             </div>
@@ -151,10 +151,10 @@ export default function AdminHeader({ onMenuToggle }) {
         {/* View Public Site Action */}
         <button type="button"
           onClick={() => navigate('/')}
-          className="p-2.5 rounded-xl border border-surface-700/50 bg-surface-700/20 hover:bg-brand-500/10 hover:border-brand-500/30 text-surface-400 hover:text-brand-400 transition-all duration-200 group"
+          className="p-2.5 text-surface-400 hover:text-surface-100 transition-all duration-200 group"
           title="Trang Chủ Website"
         >
-          <Home className="w-[18px] h-[18px] group-hover:scale-110 transition-transform" />
+          <Home className="w-5 h-5 group-hover:scale-110 transition-transform" />
         </button>
 
 
@@ -164,7 +164,7 @@ export default function AdminHeader({ onMenuToggle }) {
 
         <Dropdown
           trigger={
-            <div className="flex items-center gap-3 py-1.5 px-2 rounded-xl hover:bg-surface-700/50 transition-all duration-200 cursor-pointer group">
+            <div className="flex items-center gap-3 py-1.5 px-2 hover:bg-surface-700/50 transition-all duration-200 cursor-pointer group">
               <Avatar src={user?.avatarUrl} name={user?.fullName || 'Người dùng'} size="md" status="online" />
               <div className="hidden md:block text-left">
                 <p className="text-sm font-semibold text-surface-100 leading-none">

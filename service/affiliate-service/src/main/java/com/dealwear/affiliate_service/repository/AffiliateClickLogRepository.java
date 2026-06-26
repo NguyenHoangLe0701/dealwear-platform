@@ -18,15 +18,16 @@ public interface AffiliateClickLogRepository extends JpaRepository<AffiliateClic
     @Query(value = "SELECT product_id as productId, COUNT(id) as clicks FROM affiliate_click_logs GROUP BY product_id ORDER BY clicks DESC LIMIT 5", nativeQuery = true)
     List<Map<String, Object>> findTopClickedProducts();
 
-    @Query("SELECT COUNT(c) FROM AffiliateClickLog c WHERE (:startDate IS NULL OR CAST(c.clickedAt AS timestamp) >= :startDate)")
-    long count(@Param("startDate") java.time.LocalDateTime startDate);
+    @Query("SELECT COUNT(c) FROM AffiliateClickLog c WHERE (:startDate IS NULL OR CAST(c.clickedAt AS timestamp) >= :startDate) AND (:endDate IS NULL OR CAST(c.clickedAt AS timestamp) <= :endDate)")
+    long count(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
 
     @Query(value = "SELECT TO_CHAR(clicked_at, 'YYYY-MM-DD') as date, COUNT(id) as clicks " +
                    "FROM affiliate_click_logs " +
-                   "WHERE clicked_at >= CURRENT_DATE - INTERVAL '7 days' " +
+                   "WHERE (CAST(:startDate AS timestamp) IS NULL OR clicked_at >= CAST(:startDate AS timestamp)) " +
+                   "AND (CAST(:endDate AS timestamp) IS NULL OR clicked_at <= CAST(:endDate AS timestamp)) " +
                    "GROUP BY TO_CHAR(clicked_at, 'YYYY-MM-DD') " +
                    "ORDER BY date ASC", nativeQuery = true)
-    List<Map<String, Object>> getClicksLast7Days();
+    List<Map<String, Object>> getClicksBetween(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
 
     @Query(value = "SELECT " +
                    "  COALESCE(c.utm_campaign, 'Khác') as name, " +
@@ -36,10 +37,11 @@ public interface AffiliateClickLogRepository extends JpaRepository<AffiliateClic
                    "  COALESCE(SUM(o.commission), 0) as commission " +
                    "FROM affiliate_click_logs c " +
                    "LEFT JOIN affiliate_orders o ON c.id = o.click_id AND o.status = 'COMPLETED' " +
-                   "WHERE CAST(:startDate AS timestamp) IS NULL OR c.clicked_at >= CAST(:startDate AS timestamp) " +
+                   "WHERE (CAST(:startDate AS timestamp) IS NULL OR c.clicked_at >= CAST(:startDate AS timestamp)) " +
+                   "AND (CAST(:endDate AS timestamp) IS NULL OR c.clicked_at <= CAST(:endDate AS timestamp)) " +
                    "GROUP BY c.utm_campaign, c.utm_source " +
                    "ORDER BY clicks DESC", nativeQuery = true)
-    List<Map<String, Object>> getCampaignPerformance(@Param("startDate") java.time.LocalDateTime startDate);
+    List<Map<String, Object>> getCampaignPerformance(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
 
     java.util.Optional<AffiliateClickLog> findByTrackingId(String trackingId);
 

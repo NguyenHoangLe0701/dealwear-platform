@@ -135,6 +135,18 @@
 			<artifactId>redisson-spring-boot-starter</artifactId>
 			<version>3.27.1</version>
 		</dependency>
+
+		<!-- ═══ Error Tracking (Sentry) ═══ -->
+		<dependency>
+			<groupId>io.sentry</groupId>
+			<artifactId>sentry-spring-boot-starter-jakarta</artifactId>
+		</dependency>
+
+		<!-- ═══ Spring Boot Admin Client ═══ -->
+		<dependency>
+			<groupId>de.codecentric</groupId>
+			<artifactId>spring-boot-admin-starter-client</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>

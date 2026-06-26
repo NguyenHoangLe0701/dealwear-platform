@@ -29,7 +29,10 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/**", "/health", "/api-docs/**", "/swagger-ui/**").permitAll()
-                .requestMatchers("/products/**").permitAll()
+                .requestMatchers("/v1/products/admin/**").hasRole("ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/products/**", "/v1/search/**").permitAll()
+                .requestMatchers("/v1/products/partner-shops/crawl-webhook").permitAll()
+                .requestMatchers("/v1/ai/**").authenticated()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(new InternalTokenValidationFilter(internalToken), UsernamePasswordAuthenticationFilter.class)

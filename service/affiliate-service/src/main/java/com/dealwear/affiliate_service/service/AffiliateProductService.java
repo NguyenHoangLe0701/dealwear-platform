@@ -197,17 +197,26 @@ public class AffiliateProductService {
         return clickLogRepository.findTopClickedProducts();
     }
 
-    public Map<String, Object> getDashboardStats(Integer days) {
+    public Map<String, Object> getDashboardStats(Integer days, String startDateStr, String endDateStr) {
         java.time.LocalDateTime startDate = null;
+        java.time.LocalDateTime endDate = null;
+
         if (days != null && days > 0) {
             startDate = java.time.LocalDateTime.now().minusDays(days);
+        } else if (startDateStr != null && endDateStr != null) {
+            try {
+                startDate = java.time.LocalDate.parse(startDateStr).atStartOfDay();
+                endDate = java.time.LocalDate.parse(endDateStr).atTime(23, 59, 59);
+            } catch (Exception e) {
+                log.warn("Invalid date format. Expected YYYY-MM-DD", e);
+            }
         }
 
         long activeProducts = productRepository.countByStatus("active");
-        long totalClicks = clickLogRepository.count(startDate);
-        long totalConversions = orderRepository.countConversionOrders(startDate);
+        long totalClicks = clickLogRepository.count(startDate, endDate);
+        long totalConversions = orderRepository.countConversionOrders(startDate, endDate);
         
-        Double commissionResult = orderRepository.getTotalCompletedCommission(startDate);
+        Double commissionResult = orderRepository.getTotalCompletedCommission(startDate, endDate);
         double totalCommission = commissionResult != null ? commissionResult : 0.0;
 
         double epc = totalClicks > 0 ? totalCommission / totalClicks : 0.0;
@@ -219,17 +228,36 @@ public class AffiliateProductService {
             "totalCommission", totalCommission,
             "epc", epc,
             "conversionRate", Math.round(conversionRate * 100.0) / 100.0,
-            "sectorDistribution", orderRepository.getSectorDistribution(startDate),
-            "campaigns", clickLogRepository.getCampaignPerformance(startDate)
+            "sectorDistribution", orderRepository.getSectorDistribution(startDate, endDate),
+            "campaigns", clickLogRepository.getCampaignPerformance(startDate, endDate)
         );
     }
 
-    public Map<String, Object> getRevenueChartData(Integer days) {
-        // days parameter for revenue chart could be implemented if needed, 
-        // currently getRevenueLast7Days is hardcoded in repository, so we just return it.
+    public Map<String, Object> getRevenueChartData(Integer days, String startDateStr, String endDateStr) {
+        java.time.LocalDateTime startDate = null;
+        java.time.LocalDateTime endDate = null;
+
+        if (days != null && days > 0) {
+            startDate = java.time.LocalDateTime.now().minusDays(days);
+        } else if (startDateStr != null && endDateStr != null) {
+            try {
+                startDate = java.time.LocalDate.parse(startDateStr).atStartOfDay();
+                endDate = java.time.LocalDate.parse(endDateStr).atTime(23, 59, 59);
+            } catch (Exception e) {
+                log.warn("Invalid date format. Expected YYYY-MM-DD", e);
+            }
+        }
+
         Map<String, Object> result = new HashMap<>();
-        result.put("revenue", orderRepository.getRevenueLast7Days());
-        result.put("clicks", clickLogRepository.getClicksLast7Days());
+        // If specific dates are provided, use getRevenueBetween, otherwise fallback to last 7 days logic if days is null.
+        if (startDate != null || endDate != null) {
+            result.put("revenue", orderRepository.getRevenueBetween(startDate, endDate));
+            result.put("clicks", clickLogRepository.getClicksBetween(startDate, endDate));
+        } else {
+            // Default 7 days if no params provided
+            result.put("revenue", orderRepository.getRevenueBetween(java.time.LocalDateTime.now().minusDays(7), null));
+            result.put("clicks", clickLogRepository.getClicksBetween(java.time.LocalDateTime.now().minusDays(7), null));
+        }
         return result;
     }
 

@@ -69,7 +69,7 @@ export default function ComplaintHub() {
     <Dropdown
       trigger={
         <div 
-          className="relative p-2.5 rounded-xl border border-surface-700/50 bg-surface-700/20 text-surface-400 hover:text-brand-400 hover:bg-brand-500/10 hover:border-brand-500/30 transition-all duration-200 group cursor-pointer"
+          className="relative p-2.5 text-surface-400 hover:text-surface-100 transition-all duration-200 group cursor-pointer"
           title="Tin nhắn / Khiếu nại"
         >
           <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />

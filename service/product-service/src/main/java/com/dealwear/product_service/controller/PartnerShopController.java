@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
-@RequestMapping("/products/partner-shops")
+@RequestMapping("/v1/products/partner-shops")
 @RequiredArgsConstructor
 public class PartnerShopController {
 

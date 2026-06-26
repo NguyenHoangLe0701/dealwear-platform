@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
  *  - GET /ai/recommend/trending  → sản phẩm trending toàn hệ thống
  */
 @RestController
-@RequestMapping("/api/ai")
+@RequestMapping("/v1/ai")
 @RequiredArgsConstructor
 public class RecommendController {
 

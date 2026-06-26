@@ -1,0 +1,110 @@
+# Kế hoạch Nâng cấp AI Content Generator: Tối ưu Tài nguyên & Trải nghiệm
+
+Tài liệu này mô tả chi tiết kế hoạch triển khai nâng cấp tính năng **AI Content Generator**, tập trung vào việc xây dựng "Kho học liệu mẫu" (Template Library) và cải thiện giao diện người dùng (UI/UX). 
+
+Đồng thời, kế hoạch này **giải quyết triệt để các lo ngại về hiệu năng**: không sử dụng nhận diện hình ảnh để tránh tốn CPU/RAM, hạn chế cài đặt thêm thư viện nặng, và tối ưu hóa lượng token tiêu thụ cho Gemini API bản Free.
+
+---
+
+## 1. Giải Quyết Các Vấn Đề Về Hiệu Năng & Tài Nguyên
+
+> [!IMPORTANT]
+> **Quyết định kỹ thuật cốt lõi:**
+> 1. **KHÔNG dùng tính năng Upload Ảnh / Vision AI:** Xử lý ảnh trên server tốn nhiều RAM/CPU. Việc gửi ảnh qua API cũng tiêu tốn lượng token khổng lồ, dễ làm kiệt quệ quota của Gemini Free.
+> 2. **Tối ưu Token API:** Xây dựng hệ thống Prompt tĩnh, chặt chẽ để hướng dẫn Gemini trả lời ngắn gọn, đúng trọng tâm, tránh sinh ra văn bản thừa làm tốn token.
+> 3. **Không Import Thư Viện Nặng:** Giao diện sẽ được xây dựng dựa trên các công cụ sẵn có của dự án (ví dụ: Tailwind CSS hoặc CSS thuần) kết hợp với các component UI nhẹ.
+
+---
+
+## 2. Chi Tiết Triển Khai: Kho Học Liệu (Template Library)
+
+Thay vì yêu cầu người dùng gõ văn bản tự do, chúng ta sẽ xây dựng hệ thống **Lắp ráp Prompt (Prompt Builder)** thông qua giao diện trực quan.
+
+### 2.1. Cấu trúc dữ liệu (Data Structure)
+Để không làm nặng database hoặc tăng RAM, chúng ta có thể lưu trữ "Kho học liệu" dưới dạng file cấu hình JSON tĩnh (ví dụ: `contentTemplates.json`) được load trực tiếp ở Frontend hoặc cache nhẹ ở Backend.
+
+**Ví dụ cấu trúc JSON:**
+```json
+{
+  "categories": [
+    {
+      "id": "ao_thun",
+      "name": "Áo Thun / T-Shirt",
+      "attributes": ["Chất liệu", "Form dáng", "Họa tiết"]
+    },
+    {
+      "id": "quan_jean",
+      "name": "Quần Jean",
+      "attributes": ["Kiểu dáng", "Màu sắc", "Độ co giãn"]
+    }
+  ],
+  "platforms": {
+    "facebook": "Viết bài Facebook, dùng nhiều emoji, nhấn mạnh CTA cuối bài.",
+    "instagram": "Viết caption Instagram ngắn gọn, phong cách, kèm 10 hashtag phù hợp.",
+    "shopee": "Viết mô tả sản phẩm chuẩn SEO, gạch đầu dòng rõ ràng: Thông tin, Chất liệu, Đổi trả."
+  }
+}
+```
+
+### 2.2. Luồng hoạt động (Workflow)
+1. **Bước 1:** Người dùng chọn Loại sản phẩm (vd: Áo thun).
+2. **Bước 2:** UI hiển thị các ô input ngắn gọn cho thuộc tính (Chất liệu: Cotton, Dáng: Oversize).
+3. **Bước 3:** Người dùng chọn Nền tảng & Giọng điệu.
+4. **Bước 4 (Hệ thống ngầm):** Nối các thông tin lại thành 1 Prompt hoàn chỉnh trước khi gọi API.
+   *Ví dụ Prompt ngầm:* `Viết bài Facebook, giọng điệu giật gân, bán Áo Thun. Thuộc tính: Chất liệu Cotton, Form Oversize. Yêu cầu: Trả về nội dung dưới 150 từ (tiết kiệm token).`
+
+---
+
+## 3. Chi Tiết Triển Khai: Nâng Cấp Giao Diện (UI/UX)
+
+> [!TIP]
+> Mục tiêu là tạo ra giao diện "Wow" (Premium) mà không cần cài thêm các thư viện UI cồng kềnh (như Material-UI hay Ant Design toàn phần nếu dự án chưa có).
+
+### 3.1. Chuyển đổi UX từ Form truyền thống sang Interactive
+- **Sử dụng Tag/Pill (Nút bấm chọn nhanh):** Thay vì dùng Dropdown list cho "Loại sản phẩm" hay "Giọng điệu", hãy trải chúng ra thành các dạng nút bấm Tag. Người dùng click sẽ sáng lên (Active state). Điều này trực quan hơn rất nhiều.
+- **Skeleton Loading:** Khi đang chờ Gemini trả kết quả, thay vì hiện vòng quay (Spinner) nhàm chán, hãy dùng hiệu ứng Skeleton Loading (các khối xám nhấp nháy) để tạo cảm giác hệ thống đang "viết".
+
+### 3.2. Cải thiện Thẩm mỹ (Aesthetics)
+- **Màu sắc & Gradient:** Sử dụng các dải màu Gradient nhẹ nhàng mang hơi hướng công nghệ/AI (ví dụ: Tím Pastel sang Xanh Mint) cho nút "Tạo Content bằng AI".
+- **Glassmorphism (Tùy chọn):** Áp dụng hiệu ứng nền kính mờ cho khu vực hiển thị kết quả (Kết quả Output) để tạo vẻ đẹp hiện đại.
+- **Viền sáng (Glow effects):** Khi người dùng Focus vào các ô Input, thêm hiệu ứng bóng đổ (Box-shadow) màu nhẹ để làm nổi bật.
+
+---
+
+## 4. Quản Lý Quota Gemini (Free Tier)
+
+Để đảm bảo hệ thống sống khỏe với bản Free:
+1. **Bắt buộc giới hạn Output:** Luôn thêm dòng `"Trả lời tối đa X từ"` vào System Prompt. Set thông số `maxOutputTokens` trong cấu hình gọi API của Google Generative AI ở mức vừa đủ (khoảng 300 - 500 tokens).
+2. **Loại bỏ Lịch sử Chat:** Vì đây là Content Generator một chiều (One-shot prompt), hệ thống KHÔNG CẦN gửi lại lịch sử hội thoại trước đó. Mỗi request là độc lập, giúp tiết kiệm tối đa input token.
+3. **Giới hạn số lần bấm (Rate Limiting - Tùy chọn):** Ở Frontend, vô hiệu hóa nút "Tạo Content" trong 5-10 giây sau mỗi lần nhấn để tránh spam làm sập API.
+
+---
+
+## 5. Bảo mật & Xác thực dữ liệu (Chống Spam / Prompt Injection)
+
+Để bảo vệ hệ thống khỏi việc người dùng lạm dụng hoặc hỏi sai mục đích, chúng ta áp dụng **2 Lớp Bảo Vệ**:
+
+### 5.1. Lớp 1: Tại Frontend (Chống Spam ký tự)
+- **Giới hạn độ dài (Max Length):** Các ô nhập liệu tự do như "Mô tả sản phẩm" sẽ bị giới hạn tối đa 150-200 ký tự để ngăn người dùng copy/paste đoạn văn bản quá dài.
+- **Vô hiệu hóa nút (Cooldown):** Ngay sau khi bấm "Tạo Content", nút bấm sẽ bị mờ đi (disabled) trong 5-10 giây để chống spam click (tránh lỗi 429 Too Many Requests của Gemini API).
+
+### 5.2. Lớp 2: Tại Backend / System Prompt (Chống Prompt Injection)
+- **Thiết lập ranh giới cứng cho AI:** Thêm đoạn chỉ dẫn nghiêm ngặt vào System Prompt trước khi gửi cho Gemini:
+  > *"Bạn là chuyên gia viết quảng cáo Thời Trang. Nếu người dùng nhập thông tin KHÔNG LIÊN QUAN đến quần áo, phụ kiện (ví dụ: hỏi toán, lập trình, thời tiết...), bạn TUYỆT ĐỐI KHÔNG trả lời. Chỉ được in ra: 'Xin lỗi, tôi chỉ hỗ trợ tạo nội dung bán hàng thời trang.' "*
+- Điều này giúp AI tự động làm "bảo vệ", từ chối các câu hỏi lạc đề mà không cần viết code kiểm tra từ khóa phức tạp ở Backend.
+
+---
+
+## 6. Kế Hoạch Kiểm Thử (Verification Plan)
+
+### Đánh giá Tài nguyên
+- Khởi động Docker container (hoặc môi trường dev). Dùng `docker stats` để đảm bảo lượng RAM tiêu thụ không tăng vọt khi tải trang Generator.
+- Kiểm tra dung lượng bundle size (JavaScript) để chắc chắn không có thư viện nặng nào bị kéo vào.
+
+### Đánh giá Tính năng
+- Chọn thử các phối hợp: [Áo thun] + [Shopee] + [Chuyên nghiệp]. Kiểm tra xem prompt sinh ra có tiết kiệm và sát cấu trúc JSON không.
+- Gửi request đến Gemini API và theo dõi log để xem tổng token tiêu thụ cho 1 lượt tạo nội dung (mục tiêu: < 500 tokens/request).
+
+## Câu Hỏi Mở
+1. Dự án hiện tại đang dùng framework CSS nào (TailwindCSS, Bootstrap, hay thuần CSS) để tôi có thể định hướng viết code giao diện chuẩn xác nhất?
+2. Bạn muốn lưu "Kho học liệu" (danh sách loại đồ, nền tảng) ở dạng file tĩnh `JSON` (nhẹ nhất) hay muốn thiết kế các bảng trong Database (linh hoạt chỉnh sửa sau này nhưng tốn công setup hơn)?

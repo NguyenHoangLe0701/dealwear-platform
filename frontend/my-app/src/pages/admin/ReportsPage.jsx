@@ -13,6 +13,7 @@ import Dropdown from '../../components/ui/Dropdown';
 import Badge from '../../components/ui/Badge';
 import { revenueChartData, statsCards as mockStatsCards } from '../../constants/dashboardData';
 import { formatCurrency, abbreviateNumber, formatNumber } from '../../utils/formatters';
+import DateRangePickerModal from '../../components/ui/DateRangePickerModal';
 
 const LazySparkline = lazy(() => import('recharts').then(m => {
   const { ResponsiveContainer, AreaChart, Area } = m;
@@ -48,22 +49,33 @@ const LazyReportsAreaChart = lazy(() => import('recharts').then(m => {
     default: function ReportsAreaInner({ revenueChartData, abbreviateNumber, formatCurrency }) {
       return (
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={revenueChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+          <AreaChart data={revenueChartData} margin={{ top: 20, right: 10, left: -20, bottom: 10 }}>
             <defs>
               <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.2}/>
+                <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/>
                 <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.3} />
-            <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} dy={10} />
-            <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} />
+            <CartesianGrid strokeDasharray="4 4" stroke="#334155" vertical={false} opacity={0.2} />
+            <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 500 }} axisLine={false} tickLine={false} dy={15} />
+            <YAxis tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 500 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} dx={-10} />
             <Tooltip
-              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#f8fafc', fontSize: '13px' }}
-              itemStyle={{ color: '#a78bfa' }}
-              formatter={(v) => [formatCurrency(v), 'Doanh thu']}
+              cursor={{ stroke: '#475569', strokeWidth: 1, strokeDasharray: '4 4' }}
+              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', color: '#f8fafc', fontSize: '14px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)' }}
+              itemStyle={{ color: '#c4b5fd', fontWeight: 'bold' }}
+              labelStyle={{ color: '#94a3b8', marginBottom: '8px' }}
+              formatter={(v) => [formatCurrency(v), 'Doanh thu gộp']}
             />
-            <Area type="monotone" dataKey="revenue" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" />
+            <Area 
+              type="monotone" 
+              dataKey="revenue" 
+              stroke="#8b5cf6" 
+              strokeWidth={3} 
+              fillOpacity={1} 
+              fill="url(#colorRev)" 
+              activeDot={{ r: 6, strokeWidth: 3, stroke: '#0f172a', fill: '#8b5cf6' }}
+              animationDuration={1500}
+            />
           </AreaChart>
         </ResponsiveContainer>
       );
@@ -72,22 +84,34 @@ const LazyReportsAreaChart = lazy(() => import('recharts').then(m => {
 }));
 
 const LazyReportsBarChart = lazy(() => import('recharts').then(m => {
-  const { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } = m;
+  const { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell } = m;
   return {
     default: function ReportsBarInner({ revenueChartData, abbreviateNumber, formatCurrency }) {
       return (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={revenueChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.3} />
-            <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} dy={10} />
-            <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} />
+          <BarChart data={revenueChartData} margin={{ top: 20, right: 0, left: -20, bottom: 10 }}>
+            <CartesianGrid strokeDasharray="4 4" stroke="#334155" vertical={false} opacity={0.2} />
+            <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 500 }} axisLine={false} tickLine={false} dy={15} />
+            <YAxis tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 500 }} axisLine={false} tickLine={false} tickFormatter={abbreviateNumber} dx={-10} />
             <Tooltip
-              cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#f8fafc', fontSize: '13px' }}
-              itemStyle={{ color: '#22c55e' }}
-              formatter={(v) => [formatCurrency(v), 'Hoa hồng']}
+              cursor={{ fill: 'rgba(34, 197, 94, 0.05)' }}
+              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', color: '#f8fafc', fontSize: '14px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)' }}
+              itemStyle={{ color: '#86efac', fontWeight: 'bold' }}
+              labelStyle={{ color: '#94a3b8', marginBottom: '8px' }}
+              formatter={(v) => [formatCurrency(v), 'Hoa hồng ước tính']}
             />
-            <Bar dataKey="commission" fill="#22c55e" radius={[6, 6, 0, 0]} barSize={20} />
+            <Bar 
+              dataKey="commission" 
+              radius={[6, 6, 0, 0]} 
+              barSize={24}
+              animationDuration={1500}
+            >
+              {
+                revenueChartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={index === revenueChartData.length - 1 ? '#4ade80' : '#22c55e'} />
+                ))
+              }
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       );
@@ -115,20 +139,42 @@ const getRankStyles = (i) => {
 export default function ReportsPage() {
   const [period, setPeriod] = useState('1 năm');
   const [category, setCategory] = useState('Tất cả');
+  const [dateRange, setDateRange] = useState({ type: 'days', value: 365 });
+  const [isDateModalOpen, setIsDateModalOpen] = useState(false);
   
   // Initial state is 0 to distinguish from mock data
   const [liveStats, setLiveStats] = useState(mockStatsCards.map(c => ({ ...c, value: 0 })));
   const [liveTopProducts, setLiveTopProducts] = useState([]);
   const [isLive, setIsLive] = useState(false);
   const [loading, setLoading] = useState(false);
+  
+  // Initialize with empty 7 days data so it never falls back to mock T1-T12 data
+  const defaultEmptyData = Array.from({length: 7}).map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    return {
+      month: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
+      revenue: 0,
+      commission: 0
+    };
+  });
+  const [chartData, setChartData] = useState(defaultEmptyData);
 
   const fetchReportsData = async () => {
     try {
       setLoading(true);
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
       
+      // Build query params
+      let queryParams = '';
+      if (dateRange.type === 'days' && dateRange.value > 0) {
+        queryParams = `?days=${dateRange.value}`;
+      } else if (dateRange.type === 'custom') {
+        queryParams = `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
+      }
+
       // 1. Fetch KPI Stats
-      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats`);
+      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats${queryParams}`);
       const statsJson = await statsRes.json();
       if (statsJson.code === 1000) {
         const s = statsJson.data;
@@ -160,12 +206,43 @@ export default function ReportsPage() {
           setLiveTopProducts([]);
         }
       }
+
+      // 3. Fetch Chart Data
+      const chartRes = await fetch(`${API_URL}/affiliates/products/analytics/revenue-chart${queryParams}`);
+      const chartJson = await chartRes.json();
+      if (chartJson.code === 1000 && chartJson.data) {
+        const revList = chartJson.data.revenue || [];
+        if (revList.length > 0) {
+          const formattedChartData = revList.map(item => ({
+            month: item.date.split('-').reverse().slice(0, 2).join('/'), // Converts YYYY-MM-DD to DD/MM
+            revenue: Number(item.revenue),
+            commission: Number(item.commission)
+          }));
+          setChartData(formattedChartData);
+        } else {
+          // Fill with zero data for last 7 days if empty
+          const emptyData = Array.from({length: 7}).map((_, i) => {
+            const d = new Date();
+            d.setDate(d.getDate() - (6 - i));
+            return {
+              month: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
+              revenue: 0,
+              commission: 0
+            };
+          });
+          setChartData(emptyData);
+        }
+      }
     } catch (err) {
       console.error('Failed to fetch reports data:', err);
       setIsLive(false);
     }
-      setLoading(false);
+    setLoading(false);
   };
+
+  useEffect(() => {
+    fetchReportsData();
+  }, [dateRange]); // Refetch when dateRange changes
 
   useEffect(() => {
     const timer = setTimeout(fetchReportsData, 0);
@@ -246,7 +323,7 @@ export default function ReportsPage() {
             {/* Simple sparkline simulation using AreaChart */}
             <div className="h-10 -mx-5 -mb-5 opacity-40 group-hover:opacity-100 transition-opacity">
               <Suspense fallback={<div className="h-full w-full bg-surface-700/20" />}>
-                <LazySparkline card={card} revenueChartData={revenueChartData} />
+                <LazySparkline card={card} revenueChartData={chartData} />
               </Suspense>
             </div>
           </Card>
@@ -254,38 +331,65 @@ export default function ReportsPage() {
       </div>
 
       {/* Filters Bar */}
-      <Card padding="p-3" className="flex flex-col sm:flex-row items-center gap-4">
+      <Card padding="p-3" className="flex flex-col sm:flex-row items-center gap-4 relative z-20">
         <div className="flex items-center gap-2 px-3 py-1.5 bg-surface-700/30 rounded-lg">
-          <Calendar className="w-4 h-4 text-surface-400" />
+          <Calendar 
+            className={`w-4 h-4 cursor-pointer transition-colors ${
+              dateRange.type === 'custom' ? 'text-brand-500' : 'text-brand-400 hover:text-brand-300'
+            }`} 
+            onClick={() => setIsDateModalOpen(true)}
+            title="Tùy chỉnh ngày..."
+          />
           <div className="flex items-center gap-1">
-            {periods.map((p) => (
-              <button type="button"
-                key={p}
-                onClick={() => setPeriod(p)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${
-                  period === p
-                    ? 'bg-brand-600 text-white shadow-sm'
-                    : 'text-surface-400 hover:text-surface-200'
-                }`}
-              >
-                {p}
-              </button>
-            ))}
+            {periods.map((p) => {
+              const daysMap = { '7 ngày': 7, '30 ngày': 30, '3 tháng': 90, '6 tháng': 180, '1 năm': 365 };
+              return (
+                <button type="button"
+                  key={p}
+                  onClick={() => {
+                    setPeriod(p);
+                    setDateRange({ type: 'days', value: daysMap[p] });
+                  }}
+                  className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${
+                    period === p
+                      ? 'bg-brand-600 text-white shadow-sm'
+                      : 'text-surface-400 hover:text-surface-200'
+                  }`}
+                >
+                  {p}
+                </button>
+              );
+            })}
           </div>
         </div>
         
         <div className="h-6 w-px bg-surface-700 hidden sm:block" />
         
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-surface-700/30 rounded-lg w-full sm:w-auto">
-          <Filter className="w-4 h-4 text-surface-400" />
-          <select 
-            value={category} 
-            onChange={(e) => setCategory(e.target.value)}
-            className="bg-transparent text-xs font-medium text-surface-200 outline-none cursor-pointer pr-2"
-          >
-            {categories.map(c => <option key={c} value={c} className="bg-surface-800">{c}</option>)}
-          </select>
-        </div>
+        <Dropdown
+          trigger={
+            <div className="flex items-center gap-2 px-3 py-2 bg-surface-700/30 hover:bg-surface-700/50 rounded-lg w-full sm:w-auto cursor-pointer transition-colors border border-surface-700/50">
+              <Filter className="w-4 h-4 text-brand-400" />
+              <span className="text-xs font-medium text-surface-200 min-w-[80px] text-left">{category}</span>
+            </div>
+          }
+        >
+          {(close) => (
+            <>
+              <div className="px-4 py-2 text-xs font-bold text-surface-500 uppercase tracking-wider">Danh mục ngành hàng</div>
+              {categories.map(c => (
+                <Dropdown.Item 
+                  key={c} 
+                  onClick={() => { setCategory(c); close(); }}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className={category === c ? "text-brand-400 font-bold" : ""}>{c}</span>
+                    {category === c && <span className="text-brand-400 text-xs">✓</span>}
+                  </div>
+                </Dropdown.Item>
+              ))}
+            </>
+          )}
+        </Dropdown>
         
         <div className="ml-auto text-xs text-surface-500 italic hidden lg:block">
           Dữ liệu cập nhật lúc: {new Date().toLocaleTimeString()}
@@ -308,7 +412,7 @@ export default function ReportsPage() {
           </div>
           <div className="h-[350px] w-full">
             <Suspense fallback={<div className="h-full w-full flex items-center justify-center text-surface-500">Đang tải biểu đồ...</div>}>
-              <LazyReportsAreaChart revenueChartData={revenueChartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
+              <LazyReportsAreaChart revenueChartData={chartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
             </Suspense>
           </div>
         </Card>
@@ -323,7 +427,7 @@ export default function ReportsPage() {
           </div>
           <div className="h-[350px] w-full">
             <Suspense fallback={<div className="h-full w-full flex items-center justify-center text-surface-500">Đang tải biểu đồ...</div>}>
-              <LazyReportsBarChart revenueChartData={revenueChartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
+              <LazyReportsBarChart revenueChartData={chartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
             </Suspense>
           </div>
         </Card>
@@ -410,6 +514,16 @@ export default function ReportsPage() {
           )}
         </div>
       </Card>
+
+      <DateRangePickerModal 
+        isOpen={isDateModalOpen}
+        onClose={() => setIsDateModalOpen(false)}
+        onApply={(range) => {
+          setDateRange(range);
+          setPeriod('custom');
+        }}
+        currentRange={dateRange}
+      />
     </div>
   );
 }

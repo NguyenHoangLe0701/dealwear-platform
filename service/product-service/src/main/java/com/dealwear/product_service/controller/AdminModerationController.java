@@ -23,7 +23,7 @@ import java.util.Map;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/products/admin/moderation")
+@RequestMapping("/v1/products/admin/moderation")
 @RequiredArgsConstructor
 public class AdminModerationController {
 

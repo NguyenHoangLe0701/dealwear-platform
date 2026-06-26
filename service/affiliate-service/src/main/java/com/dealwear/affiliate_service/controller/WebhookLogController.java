@@ -17,7 +17,7 @@ import com.dealwear.affiliate_service.repository.WebhookEventRepository;
 import com.dealwear.affiliate_service.service.ReconciliationService;
 
 @RestController
-@RequestMapping("/webhook-logs")
+@RequestMapping("/v1/webhook-logs")
 @RequiredArgsConstructor
 public class WebhookLogController {
 

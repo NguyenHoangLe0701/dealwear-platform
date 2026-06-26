@@ -69,13 +69,13 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // NOSONAR — stateless JWT, không dùng cookie
             .authorizeHttpRequests(auth -> auth
                 // Public: đăng ký, đăng nhập, refresh token, logout, forgot/reset password
-                .requestMatchers("/auth/login", "/auth/register", "/auth/send-otp", "/auth/refresh", "/auth/logout", "/auth/forgot-password", "/auth/reset-password", "/auth/verify-reset-otp", "/auth/verify-2fa").permitAll()
+                .requestMatchers("/v1/auth/login", "/v1/auth/register", "/v1/auth/send-otp", "/v1/auth/refresh", "/v1/auth/logout", "/v1/auth/forgot-password", "/v1/auth/reset-password", "/v1/auth/verify-reset-otp", "/v1/auth/verify-2fa").permitAll()
                 // Public: OAuth2, Swagger, Health check, Actuator
                 .requestMatchers("/oauth2/**", "/login/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()
                 .requestMatchers("/health", "/actuator/**").permitAll()
                 // ADMIN only: quản lý người dùng
-                .requestMatchers("/auth/users", "/auth/admin/**").hasRole("ADMIN")
+                .requestMatchers("/v1/users", "/v1/auth/admin/**").hasRole("ADMIN")
                 // Tất cả endpoint còn lại: phải đăng nhập (auth/me, auth/profile, ...)
                 .anyRequest().authenticated()
             )

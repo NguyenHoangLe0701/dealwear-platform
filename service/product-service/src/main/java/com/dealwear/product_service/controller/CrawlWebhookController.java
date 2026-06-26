@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
-@RequestMapping("/products/partner-shops/crawl-webhook")
+@RequestMapping("/v1/products/partner-shops/crawl-webhook")
 @RequiredArgsConstructor
 public class CrawlWebhookController {
 

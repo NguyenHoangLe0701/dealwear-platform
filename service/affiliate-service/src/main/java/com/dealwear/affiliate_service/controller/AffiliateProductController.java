@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @RestController
-@RequestMapping("/affiliates/products")
+@RequestMapping("/v1/affiliates/products")
 @RequiredArgsConstructor
 public class AffiliateProductController {
 
@@ -152,8 +152,11 @@ public class AffiliateProductController {
     }
 
     @GetMapping("/analytics/stats")
-    public ApiResponse<java.util.Map<String, Object>> getDashboardStats(@RequestParam(required = false) Integer days) {
-        return ApiResponse.success(affiliateProductService.getDashboardStats(days));
+    public ApiResponse<java.util.Map<String, Object>> getDashboardStats(
+            @RequestParam(required = false) Integer days,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        return ApiResponse.success(affiliateProductService.getDashboardStats(days, startDate, endDate));
     }
 
     @GetMapping("/analytics/recent-clicks")
@@ -167,9 +170,12 @@ public class AffiliateProductController {
     }
 
     @GetMapping("/analytics/revenue-chart")
-    public ApiResponse<Map<String, Object>> getRevenueChartData(@RequestParam(required = false) Integer days) {
-        log.info("Fetching revenue chart data with days={}", days);
-        return ApiResponse.success(affiliateProductService.getRevenueChartData(days));
+    public ApiResponse<Map<String, Object>> getRevenueChartData(
+            @RequestParam(required = false) Integer days,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        log.info("Fetching revenue chart data with days={}, startDate={}, endDate={}", days, startDate, endDate);
+        return ApiResponse.success(affiliateProductService.getRevenueChartData(days, startDate, endDate));
     }
 
     /**

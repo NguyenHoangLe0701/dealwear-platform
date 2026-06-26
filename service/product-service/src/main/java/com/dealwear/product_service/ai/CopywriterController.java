@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
  *  - GET  /ai/hashtags       → gợi ý hashtag theo category
  */
 @RestController
-@RequestMapping("/api/ai")
+@RequestMapping("/v1/ai")
 @RequiredArgsConstructor
 public class CopywriterController {
 
