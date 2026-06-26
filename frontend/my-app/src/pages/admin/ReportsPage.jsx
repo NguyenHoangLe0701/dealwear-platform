@@ -245,9 +245,12 @@ export default function ReportsPage() {
   }, [fetchReportsData]);
 
   useEffect(() => {
-    fetchReportsData();
+    const timer = setTimeout(fetchReportsData, 0);
     const interval = setInterval(fetchReportsData, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, [fetchReportsData]);
 
   return (
