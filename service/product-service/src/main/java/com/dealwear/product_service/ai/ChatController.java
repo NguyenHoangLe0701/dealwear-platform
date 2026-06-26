@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * ChatController — AI Shopping Assistant chatbot
  *
- * TODO Sprint 2:
+ *  Sprint 2:
  *  - POST /ai/chat/message → gửi tin nhắn và nhận phản hồi từ AI
  *  - GET  /ai/chat/history → lấy lịch sử chat theo sessionId
  */
