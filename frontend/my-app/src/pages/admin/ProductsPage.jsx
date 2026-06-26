@@ -193,14 +193,14 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
                 </div>
               </td>
               <td className="px-4 py-3 hidden md:table-cell">
-                <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-md">{p.category}</span>
+                <span className="whitespace-nowrap px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-md">{p.category}</span>
               </td>
               <td className="px-4 py-3">
                 <span className="font-semibold text-surface-200">{formatCurrency(p.price)}</span>
               </td>
               <td className="px-4 py-3 hidden lg:table-cell">
                 {p.originalPrice ? (
-                  <span className="text-surface-500 line-through text-xs">{formatCurrency(p.originalPrice)}</span>
+                  <span className="whitespace-nowrap text-surface-500 line-through text-xs">{formatCurrency(p.originalPrice)}</span>
                 ) : (
                   <span className="text-surface-600">—</span>
                 )}
@@ -219,13 +219,13 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
                 </span>
               </td>
               <td className="px-4 py-3 text-center">
-                <Badge status={p.status}>{statusLabels[p.status]}</Badge>
+                <Badge status={p.status} className="whitespace-nowrap">{statusLabels[p.status]}</Badge>
               </td>
               <td className="px-4 py-3 text-center hidden xl:table-cell">
                 {p.affiliateLink ? (
                   <button type="button"
                     onClick={() => copyLink(p.id)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
+                    className="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
                     title="Copy Link Redirector"
                   >
                     {copiedId === p.id ? (
