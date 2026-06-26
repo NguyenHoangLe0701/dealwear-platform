@@ -17,10 +17,24 @@ public interface PartnerShopRepository extends JpaRepository<PartnerShop, Long> 
 
     boolean existsBySlug(String slug);
 
-    @Query(value = "SELECT * FROM partner_shops WHERE " +
-           "(:keyword IS NULL OR name ILIKE '%' || CAST(:keyword AS text) || '%' OR description ILIKE '%' || CAST(:keyword AS text) || '%') AND " +
-           "(:category IS NULL OR category = CAST(:category AS text)) AND " +
-           "(:status IS NULL OR status = CAST(:status AS text))", 
+    @Query(value = "SELECT DISTINCT ps.* FROM partner_shops ps " +
+           "LEFT JOIN shop_products sp ON ps.id = sp.shop_id " +
+           "WHERE (:keyword IS NULL OR ps.name ILIKE '%' || CAST(:keyword AS text) || '%' OR ps.description ILIKE '%' || CAST(:keyword AS text) || '%') AND " +
+           "(:category IS NULL OR ps.category = CAST(:category AS text) " +
+           " OR sp.category ILIKE '%' || CAST(:category AS text) || '%' " +
+           " OR (CAST(:category AS text) = 'Túi & Balo' AND (sp.category ILIKE '%Túi%' OR sp.category ILIKE '%Balo%')) " +
+           " OR (CAST(:category AS text) = 'Áo' AND sp.category ILIKE '%Áo%') " +
+           " OR (CAST(:category AS text) = 'Quần' AND sp.category ILIKE '%Quần%')) AND " +
+           "(:status IS NULL OR ps.status = CAST(:status AS text))",
+           countQuery = "SELECT COUNT(DISTINCT ps.id) FROM partner_shops ps " +
+           "LEFT JOIN shop_products sp ON ps.id = sp.shop_id " +
+           "WHERE (:keyword IS NULL OR ps.name ILIKE '%' || CAST(:keyword AS text) || '%' OR ps.description ILIKE '%' || CAST(:keyword AS text) || '%') AND " +
+           "(:category IS NULL OR ps.category = CAST(:category AS text) " +
+           " OR sp.category ILIKE '%' || CAST(:category AS text) || '%' " +
+           " OR (CAST(:category AS text) = 'Túi & Balo' AND (sp.category ILIKE '%Túi%' OR sp.category ILIKE '%Balo%')) " +
+           " OR (CAST(:category AS text) = 'Áo' AND sp.category ILIKE '%Áo%') " +
+           " OR (CAST(:category AS text) = 'Quần' AND sp.category ILIKE '%Quần%')) AND " +
+           "(:status IS NULL OR ps.status = CAST(:status AS text))",
            nativeQuery = true)
     Page<PartnerShop> searchShops(@Param("keyword") String keyword, 
                                   @Param("category") String category, 

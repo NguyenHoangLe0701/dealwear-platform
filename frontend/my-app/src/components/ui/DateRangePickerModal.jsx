@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from 'react';
 import { Calendar, ChevronRight, AlertCircle } from 'lucide-react';
 import Modal from './Modal';
@@ -13,7 +14,7 @@ export default function DateRangePickerModal({ isOpen, onClose, onApply, current
   // Initialize with current values when modal opens
   useEffect(() => {
     if (isOpen) {
-      if (currentRange && currentRange.type === 'custom') {
+      if (currentRange?.type === 'custom') {
         setStartDate(currentRange.start || '');
         setEndDate(currentRange.end || '');
       } else {
@@ -135,8 +136,9 @@ export default function DateRangePickerModal({ isOpen, onClose, onApply, current
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-surface-300 mb-1.5">Từ ngày</label>
+              <label htmlFor="startDateFilter" className="block text-sm font-medium text-surface-300 mb-1.5">Từ ngày</label>
               <Input 
+                id="startDateFilter"
                 type="date" 
                 icon={Calendar}
                 value={startDate}
@@ -145,8 +147,9 @@ export default function DateRangePickerModal({ isOpen, onClose, onApply, current
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-surface-300 mb-1.5">Đến ngày</label>
+              <label htmlFor="endDateFilter" className="block text-sm font-medium text-surface-300 mb-1.5">Đến ngày</label>
               <Input 
+                id="endDateFilter"
                 type="date" 
                 icon={Calendar}
                 value={endDate}

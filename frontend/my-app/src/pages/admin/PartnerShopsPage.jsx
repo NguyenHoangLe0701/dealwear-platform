@@ -55,7 +55,16 @@ export default function PartnerShopsPage() {
 
   const filtered = (() => shops.filter(s => {
     const matchSearch = s.name.toLowerCase().includes(search.toLowerCase());
-    const matchCat = catFilter === 'Tất cả' || s.category === catFilter;
+    const matchCat = catFilter === 'Tất cả' || 
+                     s.category === catFilter || 
+                     s.products?.some(p => {
+                       if (!p.category) return false;
+                       if (p.category === catFilter) return true;
+                       if (catFilter === 'Áo' && p.category.includes('Áo')) return true;
+                       if (catFilter === 'Quần' && p.category.includes('Quần')) return true;
+                       if (catFilter === 'Túi & Balo' && (p.category.includes('Túi') || p.category.includes('Balo'))) return true;
+                       return false;
+                     });
     return matchSearch && matchCat;
   }))();
 

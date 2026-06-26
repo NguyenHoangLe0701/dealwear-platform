@@ -11,7 +11,7 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Dropdown from '../../components/ui/Dropdown';
 import Badge from '../../components/ui/Badge';
-import { revenueChartData, statsCards as mockStatsCards } from '../../constants/dashboardData';
+import { statsCards as mockStatsCards } from '../../constants/dashboardData';
 import { formatCurrency, abbreviateNumber, formatNumber } from '../../utils/formatters';
 import DateRangePickerModal from '../../components/ui/DateRangePickerModal';
 
@@ -108,7 +108,7 @@ const LazyReportsBarChart = lazy(() => import('recharts').then(m => {
             >
               {
                 revenueChartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={index === revenueChartData.length - 1 ? '#4ade80' : '#22c55e'} />
+                  <Cell key={`cell-${entry.month}`} fill={index === revenueChartData.length - 1 ? '#4ade80' : '#22c55e'} />
                 ))
               }
             </Bar>
@@ -242,6 +242,7 @@ export default function ReportsPage() {
 
   useEffect(() => {
     fetchReportsData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dateRange]); // Refetch when dateRange changes
 
   useEffect(() => {
@@ -251,6 +252,7 @@ export default function ReportsPage() {
       clearTimeout(timer);
       clearInterval(interval);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

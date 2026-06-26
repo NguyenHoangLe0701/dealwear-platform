@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * CopywriterController — AI sinh nội dung marketing
  *
- * TODO Sprint 1:
+ *  Sprint 1:
  *  - POST /ai/copy/generate  → sinh caption từ tên sản phẩm
  *  - POST /ai/seo/generate   → sinh meta title + description
  *  - GET  /ai/hashtags       → gợi ý hashtag theo category
