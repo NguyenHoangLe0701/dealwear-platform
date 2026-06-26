@@ -1,7 +1,7 @@
 /**
  * PublicProductsPage — Product listing with cinematic category heroes.
  */
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SlidersHorizontal, Search, ChevronDown, Package, X, Loader2 } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
@@ -78,7 +78,7 @@ const FALLBACK = {
 
 export default function PublicProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { getCategories } = useProducts();
+  const { getCategoriesApi } = useProducts();
 
   const [search, setSearch]         = useState('');
   const debouncedSearch             = useDebounce(search, 500);
@@ -89,6 +89,7 @@ export default function PublicProductsPage() {
   // Server-side state
   const [serverProducts, setServerProducts] = useState([]);
   const [isLoadingServer, setIsLoadingServer] = useState(false);
+  const [categories, setCategories] = useState([]);
 
   // Sync URL → state
   const currentUrlCat = searchParams.get('category') || 'Tất cả';
@@ -96,7 +97,16 @@ export default function PublicProductsPage() {
     setCategory(currentUrlCat);
   }
 
-  const categories = useMemo(() => getCategories(), [getCategories]);
+  // Fetch categories
+  useEffect(() => {
+    let active = true;
+    getCategoriesApi().then(res => {
+      if (active && res.success) {
+        setCategories(res.data);
+      }
+    });
+    return () => { active = false; };
+  }, [getCategoriesApi]);
 
   // Fetch server-side search
   useEffect(() => {

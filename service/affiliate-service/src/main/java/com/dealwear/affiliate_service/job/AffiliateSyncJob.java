@@ -51,7 +51,6 @@ public class AffiliateSyncJob {
      */
     @Scheduled(cron = "0 0 2 * * ?")
     @Transactional
-    @CacheEvict(value = "affiliate_products", allEntries = true)
     public void syncAffiliateProducts() {
         log.info(">>> [CRON JOB] Bắt đầu kiểm tra Link Health Check...");
 

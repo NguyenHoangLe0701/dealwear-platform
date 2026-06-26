@@ -21,25 +21,62 @@ import { useNavigate } from 'react-router-dom';
 
 export default function AdminHeader({ onMenuToggle }) {
   const { user, logout } = useAuth();
-  const { products } = useProducts();
+  const { fetchProductsApi } = useProducts();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [apiProducts, setApiProducts] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const searchRef = useRef(null);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [query]);
+
+  useEffect(() => {
+    let active = true;
+    const fetchSearch = async () => {
+      if (!debouncedQuery) {
+        setApiProducts([]);
+        return;
+      }
+      const res = await fetchProductsApi({ keyword: debouncedQuery, page: 0, size: 5 });
+      if (active && res.success) {
+        setApiProducts(res.data.content || []);
+      }
+    };
+    fetchSearch();
+    return () => { active = false; };
+  }, [debouncedQuery, fetchProductsApi]);
 
   // Traditional search items
   const results = (() => {
     if (!query) return [];
     const q = query.toLowerCase();
-    const items = [
-      ...products.map(p => ({ id: `p-${p.id}`, label: p.name, category: 'Sản phẩm', icon: Package, path: '/admin/products' })),
+    const staticItems = [
       { id: 'n-dash', label: 'Tổng quan', category: 'Điều hướng', icon: Zap, path: '/admin/dashboard' },
       { id: 'n-users', label: 'Người dùng', category: 'Hệ thống', icon: Users, path: '/admin/users' },
       { id: 'n-reports', label: 'Báo cáo', category: 'Hệ thống', icon: TrendingUp, path: '/admin/reports' },
       { id: 'n-2nd', label: 'Hàng Secondhand', category: 'Kho', icon: ShoppingBag, path: '/admin/secondhand' },
     ];
-    return items.filter(i => i.label.toLowerCase().includes(q)).slice(0, 6);
+    
+    const filteredStatic = staticItems.filter(i => 
+      i.label.toLowerCase().includes(q) || i.category.toLowerCase().includes(q)
+    );
+
+    const productItems = apiProducts.map(p => ({ 
+      id: `p-${p.id}`, 
+      label: p.name, 
+      category: 'Sản phẩm', 
+      icon: Package, 
+      path: '/admin/products' 
+    }));
+
+    return [...productItems, ...filteredStatic].slice(0, 6);
   })();
 
   // Handle outside click to close dropdown

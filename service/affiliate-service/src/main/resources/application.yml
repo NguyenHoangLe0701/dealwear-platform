@@ -47,6 +47,11 @@ spring:
           min-idle: 10
       repositories:
         enabled: true
+  cache:
+    type: redis
+    redis:
+      time-to-live: 15m
+      cache-null-values: false
   task:
     execution:
       shutdown:

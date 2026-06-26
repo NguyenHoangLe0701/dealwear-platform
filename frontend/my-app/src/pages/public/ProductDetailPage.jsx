@@ -1,7 +1,7 @@
 /**
  * ProductDetailPage — Allbirds-inspired product detail.
  */
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -382,30 +382,51 @@ RelatedProductsSection.propTypes = {
 };
 export default function ProductDetailPage() {
   const { id }   = useParams();
-  const { getProductById, getRelatedProducts, getAffiliateUrl } = useProducts();
+  const { fetchProductByIdApi, fetchProductsApi, getAffiliateUrl } = useProducts();
   const { isSaved, toggleSaveProduct }         = useSavedProducts();
 
   const [copied, setCopied]       = useState(false);
   const [showTransition, setShowTransition] = useState(false);
   const [pendingLink, setPendingLink]       = useState(null);
   const [showHeartAnim, setShowHeartAnim]   = useState(false);
-  const [prevId, setPrevId] = useState(id);
+  
+  const [product, setProduct] = useState(null);
+  const [related, setRelated] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  if (id !== prevId) {
-    setPrevId(id);
-    setIsLoading(true);
-  }
-
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [id]);
+    let isMounted = true;
+    setIsLoading(true);
 
-  const product = useMemo(() => getProductById(id), [getProductById, id]);
-  const related = useMemo(() => getRelatedProducts(id, 4), [getRelatedProducts, id]);
+    const loadData = async () => {
+      try {
+        const prodRes = await fetchProductByIdApi(id);
+        if (prodRes.success && isMounted) {
+          setProduct(prodRes.data);
+          
+          // Fetch related products
+          const relatedRes = await fetchProductsApi({ 
+            categoryId: prodRes.data.category, 
+            page: 0, 
+            size: 5 
+          });
+          if (relatedRes.success && isMounted) {
+            setRelated(relatedRes.data.content.filter(p => String(p.id) !== String(id)).slice(0, 4));
+          }
+        } else if (isMounted) {
+          setProduct(null);
+        }
+      } catch (err) {
+        console.error("Failed to fetch product details", err);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+
+    loadData();
+
+    return () => { isMounted = false; };
+  }, [id, fetchProductByIdApi, fetchProductsApi]);
 
   const handleHeartToggle = useCallback(() => {
     if (!isSaved(product?.id)) {

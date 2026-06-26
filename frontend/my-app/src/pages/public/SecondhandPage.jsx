@@ -2,7 +2,7 @@
  * SecondhandPage — Final Seamless Redesign for Professional Senior FE Standards.
  * Everything is connected, no gaps, background extends behind header.
  */
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { m } from 'framer-motion';
@@ -19,12 +19,19 @@ import { formatCurrency } from '../../utils/formatters';
 import secondhandBg from '../../assets/secondhand_bg.png';
 
 export default function SecondhandPage() {
-  const { getFilteredProducts } = useProducts();
+  const { fetchProductsApi } = useProducts();
   
-  const products = useMemo(
-    () => getFilteredProducts({ type: 'secondhand', sort: 'newest' }),
-    [getFilteredProducts]
-  );
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchProductsApi({ type: 'secondhand', sort: 'newest', page: 0, size: 50 }).then(res => {
+      if (isMounted && res.success) {
+        setProducts(res.data.content || []);
+      }
+    });
+    return () => { isMounted = false; };
+  }, [fetchProductsApi]);
 
   const [isLoading, setIsLoading] = useState(true);
   

@@ -15,26 +15,44 @@ import { useProducts } from '../../store/ProductContext';
 
 export default function CommandPalette({ isOpen, onClose }) {
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [apiProducts, setApiProducts] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
-  const { products } = useProducts();
+  const { fetchProductsApi } = useProducts();
+
+  // Debounce query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [query]);
+
+  // Fetch API when debouncedQuery changes
+  useEffect(() => {
+    let active = true;
+    const fetchSearch = async () => {
+      if (!debouncedQuery) {
+        setApiProducts([]);
+        return;
+      }
+      const res = await fetchProductsApi({ keyword: debouncedQuery, page: 0, size: 5 });
+      if (active && res.success) {
+        setApiProducts(res.data.content || []);
+      }
+    };
+    fetchSearch();
+    return () => { active = false; };
+  }, [debouncedQuery, fetchProductsApi]);
 
   // Search logic
   const results = (() => {
     if (!query) return [];
     
     const q = query.toLowerCase();
-    const searchItems = [
-      // Products
-      ...products.map(p => ({ 
-        id: `prod-${p.id}`, 
-        label: p.name, 
-        category: 'Sản phẩm', 
-        icon: Package, 
-        path: '/admin/products', 
-        meta: p.sku 
-      })),
-      // Static Pages
+    
+    const staticItems = [
       { id: 'nav-dashboard', label: 'Tổng quan hệ thống', category: 'Điều hướng', icon: Zap, path: '/admin/dashboard' },
       { id: 'nav-users', label: 'Quản lý người dùng', category: 'Hệ thống', icon: Users, path: '/admin/users' },
       { id: 'nav-settings', label: 'Cài đặt tài khoản', category: 'Hệ thống', icon: Settings, path: '/admin/settings' },
@@ -42,11 +60,21 @@ export default function CommandPalette({ isOpen, onClose }) {
       { id: 'nav-secondhand', label: 'Hàng Secondhand', category: 'Kho hàng', icon: ShoppingBag, path: '/admin/secondhand' },
     ];
 
-    return searchItems.filter(item => 
+    const filteredStatic = staticItems.filter(item => 
       item.label.toLowerCase().includes(q) || 
-      item.category.toLowerCase().includes(q) ||
-      item.meta?.toLowerCase().includes(q)
-    ).slice(0, 8);
+      item.category.toLowerCase().includes(q)
+    );
+
+    const productItems = apiProducts.map(p => ({
+        id: `prod-${p.id}`, 
+        label: p.name, 
+        category: 'Sản phẩm', 
+        icon: Package, 
+        path: `/products/${p.id}`, 
+        meta: p.sku 
+    }));
+
+    return [...productItems, ...filteredStatic].slice(0, 8);
   })();
 
   const handleSelect = (item) => {

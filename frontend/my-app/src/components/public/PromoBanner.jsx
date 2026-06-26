@@ -148,14 +148,25 @@ PromoProductCard.propTypes = {
 };
 
 /* ── Campaign Card ── */
-function CampaignCard({ campaign, allProducts }) {
+function CampaignCard({ campaign }) {
+  const { fetchProductByIdApi } = useProducts();
+  const [linkedProds, setLinkedProds] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    const fetchLinked = async () => {
+      const ids = (campaign.linkedProducts || []).slice(0, 4);
+      const promises = ids.map(id => fetchProductByIdApi(id));
+      const results = await Promise.all(promises);
+      if (active) {
+        setLinkedProds(results.filter(r => r.success).map(r => r.data));
+      }
+    };
+    fetchLinked();
+    return () => { active = false; };
+  }, [campaign, fetchProductByIdApi]);
+
   const meta = platformMeta[campaign.platform] || platformMeta.Khác;
-  const linkedProds = (campaign.linkedProducts || [])
-    .flatMap((pid) => {
-      const p = allProducts.find((item) => item.id === pid);
-      return p ? [p] : [];
-    })
-    .slice(0, 4);
 
   if (linkedProds.length === 0) return null;
 
@@ -260,20 +271,10 @@ CampaignCard.propTypes = {
     endDate: PropTypes.string,
     linkedProducts: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
   }).isRequired,
-  allProducts: PropTypes.arrayOf(PropTypes.shape({
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    name: PropTypes.string.isRequired,
-    price: PropTypes.number.isRequired,
-    originalPrice: PropTypes.number,
-    imageUrl: PropTypes.string,
-    category: PropTypes.string,
-  })).isRequired,
 };
 
-/* ── Section ── */
 export default function PromoBanner() {
   const { campaigns } = useCampaigns();
-  const { products } = useProducts();
 
   const activeCampaigns = campaigns.filter((c) => c.status === 'active' && (c.linkedProducts || []).length > 0);
 
@@ -305,7 +306,7 @@ export default function PromoBanner() {
         {/* Cards */}
         <div className="space-y-6 pb-14 lg:pb-20">
           {activeCampaigns.slice(0, 3).map((campaign) => (
-            <CampaignCard key={campaign.id} campaign={campaign} allProducts={products} />
+            <CampaignCard key={campaign.id} campaign={campaign} />
           ))}
         </div>
       </div>

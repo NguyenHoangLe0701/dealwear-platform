@@ -1,7 +1,7 @@
 /**
  * HomePage — Public homepage with hero, featured products, categories, value props.
  */
-import { useMemo, useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Star } from 'lucide-react';
 
@@ -17,21 +17,71 @@ import { useProducts } from '../../store/ProductContext';
 import { AuthContext } from '../../store/AuthContext';
 
 export default function HomePage() {
-  const { activeProducts, getCategories } = useProducts();
+  const { fetchProductsApi, getCategoriesApi } = useProducts();
   const { isAuthenticated } = useContext(AuthContext);
 
-  const categories = useMemo(() => getCategories(), [getCategories]);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
 
-  // Defer product rendering slightly to prioritize Hero section painting
-  const [isDeferred, setIsDeferred] = useState(true);
   useEffect(() => {
-    const timer = setTimeout(() => setIsDeferred(false), 300);
-    return () => clearTimeout(timer);
-  }, []);
+    let isMounted = true;
+    
+    const loadData = async () => {
+      try {
+        setIsLoadingProducts(true);
+        const [productsRes, categoriesRes] = await Promise.all([
+          fetchProductsApi({ page: 0, size: 8, status: 'active' }),
+          getCategoriesApi()
+        ]);
+        
+        if (isMounted) {
+          if (productsRes.success) {
+            setProducts(productsRes.data.content || []);
+          }
+          if (categoriesRes.success) {
+            setCategories(categoriesRes.data || []);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to load homepage data", error);
+      } finally {
+        if (isMounted) {
+          setIsLoadingProducts(false);
+        }
+      }
+    };
 
-  const products = useMemo(() => {
-    return isDeferred ? activeProducts.slice(0, 0) : activeProducts.slice(0, 8);
-  }, [activeProducts, isDeferred]);
+    loadData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchProductsApi, getCategoriesApi]);
+
+  const renderProductGrid = () => {
+    if (isLoadingProducts) {
+      return (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+            <div key={i} className="animate-pulse bg-gray-200 dark:bg-surface-700 h-64 rounded-xl"></div>
+          ))}
+        </div>
+      );
+    }
+    if (products.length > 0) {
+      return (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+          {products.map((product, i) => (
+            <ProductCard key={product.id} product={product} index={i} />
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div className="text-center text-gray-500 py-10">Chưa có sản phẩm nào.</div>
+    );
+  };
 
   return (
     <div>
@@ -66,15 +116,9 @@ export default function HomePage() {
           </div>
 
           {/* Product Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
-            {products.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
-            ))}
-          </div>
+          {renderProductGrid()}
         </div>
       </section>
-
-
 
       {/* Categories */}
       <section className="pt-8 lg:pt-10 pb-12 lg:pb-16 bg-gray-50 dark:bg-surface-800">
@@ -104,15 +148,10 @@ export default function HomePage() {
       {/* HomeDifferent — The section with the Snake/Ribbon Effect */}
       <HomeDifferent />
 
-
-
       {/* New Sections Inspired by ht.html */}
       <HomeProcessTabs />
-
       <HomeTestimonials />
       <HomeFAQ />
-
-
 
       {/* CTA Banner — Zipchat capsule style */}
       {!isAuthenticated && (

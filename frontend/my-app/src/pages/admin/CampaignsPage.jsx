@@ -52,7 +52,18 @@ const UserList = ({ fetchingUsers, filteredUsersForEmail, selectedUserIds, setSe
 
 export default function CampaignsPage() {
   const { campaigns, stats, addCampaign, updateCampaign, deleteCampaign, toggleCampaignStatus } = useCampaigns();
-  const { products } = useProducts();
+  const { fetchProductsApi } = useProducts();
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchProductsApi({ page: 0, size: 200 }).then(res => {
+      if (active && res.success) {
+        setProducts(res.data.content || []);
+      }
+    });
+    return () => { active = false; };
+  }, [fetchProductsApi]);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('Tất cả');
