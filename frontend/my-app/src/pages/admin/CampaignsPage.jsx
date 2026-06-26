@@ -2,7 +2,7 @@
  * CampaignsPage — Full CRUD campaign management with product linking.
  * Campaigns created here appear as promotional banners on the public website.
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Plus, Search, Edit2, Trash2, Target, TrendingUp, MousePointerClick,
   Filter, Eye, Power, PowerOff, AlertTriangle, Megaphone,

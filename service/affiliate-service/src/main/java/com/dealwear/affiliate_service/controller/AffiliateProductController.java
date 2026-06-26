@@ -266,4 +266,53 @@ public class AffiliateProductController {
                 .location(java.net.URI.create(finalUrl))
                 .build();
     }
+
+    /**
+     * Public Campaign Redirector (Không yêu cầu HMAC vì link mang đi share public)
+     * Dành cho các chiến dịch quảng cáo TikTok, Facebook, Instagram
+     */
+    @GetMapping("/{id}/redirect")
+    public ResponseEntity<Object> publicCampaignRedirect(
+            @PathVariable Long id,
+            @RequestParam(name = "utm_source", required = false) String utmSource,
+            @RequestParam(name = "utm_campaign", required = false) String utmCampaign,
+            HttpServletRequest request) {
+            
+        String userAgent = request.getHeader(HttpHeaders.USER_AGENT);
+        String clientIp = getClientIp(request);
+
+        // 1. Chống Bot/Crawler spam click ảo
+        if (isBot(userAgent)) {
+            log.warn(">>> [SECURITY] Blocked bot from public redirect. IP: {}, UA: {}", clientIp, userAgent);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied: Invalid Agent");
+        }
+
+        // 2. Giới hạn tần suất (Rate Limiting via Redis)
+        String redisKey = "rate_limit:affiliate:campaign:" + clientIp;
+        Long clicks = redisTemplate.opsForValue().increment(redisKey);
+        if (clicks != null && clicks == 1) {
+            redisTemplate.expire(redisKey, 1, TimeUnit.MINUTES);
+        }
+        if (clicks != null && clicks > 30) { // Cân nhắc mức limit hợp lý cho public
+            log.warn(">>> [SECURITY] Rate limit exceeded on public redirect for IP: {}", clientIp);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body("Too Many Requests");
+        }
+
+        AffiliateProduct p = affiliateProductService.getProductEntityById(id);
+        
+        // 3. Sinh TSID siêu tốc làm sub_id để đối soát
+        String trackingId = io.hypersistence.tsid.TSID.fast().toString();
+
+        // 4. Gắn SubID vào link Shopee
+        String finalUrl = shopeeApiService.generateCustomLink(p.getAffiliateLink(), trackingId).join();
+
+        // 5. Ghi log ASYNC (fire-and-forget) - tốc độ phản hồi cực nhanh cho người dùng
+        affiliateProductService.logClickAsync(id, clientIp, userAgent, trackingId, utmSource, utmCampaign);
+
+        log.info("Public Campaign Redirect: {} for IP: {} [source={}, campaign={}]", p.getName(), clientIp, utmSource, utmCampaign);
+        
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(java.net.URI.create(finalUrl))
+                .build();
+    }
 }

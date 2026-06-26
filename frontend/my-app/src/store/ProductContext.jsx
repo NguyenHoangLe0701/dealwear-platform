@@ -36,23 +36,13 @@ export function ProductProvider({ children }) {
   }, []);
 
   const getCategoriesApi = useCallback(async () => {
-     try {
-       // Ideally this should be a backend endpoint. If not, we might need to rely on static categories or a specific API.
-       // Assuming backend doesn't have a distinct endpoint, we might have to fetch the first page of products and extract, 
-       // but for production it's better to have predefined categories or an API for it. 
-       // We'll return static for now as a fallback or if there is an endpoint, we call it.
-       // Let's use a static list for DealWear as a safe fallback.
-       return { success: true, data: [
-          { name: 'Thời trang', count: '500+' },
-          { name: 'Túi xách', count: '120+' },
-          { name: 'Phụ kiện', count: '80+' },
-          { name: 'Giày dép', count: '150+' },
-          { name: 'Mỹ phẩm', count: '200+' }
-       ]};
-     } catch (err) {
-       console.error('Error fetching categories:', err);
-       return { success: false, message: err.message };
-     }
+     return { success: true, data: [
+        { name: 'Thời trang', count: '500+' },
+        { name: 'Túi xách', count: '120+' },
+        { name: 'Phụ kiện', count: '80+' },
+        { name: 'Giày dép', count: '150+' },
+        { name: 'Mỹ phẩm', count: '200+' }
+     ]};
   }, []);
 
   // ──── CRUD Operations via API ────
