@@ -162,7 +162,6 @@ export default function ReportsPage() {
 
   const fetchReportsData = useCallback(async () => {
     try {
-      setLoading(true);
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
       
       // Build query params
@@ -237,22 +236,19 @@ export default function ReportsPage() {
       console.error('Failed to fetch reports data:', err);
       setIsLive(false);
     }
-    setLoading(false);
   }, [dateRange]);
 
-  useEffect(() => {
-    fetchReportsData();
+  const handleManualRefresh = useCallback(async () => {
+    setLoading(true);
+    await fetchReportsData();
+    setLoading(false);
   }, [fetchReportsData]);
 
   useEffect(() => {
-    const timer = setTimeout(fetchReportsData, 0);
+    fetchReportsData();
     const interval = setInterval(fetchReportsData, 30000);
-    return () => {
-      clearTimeout(timer);
-      clearInterval(interval);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => clearInterval(interval);
+  }, [fetchReportsData]);
 
   return (
     <div className="space-y-6 animate-fade-in pb-10">
@@ -279,7 +275,7 @@ export default function ReportsPage() {
           <Button 
             variant="outline" 
             icon={RefreshCcw} 
-            onClick={fetchReportsData} 
+            onClick={handleManualRefresh} 
             loading={loading}
           >
             Làm mới
