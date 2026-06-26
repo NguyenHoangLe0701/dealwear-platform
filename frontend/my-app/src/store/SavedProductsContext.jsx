@@ -1,73 +1,128 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useState, useContext, useMemo, useCallback } from 'react';
+import { createContext, useState, useContext, useMemo, useCallback, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { AuthContext } from './AuthContext';
+import api from '../services/api';
 
 export const SavedProductsContext = createContext(null);
 
 export function SavedProductsProvider({ children }) {
   const { user } = useContext(AuthContext);
-  const [prevUser, setPrevUser] = useState(user);
   
-  const [savedProducts, setSavedProducts] = useState(() => {
-    try {
-      if (user) {
-        const stored = localStorage.getItem(`dealwear_saved_products_${user.id}`);
-        return stored ? JSON.parse(stored) : [];
-      }
-    } catch (e) {
-      console.error(e);
-    }
-    return [];
-  });
+  // Danh sách CÁC PRODUCT OBJECT hoàn chỉnh
+  const [savedProducts, setSavedProducts] = useState([]);
+  const [loadingFavorites, setLoadingFavorites] = useState(false);
 
-  if (user !== prevUser) {
-    setPrevUser(user);
+  // Sync cache khi chưa đăng nhập
+  const getLocalFavorites = () => {
     try {
-      if (user) {
-        const stored = localStorage.getItem(`dealwear_saved_products_${user.id}`);
-        setSavedProducts(stored ? JSON.parse(stored) : []);
-      } else {
-        setSavedProducts([]);
+      const stored = localStorage.getItem('dealwear_local_favorites');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const setLocalFavorites = (products) => {
+    localStorage.setItem('dealwear_local_favorites', JSON.stringify(products));
+  };
+
+  // Fetch từ Backend khi đăng nhập
+  const fetchBackendFavorites = useCallback(async () => {
+    if (!user) return;
+    try {
+      setLoadingFavorites(true);
+      const res = await api.get('/favorites');
+      if (res.data.code === 1000) {
+        setSavedProducts(res.data.data || []);
       }
     } catch (error) {
-      console.error('Failed to parse saved products', error);
-      setSavedProducts([]);
+      console.error('Failed to fetch backend favorites', error);
+    } finally {
+      setLoadingFavorites(false);
     }
-  }
+  }, [user]);
 
-  const toggleSaveProduct = useCallback((product) => {
-    if (!user) return;
+  // Sync logic: Gộp local storage lên backend khi vừa login
+  useEffect(() => {
+    const initFavorites = async () => {
+      if (user) {
+        const localFavs = getLocalFavorites();
+        if (localFavs.length > 0) {
+          try {
+            // Gửi các ID local lên backend để sync
+            const productIds = localFavs.map(p => p.id);
+            await api.post('/favorites/sync', productIds);
+            // Xóa local cache sau khi sync thành công
+            localStorage.removeItem('dealwear_local_favorites');
+          } catch (e) {
+            console.error('Sync failed', e);
+          }
+        }
+        await fetchBackendFavorites();
+      } else {
+        // Khi chưa đăng nhập, dùng local cache
+        setSavedProducts(getLocalFavorites());
+      }
+    };
+    initFavorites();
+  }, [user, fetchBackendFavorites]);
+
+  const toggleSaveProduct = useCallback(async (product) => {
+    // 1. Cập nhật state UI ngay lập tức (Optimistic Update)
     setSavedProducts((prev) => {
       const isSaved = prev.some((p) => p.id === product.id);
-      let updated;
-      if (isSaved) {
-        updated = prev.filter((p) => p.id !== product.id);
-      } else {
-        updated = [...prev, product];
+      const updated = isSaved 
+          ? prev.filter((p) => p.id !== product.id)
+          : [product, ...prev]; // Thêm lên đầu danh sách
+
+      // 2. Nếu chưa đăng nhập, lưu vào localStorage
+      if (!user) {
+        setLocalFavorites(updated);
       }
-      localStorage.setItem(`dealwear_saved_products_${user.id}`, JSON.stringify(updated));
       return updated;
     });
-  }, [user]);
+
+    // 3. Nếu đã đăng nhập, gọi API để lưu vào DB
+    if (user) {
+      try {
+        await api.post(`/favorites/${product.id}`);
+      } catch (e) {
+        console.error('Lỗi khi toggle favorite', e);
+        // Rollback lại state nếu API lỗi
+        fetchBackendFavorites(); 
+      }
+    }
+  }, [user, fetchBackendFavorites]);
 
   const isSaved = useCallback((productId) => {
-    return savedProducts.some((p) => p.id === productId);
+    // Convert to String to safely compare (since backend may return ID as Number or String)
+    return savedProducts.some((p) => String(p.id) === String(productId));
   }, [savedProducts]);
 
-  const clearSavedProducts = useCallback(() => {
-    if (!user) return;
+  const clearSavedProducts = useCallback(async () => {
     setSavedProducts([]);
-    localStorage.removeItem(`dealwear_saved_products_${user.id}`);
-  }, [user]);
+    if (user) {
+      try {
+        await api.delete('/favorites');
+      } catch (e) {
+        console.error('Failed to clear favorites on backend', e);
+        fetchBackendFavorites();
+      }
+    } else {
+      localStorage.removeItem('dealwear_local_favorites');
+    }
+  }, [user, fetchBackendFavorites]);
 
   const value = useMemo(() => ({
     savedProducts,
     savedCount: savedProducts.length,
+    loadingFavorites,
     toggleSaveProduct,
     isSaved,
     clearSavedProducts,
-  }), [savedProducts, toggleSaveProduct, isSaved, clearSavedProducts]);
+    refreshFavorites: fetchBackendFavorites
+  }), [savedProducts, loadingFavorites, toggleSaveProduct, isSaved, clearSavedProducts, fetchBackendFavorites]);
 
   return (
     <SavedProductsContext.Provider value={value}>

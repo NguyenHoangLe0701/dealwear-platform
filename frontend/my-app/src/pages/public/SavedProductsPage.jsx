@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useContext } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Heart, PackageSearch, Trash2, ChevronRight, Home, ShoppingBag, Share2, Sparkles } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 import { useSavedProducts } from '../../store/SavedProductsContext';
+import { AuthContext } from '../../store/AuthContext';
 import ProductCard from '../../components/public/ProductCard';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
@@ -65,6 +66,26 @@ export default function SavedProductsPage() {
     setCopySuccess(true);
     setTimeout(() => setCopySuccess(false), 2000);
   };
+
+  // Fetch suggestions from Backend
+  const [suggestions, setSuggestions] = useState([]);
+  const { user } = useContext(AuthContext); // Cần import AuthContext từ trên
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!user) return; // Chỉ có suggestions cho user đã đăng nhập (do API cần X-User-Id)
+      try {
+        const { default: api } = await import('../../services/api');
+        const res = await api.get('/favorites/suggestions?limit=4');
+        if (res.data.code === 1000) {
+          setSuggestions(res.data.data || []);
+        }
+      } catch (e) {
+        console.error('Failed to fetch suggestions', e);
+      }
+    };
+    fetchSuggestions();
+  }, [user, savedProducts.length]); // Refresh khi savedProducts thay đổi (optional)
 
   return (
     <div className="min-h-screen bg-[#FDFDFD] dark:bg-surface-900 pt-[140px] pb-20">
@@ -179,29 +200,32 @@ export default function SavedProductsPage() {
         </AnimatePresence>
 
         {/* Suggested Section */}
-        <div className="mt-24 pt-24 border-t border-gray-100 dark:border-surface-800">
-          <div className="flex items-center justify-between mb-10">
-            <div className="space-y-1">
-              <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
-                <Sparkles className="w-6 h-6 text-brand-500" />
-                Gợi ý cho bạn
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-surface-400 font-medium">Dựa trên những sản phẩm bạn đã lưu gần đây.</p>
+        {user && suggestions.length > 0 && (
+          <div className="mt-24 pt-24 border-t border-gray-100 dark:border-surface-800">
+            <div className="flex items-center justify-between mb-10">
+              <div className="space-y-1">
+                <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
+                  <Sparkles className="w-6 h-6 text-brand-500" />
+                  Gợi ý cho bạn
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-surface-400 font-medium">Dựa trên những sản phẩm bạn đã lưu gần đây.</p>
+              </div>
+              <Link to="/products" className="text-sm font-bold text-brand-600 hover:underline flex items-center gap-1">
+                Xem tất cả <ChevronRight className="w-4 h-4" />
+              </Link>
             </div>
-            <Link to="/products" className="text-sm font-bold text-brand-600 hover:underline flex items-center gap-1">
-              Xem tất cả <ChevronRight className="w-4 h-4" />
-            </Link>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
+              {suggestions.map((product, i) => (
+                <ProductCard 
+                  key={product.id} 
+                  product={product} 
+                  index={i} 
+                />
+              ))}
+            </div>
           </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8 opacity-60 grayscale-[0.5] hover:opacity-100 hover:grayscale-0 transition-all duration-700">
-             {/* Simulating suggested products */}
-             {[1,2,3,4].map((i) => (
-               <div key={i} className="animate-pulse bg-gray-50 dark:bg-surface-800 rounded-3xl aspect-[3/4] flex items-center justify-center border border-dashed border-gray-200 dark:border-surface-700">
-                 <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Coming Soon</p>
-               </div>
-             ))}
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Custom Clear Confirmation Modal */}

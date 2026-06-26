@@ -1,0 +1,33 @@
+# Walkthrough: Hoàn tất Nâng cấp "Saved Products" (Favorites)
+
+Tôi đã hoàn tất việc nâng cấp tính năng Yêu thích (Saved Products) từ `localStorage` lên Database chuẩn Production.
+
+> [!SUCCESS]
+> **Bug "User A thấy đồ của User B" đã được fix triệt để.** Dữ liệu giờ đây gắn liền với `X-User-Id` trên Backend, độc lập hoàn toàn cho từng người dùng, đồng bộ trên mọi thiết bị.
+
+## 1. Backend (Product Service)
+- **Database**: Đã tạo bảng `user_favorites` thông qua Flyway Migration (`V7`). Bảng này có index và unique constraint tối ưu hiệu năng.
+- **Service & Repository**: Đã xây dựng `FavoriteService` thực hiện các query JOIN trực tiếp với bảng `affiliate_products` để lấy đầy đủ chi tiết sản phẩm và gợi ý.
+- **API Endpoints**: 
+  - `GET /v1/favorites/ids` (Dùng cho sync nhẹ nhàng).
+  - `GET /v1/favorites` (Lấy full list).
+  - `GET /v1/favorites/suggestions` (Lấy gợi ý tự động).
+  - `POST /v1/favorites/{id}` (Thêm/Xóa).
+  - `POST /v1/favorites/sync` (Đồng bộ từ LocalStorage khi login).
+- **Security & Gateway**: Route `/api/v1/favorites/**` đã được cấu hình trong API Gateway (`application.properties`) để forward request về `product-service`. Spring Security đã tự động bảo vệ route này (bắt buộc đăng nhập).
+
+## 2. Frontend
+- **Logic Context (`SavedProductsContext.jsx`)**: 
+  - Đã viết lại hoàn toàn. Khi chưa đăng nhập (Guest): dùng `localStorage`. 
+  - Khi đăng nhập thành công: Tự động gom các sản phẩm dưới local đẩy lên Backend (`/favorites/sync`), sau đó xóa local đi.
+- **Giao diện (`SavedProductsPage.jsx`)**: 
+  - Gắn API vào mục **"Gợi ý cho bạn"** (Suggested Section). Giờ đây nó hiển thị đúng các sản phẩm liên quan đến những danh mục mà bạn đang theo dõi.
+  - Các lỗi CSS tràn chữ ở Admin (`/admin/products`) cũng đã được fix gọn gàng.
+
+> [!IMPORTANT]
+> **Hành động cần làm:**
+> Để những thay đổi này có hiệu lực, bạn vui lòng mở Terminal (Powershell) và **KHỞI ĐỘNG LẠI (Ctrl+C rồi npm run / mvn spring-boot:run)** 2 service sau:
+> 1. `gateway`
+> 2. `product-service`
+>
+> Sau đó hãy F5 lại trình duyệt, thử đăng nhập và tim một sản phẩm nhé!
