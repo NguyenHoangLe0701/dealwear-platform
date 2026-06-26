@@ -395,13 +395,13 @@ export default function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    let isMounted = true;
-    setIsLoading(true);
+    let ignore = false;
 
     const loadData = async () => {
+      setIsLoading(true);
       try {
         const prodRes = await fetchProductByIdApi(id);
-        if (prodRes.success && isMounted) {
+        if (prodRes.success && !ignore) {
           setProduct(prodRes.data);
           
           // Fetch related products
@@ -410,22 +410,22 @@ export default function ProductDetailPage() {
             page: 0, 
             size: 5 
           });
-          if (relatedRes.success && isMounted) {
+          if (relatedRes.success && !ignore) {
             setRelated(relatedRes.data.content.filter(p => String(p.id) !== String(id)).slice(0, 4));
           }
-        } else if (isMounted) {
+        } else if (!ignore) {
           setProduct(null);
         }
+        if (!ignore) setIsLoading(false);
       } catch (err) {
         console.error("Failed to fetch product details", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
+        if (!ignore) setIsLoading(false);
       }
     };
 
     loadData();
 
-    return () => { isMounted = false; };
+    return () => { ignore = true; };
   }, [id, fetchProductByIdApi, fetchProductsApi]);
 
   const handleHeartToggle = useCallback(() => {

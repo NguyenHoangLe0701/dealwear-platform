@@ -25,7 +25,7 @@ export default function HomePage() {
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
 
   useEffect(() => {
-    let isMounted = true;
+    let ignore = false;
     
     const loadData = async () => {
       try {
@@ -35,18 +35,18 @@ export default function HomePage() {
           getCategoriesApi()
         ]);
         
-        if (isMounted) {
+        if (!ignore) {
           if (productsRes.success) {
             setProducts(productsRes.data.content || []);
           }
           if (categoriesRes.success) {
             setCategories(categoriesRes.data || []);
           }
+          setIsLoadingProducts(false);
         }
       } catch (error) {
         console.error("Failed to load homepage data", error);
-      } finally {
-        if (isMounted) {
+        if (!ignore) {
           setIsLoadingProducts(false);
         }
       }
@@ -55,7 +55,7 @@ export default function HomePage() {
     loadData();
 
     return () => {
-      isMounted = false;
+      ignore = true;
     };
   }, [fetchProductsApi, getCategoriesApi]);
 

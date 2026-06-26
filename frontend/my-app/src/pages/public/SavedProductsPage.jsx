@@ -7,6 +7,7 @@ import { AuthContext } from '../../store/AuthContext';
 import ProductCard from '../../components/public/ProductCard';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
+import api from '../../services/api';
 
 const MotionDiv = m.div;
 
@@ -75,7 +76,6 @@ export default function SavedProductsPage() {
     const fetchSuggestions = async () => {
       if (!user) return; // Chỉ có suggestions cho user đã đăng nhập (do API cần X-User-Id)
       try {
-        const { default: api } = await import('../../services/api');
         const res = await api.get('/favorites/suggestions?limit=4');
         if (res.data.code === 1000) {
           setSuggestions(res.data.data || []);

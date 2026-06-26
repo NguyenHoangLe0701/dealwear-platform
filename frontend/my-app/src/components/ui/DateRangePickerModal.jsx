@@ -1,5 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Calendar, ChevronRight, AlertCircle } from 'lucide-react';
 import Modal from './Modal';
 import Button from './Button';
@@ -11,8 +10,11 @@ export default function DateRangePickerModal({ isOpen, onClose, onApply, current
   const [endDate, setEndDate] = useState('');
   const [error, setError] = useState('');
 
-  // Initialize with current values when modal opens
-  useEffect(() => {
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+
+  // Initialize with current values when modal opens (render phase update)
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
     if (isOpen) {
       if (currentRange?.type === 'custom') {
         setStartDate(currentRange.start || '');
@@ -23,7 +25,7 @@ export default function DateRangePickerModal({ isOpen, onClose, onApply, current
       }
       setError('');
     }
-  }, [isOpen, currentRange]);
+  }
 
   const handleApply = () => {
     if (!startDate || !endDate) {

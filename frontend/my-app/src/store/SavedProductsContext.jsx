@@ -36,9 +36,9 @@ export function SavedProductsProvider({ children }) {
       if (res.data.code === 1000) {
         setSavedProducts(res.data.data || []);
       }
+      setLoadingFavorites(false);
     } catch (error) {
       console.error('Failed to fetch backend favorites', error);
-    } finally {
       setLoadingFavorites(false);
     }
   }, [user]);

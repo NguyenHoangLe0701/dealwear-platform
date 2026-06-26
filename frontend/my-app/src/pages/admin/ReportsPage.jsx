@@ -1,7 +1,7 @@
 /**
  * ReportsPage — Professional analytics & reporting dashboard.
  */
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense, useCallback } from 'react';
 import { 
   Download, Calendar, TrendingUp, 
   ArrowUpRight, FileText, 
@@ -160,7 +160,7 @@ export default function ReportsPage() {
   });
   const [chartData, setChartData] = useState(defaultEmptyData);
 
-  const fetchReportsData = async () => {
+  const fetchReportsData = useCallback(async () => {
     try {
       setLoading(true);
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
@@ -238,12 +238,11 @@ export default function ReportsPage() {
       setIsLive(false);
     }
     setLoading(false);
-  };
+  }, [dateRange]);
 
   useEffect(() => {
     fetchReportsData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dateRange]); // Refetch when dateRange changes
+  }, [fetchReportsData]);
 
   useEffect(() => {
     const timer = setTimeout(fetchReportsData, 0);
