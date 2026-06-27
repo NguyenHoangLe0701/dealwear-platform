@@ -199,7 +199,7 @@ export default function PartnerShopsPage() {
                 title="Xem sản phẩm"
               >
                 <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0 group-hover:border-brand-500/50 transition-colors">
-                  {shop.logo ? <img src={shop.logo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} /> : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>}
+                  {shop.logo ? <img loading="lazy" src={shop.logo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} /> : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ export default function PartnerShopsPage() {
                               <td className="px-3 py-2.5">
                                 <div className="flex items-center gap-3">
                                   <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface-700/50 flex-shrink-0">
-                                    {prod.imageUrl ? <img src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Package className="w-4 h-4 text-surface-500" /></div>}
+                                    {prod.imageUrl ? <img loading="lazy" src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Package className="w-4 h-4 text-surface-500" /></div>}
                                   </div>
                                   <div className="min-w-0"><p className="font-medium text-surface-200 truncate max-w-[200px]">{prod.name}</p><p className="text-xs text-surface-500">{prod.category}</p></div>
                                 </div>

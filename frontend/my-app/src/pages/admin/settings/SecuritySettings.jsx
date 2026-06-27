@@ -482,7 +482,7 @@ function TwoFactorCard() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-surface-700/40">
                 <div className="flex flex-col items-center gap-4 p-6 bg-surface-700/20 rounded-xl border border-surface-700/30">
                   <div className="w-40 h-40 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2">
-                    <img src={mfaSetupData.qrCodeImageUri} alt="QR Code" className="w-full h-full object-contain" />
+                    <img loading="lazy" src={mfaSetupData.qrCodeImageUri} alt="QR Code" className="w-full h-full object-contain" />
                   </div>
                   <p className="text-xs text-surface-400 text-center">
                     Quét mã QR bằng ứng dụng <span className="font-bold text-surface-200">Google Authenticator</span> hoặc <span className="font-bold text-surface-200">Authy</span>

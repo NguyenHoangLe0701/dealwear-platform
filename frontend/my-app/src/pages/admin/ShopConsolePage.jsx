@@ -180,7 +180,7 @@ export default function ShopConsolePage() {
             <div className="relative group">
               <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-brand-500/30 bg-surface-800 shadow-2xl transition-transform group-hover:scale-105">
                 {shop.logo ? (
-                  <img src={shop.logo} alt={shop.name} className="w-full h-full object-cover" />
+                  <img loading="lazy" src={shop.logo} alt={shop.name} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-surface-800">
                     <Camera className="w-8 h-8 text-surface-600" />
@@ -345,7 +345,7 @@ export default function ShopConsolePage() {
                 <Card key={prod.id} className="group overflow-hidden border-surface-700/50 bg-surface-900/40 hover:border-brand-500/50 transition-all duration-500 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-500/5">
                   <div className="aspect-[4/5] relative overflow-hidden bg-surface-800">
                     {prod.imageUrl ? (
-                      <img src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <img loading="lazy" src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Camera className="w-10 h-10 text-surface-700" />
@@ -403,7 +403,7 @@ export default function ShopConsolePage() {
               ) : (
                 <div key={prod.id} className="p-3 bg-surface-900/40 border border-surface-700/50 rounded-xl hover:bg-surface-800/40 transition-colors flex items-center gap-4">
                   <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-800 flex-shrink-0">
-                    <img src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+                    <img loading="lazy" src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-medium text-surface-200 truncate">{prod.name}</h4>
@@ -439,7 +439,7 @@ export default function ShopConsolePage() {
               {/* Image Preview Section */}
               <div className="md:w-1/3 space-y-4">
                 <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface-800 border border-surface-700/50 relative group">
-                  <img src={editFormData.imageUrl} alt="" className="w-full h-full object-cover" />
+                  <img loading="lazy" src={editFormData.imageUrl} alt="" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <p className="text-[10px] text-white font-bold uppercase tracking-widest">Ảnh đại diện</p>
                   </div>
@@ -457,7 +457,7 @@ export default function ShopConsolePage() {
                           className={`aspect-square rounded-lg overflow-hidden border cursor-pointer transition-all ${editFormData.imageUrl === img ? 'border-brand-500 scale-105 shadow-lg shadow-brand-500/20' : 'border-surface-700 bg-surface-800 hover:border-surface-500'}`} 
                           onClick={() => setEditFormData({...editFormData, imageUrl: img})}
                         >
-                          <img src={img} alt="" className="w-full h-full object-cover" />
+                          <img loading="lazy" src={img} alt="" className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>

@@ -121,7 +121,7 @@ export default function SecondhandAdminPage() {
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-lg bg-surface-800 border border-surface-700/50 overflow-hidden flex-shrink-0">
             {row.imageUrl ? (
-              <img src={row.imageUrl} alt={row.name} className="w-full h-full object-cover" />
+              <img loading="lazy" src={row.imageUrl} alt={row.name} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
                 <ImageIcon className="w-5 h-5 text-surface-600" />
@@ -277,7 +277,7 @@ export default function SecondhandAdminPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
               <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface-900 border border-surface-700">
-                <img src={currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
+                <img loading="lazy" src={currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
               </div>
               <div className="flex gap-2">
                 {[1, 2, 3].map(i => (

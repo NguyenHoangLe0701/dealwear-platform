@@ -175,7 +175,7 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
                     {p.imageUrl ? (
-                      <img
+                      <img loading="lazy"
                         src={p.imageUrl}
                         alt={p.name}
                         className="w-full h-full object-cover"
@@ -680,7 +680,7 @@ function ProductAddEditModal({
           <label htmlFor="prod-image-url" className="text-sm font-medium text-surface-300 block mb-2">Ảnh sản phẩm</label>
           <div className="aspect-square rounded-xl overflow-hidden bg-surface-800/60 border-2 border-dashed border-surface-600 flex items-center justify-center">
             {form.imageUrl && !imagePreviewError ? (
-              <img
+              <img loading="lazy"
                 src={form.imageUrl}
                 alt="Preview"
                 className="w-full h-full object-cover"
@@ -907,7 +907,7 @@ function ProductDeleteModal({ deleteModalOpen, setDeleteModalOpen, deletingProdu
         {deletingProduct && (
           <div className="flex items-center justify-center gap-3 p-3 bg-surface-800/50 rounded-xl mt-3">
             {deletingProduct.imageUrl && (
-              <img src={deletingProduct.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />
+              <img loading="lazy" src={deletingProduct.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />
             )}
             <div className="text-left">
               <p className="text-sm font-semibold text-surface-200">{deletingProduct.name}</p>

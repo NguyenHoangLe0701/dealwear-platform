@@ -3,6 +3,7 @@
  * Campaigns created here appear as promotional banners on the public website.
  */
 import { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
   Plus, Search, Edit2, Trash2, Target, TrendingUp, MousePointerClick,
   Filter, Eye, Power, PowerOff, AlertTriangle, Megaphone,
@@ -470,7 +471,7 @@ function CampaignDetailModal({ detailModalOpen, setDetailModalOpen, viewingCampa
                   const isCopied = copiedLinkMap[pid];
                   return (
                     <div key={pid} className="flex items-center gap-3 p-2.5 bg-surface-800/30 rounded-xl">
-                      {p.imageUrl && <img src={p.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />}
+                      {p.imageUrl && <img loading="lazy" src={p.imageUrl} alt="" className="w-10 h-10 rounded-lg object-cover" />}
                       <div className="flex-1 min-w-0"><p className="text-sm font-medium text-surface-200 truncate">{p.name}</p><p className="text-xs text-surface-500">{formatCurrency(p.price)}</p></div>
                       <button type="button" 
                         onClick={() => handleCopyTrackingLink(viewingCampaign, p)}
@@ -537,7 +538,7 @@ function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, 
               return [
                 <button key={p.id} type="button" onClick={() => toggleProduct(p.id)}
                   className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${selected ? 'border-brand-500/50 bg-brand-500/10' : 'border-surface-700 bg-surface-800/30 hover:border-surface-600'}`}>
-                  {p.imageUrl ? <img src={p.imageUrl} alt="" className="w-9 h-9 rounded-lg object-cover flex-shrink-0" /> :
+                  {p.imageUrl ? <img loading="lazy" src={p.imageUrl} alt="" className="w-9 h-9 rounded-lg object-cover flex-shrink-0" /> :
                     <div className="w-9 h-9 rounded-lg bg-surface-700 flex items-center justify-center flex-shrink-0"><Package className="w-4 h-4 text-surface-500" /></div>}
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-surface-200 truncate">{p.name}</p>
@@ -585,7 +586,7 @@ function CampaignEmailModal({ emailModalOpen, setEmailModalOpen, sendingEmail, h
               {(emailingCampaign?.linkedProducts || []).map(pid => {
                 const p = products.find(pr => pr.id === pid);
                 return p ? (
-                  <img key={p.id} src={p.imageUrl} alt="" className="w-12 h-12 rounded bg-surface-700 object-cover flex-shrink-0" title={p.name} />
+                  <img loading="lazy" key={p.id} src={p.imageUrl} alt="" className="w-12 h-12 rounded bg-surface-700 object-cover flex-shrink-0" title={p.name} />
                 ) : null;
               })}
               {(emailingCampaign?.linkedProducts || []).length === 0 && <span className="text-xs text-danger-400">Chưa có sản phẩm nào!</span>}
@@ -633,3 +634,61 @@ function CampaignEmailModal({ emailModalOpen, setEmailModalOpen, sendingEmail, h
     </Modal>
   );
 }
+
+UserList.propTypes = {
+  fetchingUsers: PropTypes.bool.isRequired,
+  filteredUsersForEmail: PropTypes.array.isRequired,
+  selectedUserIds: PropTypes.array.isRequired,
+  setSelectedUserIds: PropTypes.func.isRequired,
+};
+
+CampaignTableContent.propTypes = {
+  filtered: PropTypes.array.isRequired,
+  openDetail: PropTypes.func.isRequired,
+  toggleCampaignStatus: PropTypes.func.isRequired,
+  openEdit: PropTypes.func.isRequired,
+  openEmail: PropTypes.func.isRequired,
+  openDelete: PropTypes.func.isRequired,
+  statusLabels: PropTypes.object.isRequired,
+};
+
+CampaignDetailModal.propTypes = {
+  detailModalOpen: PropTypes.bool.isRequired,
+  setDetailModalOpen: PropTypes.func.isRequired,
+  viewingCampaign: PropTypes.object,
+  statusLabels: PropTypes.object.isRequired,
+  products: PropTypes.array.isRequired,
+  copiedLinkMap: PropTypes.object.isRequired,
+  handleCopyTrackingLink: PropTypes.func.isRequired,
+};
+
+CampaignEmailModal.propTypes = {
+  emailModalOpen: PropTypes.bool.isRequired,
+  setEmailModalOpen: PropTypes.func.isRequired,
+  sendingEmail: PropTypes.bool.isRequired,
+  handleSendEmail: PropTypes.func.isRequired,
+  selectedUserIds: PropTypes.array.isRequired,
+  emailingCampaign: PropTypes.object,
+  emailForm: PropTypes.object.isRequired,
+  setEmailForm: PropTypes.func.isRequired,
+  products: PropTypes.array.isRequired,
+  users: PropTypes.array.isRequired,
+  emailUserSearch: PropTypes.string.isRequired,
+  setEmailUserSearch: PropTypes.func.isRequired,
+  setSelectedUserIds: PropTypes.func.isRequired,
+  filteredUsersForEmail: PropTypes.array.isRequired,
+  fetchingUsers: PropTypes.bool.isRequired,
+};
+
+CampaignAddEditModal.propTypes = {
+  modalOpen: PropTypes.bool.isRequired,
+  setModalOpen: PropTypes.func.isRequired,
+  editingCampaign: PropTypes.object,
+  form: PropTypes.object.isRequired,
+  setField: PropTypes.func.isRequired,
+  platformOptions: PropTypes.array.isRequired,
+  products: PropTypes.array.isRequired,
+  toggleProduct: PropTypes.func.isRequired,
+  handleSave: PropTypes.func.isRequired,
+  isValid: PropTypes.bool.isRequired,
+};
