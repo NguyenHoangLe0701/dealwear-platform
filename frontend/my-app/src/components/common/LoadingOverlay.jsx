@@ -17,7 +17,7 @@ export default function LoadingOverlay({ text = 'ĐANG XỬ LÝ...' }) {
           
           {/* Inner pulsing logo */}
           <div className="absolute flex items-center justify-center w-20 h-20 md:w-24 md:h-24">
-            <img 
+            <img loading="lazy" 
               src={themeMode === 'dark' ? logoDarkUrl : logoLightUrl} 
               alt="DealWear Logo" 
               className="w-full h-auto block object-contain animate-pulse" 

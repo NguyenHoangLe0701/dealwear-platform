@@ -45,7 +45,7 @@ export default function Avatar({
   return (
     <div className={`relative inline-flex flex-shrink-0 ${className}`}>
       {finalSrc ? (
-        <img
+        <img loading="lazy"
           src={finalSrc}
           alt={name}
           className={`${sizeClasses[size]} rounded-full object-cover ring-2 ring-surface-600/50`}
