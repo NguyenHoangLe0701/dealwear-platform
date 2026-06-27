@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { m, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -204,7 +205,7 @@ function GalleryGridView({ brands, setActiveIndex }) {
               style={{ width: '62vw', height: '70vw', maxWidth: '260px', maxHeight: '290px' }}
             >
               {/* Image */}
-              <img
+              <img loading="lazy"
                 src={project.image}
                 alt={project.title}
                 className="absolute inset-0 w-full h-full object-cover"
@@ -295,7 +296,7 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
           className="absolute -left-[30vw] md:-left-[25vw] w-[20vw] h-[40vh] opacity-20 grayscale cursor-pointer hover:opacity-40 transition-opacity hidden md:block border-none bg-transparent p-0"
           onClick={handlePrev}
         >
-          <img 
+          <img loading="lazy" 
             src={brands[activeIndex === 0 ? brands.length - 1 : activeIndex - 1].image} 
             alt="Previous" 
             className="w-full h-full object-cover"
@@ -321,7 +322,7 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
           className="absolute -right-[30vw] md:-right-[25vw] w-[20vw] h-[40vh] opacity-20 grayscale cursor-pointer hover:opacity-40 transition-opacity hidden md:block border-none bg-transparent p-0"
           onClick={handleNext}
         >
-          <img 
+          <img loading="lazy" 
             src={brands[activeIndex === brands.length - 1 ? 0 : activeIndex + 1].image} 
             alt="Next" 
             className="w-full h-full object-cover"
@@ -395,3 +396,28 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
     </MotionDiv>
   );
 }
+
+const BrandPropType = PropTypes.shape({
+  id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  title: PropTypes.string.isRequired,
+  image: PropTypes.string.isRequired,
+  isComingSoon: PropTypes.bool,
+  isPartner: PropTypes.bool,
+  date: PropTypes.string,
+  type: PropTypes.string,
+  role: PropTypes.string,
+  desc: PropTypes.string,
+});
+
+GalleryGridView.propTypes = {
+  brands: PropTypes.arrayOf(BrandPropType).isRequired,
+  setActiveIndex: PropTypes.func.isRequired,
+};
+
+GalleryDetailView.propTypes = {
+  brands: PropTypes.arrayOf(BrandPropType).isRequired,
+  activeIndex: PropTypes.number.isRequired,
+  currentProject: BrandPropType.isRequired,
+  handlePrev: PropTypes.func.isRequired,
+  handleNext: PropTypes.func.isRequired,
+};

@@ -42,7 +42,7 @@ const JdmProductCard = ({ product, isDark }) => {
             aspectRatio: '3/4'
           }}
         >
-          <img 
+          <img loading="lazy" 
             src={product.image || product.imageUrl || 'https://placehold.co/400x600?text=No+Image'} 
             alt={product.name} 
             className="w-full h-full object-cover transition-transform duration-1000 ease-out"

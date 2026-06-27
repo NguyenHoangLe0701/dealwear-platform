@@ -57,7 +57,7 @@ export default function HomeTestimonials() {
         <div className="relative w-full max-w-[800px] h-[550px] mx-auto flex items-end justify-center perspective-1000 mt-10">
 
           {/* Back piece of the Envelope */}
-          <img
+          <img loading="lazy"
             src="https://cdn.prod.website-files.com/690c7f4a1e4d9a32677b7808/69ccd7862679cd92c48cb67e_Envelop%20Back%20(1).png"
             alt="Envelope Back"
             className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[90%] sm:w-[600px] z-0 pointer-events-none object-contain"
@@ -84,7 +84,7 @@ export default function HomeTestimonials() {
                   </div>
 
                   <div className="flex items-center gap-4 pt-4 border-t border-gray-300">
-                    <img
+                    <img loading="lazy"
                       src={t.avatar}
                       alt={t.name}
                       className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shadow-sm ring-2 ring-brand-500/20"
@@ -102,7 +102,7 @@ export default function HomeTestimonials() {
           </div>
 
           {/* Front piece of the Envelope */}
-          <img
+          <img loading="lazy"
             src="https://cdn.prod.website-files.com/690c7f4a1e4d9a32677b7808/69cce73879900bbbfe9920e2_Envelop%20Front%20(2).png"
             alt="Envelope Front"
             className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[95%] sm:w-[650px] z-20 pointer-events-none drop-shadow-2xl object-contain"

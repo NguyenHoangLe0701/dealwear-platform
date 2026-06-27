@@ -123,7 +123,7 @@ function DesktopUserMenu({ user, dropdownOpen, setDropdownOpen, dropdownRef, han
         onClick={() => setDropdownOpen(!dropdownOpen)}
         className={`flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border transition-colors duration-200 ${userBtn}`}
       >
-        <img
+        <img loading="lazy"
           src={user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=10b981&color=fff`}
           alt="Avatar"
           className="w-8 h-8 rounded-full object-cover"
@@ -206,7 +206,7 @@ function MobileMenu({ mobileOpen, searchQuery, setSearchQuery, handleSearch, isA
 
         {isAuthenticated && (
           <div className={`flex items-center gap-3 px-4 py-3 mb-2 rounded-xl ${isDark ? 'bg-surface-800' : 'bg-gray-50'}`}>
-            <img
+            <img loading="lazy"
               src={user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=10b981&color=fff`}
               alt="Avatar"
               className="w-9 h-9 rounded-full"
@@ -354,7 +354,7 @@ export default function PublicNavbar() {
 
             {/* Logo chính thức to bằng chữ (h-[54px]) + Tên trang web + Slogan */}
             <Link to="/" className="flex items-center gap-3 flex-shrink-0 group">
-              <img
+              <img loading="lazy"
                 src={isDark ? logoDark : logoLight}
                 alt="DealWear Logo"
                 className="h-[54px] w-auto object-contain transition-transform duration-200 group-hover:scale-[0.98] group-hover:opacity-90"

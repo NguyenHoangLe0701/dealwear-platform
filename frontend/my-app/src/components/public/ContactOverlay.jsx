@@ -109,7 +109,7 @@ const ContactOverlay = ({ isOpen, onClose }) => {
               <div className="contact_header_row">
                 <h1 className="heading-style-h2">
                   HÃY CÙNG HỢP TÁC<br />
-                  <img 
+                  <img loading="lazy" 
                     src="https://cdn.prod.website-files.com/679cb9cacf00799ba4b4c985/6880ea71a83de4526044e7db_shared%20(14).gif" 
                     alt="Visual" 
                     className="contact_visual" 

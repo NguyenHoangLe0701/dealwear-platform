@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
 import gsap from 'gsap';
 import './ShopsHero.css';
 import ContactOverlay from './ContactOverlay';
@@ -73,20 +74,22 @@ const ShopsHero = () => {
   };
 
   useEffect(() => {
+    const handleRotationComplete = () => {
+      setCurrentCityIndex((prev) => (prev + 1) % cities.length);
+      if (!cityContainerRef.current) return;
+      gsap.fromTo(cityContainerRef.current, 
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.5 }
+      );
+    };
+
     const rotateCity = () => {
       if (!cityContainerRef.current) return;
       gsap.to(cityContainerRef.current, {
         opacity: 0,
         y: -10,
         duration: 0.5,
-        onComplete: () => {
-          setCurrentCityIndex((prev) => (prev + 1) % cities.length);
-          if (!cityContainerRef.current) return;
-          gsap.fromTo(cityContainerRef.current, 
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.5 }
-          );
-        }
+        onComplete: handleRotationComplete
       });
     };
 
@@ -290,7 +293,7 @@ const ShopsHero = () => {
       {/* ── Moving Visual Card (ht2 effect) ── */}
       <div className="moving-visual_wrapper" ref={movingVisualRef}>
         <div className="moving-visual is-dark">
-          <img 
+          <img loading="lazy" 
             src={beyondImg} 
             alt="Fashion Visual" 
             style={{ transform: 'translate(0px, 0px) scale(1)' }}
@@ -377,5 +380,15 @@ function ShopsHeroBottom({ cityContainerRef, cityName, currentTime }) {
     </div>
   );
 }
+
+ShopsHeroNav.propTypes = {
+  onContactClick: PropTypes.func.isRequired,
+};
+
+ShopsHeroBottom.propTypes = {
+  cityContainerRef: PropTypes.object,
+  cityName: PropTypes.string.isRequired,
+  currentTime: PropTypes.string.isRequired,
+};
 
 export default ShopsHero;

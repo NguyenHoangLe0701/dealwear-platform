@@ -111,7 +111,7 @@ export default function PublicFooter() {
               to="/" 
               className="inline-flex items-center gap-3 group mb-6"
             >
-              <img 
+              <img loading="lazy" 
                 src={logoDark} 
                 alt="DealWear Logo" 
                 className="h-[60px] w-auto object-contain drop-shadow-sm transition-all duration-300 group-hover:scale-110"
