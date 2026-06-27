@@ -320,7 +320,7 @@ export default function ContactPage() {
                 
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-4">
-                    <img src={themeMode === 'dark' ? logoDarkUrl : logoLightUrl} alt="DealWear Logo" className="w-10 h-10 object-contain brightness-0 invert drop-shadow-md" />
+                    <img loading="lazy" src={themeMode === 'dark' ? logoDarkUrl : logoLightUrl} alt="DealWear Logo" className="w-10 h-10 object-contain brightness-0 invert drop-shadow-md" />
                     <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
                       <MessageCircle className="w-5 h-5 text-white" />
                     </div>

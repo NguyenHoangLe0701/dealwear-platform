@@ -158,7 +158,7 @@ export default function ProfilePage() {
           <div className="lg:col-span-4 space-y-6">
             <div className="bg-white dark:bg-surface-800 rounded-[2rem] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 dark:border-surface-700 flex flex-col items-center text-center">
               <div className="relative group mb-6">
-                <img
+                <img loading="lazy"
                   src={getFullSrc(formData.avatarUrl)}
                   alt="Avatar"
                   className="w-32 h-32 lg:w-40 lg:h-40 rounded-full border-4 border-gray-50 dark:border-surface-700 shadow-sm object-cover bg-white dark:bg-surface-800"

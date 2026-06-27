@@ -93,7 +93,7 @@ function ShopCard({ shop, isDark }) {
               {shop.name[0]}
             </div>
           ) : (
-            <img 
+            <img loading="lazy" 
               src={shop.coverImage || shop.logo} 
               alt={shop.name} 
               className="w-full h-full object-cover transition-transform duration-700" 

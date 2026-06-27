@@ -113,7 +113,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
             <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
           </div>
         ) : (
-          <img
+          <img loading="lazy"
             src={product.imageUrl}
             alt={product.name}
             onLoad={() => setImgLoaded(true)}

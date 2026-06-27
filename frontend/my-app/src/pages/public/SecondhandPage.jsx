@@ -123,7 +123,7 @@ export default function SecondhandPage() {
              className="absolute top-[25%] right-[20%] p-4 bg-white/40 backdrop-blur-md border border-white/40 rounded-2xl shadow-xl flex items-center gap-3"
            >
               <div className="w-10 h-10 bg-gray-200 rounded-xl overflow-hidden shadow-inner">
-                <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&h=100&fit=crop" alt="" className="w-full h-full object-cover" />
+                <img loading="lazy" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&h=100&fit=crop" alt="" className="w-full h-full object-cover" />
               </div>
               <div>
                 <p className="text-[9px] font-black text-emerald-600 uppercase">Vintage Collection</p>
@@ -137,7 +137,7 @@ export default function SecondhandPage() {
              className="absolute bottom-[30%] right-[10%] p-4 bg-white/40 backdrop-blur-md border border-white/40 rounded-2xl shadow-xl flex items-center gap-3"
            >
               <div className="w-10 h-10 bg-gray-200 rounded-xl overflow-hidden shadow-inner">
-                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&h=100&fit=crop" alt="" className="w-full h-full object-cover" />
+                <img loading="lazy" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&h=100&fit=crop" alt="" className="w-full h-full object-cover" />
               </div>
               <div>
                 <p className="text-[9px] font-black text-amber-600 uppercase">Mint Condition</p>
@@ -276,7 +276,7 @@ export default function SecondhandPage() {
                   className="group"
                 >
                   <Link to={`/products/${p.id}`} className="block relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-surface-700 mb-8 shadow-sm group-hover:shadow-2xl group-hover:-translate-y-2 transition-all duration-700">
-                    <img 
+                    <img loading="lazy" 
                       src={p.imageUrl} 
                       alt={p.name} 
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s]"
@@ -343,7 +343,7 @@ export default function SecondhandPage() {
                { name: 'Giày dép', count: '150+ sản phẩm', img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=800&fit=crop', icon: Award },
              ].map((cat) => (
                <Link key={cat.name} to={`/category/${cat.name.toLowerCase()}`} className="group relative h-[280px] lg:h-[400px] overflow-hidden rounded-[2rem] bg-gray-900">
-                  <img 
+                  <img loading="lazy" 
                     src={cat.img} 
                     alt={cat.name} 
                     className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-110 transition-all duration-700"
@@ -399,7 +399,7 @@ export default function SecondhandPage() {
 
                 {selectedImage ? (
                   <div className="absolute inset-0 z-20 bg-white dark:bg-surface-900 flex flex-col">
-                    <img src={selectedImage} alt="Preview" className="w-full h-full object-contain p-4" />
+                    <img loading="lazy" src={selectedImage} alt="Preview" className="w-full h-full object-contain p-4" />
                     <button type="button" 
                       onClick={() => setSelectedImage(null)}
                       className="absolute top-4 right-4 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:hover:text-white"

@@ -183,7 +183,7 @@ export default function AboutPage() {
                   transition-all duration-500 ring-4 ring-white
                 `}>
                   {member.image ? (
-                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                    <img loading="lazy" src={member.image} alt={member.name} className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-3xl lg:text-4xl font-bold text-white drop-shadow-sm">
                       {member.name.split(' ').pop()?.[0]}

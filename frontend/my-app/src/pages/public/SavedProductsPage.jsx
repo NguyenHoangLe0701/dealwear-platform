@@ -271,7 +271,7 @@ export default function SavedProductsPage() {
       >
         <div className="space-y-6">
           <div className="flex gap-4 p-4 bg-gray-50 dark:bg-surface-800 rounded-2xl border border-gray-100 dark:border-surface-800">
-            <img src={productToRemove?.imageUrl} alt="" className="w-16 h-20 object-cover rounded-lg shadow-sm" />
+            <img loading="lazy" src={productToRemove?.imageUrl} alt="" className="w-16 h-20 object-cover rounded-lg shadow-sm" />
             <div className="space-y-1">
               <p className="text-xs font-black text-brand-600 uppercase tracking-widest">{productToRemove?.category}</p>
               <p className="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 leading-tight">{productToRemove?.name}</p>

@@ -151,7 +151,7 @@ export default function TermsPage() {
 
           {/* Footer note */}
           <div className="mt-16 p-6 bg-brand-50 dark:bg-brand-900/10 rounded-2xl border border-brand-100 dark:border-brand-900/20 text-center flex flex-col items-center justify-center">
-            <img
+            <img loading="lazy"
               src={themeMode === 'dark' ? logoDarkUrl : logoLightUrl}
               alt="DealWear Logo"
               className="w-8 h-8 object-contain mb-3 drop-shadow-sm"

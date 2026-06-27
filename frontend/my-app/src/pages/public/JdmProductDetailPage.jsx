@@ -106,7 +106,7 @@ const JdmProductDetailPage = () => {
                     mainImage === img ? 'border-black' : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="thumb" className="w-full h-full object-cover" />
+                  <img loading="lazy" src={img} alt="thumb" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>

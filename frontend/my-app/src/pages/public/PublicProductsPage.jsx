@@ -211,7 +211,7 @@ export default function PublicProductsPage() {
             className="absolute left-0 right-0"
             style={{ top: 56, bottom: 56, zIndex: 1 }}
           >
-            <img
+            <img loading="lazy"
               src={theme.image}
               alt={category}
               className="w-full h-full object-cover"

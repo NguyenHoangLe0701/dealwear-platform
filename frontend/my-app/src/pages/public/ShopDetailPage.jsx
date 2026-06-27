@@ -225,7 +225,7 @@ export default function ShopDetailPage() {
       {/* Hero */}
       <div className="relative w-full" style={{ height: '60vh', minHeight: 400 }}>
         {imgError ? <div className="absolute inset-0 bg-gray-900" /> : (
-          <img src={shop.coverImage || shop.logo} alt={shop.name} className="absolute inset-0 w-full h-full object-cover" onError={() => setImgError(true)} />
+          <img loading="lazy" src={shop.coverImage || shop.logo} alt={shop.name} className="absolute inset-0 w-full h-full object-cover" onError={() => setImgError(true)} />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/20" />
         <div className="absolute top-0 left-0 right-0 pt-[88px] px-4 sm:px-6 lg:px-8">
