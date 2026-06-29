@@ -24,58 +24,59 @@ const processQueue = (error) => {
   failedQueue = [];
 };
 
+const handleAuthReset = (error) => {
+  localStorage.removeItem('dealwear_user');
+  localStorage.removeItem('dealwear_user:v1');
+  if (globalThis.location.pathname !== '/login') {
+    globalThis.location.href = '/login';
+  }
+  throw error;
+};
+
+const isAuthEndpoint = (url) => {
+  return url.includes('/auth/login') || url.includes('/auth/reset-password') || url.includes('/auth/verify-2fa');
+};
+
+const handleTokenRefresh = async (originalRequest) => {
+  originalRequest._retry = true;
+  isRefreshing = true;
+  try {
+    await axios.post(`${api.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true });
+    processQueue(null);
+    return api(originalRequest);
+  } catch (err) {
+    processQueue(err);
+    return handleAuthReset(err);
+  } finally {
+    isRefreshing = false;
+  }
+};
+
 // Response interceptor — handle 401 globally, attempt token refresh via Cookie
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      
-      // If the 401 is from login or reset-password, just reject immediately without refreshing
-      if (originalRequest.url.includes('/auth/login') || originalRequest.url.includes('/auth/reset-password') || originalRequest.url.includes('/auth/verify-2fa')) {
-         throw error;
-      }
-
-      if (originalRequest.url.includes('/auth/refresh')) {
-         localStorage.removeItem('dealwear_user');
-         globalThis.location.href = '/login';
-         throw error;
-      }
-
-      if (isRefreshing) {
-        return new Promise(function (resolve, reject) {
-          failedQueue.push({ resolve, reject });
-        })
-          .then(() => {
-            return api(originalRequest);
-          })
-          .catch((err) => {
-            throw err;
-          });
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        // Call refresh endpoint. Cookies are sent automatically!
-        await axios.post(`${api.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true });
-
-        processQueue(null);
-        return api(originalRequest);
-
-      } catch (err) {
-        processQueue(err);
-        localStorage.removeItem('dealwear_user');
-        globalThis.location.href = '/login';
-        throw err;
-      } finally {
-        isRefreshing = false;
-      }
+    if (error.response?.status !== 401 || originalRequest._retry) {
+      throw error;
     }
 
-    throw error;
+    if (isAuthEndpoint(originalRequest.url)) {
+      throw error;
+    }
+
+    if (originalRequest.url.includes('/auth/refresh')) {
+      return handleAuthReset(error);
+    }
+
+    if (isRefreshing) {
+      return new Promise((resolve, reject) => {
+        failedQueue.push({ resolve, reject });
+      }).then(() => api(originalRequest));
+    }
+
+    return handleTokenRefresh(originalRequest);
   },
 );
 

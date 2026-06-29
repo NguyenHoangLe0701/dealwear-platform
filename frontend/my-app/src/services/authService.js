@@ -25,8 +25,12 @@ export const register = async (userData) => {
  * Send OTP Verification Email
  * POST /auth/send-otp?email=...
  */
-export const sendOtp = async (email) => {
-  return await api.post(`/auth/send-otp?email=${encodeURIComponent(email)}`);
+export const sendOtp = async (email, type = '') => {
+  let url = `/auth/send-otp?email=${encodeURIComponent(email)}`;
+  if (type) {
+    url += `&type=${encodeURIComponent(type)}`;
+  }
+  return await api.post(url);
 };
 
 /**

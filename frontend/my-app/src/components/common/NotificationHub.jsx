@@ -103,7 +103,7 @@ export default function NotificationHub() {
   useEffect(() => {
     if (!user) return;
 
-    const socket = new SockJS(WS_URL);
+    const socket = new SockJS(WS_URL, null, { withCredentials: true });
     const client = new Client({
       webSocketFactory: () => socket,
       reconnectDelay: 5000,

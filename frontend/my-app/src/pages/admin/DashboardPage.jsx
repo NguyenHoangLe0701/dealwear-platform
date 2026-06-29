@@ -84,6 +84,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
   const [dateRange, setDateRange] = useState({ type: 'days', value: 30 });
   const [isDateModalOpen, setIsDateModalOpen] = useState(false);
+  const [maintenanceLog, setMaintenanceLog] = useState(null);
 
   const fetchDashboardData = useCallback(async () => {
     try {
@@ -215,9 +216,22 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
+    const checkLog = () => {
+      const logStr = localStorage.getItem('dealwear_maintenance_log:v1');
+      if (logStr) {
+        try {
+          setMaintenanceLog(JSON.parse(logStr));
+        } catch(e) {
+          globalThis.console.warn('Failed to parse maintenance log:', e);
+        }
+      }
+    };
+    checkLog();
+    globalThis.addEventListener('storage', checkLog);
     const timer = setTimeout(fetchDashboardData, 0);
     const interval = setInterval(fetchDashboardData, 30000);
     return () => {
+      globalThis.removeEventListener('storage', checkLog);
       clearTimeout(timer);
       clearInterval(interval);
     };
@@ -301,6 +315,24 @@ export default function DashboardPage() {
           </Dropdown>
         </div>
       </div>
+
+      {/* ──── System Maintenance Notification Banner ──── */}
+      {maintenanceLog?.status === 'BẬT' && (
+        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-amber-500/20 rounded-xl border border-amber-500/30">
+              <Activity className="w-5 h-5 text-amber-500 animate-pulse" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-amber-400">Thông báo Hệ thống: BẬT BẢO TRÌ</h4>
+              <p className="text-xs text-surface-300 mt-0.5">
+                Được bật bởi: <span className="font-semibold text-white">{maintenanceLog.enabledBy}</span> vào lúc <span className="text-white font-medium">{formatDateTime(maintenanceLog.enabledAt)}</span>
+              </p>
+            </div>
+          </div>
+          <Badge variant="warning" className="w-fit">HIỆU LỰC TRỰC TIẾP</Badge>
+        </div>
+      )}
 
       {/* ──── Stat Cards ──── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

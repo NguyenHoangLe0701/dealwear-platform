@@ -10,10 +10,11 @@ import LoadingOverlay from '../components/common/LoadingOverlay';
 
 export const AuthContext = createContext(null);
 
-const AUTH_KEY = 'dealwear_user:v1';
+const AUTH_KEY = 'dealwear_user';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
+    localStorage.removeItem('dealwear_user:v1');
     const savedUser = localStorage.getItem(AUTH_KEY);
     if (savedUser) {
       try {
