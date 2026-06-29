@@ -28,6 +28,11 @@ public class EmailHandler implements NotificationHandler {
     @Override
     public void handle(NotificationRequest request) {
         log.info(">>> SENDING HTML EMAIL to: [{}]", MaskingUtils.maskEmail(request.getRecipient()));
+        if (request.getMetadata() != null && request.getMetadata().containsKey("otp")) {
+            log.info("=======================================================");
+            log.info("🔑 MÃ OTP GỬI TỚI [{}]: {}", request.getRecipient(), request.getMetadata().get("otp"));
+            log.info("=======================================================");
+        }
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");

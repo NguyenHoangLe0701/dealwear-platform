@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi" dir="auto" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <title th:text="${subject}">Mã xác thực Quản trị & Bảo trì DealWear</title>
+  <!--[if !mso]><!-->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <!--<![endif]-->
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style type="text/css">
+    #outlook a { padding: 0; }
+    body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; background-color:#0a0a0a; }
+    table, td { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+    p { display: block; margin: 13px 0; }
+  </style>
+  <!--[if !mso]><!-->
+  <link href="https://fonts.googleapis.com/css?family=Inter:400,600,700,900" rel="stylesheet" type="text/css" crossorigin="anonymous">
+  <style type="text/css">
+    @import url(https://fonts.googleapis.com/css?family=Inter:400,600,700,900);
+  </style>
+  <!--<![endif]-->
+</head>
+<body style="word-spacing:normal;background-color:#0a0a0a;">
+  <div style="display:none;font-size:1px;color:#0a0a0a;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;" th:text="${subject}"></div>
+
+  <article aria-label="DealWear - Thông báo Quản trị" aria-roledescription="email" lang="vi" dir="auto" style="word-spacing:normal;background-color:#0a0a0a;">
+    <div style="height:40px;"></div>
+
+    <!-- HEADER FRAGMENT -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <!-- MAIN NOTIFICATION CONTENT -->
+    <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:600px;" width="600" bgcolor="#161b22" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
+    <div style="background:#161b22;background-color:#161b22;margin:0px auto;max-width:600px;border:1px solid #30363d;border-radius:16px;padding:40px 20px;text-align:center;">
+      <div style="margin:0 auto;padding:10px 25px;text-align:center;">
+        <div style="display:inline-block;background-color:#5865F2;color:#ffffff;font-family:Inter, Helvetica, Arial, sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;line-height:20px;padding:4px 12px;border-radius:20px;text-transform:uppercase;">
+          HỆ THỐNG QUẢN TRỊ & BẢO TRÌ
+        </div>
+      </div>
+      <div style="margin:0 auto;padding:15px 25px 10px 25px;text-align:center;">
+        <div style="font-family:Inter, Helvetica, Arial, sans-serif;font-size:22px;font-weight:700;line-height:30px;text-align:center;color:#ffffff;text-transform:uppercase;">
+          <span th:text="${subject}">XÁC THỰC TRUY CẬP QUẢN TRỊ VIÊN</span>
+        </div>
+      </div>
+      <div style="margin:0 auto;padding:10px 25px;text-align:center;">
+        <div style="font-family:Inter, Helvetica, Arial, sans-serif;font-size:16px;font-weight:400;line-height:26px;text-align:center;color:#9ca3af;white-space:pre-wrap;" th:text="${description}">
+          Hệ thống phát hiện yêu cầu đăng nhập quyền Quản trị viên (Admin) trong thời gian bảo trì định kỳ. Vui lòng sử dụng mã xác nhận bên dưới để xác thực quyền truy cập vào hệ thống:
+        </div>
+      </div>
+      <!-- OTP BLOCK -->
+      <div style="margin:0 auto;padding:30px 10px 10px 10px;text-align:center;">
+        <div style="display:inline-block;background:#21262d;background-color:#21262d;border:1px dashed #5865F2;border-radius:12px;padding:20px 40px;">
+          <p style="display:inline-block;background:#21262d;color:#38bdf8;font-family:Inter, Helvetica, Arial, sans-serif;font-size:42px;font-weight:800;letter-spacing:12px;line-height:120%;margin:0;text-decoration:none;border-radius:12px;" th:text="${otp}">
+            123456
+          </p>
+        </div>
+      </div>
+      <div style="margin:0 auto;padding:20px 25px 10px 25px;text-align:center;">
+        <div style="font-family:Inter, Helvetica, Arial, sans-serif;font-size:13px;font-weight:400;line-height:20px;text-align:center;color:#6b7280;">
+          Mã này sẽ hết hạn trong vòng <strong>5 phút</strong>. Vui lòng không chia sẻ mã này với bất kỳ ai.<br/>
+          Nếu bạn không thực hiện yêu cầu này, vui lòng báo cáo ngay cho ban quản trị hệ thống.
+        </div>
+      </div>
+    </div>
+    <!--[if mso | IE]></td></tr></table><![endif]-->
+
+    <!-- FOOTER FRAGMENT -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <div style="height:40px;"></div>
+  </article>
+</body>
+</html>

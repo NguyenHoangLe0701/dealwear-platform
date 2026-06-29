@@ -9,9 +9,19 @@ import org.springframework.data.redis.listener.PatternTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.listener.adapter.MessageListenerAdapter;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 @Configuration
 public class RedisPubSubConfig {
+
+    @Bean
+    public GenericJackson2JsonRedisSerializer genericJackson2JsonRedisSerializer(ObjectMapper objectMapper) {
+        ObjectMapper om = objectMapper.copy();
+        om.registerModule(new JavaTimeModule());
+        om.activateDefaultTyping(om.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL, com.fasterxml.jackson.annotation.JsonTypeInfo.As.PROPERTY);
+        return new GenericJackson2JsonRedisSerializer(om);
+    }
 
     @Bean
     public RedisMessageListenerContainer container(RedisConnectionFactory connectionFactory,
@@ -27,16 +37,16 @@ public class RedisPubSubConfig {
     }
 
     @Bean
-    public MessageListenerAdapter notificationAdapter(NotificationConsumer receiver) {
+    public MessageListenerAdapter notificationAdapter(NotificationConsumer receiver, GenericJackson2JsonRedisSerializer serializer) {
         MessageListenerAdapter adapter = new MessageListenerAdapter(receiver, "consume");
-        adapter.setSerializer(new GenericJackson2JsonRedisSerializer());
+        adapter.setSerializer(serializer);
         return adapter;
     }
 
     @Bean
-    public MessageListenerAdapter emailRetryAdapter(EmailRetryConsumer receiver) {
+    public MessageListenerAdapter emailRetryAdapter(EmailRetryConsumer receiver, GenericJackson2JsonRedisSerializer serializer) {
         MessageListenerAdapter adapter = new MessageListenerAdapter(receiver, "consumeRetryEvent");
-        adapter.setSerializer(new GenericJackson2JsonRedisSerializer());
+        adapter.setSerializer(serializer);
         return adapter;
     }
 }
