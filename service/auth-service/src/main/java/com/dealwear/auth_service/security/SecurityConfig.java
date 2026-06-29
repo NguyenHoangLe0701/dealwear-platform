@@ -22,7 +22,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity  // Bật @PreAuthorize, @Secured ở method level
+@EnableMethodSecurity // Bật @PreAuthorize, @Secured ở method level
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -58,58 +58,64 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // CORS: tắt hoàn toàn ở service level — Gateway xử lý CORS duy nhất
-            // Nếu bật ở cả 2 nơi → duplicate Access-Control-Allow-Origin header → browser reject
-            .cors(cors -> cors.disable())
-            // CSRF: tắt hoàn toàn — AN TOÀN vì:
-            // 1. API stateless, session policy = STATELESS (không dùng cookie/session)
-            // 2. Xác thực bằng JWT Bearer token trong Authorization header
-            // 3. CSRF chỉ khai thác được khi browser tự gửi cookie — JWT header không bị ảnh hưởng
-            // Ref: OWASP — "If your application does not use cookies, CSRF is not a risk"
-            .csrf(csrf -> csrf.disable()) // NOSONAR — stateless JWT, không dùng cookie
-            .authorizeHttpRequests(auth -> auth
-                // Public: đăng ký, đăng nhập, refresh token, logout, forgot/reset password
-                .requestMatchers("/v1/auth/login", "/v1/auth/register", "/v1/auth/send-otp", "/v1/auth/refresh", "/v1/auth/logout", "/v1/auth/forgot-password", "/v1/auth/reset-password", "/v1/auth/verify-reset-otp", "/v1/auth/verify-2fa").permitAll()
-                // Public: OAuth2, Swagger, Health check, Actuator
-                .requestMatchers("/oauth2/**", "/login/**").permitAll()
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()
-                .requestMatchers("/health", "/actuator/**").permitAll()
-                // ADMIN only: quản lý người dùng
-                .requestMatchers("/v1/users", "/v1/auth/admin/**").hasRole("ADMIN")
-                // Tất cả endpoint còn lại: phải đăng nhập (auth/me, auth/profile, ...)
-                .anyRequest().authenticated()
-            )
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authenticationProvider(authenticationProvider())
-            .addFilterBefore(new InternalTokenValidationFilter(internalToken), UsernamePasswordAuthenticationFilter.class)
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-            .exceptionHandling(exception -> exception
-                .authenticationEntryPoint((request, response, authException) -> {
-                    response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType("application/json");
-                    response.getWriter().write("{\"success\":false,\"message\":\"Unauthorized: Please login again.\"}");
-                })
-            )
-            .oauth2Login(oauth2 -> oauth2
-                .userInfoEndpoint(userInfo -> userInfo
-                    .userService(customOAuth2UserService)
-                )
-                .successHandler(oAuth2SuccessHandler)
-                .failureHandler((request, response, exception) -> {
-                    String errorMessage = "Đăng nhập thất bại";
-                    if (exception != null && exception.getMessage() != null) {
-                        errorMessage = exception.getMessage();
-                        // Nếu là OAuth2AuthenticationException, message có thể chứa chuỗi [error_code]
-                        if (exception instanceof org.springframework.security.oauth2.core.OAuth2AuthenticationException oauth2Exception) {
-                            org.springframework.security.oauth2.core.OAuth2Error error = oauth2Exception.getError();
-                            if (error != null && error.getErrorCode() != null) {
-                                errorMessage = error.getErrorCode();
+                // CORS: tắt hoàn toàn ở service level — Gateway xử lý CORS duy nhất
+                // Nếu bật ở cả 2 nơi → duplicate Access-Control-Allow-Origin header → browser
+                // reject
+                .cors(cors -> cors.disable())
+                // CSRF: tắt hoàn toàn — AN TOÀN vì:
+                // 1. API stateless, session policy = STATELESS (không dùng cookie/session)
+                // 2. Xác thực bằng JWT Bearer token trong Authorization header
+                // 3. CSRF chỉ khai thác được khi browser tự gửi cookie — JWT header không bị
+                // ảnh hưởng
+                // Ref: OWASP — "If your application does not use cookies, CSRF is not a risk"
+                .csrf(csrf -> csrf.disable()) // NOSONAR — stateless JWT, không dùng cookie
+                .authorizeHttpRequests(auth -> auth
+                        // Public: đăng ký, đăng nhập, refresh token, logout, forgot/reset password,
+                        // system settings
+                        .requestMatchers("/v1/auth/login", "/v1/auth/register", "/v1/auth/send-otp", "/v1/auth/refresh",
+                                "/v1/auth/logout", "/v1/auth/forgot-password", "/v1/auth/reset-password",
+                                "/v1/auth/verify-reset-otp", "/v1/auth/verify-2fa", "/v1/auth/system-settings/**")
+                        .permitAll()
+                        // Public: OAuth2, Swagger, Health check, Actuator
+                        .requestMatchers("/oauth2/**", "/login/**").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()
+                        .requestMatchers("/health", "/actuator/**").permitAll()
+                        // ADMIN only: quản lý người dùng
+                        .requestMatchers("/v1/users", "/v1/auth/admin/**").hasRole("ADMIN")
+                        // Tất cả endpoint còn lại: phải đăng nhập (auth/me, auth/profile, ...)
+                        .anyRequest().authenticated())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authenticationProvider(authenticationProvider())
+                .addFilterBefore(new InternalTokenValidationFilter(internalToken),
+                        UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json");
+                            response.getWriter()
+                                    .write("{\"success\":false,\"message\":\"Unauthorized: Please login again.\"}");
+                        }))
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .userService(customOAuth2UserService))
+                        .successHandler(oAuth2SuccessHandler)
+                        .failureHandler((request, response, exception) -> {
+                            String errorMessage = "Đăng nhập thất bại";
+                            if (exception != null && exception.getMessage() != null) {
+                                errorMessage = exception.getMessage();
+                                // Nếu là OAuth2AuthenticationException, message có thể chứa chuỗi [error_code]
+                                if (exception instanceof org.springframework.security.oauth2.core.OAuth2AuthenticationException oauth2Exception) {
+                                    org.springframework.security.oauth2.core.OAuth2Error error = oauth2Exception
+                                            .getError();
+                                    if (error != null && error.getErrorCode() != null) {
+                                        errorMessage = error.getErrorCode();
+                                    }
+                                }
                             }
-                        }
-                    }
-                    response.sendRedirect(frontendUrl + "/login?error=" + java.net.URLEncoder.encode(errorMessage, java.nio.charset.StandardCharsets.UTF_8));
-                })
-            );
+                            response.sendRedirect(frontendUrl + "/login?error=" + java.net.URLEncoder
+                                    .encode(errorMessage, java.nio.charset.StandardCharsets.UTF_8));
+                        }));
 
         return http.build();
     }

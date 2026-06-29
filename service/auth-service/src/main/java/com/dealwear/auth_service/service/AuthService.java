@@ -61,6 +61,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(AuthRequest request) {
+        if (com.dealwear.auth_service.controller.SystemSettingsController.isMaintenanceActive()) {
+            throw new AppException(AuthErrorCode.SYSTEM_ERROR, "Hệ thống đang bảo trì định kỳ. Vui lòng quay lại sau.");
+        }
         validateEmailNotTaken(request.getEmail());
 
         // Validate OTP
@@ -85,6 +88,10 @@ public class AuthService {
     public AuthResponse login(AuthRequest request, String ipAddress, String userAgent) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_CREDENTIALS));
+
+        if (com.dealwear.auth_service.controller.SystemSettingsController.isMaintenanceActive() && !"ADMIN".equalsIgnoreCase(user.getRole())) {
+            throw new AppException(AuthErrorCode.SYSTEM_ERROR, "Hệ thống đang bảo trì định kỳ. Vui lòng quay lại sau.");
+        }
 
         if ("SUSPENDED".equalsIgnoreCase(user.getStatus())) {
             throw new AppException(AuthErrorCode.ACCOUNT_LOCKED);
@@ -121,6 +128,14 @@ public class AuthService {
         self.recordSession(user, ipAddress, userAgent, sessionId);
         
         return self.buildAuthResponse(user, sessionId);
+    }
+
+    public void verifyPassword(String email, String password) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
+        }
     }
 
     @Transactional

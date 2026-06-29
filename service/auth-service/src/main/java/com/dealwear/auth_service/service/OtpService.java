@@ -39,9 +39,13 @@ public class OtpService {
             );
             
             log.info("Generated OTP for {}", email);
+            log.info("=======================================================");
+            log.info("🔑 MÃ OTP XÁC THỰC CHO [{}]: {}", email, otp);
+            log.info("=======================================================");
 
             // Determine description based on subject
             String description = "Để hoàn tất yêu cầu của bạn, vui lòng sử dụng mã xác nhận bên dưới:";
+            String template = "verification-email";
             if (subject.contains("đăng ký")) {
                 description = "Cảm ơn bạn đã tham gia DealWear. Để hoàn tất quá trình đăng ký, vui lòng sử dụng mã xác nhận bên dưới:";
             } else if (subject.contains("khôi phục")) {
@@ -50,6 +54,9 @@ public class OtpService {
                 description = "Bạn đang thiết lập xác thực 2 lớp (2FA) cho tài khoản. Vui lòng sử dụng mã xác nhận bên dưới để hoàn tất cài đặt:";
             } else if (subject.contains("2FA")) {
                 description = "Hệ thống phát hiện yêu cầu đăng nhập vào tài khoản của bạn. Vui lòng nhập mã xác nhận bên dưới để truy cập:";
+            } else if (subject.contains("Bảo trì") || subject.contains("Quản trị")) {
+                description = "Hệ thống phát hiện yêu cầu đăng nhập quyền Quản trị viên (Admin) trong thời gian bảo trì định kỳ. Vui lòng sử dụng mã xác nhận bên dưới để xác thực quyền truy cập vào hệ thống:";
+                template = "maintenance-otp-email";
             }
 
             // 3. Send to Kafka (Notification Service will pick it up)
@@ -59,7 +66,7 @@ public class OtpService {
                     .subject(subject)
                     .message(description)
                     .metadata(Map.of(
-                            "template", "verification-email",
+                            "template", template,
                             "otp", otp,
                             "description", description
                     ))

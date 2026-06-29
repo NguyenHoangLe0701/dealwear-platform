@@ -60,8 +60,12 @@ public class AuthController {
     private long refreshExpiration;
 
     @PostMapping("/send-otp")
-    public ApiResponse<String> sendOtp(@RequestParam @NotBlank @Email String email) {
-        otpService.generateAndSendOtp(email, "Mã xác thực đăng ký DealWear");
+    public ApiResponse<String> sendOtp(@RequestParam @NotBlank @Email String email, @RequestParam(required = false) String type) {
+        String subject = "Mã xác thực đăng ký DealWear";
+        if ("maintenance".equalsIgnoreCase(type)) {
+            subject = "Mã xác thực Đăng nhập Quản trị & Bảo trì DealWear";
+        }
+        otpService.generateAndSendOtp(email, subject);
         return ApiResponse.success("Mã xác thực đã được gửi tới email của bạn.");
     }
 
@@ -185,6 +189,13 @@ public class AuthController {
     public ApiResponse<String> verifyResetOtp(@Valid @RequestBody VerifyOtpRequest request) {
         otpService.checkOtp(request.getEmail(), request.getToken());
         return ApiResponse.success("Mã OTP hợp lệ.");
+    }
+
+    @PostMapping("/verify-password")
+    public ApiResponse<String> verifyPassword(@Valid @RequestBody AuthRequest request) {
+        String email = getCurrentUserEmail();
+        authService.verifyPassword(email, request.getPassword());
+        return ApiResponse.success("Mật khẩu hợp lệ.");
     }
 
     @GetMapping("/me")
