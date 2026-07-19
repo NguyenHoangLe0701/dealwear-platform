@@ -7,7 +7,7 @@ import com.dealwear.affiliate_service.repository.AffiliateOrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -38,6 +38,7 @@ public class ReconciliationService {
     private final AffiliateOrderRepository orderRepository;
     private final AffiliateClickLogRepository clickLogRepository;
     private final CommissionJournalRepository commissionJournalRepository;
+    private final TransactionTemplate transactionTemplate;
 
     /**
      * Đối soát đơn hàng từ Shopee.
@@ -47,30 +48,33 @@ public class ReconciliationService {
      * @param commission Hoa hồng Shopee trả
      * @param status Trạng thái đơn hàng (PENDING, COMPLETED, CANCELLED)
      */
-    @Transactional
     public void reconcileOrder(String orderSn, String subId, BigDecimal orderValue, BigDecimal commission, String status) {
         log.info(">>> [RECONCILIATION] Processing Order: {}, SubID: {}", orderSn, subId);
 
         try {
-            Optional<AffiliateOrder> existingOrder = orderRepository.findByOrderSnForUpdate(orderSn);
-            
-            if (existingOrder.isPresent()) {
-                updateExistingOrder(existingOrder.get(), orderSn, orderValue, commission, status);
-            } else {
-                createNewOrder(orderSn, subId, orderValue, commission, status);
-            }
+            transactionTemplate.executeWithoutResult(txStatus -> {
+                Optional<AffiliateOrder> existingOrder = orderRepository.findByOrderSnForUpdate(orderSn);
+                
+                if (existingOrder.isPresent()) {
+                    updateExistingOrder(existingOrder.get(), orderSn, orderValue, commission, status);
+                } else {
+                    createNewOrder(orderSn, subId, orderValue, commission, status);
+                }
+            });
         } catch (org.springframework.dao.DataIntegrityViolationException ex) {
             log.warn(">>> [RECONCILIATION] Duplicate insert detected for order {}. " +
                     "Another thread inserted concurrently. Reloading and updating.", orderSn);
             
-            Optional<AffiliateOrder> reloaded = orderRepository.findByOrderSn(orderSn);
-            if (reloaded.isPresent()) {
-                updateExistingOrder(reloaded.get(), orderSn, orderValue, commission, status);
-                log.info(">>> [RECONCILIATION] Recovered from race condition and updated order {}", orderSn);
-            } else {
-                log.error(">>> [RECONCILIATION] CRITICAL: Order {} disappeared after race condition!", orderSn);
-                throw ex;
-            }
+            transactionTemplate.executeWithoutResult(txStatus -> {
+                Optional<AffiliateOrder> reloaded = orderRepository.findByOrderSn(orderSn);
+                if (reloaded.isPresent()) {
+                    updateExistingOrder(reloaded.get(), orderSn, orderValue, commission, status);
+                    log.info(">>> [RECONCILIATION] Recovered from race condition and updated order {}", orderSn);
+                } else {
+                    log.error(">>> [RECONCILIATION] CRITICAL: Order {} disappeared after race condition!", orderSn);
+                    throw ex;
+                }
+            });
         }
     }
 
