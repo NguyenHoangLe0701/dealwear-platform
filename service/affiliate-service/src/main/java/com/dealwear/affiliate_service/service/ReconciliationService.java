@@ -31,6 +31,10 @@ import com.dealwear.affiliate_service.repository.CommissionJournalRepository;
 @Slf4j
 public class ReconciliationService {
 
+    private static final String STATUS_PENDING = "PENDING";
+    private static final String STATUS_COMPLETED = "COMPLETED";
+    private static final String STATUS_CANCELLED = "CANCELLED";
+
     private final AffiliateOrderRepository orderRepository;
     private final AffiliateClickLogRepository clickLogRepository;
     private final CommissionJournalRepository commissionJournalRepository;
@@ -79,11 +83,11 @@ public class ReconciliationService {
 
         // 2. Order State Machine: Chặn các luồng trạng thái ngược
         String currentStatus = order.getStatus();
-        if ("CANCELLED".equals(currentStatus)) {
+        if (STATUS_CANCELLED.equals(currentStatus)) {
             log.warn(">>> [RECONCILIATION] Order {} is already CANCELLED. Rejecting transition to {}", orderSn, status);
             return;
         }
-        if ("COMPLETED".equals(currentStatus) && "PENDING".equals(status)) {
+        if (STATUS_COMPLETED.equals(currentStatus) && STATUS_PENDING.equals(status)) {
             log.warn(">>> [RECONCILIATION] Order {} is already COMPLETED. Rejecting downgrade to PENDING", orderSn);
             return;
         }
@@ -195,10 +199,10 @@ public class ReconciliationService {
     }
 
     private String normalizeStatus(String status) {
-        if (status == null) return "PENDING";
+        if (status == null) return STATUS_PENDING;
         String s = status.toUpperCase();
-        if (s.contains("COMPLETED") || s.contains("THÀNH CÔNG") || s.contains("HOÀN THÀNH") || s.contains("ĐÃ GIAO")) return "COMPLETED";
-        if (s.contains("CANCELLED") || s.contains("ĐÃ HỦY") || s.contains("HỦY")) return "CANCELLED";
-        return "PENDING";
+        if (s.contains(STATUS_COMPLETED) || s.contains("THÀNH CÔNG") || s.contains("HOÀN THÀNH") || s.contains("ĐÃ GIAO")) return STATUS_COMPLETED;
+        if (s.contains(STATUS_CANCELLED) || s.contains("ĐÃ HỦY") || s.contains("HỦY")) return STATUS_CANCELLED;
+        return STATUS_PENDING;
     }
 }
