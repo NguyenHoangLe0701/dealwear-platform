@@ -176,9 +176,7 @@ export default function CommissionSettings() {
       <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-surface-700/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-brand-500/10 rounded-lg">
-              <Percent className="w-4 h-4 text-brand-400" />
-            </div>
+            <Percent className="w-5 h-5 text-brand-400 shrink-0" />
             <div>
               <h3 className="font-bold text-surface-100">Hoa hồng theo loại sản phẩm</h3>
               <p className="text-[10px] text-surface-500 mt-0.5">Thiết lập % chiết khấu cho từng danh mục</p>
@@ -238,10 +236,10 @@ export default function CommissionSettings() {
                       </div>
                     ) : (
                       <span className={`
-                        inline-flex items-center gap-1 px-3 py-1 rounded-lg font-bold text-sm
+                        inline-flex items-center gap-1 font-bold text-base
                         ${item.status === 'active'
-                          ? 'bg-brand-500/10 text-brand-400'
-                          : 'bg-surface-700/50 text-surface-500'}
+                          ? 'text-brand-400'
+                          : 'text-surface-500'}
                       `}>
                         {item.rate}%
                       </span>
@@ -278,9 +276,7 @@ export default function CommissionSettings() {
       <Card padding="p-0" className="border-surface-700/40 shadow-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-surface-700/40">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-brand-500/10 rounded-lg">
-              <Award className="w-4 h-4 text-brand-400" />
-            </div>
+            <Award className="w-5 h-5 text-brand-400 shrink-0" />
             <div>
               <h3 className="font-bold text-surface-100">Bonus theo cấp bậc thành viên</h3>
               <p className="text-[10px] text-surface-500 mt-0.5">% cộng thêm dựa trên hạng affiliate</p>
@@ -381,9 +377,7 @@ export default function CommissionSettings() {
           className="w-full px-6 py-4 flex items-center justify-between border-b border-surface-700/40 hover:bg-surface-700/15 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-surface-700/50 rounded-lg">
-              <History className="w-4 h-4 text-surface-400" />
-            </div>
+            <History className="w-5 h-5 text-surface-400 shrink-0" />
             <div className="text-left">
               <h3 className="font-bold text-surface-100 text-sm">Lịch sử thay đổi</h3>
               <p className="text-[10px] text-surface-500 mt-0.5">{history.length} lần thay đổi gần đây</p>

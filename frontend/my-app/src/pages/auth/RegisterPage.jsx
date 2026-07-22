@@ -287,9 +287,9 @@ export default function RegisterPage() {
               />
               <span className="text-sm text-surface-400 leading-relaxed">
                 Tôi đồng ý với{' '}
-                <Link to="/terms" className="text-brand-400 hover:text-brand-300">Điều khoản sử dụng</Link>
+                <Link to="/terms" className="text-surface-100 hover:underline font-medium">Điều khoản sử dụng</Link>
                 {' '}và{' '}
-                <Link to="/privacy" className="text-brand-400 hover:text-brand-300">Chính sách bảo mật</Link>
+                <Link to="/privacy" className="text-surface-100 hover:underline font-medium">Chính sách bảo mật</Link>
               </span>
             </label>
 
@@ -399,7 +399,7 @@ export default function RegisterPage() {
 
       <p className="mt-8 text-center text-sm text-surface-400">
         Đã có tài khoản?{' '}
-        <Link to="/login" className="text-brand-400 hover:text-brand-300 font-medium transition-colors">
+        <Link to="/login" className="text-surface-100 hover:underline font-medium transition-all">
           Đăng nhập
         </Link>
       </p>

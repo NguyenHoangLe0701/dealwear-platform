@@ -31,21 +31,21 @@ const formatTime = (dateString) => {
 
 const getNotificationIcon = (type) => {
   switch (type) {
-    case 'EMAIL':  return <LinkIcon className="w-5 h-5" />;
-    case 'SMS':    return <Megaphone className="w-5 h-5" />;
-    case 'PUSH':   return <ShoppingBag className="w-5 h-5" />;
-    case 'SYSTEM': return <ShieldCheck className="w-5 h-5" />;
-    default:       return <Bell className="w-5 h-5" />;
+    case 'EMAIL':  return <LinkIcon className="w-6 h-6" />;
+    case 'SMS':    return <Megaphone className="w-6 h-6" />;
+    case 'PUSH':   return <ShoppingBag className="w-6 h-6" />;
+    case 'SYSTEM': return <ShieldCheck className="w-6 h-6" />;
+    default:       return <Bell className="w-6 h-6" />;
   }
 };
 
 const getNotificationColor = (type) => {
   switch (type) {
-    case 'EMAIL':  return 'bg-indigo-500/10 text-indigo-400';
-    case 'SMS':    return 'bg-orange-500/10 text-orange-400';
-    case 'PUSH':   return 'bg-emerald-500/10 text-emerald-400';
-    case 'SYSTEM': return 'bg-red-500/10 text-red-400';
-    default:       return 'bg-blue-500/10 text-blue-400';
+    case 'EMAIL':  return 'text-indigo-400';
+    case 'SMS':    return 'text-orange-400';
+    case 'PUSH':   return 'text-emerald-400';
+    case 'SYSTEM': return 'text-red-400';
+    default:       return 'text-blue-400';
   }
 };
 
@@ -191,7 +191,7 @@ export default function NotificationHub() {
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-700/50">
              <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-surface-100">Thông báo</span>
-                {unreadCount > 0 && <span className="px-1.5 py-0.5 bg-brand-500/20 text-brand-400 text-[10px] font-black rounded-md">{unreadCount} MỚI</span>}
+                {unreadCount > 0 && <span className="px-2 py-0.5 bg-brand-500 text-white text-[10px] font-black rounded-md">{unreadCount} MỚI</span>}
              </div>
           </div>
 
@@ -211,7 +211,7 @@ export default function NotificationHub() {
                     onClick={() => handleNotificationClick(n)}
                     className={`group relative flex gap-4 px-4 py-3 hover:bg-surface-700/30 transition cursor-pointer ${n.read ? '' : 'bg-brand-500/5'}`}
                   >
-                    <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${getNotificationColor(n.type)}`}>
+                    <div className={`mt-0.5 flex items-center justify-center shrink-0 ${getNotificationColor(n.type)}`}>
                       {getNotificationIcon(n.type)}
                     </div>
                     <div className="flex-1 min-w-0">

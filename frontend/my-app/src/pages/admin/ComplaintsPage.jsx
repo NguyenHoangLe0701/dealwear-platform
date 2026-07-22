@@ -122,9 +122,7 @@ export default function ComplaintsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-800 p-6 rounded-2xl border border-surface-700/50 shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-xl bg-brand-500/20 flex items-center justify-center border border-brand-500/30">
-            <MessageSquare className="w-6 h-6 text-brand-400" />
-          </div>
+          <MessageSquare className="w-10 h-10 text-surface-100 shrink-0" />
           <div>
             <h1 className="text-2xl font-bold text-surface-100 mb-1">Tin nhắn &amp; Khiếu nại</h1>
             <p className="text-surface-400 text-sm">Bạn có {unreadCount} tin nhắn chưa đọc</p>
@@ -159,8 +157,8 @@ export default function ComplaintsPage() {
             <button type="button" key={val} onClick={() => setFilterStatus(val)}
               className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition ${
                 filterStatus === val
-                  ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
-                  : 'text-surface-500 hover:text-surface-100 hover:bg-surface-700/50'
+                  ? 'bg-brand-500/10 text-brand-500 border border-brand-500/20'
+                  : 'text-surface-500 hover:text-surface-100 hover:bg-surface-700/40 border border-transparent'
               }`}
             >{label}</button>
           ))}
@@ -197,8 +195,8 @@ export default function ComplaintsPage() {
             {!c.read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-500" />}
 
             {/* Icon */}
-            <div className="mt-1 w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-brand-500/10 text-brand-400 border border-brand-500/20">
-              <Mail className="w-5 h-5" />
+            <div className="mt-0.5 flex items-center justify-center shrink-0 text-brand-400">
+              <Mail className="w-7 h-7" />
             </div>
 
             <div className="flex-1 min-w-0 pr-10">

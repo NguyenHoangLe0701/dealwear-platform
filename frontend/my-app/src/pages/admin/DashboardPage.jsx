@@ -349,10 +349,10 @@ export default function DashboardPage() {
                 </p>
               </div>
               <div
-                className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold ${
+                className={`flex items-center gap-1 text-xs font-bold ${
                   card.changeType === 'increase'
-                    ? 'bg-success-500/15 text-success-400'
-                    : 'bg-danger-500/15 text-danger-400'
+                    ? 'text-success-500'
+                    : 'text-danger-500'
                 }`}
               >
                 {card.changeType === 'increase' ? (

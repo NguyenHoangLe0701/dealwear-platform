@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
  */
 import { useState, useRef, useEffect } from 'react';
 
-export default function Dropdown({ trigger, children, align = 'right', width = '', className = '' }) {
+export default function Dropdown({ trigger, children, align = 'right', placement = 'bottom', width = '', className = '' }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -29,10 +29,11 @@ export default function Dropdown({ trigger, children, align = 'right', width = '
       {open && (
         <div
           className={`
-            absolute top-full mt-2 z-50 min-w-[200px] ${width}
+            absolute z-50 min-w-[200px] ${width}
             bg-surface-800 border border-surface-700 rounded-xl
             shadow-2xl shadow-black/30 py-1.5
             animate-fade-in
+            ${placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'}
             ${align === 'right' ? 'right-0' : 'left-0'}
           `}
         >

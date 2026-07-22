@@ -124,39 +124,40 @@ export default function AuthLayout() {
     <div className="min-h-dvh flex flex-col lg:flex-row">
       <ScrollRestoration />
       {/* ──── Left Branding Panel ──── */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-surface-950 sticky top-0 h-dvh">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0 bg-linear-to-br from-brand-900/80 via-surface-950 to-brand-950" />
-        <div className="absolute top-0 left-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0A0A0B] sticky top-0 h-dvh">
+        {/* Subtle glowing orbs */}
+        <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-brand-600/10 rounded-full blur-[150px] translate-x-1/3 translate-y-1/3" />
+        
+        {/* Delicate Grid Pattern */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:48px_48px]" />
 
         {/* Content */}
-        <div className="relative z-10 flex flex-col justify-center px-12 xl:px-16 w-full">
-          <Link to="/" className="inline-block hover:opacity-80 transition-opacity w-max">
-            <Logo className="mb-12" />
+        <div className="relative z-10 flex flex-col justify-center px-12 xl:px-20 w-full h-full">
+          <Link to="/" className="inline-block hover:opacity-80 transition-opacity w-max mb-16">
+            <div className="[&_span]:!text-white">
+              <Logo isDarkTheme={true} />
+            </div>
           </Link>
 
-          <h1 className="text-4xl xl:text-5xl font-bold text-surface-100 leading-tight mb-6">
-            Biến mỗi lượt click{' '}
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-400 to-brand-300">
+          <h1 className="text-4xl xl:text-5xl font-bold text-white leading-tight mb-6 tracking-tight">
+            Biến mỗi lượt click<br/>
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-400 to-emerald-400">
               thành thu nhập
             </span>
           </h1>
 
-          <p className="text-lg text-surface-400 mb-10 max-w-md leading-relaxed">
+          <p className="text-lg text-zinc-400 mb-12 max-w-md leading-relaxed">
             DealWear giúp bạn tạo và quản lý hệ thống affiliate marketing Shopee một cách chuyên nghiệp nhất.
           </p>
 
-          <div className="space-y-4">
+          <div className="space-y-6">
             {features.map((f) => (
-              <div
-                key={f.text}
-                className="flex items-center gap-4 px-5 py-3.5 rounded-xl bg-surface-800/40 border border-surface-700/30 backdrop-blur-sm"
-              >
-                <div className="w-10 h-10 rounded-lg bg-brand-500/15 flex items-center justify-center shrink-0">
-                  <f.icon className="w-5 h-5 text-brand-400" />
+              <div key={f.text} className="flex items-center gap-5 group">
+                <div className="w-12 h-12 rounded-2xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center shrink-0 group-hover:bg-brand-500/20 group-hover:border-brand-500/30 transition-all duration-300 shadow-xl">
+                  <f.icon strokeWidth={2.5} className="w-5 h-5 text-zinc-200 group-hover:text-brand-400 transition-colors duration-300" />
                 </div>
-                <span className="text-surface-200 text-sm font-medium">
+                <span className="text-zinc-400 text-base font-medium group-hover:text-white transition-colors duration-300">
                   {f.text}
                 </span>
               </div>

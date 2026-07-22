@@ -313,11 +313,11 @@ export default function MaintenanceSettings() {
     <div className="space-y-6 animate-slide-up">
       <Card className="border-surface-700/40 shadow-xl overflow-hidden p-6 space-y-8">
         {/* LƯU Ý HỆ THỐNG */}
-        <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center gap-3.5 text-amber-300 shadow-inner">
-          <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
-          <div className="text-xs leading-relaxed font-medium">
-            <span className="font-bold text-white uppercase tracking-wide block mb-1">💡 Quy tắc hoạt động độc lập (Mutually Exclusive)</span>
-            <span>Hai chế độ </span><span className="text-white font-semibold">BẬT BẢO TRÌ LẬP TỨC</span><span> và </span><span className="text-white font-semibold">HẸN GIỜ TỰ ĐỘNG BẬT</span><span> hoạt động tách biệt để ngăn chặn xung đột cấu hình.</span>
+        <div className="p-4 border border-surface-700/60 rounded-2xl flex items-start gap-3.5">
+          <ShieldAlert className="w-6 h-6 text-amber-500 shrink-0" />
+          <div className="text-sm leading-relaxed">
+            <span className="font-bold text-surface-100 uppercase tracking-wide block mb-1">💡 Quy tắc hoạt động độc lập (Mutually Exclusive)</span>
+            <span className="text-surface-400">Hai chế độ <strong className="text-surface-200">BẬT BẢO TRÌ LẬP TỨC</strong> và <strong className="text-surface-200">HẸN GIỜ TỰ ĐỘNG BẬT</strong> hoạt động tách biệt để ngăn chặn xung đột cấu hình.</span>
           </div>
         </div>
 
@@ -325,9 +325,7 @@ export default function MaintenanceSettings() {
         <div className={`p-6 rounded-3xl border transition duration-300 ${settings.isScheduledEnable ? 'bg-surface-800/20 border-surface-700/30 opacity-40 pointer-events-none' : 'bg-surface-800/60 border-surface-700/80 shadow-lg'}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className={`p-3 rounded-2xl border ${settings.isMaintenanceMode ? 'bg-red-500/20 border-red-500/30 text-red-500' : 'bg-surface-700 border-surface-600 text-surface-400'}`}>
-                <ShieldAlert className="w-6 h-6" />
-              </div>
+              <ShieldAlert className={`w-8 h-8 shrink-0 ${settings.isMaintenanceMode ? 'text-red-500' : 'text-surface-400'}`} />
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold text-surface-100">Bảo trì hệ thống (Bật lập tức)</h3>
@@ -340,12 +338,14 @@ export default function MaintenanceSettings() {
                 <p className="text-xs text-surface-400 mt-1">Lập tức khóa truy cập người dùng thường và đẩy họ ra màn hình thông báo Bảo trì</p>
               </div>
             </div>
-            <div className="flex items-center justify-between sm:justify-end gap-4 bg-surface-900/60 px-5 py-3 rounded-2xl border border-surface-700/60 min-w-[280px]">
-              <span className="text-sm font-medium text-surface-200">Trạng thái bảo trì:</span>
-              <ToggleSwitch active={settings.isMaintenanceMode} onChange={handleToggle} disabled={!!settings.isScheduledEnable} />
-              <span className={`text-xs font-bold px-3 py-1.5 rounded-xl ${settings.isMaintenanceMode ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-surface-700 text-surface-400 border border-surface-600'}`}>
-                {settings.isMaintenanceMode ? 'ĐANG BẬT' : 'ĐANG TẮT'}
-              </span>
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 bg-surface-900/60 px-5 py-3 rounded-2xl border border-surface-700/60 sm:min-w-[320px]">
+              <span className="text-sm font-medium text-surface-200 whitespace-nowrap">Trạng thái bảo trì:</span>
+              <div className="flex items-center gap-3">
+                <ToggleSwitch active={settings.isMaintenanceMode} onChange={handleToggle} disabled={!!settings.isScheduledEnable} />
+                <span className={`text-xs font-bold whitespace-nowrap ${settings.isMaintenanceMode ? 'text-red-400' : 'text-surface-400'}`}>
+                  {settings.isMaintenanceMode ? 'ĐANG BẬT' : 'ĐANG TẮT'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -354,9 +354,7 @@ export default function MaintenanceSettings() {
         <div className={`p-6 rounded-3xl border transition duration-300 ${settings.isMaintenanceMode ? 'bg-surface-800/20 border-surface-700/30 opacity-40 pointer-events-none' : 'bg-surface-800/60 border-surface-700/80 shadow-lg'}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className={`p-3 rounded-2xl border ${settings.isScheduledEnable ? 'bg-brand-500/20 border-brand-500/30 text-brand-400' : 'bg-surface-700 border-surface-600 text-surface-400'}`}>
-                <Clock className="w-6 h-6" />
-              </div>
+              <Clock className={`w-8 h-8 shrink-0 ${settings.isScheduledEnable ? 'text-brand-400' : 'text-surface-400'}`} />
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-lg font-bold text-surface-100">Lên lịch tự động BẬT bảo trì (Hẹn giờ)</h4>
@@ -369,12 +367,14 @@ export default function MaintenanceSettings() {
                 <p className="text-xs text-surface-400 mt-1">Hệ thống sẽ tự động chuyển sang chế độ Bảo trì khi đến đúng thời gian đã hẹn</p>
               </div>
             </div>
-            <div className="flex items-center justify-between sm:justify-end gap-4 bg-surface-900/60 px-5 py-3 rounded-2xl border border-surface-700/60 min-w-[280px]">
-              <span className="text-sm font-medium text-surface-200">Hẹn giờ:</span>
-              <ToggleSwitch active={!!settings.isScheduledEnable} onChange={handleScheduledToggle} disabled={!!settings.isMaintenanceMode} />
-              <span className={`text-xs font-bold px-3 py-1.5 rounded-xl ${settings.isScheduledEnable ? 'bg-brand-500/20 text-brand-400 border border-brand-500/30' : 'bg-surface-700 text-surface-400 border border-surface-600'}`}>
-                {settings.isScheduledEnable ? 'ĐÃ BẬT' : 'ĐANG TẮT'}
-              </span>
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 bg-surface-900/60 px-5 py-3 rounded-2xl border border-surface-700/60 sm:min-w-[320px]">
+              <span className="text-sm font-medium text-surface-200 whitespace-nowrap">Hẹn giờ:</span>
+              <div className="flex items-center gap-3">
+                <ToggleSwitch active={!!settings.isScheduledEnable} onChange={handleScheduledToggle} disabled={!!settings.isMaintenanceMode} />
+                <span className={`text-xs font-bold whitespace-nowrap ${settings.isScheduledEnable ? 'text-brand-400' : 'text-surface-400'}`}>
+                  {settings.isScheduledEnable ? 'ĐÃ BẬT' : 'ĐANG TẮT'}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -399,9 +399,7 @@ export default function MaintenanceSettings() {
         {/* CẤU HÌNH THỜI GIAN ĐẾM NGƯỢC VÀ THÔNG BÁO HIỂN THỊ */}
         <div className="p-6 bg-surface-800/40 rounded-3xl border border-surface-700/60 space-y-6 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-500/10 rounded-xl border border-blue-500/20">
-              <Clock className="w-5 h-5 text-blue-400" />
-            </div>
+            <Clock className="w-7 h-7 text-blue-400 shrink-0" />
             <div>
               <h4 className="font-bold text-surface-100 text-base">Cấu hình thời gian đếm ngược & thông báo</h4>
               <p className="text-xs text-surface-400 mt-0.5">Thông tin hiển thị trên màn hình chờ của người dùng trong thời gian bảo trì</p>
@@ -449,10 +447,10 @@ export default function MaintenanceSettings() {
       {/* MODAL XÁC THỰC DANH TÍNH QUẢN TRỊ VIÊN KHI BẬT BẢO TRÌ */}
       {showVerifyModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-[#161b22] border border-[#30363d] rounded-2xl max-w-md w-full p-6 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9)] space-y-6 animate-scale-up">
+          <div className="bg-surface-900 border border-surface-700/50 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/20 space-y-6 animate-scale-up">
             <div className="flex items-center gap-3 border-b border-surface-700/40 pb-4">
-              <div className={`p-2 rounded-xl border ${verifyType === 'immediate' ? 'bg-red-500/10 border-red-500/20 text-red-500' : 'bg-brand-500/10 border-brand-500/20 text-brand-400'}`}>
-                <Lock className="w-5 h-5" />
+              <div className={verifyType === 'immediate' ? 'text-red-500' : 'text-brand-400'}>
+                <Lock className="w-6 h-6" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-surface-100">
@@ -482,7 +480,7 @@ export default function MaintenanceSettings() {
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="Nhập mật khẩu của bạn..."
-                    className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 text-white focus:ring-2 focus:ring-brand-500/40 transition outline-none"
+                    className="w-full rounded-xl border border-surface-600/50 bg-surface-800/50 text-sm p-3 text-surface-100 placeholder:text-surface-500 focus:ring-2 focus:ring-brand-500/50 transition outline-none"
                     autoFocus
                   />
                 </div>
@@ -507,11 +505,11 @@ export default function MaintenanceSettings() {
                     value={adminOtp}
                     onChange={(e) => setAdminOtp(e.target.value)}
                     maxLength={6}
-                    className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-center text-2xl tracking-[12px] p-3 font-bold text-brand-400 focus:ring-2 focus:ring-brand-500/40 transition outline-none"
+                    className="w-full rounded-xl border border-surface-600/50 bg-surface-800/50 text-center text-2xl tracking-[12px] p-3 font-bold text-brand-500 focus:ring-2 focus:ring-brand-500/50 transition outline-none"
                     autoFocus
                   />
                   <p className="text-[11px] text-surface-400 mt-2 text-center">
-                    Mã OTP đã được gửi tới email <span className="text-white font-medium">{currentUserEmail}</span>
+                    Mã OTP đã được gửi tới email <span className="text-surface-100 font-medium">{currentUserEmail}</span>
                   </p>
                 </div>
                 <div className="flex items-center justify-end gap-3 pt-2">

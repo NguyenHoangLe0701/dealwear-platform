@@ -401,19 +401,19 @@ export default function UsersPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand-500/15 flex items-center justify-center"><Shield className="w-5 h-5 text-brand-400" /></div>
+            <Shield className="w-8 h-8 text-brand-400" />
             <div><p className="text-sm text-surface-400">Hệ thống</p><p className="text-xl font-bold text-surface-100">Scalable</p></div>
           </div>
         </Card>
         <Card>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success-500/15 flex items-center justify-center"><UserCheck className="w-5 h-5 text-success-400" /></div>
+            <UserCheck className="w-8 h-8 text-success-400" />
             <div><p className="text-sm text-surface-400">Phân trang</p><p className="text-xl font-bold text-success-400">Đã kích hoạt</p></div>
           </div>
         </Card>
         <Card>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-warning-500/15 flex items-center justify-center"><UserX className="w-5 h-5 text-warning-400" /></div>
+            <UserX className="w-8 h-8 text-warning-400" />
             <div><p className="text-sm text-surface-400">Xóa hàng loạt</p><p className="text-xl font-bold text-warning-400">Sẵn sàng</p></div>
           </div>
         </Card>

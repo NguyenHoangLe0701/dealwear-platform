@@ -1,8 +1,23 @@
 import React, { useState } from 'react';
-import { Sparkles, Copy, Loader2, Check } from 'lucide-react';
+import { Sparkles, Copy, Loader2, Check, ChevronDown } from 'lucide-react';
 import api from '../../services/api';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import Dropdown from '../../components/ui/Dropdown';
+
+const platformOptions = [
+  { value: 'Facebook', label: 'Facebook (Bài đăng / Group)' },
+  { value: 'TikTok', label: 'TikTok (Caption video)' },
+  { value: 'Instagram', label: 'Instagram (Reels / Post)' },
+  { value: 'Zalo', label: 'Zalo (Zalo OA / Cá nhân)' },
+];
+
+const toneOptions = [
+  { value: 'Giật gân, chốt sale, tạo sự khan hiếm', label: '🔥 Giật gân, tạo khan hiếm' },
+  { value: 'Hài hước, Gen Z, đu trend', label: '😂 Hài hước, Gen Z, Trending' },
+  { value: 'Chuyên nghiệp, chi tiết lợi ích sản phẩm', label: '💼 Chuyên nghiệp, chi tiết' },
+  { value: 'Tâm tình, kể chuyện (Storytelling)', label: '📖 Kể chuyện (Storytelling)' },
+];
 
 const getCopyButtonClass = (res, isCopied) => {
   if (!res) return 'text-surface-600 bg-surface-800 cursor-not-allowed';
@@ -14,7 +29,7 @@ export default function AiProcessingPage() {
   'use no memo';
   const [productName, setProductName] = useState('');
   const [platform, setPlatform] = useState('Facebook');
-  const [tone, setTone] = useState('Giật gân, chốt sale');
+  const [tone, setTone] = useState('Giật gân, chốt sale, tạo sự khan hiếm');
   const [result, setResult] = useState('');
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
@@ -87,31 +102,60 @@ export default function AiProcessingPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="platform" className="text-sm font-medium text-surface-300">Nền tảng đăng bài</label>
-                <select 
-                  id="platform"
-                  value={platform} 
-                  onChange={(e) => setPlatform(e.target.value)}
-                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition">
-                  <option value="Facebook">Facebook (Bài đăng / Group)</option>
-                  <option value="TikTok">TikTok (Caption video)</option>
-                  <option value="Instagram">Instagram (Reels / Post)</option>
-                  <option value="Zalo">Zalo (Zalo OA / Cá nhân)</option>
-                </select>
+                <label className="text-sm font-medium text-surface-300">Nền tảng đăng bài</label>
+                <Dropdown 
+                  className="w-full"
+                  width="w-full"
+                  align="left"
+                  trigger={
+                    <div className="w-full flex items-center justify-between rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 hover:border-surface-500 transition">
+                      <span>{platformOptions.find(o => o.value === platform)?.label}</span>
+                      <ChevronDown className="w-4 h-4 text-surface-500" />
+                    </div>
+                  }
+                >
+                  {(close) => (
+                    <>
+                      {platformOptions.map((opt) => (
+                        <Dropdown.Item 
+                          key={opt.value} 
+                          onClick={() => { setPlatform(opt.value); close(); }}
+                        >
+                          <span className={platform === opt.value ? 'text-brand-400 font-medium' : ''}>{opt.label}</span>
+                        </Dropdown.Item>
+                      ))}
+                    </>
+                  )}
+                </Dropdown>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="tone" className="text-sm font-medium text-surface-300">Giọng điệu (Tone)</label>
-                <select 
-                  id="tone"
-                  value={tone} 
-                  onChange={(e) => setTone(e.target.value)}
-                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition">
-                  <option value="Giật gân, chốt sale, tạo sự khan hiếm">🔥 Giật gân, tạo khan hiếm</option>
-                  <option value="Hài hước, Gen Z, đu trend">😂 Hài hước, Gen Z, Trending</option>
-                  <option value="Chuyên nghiệp, chi tiết lợi ích sản phẩm">💼 Chuyên nghiệp, chi tiết</option>
-                  <option value="Tâm tình, kể chuyện (Storytelling)">📖 Kể chuyện (Storytelling)</option>
-                </select>
+                <label className="text-sm font-medium text-surface-300">Giọng điệu (Tone)</label>
+                <Dropdown 
+                  className="w-full"
+                  width="w-full"
+                  align="left"
+                  placement="top"
+                  trigger={
+                    <div className="w-full flex items-center justify-between rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 hover:border-surface-500 transition">
+                      <span>{toneOptions.find(o => o.value === tone)?.label}</span>
+                      <ChevronDown className="w-4 h-4 text-surface-500" />
+                    </div>
+                  }
+                >
+                  {(close) => (
+                    <>
+                      {toneOptions.map((opt) => (
+                        <Dropdown.Item 
+                          key={opt.value} 
+                          onClick={() => { setTone(opt.value); close(); }}
+                        >
+                          <span className={tone === opt.value ? 'text-brand-400 font-medium' : ''}>{opt.label}</span>
+                        </Dropdown.Item>
+                      ))}
+                    </>
+                  )}
+                </Dropdown>
               </div>
 
               <Button 

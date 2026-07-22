@@ -374,7 +374,7 @@ function CampaignTableContent({ filtered, openDetail, toggleCampaignStatus, open
         <thead>
           <tr className="border-b border-surface-700/50">
             {['Chiến dịch', 'Nền tảng', 'Trạng thái', 'Ngân sách', 'Clicks', 'Chuyển đổi', 'Doanh thu', 'Sản phẩm', 'Thao tác'].map((h, i) => (
-              <th key={h} className={`text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider ${i >= 3 && i <= 5 ? 'hidden lg:table-cell' : ''} ${i === 7 ? 'hidden xl:table-cell' : ''}`}>{h}</th>
+              <th key={h} className={`text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider whitespace-nowrap ${i >= 3 && i <= 5 ? 'hidden lg:table-cell' : ''} ${i === 7 ? 'hidden xl:table-cell' : ''}`}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -411,7 +411,7 @@ function CampaignTableContent({ filtered, openDetail, toggleCampaignStatus, open
                 <td className="px-4 py-3"><span className="text-success-400 font-semibold">{formatCurrency(c.revenue)}</span></td>
                 <td className="px-4 py-3 hidden xl:table-cell">
                   {linkedCount > 0 ? (
-                    <span className="px-2 py-1 text-xs font-medium bg-brand-500/10 text-brand-400 rounded-md">{linkedCount} SP</span>
+                    <span className="text-brand-400 font-bold text-xs">{linkedCount} SP</span>
                   ) : <span className="text-surface-600 text-xs">—</span>}
                 </td>
                 <td className="px-4 py-3">

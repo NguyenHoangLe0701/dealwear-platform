@@ -3,7 +3,7 @@
  */
 import { useState, useEffect, lazy, Suspense, useCallback } from 'react';
 import { 
-  Download, Calendar, TrendingUp, 
+  Download, Calendar, TrendingUp, TrendingDown,
   ArrowUpRight, FileText, 
   Table as TableIcon, FileBarChart, Filter, RefreshCcw, Activity
 } from 'lucide-react';
@@ -315,9 +315,20 @@ export default function ReportsPage() {
                   {formatValue(card.value, card.format)}
                 </h3>
               </div>
-              <Badge variant={card.changeType === 'increase' ? 'success' : 'danger'} size="sm">
-                {card.changeType === 'increase' ? '+' : '-'}{card.change}%
-              </Badge>
+              <div
+                className={`flex items-center gap-1 text-xs font-bold ${
+                  card.changeType === 'increase'
+                    ? 'text-success-500'
+                    : 'text-danger-500'
+                }`}
+              >
+                {card.changeType === 'increase' ? (
+                  <TrendingUp className="w-3.5 h-3.5" />
+                ) : (
+                  <TrendingDown className="w-3.5 h-3.5" />
+                )}
+                {card.change}%
+              </div>
             </div>
             
             {/* Simple sparkline simulation using AreaChart */}

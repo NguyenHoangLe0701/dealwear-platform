@@ -66,12 +66,12 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Bottom section */}
       <div className="px-4 py-4 border-t border-surface-700/40">
         {!collapsed && (
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-linear-to-r from-brand-600/15 to-brand-500/10 border border-brand-500/20">
-            <div className="w-8 h-8 rounded-lg bg-brand-500/20 flex items-center justify-center">
-              <span className="text-xs font-bold text-brand-400">PRO</span>
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-surface-300 dark:border-surface-700 cursor-pointer">
+            <div className="w-8 h-8 rounded-lg bg-white border border-surface-200 dark:border-none flex items-center justify-center shadow-sm">
+              <span className="text-[10px] font-black text-black tracking-widest">PRO</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-brand-300 truncate">Nâng cấp Pro</p>
+              <p className="text-xs font-bold text-black uppercase tracking-wide truncate">Nâng cấp Pro</p>
               <p className="text-[10px] text-surface-500">Mở khóa tính năng</p>
             </div>
           </div>

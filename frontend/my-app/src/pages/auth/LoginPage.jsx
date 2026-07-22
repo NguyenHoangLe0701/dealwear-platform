@@ -211,7 +211,7 @@ export default function LoginPage() {
             />
             <span className="text-sm text-surface-400">Ghi nhớ đăng nhập</span>
           </label>
-          <Link to="/forgot-password" className="text-sm text-brand-400 hover:text-brand-300 transition-colors font-medium">
+          <Link to="/forgot-password" className="text-sm text-surface-100 hover:underline transition-all font-medium">
             Quên mật khẩu?
           </Link>
         </div>
@@ -277,7 +277,7 @@ export default function LoginPage() {
 
       <p className="mt-8 text-center text-sm text-surface-400">
         Chưa có tài khoản?{' '}
-        <Link to="/register" className="text-brand-400 hover:text-brand-300 font-medium transition-colors">
+        <Link to="/register" className="text-surface-100 hover:underline font-medium transition-all">
           Đăng ký ngay
         </Link>
       </p>

@@ -76,9 +76,7 @@ export default function SettingsPage() {
       {/* Concise Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-brand-500/10 rounded-xl flex items-center justify-center border border-brand-500/20">
-            <Settings className="w-5 h-5 text-brand-500" />
-          </div>
+          <Settings className="w-8 h-8 text-brand-500 shrink-0" />
           <div>
             <h1 className="text-2xl font-bold text-surface-100 tracking-tight">Cài đặt</h1>
             <p className="text-xs text-surface-400 font-medium">Quản lý tài khoản và thiết lập hệ thống DealWear</p>
@@ -104,16 +102,11 @@ export default function SettingsPage() {
                     className={`
                       w-full flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium transition group
                       ${isActive 
-                        ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/20' 
-                        : 'text-surface-400 hover:text-surface-100 hover:bg-surface-700/60'}
+                        ? 'bg-brand-500/10 text-brand-500 border border-brand-500/20' 
+                        : 'text-surface-400 hover:text-surface-100 hover:bg-surface-700/40 border border-transparent'}
                     `}
                   >
-                    <div className={`
-                      p-1.5 rounded-lg transition-colors
-                      ${isActive ? 'bg-white/20' : 'bg-surface-700 group-hover:bg-surface-600'}
-                    `}>
-                      <tab.icon className="w-4 h-4" />
-                    </div>
+                    <tab.icon className={`w-5 h-5 shrink-0 transition-colors ${isActive ? 'text-brand-500' : 'text-surface-400 group-hover:text-surface-300'}`} />
                     <div className="flex-1 text-left">
                       <p className="leading-tight">{tab.label}</p>
                       {!isActive && <p className="text-[10px] text-surface-500 mt-0.5 font-normal line-clamp-1">{tab.description}</p>}
@@ -134,9 +127,7 @@ export default function SettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div className="space-y-6">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 bg-brand-500/10 rounded-lg">
-                      <Globe className="w-4 h-4 text-brand-400" />
-                    </div>
+                    <Globe className="w-6 h-6 text-brand-400 shrink-0" />
                     <h3 className="font-bold text-surface-100">Hệ thống</h3>
                   </div>
                   <div className="space-y-4">
@@ -151,9 +142,7 @@ export default function SettingsPage() {
 
                 <div className="space-y-6">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 bg-brand-500/10 rounded-lg">
-                      <Mail className="w-4 h-4 text-brand-400" />
-                    </div>
+                    <Mail className="w-6 h-6 text-brand-400 shrink-0" />
                     <h3 className="font-bold text-surface-100">Liên hệ</h3>
                   </div>
                   <div className="space-y-4">

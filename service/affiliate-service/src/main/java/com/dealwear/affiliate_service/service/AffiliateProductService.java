@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -67,6 +68,7 @@ public class AffiliateProductService {
     }
 
     @org.springframework.transaction.annotation.Transactional
+    @CacheEvict(value = "affiliate_products", allEntries = true)
     public AffiliateProductResponseDTO addProduct(AffiliateProductRequestDTO request) {
         try {
             log.info("Attempting to save product: {}", request.getName());
@@ -81,6 +83,7 @@ public class AffiliateProductService {
     }
 
     @org.springframework.transaction.annotation.Transactional
+    @CacheEvict(value = "affiliate_products", allEntries = true)
     public List<AffiliateProductResponseDTO> addBulkProducts(List<AffiliateProductRequestDTO> requests) {
         try {
             log.info("Attempting to bulk save {} products", requests.size());
@@ -109,6 +112,8 @@ public class AffiliateProductService {
         }
     }
 
+    @org.springframework.transaction.annotation.Transactional
+    @CacheEvict(value = "affiliate_products", allEntries = true)
     public AffiliateProductResponseDTO updateProduct(Long id, AffiliateProductRequestDTO request) {
         AffiliateProduct existing = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
@@ -131,6 +136,8 @@ public class AffiliateProductService {
         return mapToResponse(updated);
     }
 
+    @org.springframework.transaction.annotation.Transactional
+    @CacheEvict(value = "affiliate_products", allEntries = true)
     public void deleteProduct(Long id) {
         AffiliateProduct existing = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));

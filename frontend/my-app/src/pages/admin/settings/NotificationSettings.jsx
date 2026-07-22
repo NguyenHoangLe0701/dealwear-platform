@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
   Bell, Save, Send, ShoppingCart, CreditCard, Shield,
@@ -48,9 +48,7 @@ function NotificationRow({ icon, label, description, checked, onChange, id }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3.5 px-1 group">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="p-2 bg-surface-700/50 rounded-lg group-hover:bg-surface-700 transition-colors shrink-0">
-          <Icon className="w-4 h-4 text-surface-400" />
-        </div>
+        <Icon className="w-5 h-5 text-surface-400 group-hover:text-surface-200 transition-colors shrink-0" />
         <div className="min-w-0">
           <p className="text-sm font-medium text-surface-200">{label}</p>
           {description && (
@@ -76,9 +74,7 @@ function SectionHeader({ icon, title, count }) {
   const Icon = icon;
   return (
     <div className="flex items-center gap-2.5 mb-1">
-      <div className="p-1.5 bg-brand-500/10 rounded-lg">
-        <Icon className="w-4 h-4 text-brand-400" />
-      </div>
+      <Icon className="w-5 h-5 text-brand-400 shrink-0" />
       <h3 className="font-bold text-surface-100 text-sm">{title}</h3>
       {count !== undefined && (
         <Badge variant="default">{count} mục</Badge>
@@ -104,6 +100,21 @@ export default function NotificationSettings() {
   const [sending, setSending] = useState(false);
   const [bulkMessage, setBulkMessage] = useState('');
   const [bulkChannel, setBulkChannel] = useState('all');
+  const [userCount, setUserCount] = useState(0);
+
+  useEffect(() => {
+    const fetchUserCount = async () => {
+      try {
+        const res = await api.get('/users', { params: { page: 0, size: 1 } });
+        if (res.data && res.data.totalElements !== undefined) {
+          setUserCount(res.data.totalElements);
+        }
+      } catch (err) {
+        console.error('Lỗi khi lấy số lượng user:', err);
+      }
+    };
+    fetchUserCount();
+  }, []);
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem('dealwear_notification_settings:v1');
@@ -331,9 +342,7 @@ export default function NotificationSettings() {
       {/* ─── Bulk Notification ─── */}
       <Card className="p-6 border-surface-700/40 shadow-xl">
         <div className="flex items-center gap-2.5 mb-5">
-          <div className="p-1.5 bg-warning-500/10 rounded-lg">
-            <Megaphone className="w-4 h-4 text-warning-400" />
-          </div>
+          <Megaphone className="w-6 h-6 text-warning-400 shrink-0" />
           <div>
             <h3 className="font-bold text-surface-100">Gửi thông báo hàng loạt</h3>
             <p className="text-[10px] text-surface-500 mt-0.5">Gửi thông báo đến tất cả người dùng trong hệ thống</p>
@@ -387,7 +396,7 @@ export default function NotificationSettings() {
             <div className="flex items-center gap-2">
               <Users className="w-3.5 h-3.5 text-surface-500" />
               <span className="text-[11px] text-surface-500">
-                Sẽ gửi đến <span className="font-bold text-surface-300">1,247</span> người dùng
+                Sẽ gửi đến <span className="font-bold text-surface-300">{userCount.toLocaleString()}</span> người dùng
               </span>
             </div>
             <Button

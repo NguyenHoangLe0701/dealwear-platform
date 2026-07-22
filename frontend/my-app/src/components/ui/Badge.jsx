@@ -4,12 +4,12 @@ import PropTypes from 'prop-types';
  * Status Badge component with predefined color variants.
  */
 const variants = {
-  success: 'bg-success-500/15 text-success-400 border-success-500/25',
-  warning: 'bg-warning-500/15 text-warning-400 border-warning-500/25',
-  danger:  'bg-danger-500/15 text-danger-400 border-danger-500/25',
-  info:    'bg-info-500/15 text-info-400 border-info-500/25',
-  default: 'bg-surface-600/30 text-surface-300 border-surface-600/50',
-  brand:   'bg-brand-500/15 text-brand-400 border-brand-500/25',
+  success: 'text-success-500',
+  warning: 'text-warning-500',
+  danger:  'text-danger-500',
+  info:    'text-info-500',
+  default: 'text-surface-400',
+  brand:   'text-brand-500',
 };
 
 /** Map common status strings to visual variants */
@@ -37,8 +37,8 @@ export default function Badge({
   return (
     <span
       className={`
-        inline-flex items-center gap-1.5 px-2.5 py-0.5
-        text-xs font-medium rounded-full border whitespace-nowrap shrink-0
+        inline-flex items-center gap-1.5
+        text-xs font-bold whitespace-nowrap shrink-0
         ${variants[resolvedVariant]}
         ${className}
       `}
