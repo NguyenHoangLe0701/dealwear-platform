@@ -272,14 +272,17 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
           { icon: Check, label: 'Cam kết 100% chính hãng' },
           { icon: Truck, label: 'Miễn phí vận chuyển toàn quốc' },
           { icon: RotateCcw, label: 'Hỗ trợ đổi trả trong 7 ngày' },
-        ].map(({ icon: Icon, label }) => (
-          <div key={label} className="flex items-center gap-3 text-sm text-gray-700 dark:text-surface-200">
-            <div className="w-8 h-8 rounded-full bg-gray-50 dark:bg-surface-800 flex items-center justify-center shrink-0">
-              <Icon className="w-4 h-4 text-gray-600 dark:text-surface-400" />
+        ].map(({ icon, label }) => {
+          const FeatureIcon = icon;
+          return (
+            <div key={label} className="flex items-center gap-3 text-sm text-gray-700 dark:text-surface-200">
+              <div className="w-8 h-8 rounded-full bg-gray-50 dark:bg-surface-800 flex items-center justify-center shrink-0">
+                <FeatureIcon className="w-4 h-4 text-gray-600 dark:text-surface-400" />
+              </div>
+              <span className="font-medium">{label}</span>
             </div>
-            <span className="font-medium">{label}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* CTA */}
