@@ -212,7 +212,7 @@ function ShopFilters({ search, setSearch, activeCategory, setActiveCategory, isD
         <div className="flex items-end justify-between pt-8 pb-4">
           <div>
             <p className="text-[9px] font-black uppercase tracking-[0.25em] mb-1" style={{ color: textMuted }}>Cửa hàng đối tác</p>
-            <h1 className="text-3xl lg:text-4xl font-black uppercase tracking-tighter" style={{ color: textPrimary }}>Shops</h1>
+            <h1 className="text-3xl lg:text-4xl font-black uppercase tracking-tighter" style={{ color: textPrimary }}>Thương hiệu</h1>
           </div>
           <div className="relative hidden sm:block">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: textMuted }} />

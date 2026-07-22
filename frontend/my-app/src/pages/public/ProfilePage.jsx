@@ -163,7 +163,7 @@ export default function ProfilePage() {
                   alt="Avatar"
                   className="w-32 h-32 lg:w-40 lg:h-40 rounded-full border-4 border-gray-50 dark:border-surface-700 shadow-sm object-cover bg-white dark:bg-surface-800"
                 />
-                <label className="absolute bottom-1 right-1 p-2.5 bg-brand-600 text-white rounded-full cursor-pointer hover:bg-brand-700 transition shadow-lg z-10 border-4 border-white">
+                <label className="absolute bottom-1 right-1 p-2.5 bg-white text-gray-800 rounded-full cursor-pointer hover:bg-gray-50 hover:text-gray-900 hover:scale-105 transition-all shadow-md z-10 border-4 border-gray-50 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-200">
                   <Camera className="w-5 h-5" />
                   <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
                 </label>

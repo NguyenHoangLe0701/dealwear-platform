@@ -69,9 +69,9 @@ const FOOTER_LINKS = {
     { label: 'Liên hệ', path: '/contact' },
   ],
   'Về chúng tôi': [
-    { label: 'Giới thiệu', path: '/about' },
-    { label: 'Blog', path: '/blog' },
-    { label: 'Cơ hội nghề nghiệp', path: '/careers' },
+    { label: 'Trang chủ', path: '/' },
+    { label: 'Thương hiệu', path: '/shops' },
+    { label: 'Về chúng tôi', path: '/about' },
     { label: 'Điều khoản sử dụng', path: '/terms' },
   ],
 };

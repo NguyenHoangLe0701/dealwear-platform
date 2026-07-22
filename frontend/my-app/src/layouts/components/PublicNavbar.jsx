@@ -10,7 +10,7 @@ import logoDark from '../../assets/logo DW-04.png';
 
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/' },
-  { label: 'Shops', path: '/shops' },
+  { label: 'Thương hiệu', path: '/shops' },
   { label: 'Sản phẩm', path: '/products' },
   { label: 'Secondhand', path: '/secondhand' },
   { label: 'Thời trang', path: '/products?category=Thời+trang' },

@@ -204,84 +204,82 @@ ProductImageSection.propTypes = {
 
 function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, handleBuyNow, discount }) {
   return (
-    <div className="lg:sticky lg:top-[140px] self-start flex flex-col gap-7">
-      {/* Category label */}
-      <Link
-        to={`/products?category=${encodeURIComponent(product.category)}`}
-        className="inline-block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-gray-700 transition-colors"
-      >
-        {product.category}
-      </Link>
-
-      {/* Product name */}
-      <h1 className="text-2xl lg:text-[2rem] font-black text-gray-900 dark:text-white uppercase tracking-tight leading-[1.15] -mt-3">
-        {product.name}
-      </h1>
-
-      {/* Rating + sold */}
-      <div className="flex items-center gap-3 -mt-2">
-        <div className="flex items-center gap-0.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={`${product.id}-star-${i}`}
-              className={`w-3.5 h-3.5 ${i < 4 ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'}`}
-            />
-          ))}
+    <div className="lg:sticky lg:top-[140px] self-start flex flex-col gap-6">
+      {/* Header Info */}
+      <div className="flex flex-col gap-4">
+        {/* Category label */}
+        <div>
+          <Link
+            to={`/products?category=${encodeURIComponent(product.category)}`}
+            className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-gray-500 hover:text-gray-900 dark:text-surface-400 dark:hover:text-white transition-colors"
+          >
+            {product.category}
+          </Link>
         </div>
-        <span className="text-xs text-gray-400">4.8 (256 đánh giá)</span>
-        <span className="text-gray-200 text-xs">|</span>
-        <span className="text-xs text-green-600 font-bold">Đã bán 1.2K</span>
+
+        {/* Product name */}
+        <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white leading-[1.3]">
+          {product.name}
+        </h1>
+
+        {/* Rating + sold */}
+        <div className="flex items-center flex-wrap gap-x-4 gap-y-2 mt-1">
+          <div className="flex items-center gap-1.5">
+            <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+            <span className="text-sm font-semibold text-gray-900 dark:text-white">4.8</span>
+            <span className="text-sm text-gray-500 dark:text-surface-400">(256 đánh giá)</span>
+          </div>
+          <div className="w-1 h-1 rounded-full bg-gray-300 dark:bg-surface-600"></div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm font-semibold text-gray-900 dark:text-white">1.2K</span>
+            <span className="text-sm text-gray-500 dark:text-surface-400">Đã bán</span>
+          </div>
+        </div>
       </div>
 
       {/* Price block */}
-      <div className="py-5 border-y border-gray-100 dark:border-surface-800">
+      <div className="py-6 border-y border-gray-100 dark:border-surface-800">
         <div className="flex items-baseline gap-3 flex-wrap">
-          <span className="text-2xl sm:text-[2.2rem] font-black text-gray-900 dark:text-white leading-none">
+          <span className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">
             {formatCurrency(product.price)}
           </span>
           {product.originalPrice && product.originalPrice > product.price && (
-            <span className="text-lg text-gray-300 line-through font-medium">
+            <span className="text-lg text-gray-400 dark:text-surface-500 line-through font-medium">
               {formatCurrency(product.originalPrice)}
             </span>
           )}
         </div>
         {discount > 0 && (
-          <p className="mt-2 text-[11px] font-bold text-rose-500 uppercase tracking-wide">
-            ✦ Tiết kiệm {formatCurrency(product.originalPrice - product.price)} so với giá gốc
-          </p>
+          <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 dark:bg-rose-500/10 rounded-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+            <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              Tiết kiệm {formatCurrency(product.originalPrice - product.price)}
+            </span>
+          </div>
         )}
       </div>
 
       {/* Description */}
       {product.description && (
-        <p className="text-sm text-gray-500 dark:text-surface-400 leading-relaxed -mt-1">
-          {product.description}
-        </p>
+        <div className="text-base text-gray-600 dark:text-surface-300 leading-relaxed space-y-4">
+          <p>{product.description}</p>
+        </div>
       )}
 
-      {/* Feature badges */}
-      <div className="grid grid-cols-3 gap-3">
+      {/* Feature list */}
+      <div className="flex flex-col gap-3 py-2">
         {[
-          { icon: Check,      label: 'Chính hãng', sub: '100% authentic',  color: 'text-green-500',  bg: 'bg-green-50 dark:bg-green-900/20' },
-          { icon: Truck,      label: 'Free Ship',   sub: 'Toàn quốc',       color: 'text-blue-500',   bg: 'bg-blue-50 dark:bg-blue-900/20'  },
-          { icon: RotateCcw,  label: 'Đổi trả',    sub: '7 ngày',          color: 'text-amber-500',  bg: 'bg-amber-50 dark:bg-amber-900/20' },
-        ].map(({ icon, label, sub, color, bg }) => {
-          const FeatureIcon = icon;
-          return (
-            <div
-              key={label}
-              className={`flex flex-col items-center gap-2 py-4 rounded-2xl ${bg} text-center`}
-            >
-              <div className={`w-8 h-8 rounded-full bg-white dark:bg-surface-900 flex items-center justify-center shadow-sm`}>
-                <FeatureIcon className={`w-4 h-4 ${color}`} />
-              </div>
-              <div>
-                <p className="text-[10px] font-black text-gray-700 dark:text-surface-200 uppercase tracking-wide">{label}</p>
-                <p className="text-[9px] text-gray-400 mt-0.5">{sub}</p>
-              </div>
+          { icon: Check, label: 'Cam kết 100% chính hãng' },
+          { icon: Truck, label: 'Miễn phí vận chuyển toàn quốc' },
+          { icon: RotateCcw, label: 'Hỗ trợ đổi trả trong 7 ngày' },
+        ].map(({ icon: Icon, label }) => (
+          <div key={label} className="flex items-center gap-3 text-sm text-gray-700 dark:text-surface-200">
+            <div className="w-8 h-8 rounded-full bg-gray-50 dark:bg-surface-800 flex items-center justify-center shrink-0">
+              <Icon className="w-4 h-4 text-gray-600 dark:text-surface-400" />
             </div>
-          );
-        })}
+            <span className="font-medium">{label}</span>
+          </div>
+        ))}
       </div>
 
       {/* CTA */}
