@@ -143,6 +143,10 @@ public class AffiliateProductService {
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
     }
 
+    public AffiliateProductResponseDTO getProductById(Long id) {
+        return mapToResponse(getProductEntityById(id));
+    }
+
     /**
      * Ghi log click BẤT ĐỒNG BỘ (Async).
      * Controller gọi method này rồi redirect ngay, không cần chờ DB INSERT.

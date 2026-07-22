@@ -62,6 +62,15 @@ public class AffiliateProductController {
     }
 
     /**
+     * Public API: Lấy chi tiết một sản phẩm Affiliate theo ID.
+     */
+    @GetMapping("/{id}")
+    public ApiResponse<AffiliateProductResponseDTO> getProductById(@PathVariable Long id) {
+        log.info("Fetching affiliate product ID: {}", id);
+        return ApiResponse.success(affiliateProductService.getProductById(id));
+    }
+
+    /**
      * Public API: Lấy sản phẩm Affiliate CÓ PHÂN TRANG (Production endpoint).
      * Ví dụ: GET /affiliates/products/paged?page=0&size=20
      */
