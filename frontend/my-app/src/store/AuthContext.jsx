@@ -109,13 +109,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const updateUserLocal = useCallback((updates) => {
-    setUser((prev) => {
-      if (!prev) return prev;
-      const newUser = { ...prev, ...updates };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(newUser));
-      return newUser;
-    });
-  }, []);
+    if (!user) return;
+    const newUser = { ...user, ...updates };
+    setUser(newUser);
+    localStorage.setItem(AUTH_KEY, JSON.stringify(newUser));
+  }, [user]);
 
   const verifyMfaAction = useCallback(async (data) => {
     setLoading(true);

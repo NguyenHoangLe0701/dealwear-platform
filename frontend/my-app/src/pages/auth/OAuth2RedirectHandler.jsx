@@ -18,10 +18,11 @@ export default function OAuth2RedirectHandler() {
 
   useEffect(() => {
     let timeoutId;
+    let isMounted = true;
 
     if (error) {
-      timeoutId = setTimeout(() => navigate('/login'), 3000);
-      return () => clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => { if (isMounted) navigate('/login'); }, 3000);
+      return () => { isMounted = false; clearTimeout(timeoutId); };
     }
 
     if (isFetching.current) return;
@@ -31,6 +32,7 @@ export default function OAuth2RedirectHandler() {
 
     getCurrentUser()
       .then(res => {
+        if (!isMounted) return;
         const userObj = res.data.data;
         handleOAuth2Login(userObj);
         if (userObj.role === 'ROLE_ADMIN') {
@@ -38,16 +40,18 @@ export default function OAuth2RedirectHandler() {
         } else {
           navigate('/', { replace: true });
         }
-        setTimeout(() => setGlobalLoading(false), 500);
+        timeoutId = setTimeout(() => { if (isMounted) setGlobalLoading(false); }, 500);
       })
       .catch(e => {
+        if (!isMounted) return;
         console.error('Failed to fetch user data after OAuth2 login:', e);
         setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
         setGlobalLoading(false);
-        timeoutId = setTimeout(() => navigate('/login'), 3000);
+        timeoutId = setTimeout(() => { if (isMounted) navigate('/login'); }, 3000);
       });
 
     return () => {
+      isMounted = false;
       if (timeoutId) clearTimeout(timeoutId);
     };
   }, [searchStr, navigate, handleOAuth2Login, setGlobalLoading, error]);

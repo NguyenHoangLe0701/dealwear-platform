@@ -65,17 +65,16 @@ function useCountdown() {
 
 export default function HeroBanner() {
   'use no memo';
-  const [active, setActive] = useState(0);
-  const [prevActive, setPrevActive] = useState(0);
+  const [{ active, prevActive }, setSlideState] = useState({ active: 0, prevActive: 0 });
   const { categoryColors, themeMode } = useTheme();
   const countdown = useCountdown();
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setActive((prev) => {
-        setPrevActive(prev);
-        return (prev + 1) % CATEGORIES.length;
-      });
+      setSlideState((s) => ({
+        prevActive: s.active,
+        active: (s.active + 1) % CATEGORIES.length
+      }));
     }, 15000);
     return () => clearInterval(timer);
   }, []);
@@ -287,7 +286,7 @@ export default function HeroBanner() {
             {cats.map((c, i) => (
               <button
                 key={c.label}
-                onClick={() => { setPrevActive(active); setActive(i); }}
+                onClick={() => setSlideState({ prevActive: active, active: i })}
                 className="transition-all duration-300 rounded-full"
                 style={{
                   width: i === active ? '24px' : '7px',

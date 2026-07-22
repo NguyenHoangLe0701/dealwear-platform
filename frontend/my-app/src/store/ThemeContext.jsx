@@ -194,11 +194,9 @@ export function ThemeProvider({ children }) {
     saveSettings,
     resetSettings,
     toggleTheme: () => {
-      setThemeMode(prev => {
-        const next = prev === 'dark' ? 'light' : 'dark';
-        localStorage.setItem('themeMode', next);
-        return next;
-      });
+      const next = themeMode === 'dark' ? 'light' : 'dark';
+      setThemeMode(next);
+      localStorage.setItem('themeMode', next);
     },
     categoryColors: generateCategoryColors(brandColor, themeMode === 'dark'),
   }), [themeMode, brandColor, saveSettings, resetSettings]);
