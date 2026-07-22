@@ -91,10 +91,10 @@ const TIPS = [
 
 export default function ShoppingGuidePage() {
   return (
-    <div className="bg-white dark:bg-surface-900 min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-dvh">
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -107,7 +107,7 @@ export default function ShoppingGuidePage() {
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6">
             Hướng dẫn{' '}
-            <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">
               mua hàng
             </span>
           </h1>
@@ -131,7 +131,7 @@ export default function ShoppingGuidePage() {
                 >
                   {/* Visual */}
                   <div className="shrink-0">
-                    <div className={`relative w-44 h-44 lg:w-56 lg:h-56 bg-gradient-to-br ${s.gradient} rounded-3xl flex items-center justify-center shadow-2xl`}>
+                    <div className={`relative w-44 h-44 lg:w-56 lg:h-56 bg-linear-to-br ${s.gradient} rounded-3xl flex items-center justify-center shadow-2xl`}>
                       <Icon className="w-20 h-20 lg:w-24 lg:h-24 text-white/80" />
                       <div className="absolute -top-4 -left-4 w-11 h-11 bg-white dark:bg-surface-900 rounded-full flex items-center justify-center shadow-lg text-lg font-black text-gray-900 dark:text-white">
                         {s.step}
@@ -199,7 +199,7 @@ export default function ShoppingGuidePage() {
       </section>
 
       {/* ── CTA ── */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+      <section className="py-16 lg:py-24 bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-brand-500/15 rounded-full blur-3xl" />
           <div className="absolute -bottom-20 -left-20 w-[300px] h-[300px] bg-purple-500/10 rounded-full blur-3xl" />
@@ -207,7 +207,7 @@ export default function ShoppingGuidePage() {
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">
             Sẵn sàng{' '}
-            <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">
               mua sắm?
             </span>
           </h2>
@@ -216,7 +216,7 @@ export default function ShoppingGuidePage() {
           </p>
           <Link
             to="/products"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group"
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-linear-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group"
           >
             Bắt đầu mua sắm
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />

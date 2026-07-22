@@ -227,7 +227,7 @@ export default function ComplaintsPage() {
               {c.replies && c.replies.length > 0 && (
                 <div className="mt-3 space-y-2 pl-4 border-l-2 border-brand-500/30">
                   {c.replies.map((reply, idx) => (
-                    <div key={reply.date || idx} className="p-3 bg-surface-700/30 rounded-xl border border-brand-500/10">
+                    <div key={reply.date || reply.message.slice(0, 20)} className="p-3 bg-surface-700/30 rounded-xl border border-brand-500/10">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-bold text-brand-400">Phản hồi của bạn</span>
                         <span className="text-[10px] text-surface-500">
@@ -244,7 +244,7 @@ export default function ComplaintsPage() {
               {replyingTo === c.id && (
                 <div className="mt-3 p-4 bg-surface-800 rounded-xl border border-brand-500/30">
                   <div className="flex justify-between items-center mb-2">
-                    <label className="text-xs font-semibold text-brand-400">Soạn phản hồi gửi tới {c.email}</label>
+                    <div className="text-xs font-semibold text-brand-400">Soạn phản hồi gửi tới {c.email}</div>
                     <button type="button" onClick={() => setReplyingTo(null)} className="text-surface-400 hover:text-surface-200">
                       <X className="w-4 h-4" />
                     </button>

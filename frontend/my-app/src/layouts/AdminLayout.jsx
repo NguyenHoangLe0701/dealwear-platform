@@ -26,7 +26,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-surface-900 admin-layout">
+    <div className="flex min-h-dvh bg-surface-900 admin-layout">
       <ScrollRestoration />
       {/* Sidebar */}
       <Sidebar
@@ -37,7 +37,7 @@ export default function AdminLayout() {
       />
 
       {/* Main content area */}
-      <div className="flex-1 flex flex-col min-h-screen min-w-0">
+      <div className="flex-1 flex flex-col min-h-dvh min-w-0">
         <AdminHeader onMenuToggle={() => setMobileOpen((v) => !v)} />
 
         <main className="flex-1 p-4 lg:p-6 overflow-x-hidden">

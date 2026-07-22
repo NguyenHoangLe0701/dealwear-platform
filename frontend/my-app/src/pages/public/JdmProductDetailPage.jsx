@@ -47,7 +47,7 @@ const JdmProductDetailPage = () => {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-[#F0EDE8] dark:bg-surface-900 pt-36 pb-10 flex items-center justify-center">
+      <div className="min-h-dvh bg-[#F0EDE8] dark:bg-surface-900 pt-36 pb-10 flex items-center justify-center">
         <p className="text-xl font-bold dark:text-white">Đang tải hoặc không tìm thấy sản phẩm...</p>
       </div>
     );
@@ -74,7 +74,7 @@ const JdmProductDetailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0EDE8] dark:bg-surface-900 pt-36 pb-10">
+    <div className="min-h-dvh bg-[#F0EDE8] dark:bg-surface-900 pt-36 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumbs */}

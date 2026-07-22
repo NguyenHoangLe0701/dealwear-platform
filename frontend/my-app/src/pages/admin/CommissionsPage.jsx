@@ -207,13 +207,13 @@ export default function CommissionsPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card padding="p-5" className="bg-gradient-to-br from-success-500/10 to-transparent border-success-500/20">
+        <Card padding="p-5" className="bg-linear-to-br from-success-500/10 to-transparent border-success-500/20">
           <p className="text-xs font-bold text-success-500 uppercase tracking-widest mb-1">Đã hoàn thành</p>
           <h3 className="text-2xl font-black text-surface-100">{formatCurrency(totalCommission)}</h3>
           <p className="text-xs text-surface-500 mt-2">Hoa hồng đã được xác nhận</p>
         </Card>
         
-        <Card padding="p-5" className="bg-gradient-to-br from-warning-500/10 to-transparent border-warning-500/20">
+        <Card padding="p-5" className="bg-linear-to-br from-warning-500/10 to-transparent border-warning-500/20">
           <p className="text-xs font-bold text-warning-500 uppercase tracking-widest mb-1">Chờ duyệt</p>
           <h3 className="text-2xl font-black text-surface-100">{formatCurrency(pendingCommission)}</h3>
           <p className="text-xs text-surface-500 mt-2">Đơn hàng đang trong kỳ đối soát</p>
@@ -270,7 +270,7 @@ export default function CommissionsPage() {
               disabled={!selectedFile || isUploading} 
               className={`
                 min-w-[140px] shadow-lg transition duration-300
-                ${isUploading ? 'bg-surface-700 text-surface-400' : 'bg-gradient-to-r from-brand-500 to-info-500 hover:from-brand-400 hover:to-info-400 text-white hover:shadow-brand-500/25'}
+                ${isUploading ? 'bg-surface-700 text-surface-400' : 'bg-linear-to-r from-brand-500 to-info-500 hover:from-brand-400 hover:to-info-400 text-white hover:shadow-brand-500/25'}
               `}
             >
               {isUploading ? (
@@ -296,7 +296,7 @@ export default function CommissionsPage() {
           </div>
           
           <div className="relative group mt-2">
-            <div className="absolute inset-0 bg-gradient-to-r from-brand-500/20 via-info-500/20 to-brand-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="absolute inset-0 bg-linear-to-r from-brand-500/20 via-info-500/20 to-brand-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className={`
               relative border-2 border-dashed rounded-2xl p-10 text-center transition duration-300
               ${selectedFile ? 'border-success-500/50 bg-success-500/5' : 'border-surface-600 hover:border-brand-500/50 bg-surface-800/30 hover:bg-surface-800/60'}

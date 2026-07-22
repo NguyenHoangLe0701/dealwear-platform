@@ -8,7 +8,7 @@ export default function ErrorPage() {
   const is404 = error?.status === 404;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] flex items-center justify-center px-4 py-12">
+    <div className="min-h-dvh bg-[#0a0a0c] flex items-center justify-center px-4 py-12">
       <div className="relative max-w-xl w-full text-center">
         {/* Background glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-brand-500/10 rounded-full blur-[120px]" />

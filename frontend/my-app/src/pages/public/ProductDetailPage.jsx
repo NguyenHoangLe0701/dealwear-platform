@@ -21,7 +21,7 @@ import PropTypes from 'prop-types';
 
 function ProductNotFound() {
   return (
-    <div className="min-h-screen bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
+    <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
       <Helmet>
         <title>Không tìm thấy sản phẩm | DealWear</title>
         <meta name="description" content="Sản phẩm bạn tìm kiếm không tồn tại hoặc đã bị xóa khỏi hệ thống DealWear." />
@@ -50,7 +50,7 @@ function ProductNotFound() {
 
 function ProductSkeleton() {
   return (
-    <div className="min-h-screen bg-white dark:bg-surface-900 pt-[128px]">
+    <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[128px]">
       {/* Breadcrumb Skeleton */}
       <div className="border-b border-gray-100 dark:border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
@@ -128,7 +128,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
 
         {/* skeleton shimmer while loading */}
         {!imgLoaded && !imgError && (
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] dark:from-surface-800 dark:via-surface-700 dark:to-surface-800 animate-pulse" />
+          <div className="absolute inset-0 bg-linear-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] dark:from-surface-800 dark:via-surface-700 dark:to-surface-800 animate-pulse" />
         )}
 
         {/* Discount badge */}
@@ -482,7 +482,7 @@ export default function ProductDetailPage() {
   const saved = isSaved(product.id);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-surface-900 pt-[128px]">
+    <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[128px]">
       <Helmet>
         <title>{product.name} | DealWear - Thời Trang Nam Tuyển Chọn</title>
         <meta name="description" content={product.description || `Mua ${product.name} chính hãng tại DealWear. Giá tốt nhất: ${formatCurrency(product.price)}.`} />

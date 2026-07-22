@@ -477,7 +477,7 @@ export default function ReportsPage() {
                     <td className="px-6 py-4 min-w-[250px]">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-surface-700 shrink-0 flex items-center justify-center overflow-hidden">
-                          <div className="w-full h-full bg-gradient-to-br from-brand-600/30 to-brand-400/10 flex items-center justify-center text-brand-400 font-bold">
+                          <div className="w-full h-full bg-linear-to-br from-brand-600/30 to-brand-400/10 flex items-center justify-center text-brand-400 font-bold">
                             {p.name.charAt(0)}
                           </div>
                         </div>

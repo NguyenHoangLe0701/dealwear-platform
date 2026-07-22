@@ -349,7 +349,7 @@ export default function MaintenanceView() {
   })();
 
   return (
-    <div className="h-screen w-screen bg-[#0d1117] flex flex-col items-center justify-center p-3 sm:p-4 relative overflow-hidden select-none font-sans">
+    <div className="h-dvh w-dvw bg-[#0d1117] flex flex-col items-center justify-center p-3 sm:p-4 relative overflow-hidden select-none font-sans">
       {/* Studio Lighting & Glow Effects */}
       <div className="absolute top-0 left-1/4 w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
@@ -363,7 +363,7 @@ export default function MaintenanceView() {
           className="absolute -left-48 sm:-left-64 md:-left-72 top-1/2 -translate-y-1/2 w-[420px] sm:w-[580px] md:w-[700px] h-[420px] sm:h-[580px] md:h-[700px] pointer-events-none select-none z-0 opacity-25 sm:opacity-30 md:opacity-40 blur-[1px] group"
           style={{ WebkitMaskImage: 'radial-gradient(circle at 45% 50%, black 50%, transparent 85%)', maskImage: 'radial-gradient(circle at 45% 50%, black 50%, transparent 85%)' }}
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-500/20 to-emerald-500/20 rounded-full blur-[80px] animate-pulse" />
+          <div className="absolute inset-0 bg-linear-to-r from-amber-500/20 to-emerald-500/20 rounded-full blur-[80px] animate-pulse" />
           <img loading="lazy"
             src={mascotMaintenance}
             alt="DealWear Maintenance Mascot Background"

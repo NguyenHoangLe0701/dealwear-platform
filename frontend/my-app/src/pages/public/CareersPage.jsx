@@ -58,9 +58,9 @@ const POSITIONS = [
 
 export default function CareersPage() {
   return (
-    <div className="bg-white dark:bg-surface-900 min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-dvh">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -72,7 +72,7 @@ export default function CareersPage() {
             <span className="h-px w-8 bg-brand-400" />
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
-            Cùng xây dựng <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">tương lai</span>
+            Cùng xây dựng <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">tương lai</span>
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8 hero-slide-up" style={{ animationDelay: '0.2s' }}>
             Gia nhập DealWear — nơi bạn được phát triển, sáng tạo và tạo ra ảnh hưởng thực sự trong lĩnh vực e-commerce
@@ -102,7 +102,7 @@ export default function CareersPage() {
               const Icon = b.icon;
               return (
                 <div key={b.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition duration-500 hover:-translate-y-1">
-                  <div className={`w-12 h-12 bg-gradient-to-br ${b.gradient} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-12 h-12 bg-linear-to-br ${b.gradient} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">{b.title}</h3>
@@ -161,7 +161,7 @@ export default function CareersPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+      <section className="py-16 lg:py-24 bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-brand-500/15 rounded-full blur-3xl" />
         </div>
@@ -172,7 +172,7 @@ export default function CareersPage() {
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">
             Gửi CV của bạn và chúng tôi sẽ liên hệ khi có vị trí phù hợp.
           </p>
-          <a href="mailto:careers@dealwear.vn" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
+          <a href="mailto:careers@dealwear.vn" className="inline-flex items-center gap-2 px-8 py-4 bg-linear-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
             Gửi CV ngay
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </a>

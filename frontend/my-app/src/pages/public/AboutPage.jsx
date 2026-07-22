@@ -43,7 +43,7 @@ export default function AboutPage() {
   return (
     <div className="bg-white dark:bg-surface-900">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-32">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-32">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -56,7 +56,7 @@ export default function AboutPage() {
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
             Mua sắm thông minh,{' '}
-            <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">tiết kiệm hơn</span>
+            <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">tiết kiệm hơn</span>
           </h1>
           <p className="text-lg lg:text-xl text-gray-400 max-w-3xl mx-auto mb-10 hero-slide-up" style={{ animationDelay: '0.2s' }}>
             DealWear là nền tảng tổng hợp ưu đãi hàng đầu Việt Nam, giúp bạn tìm kiếm và mua sắm sản phẩm chất lượng với giá tốt nhất.
@@ -81,7 +81,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
             <div className="group p-8 lg:p-10 bg-brand-50 dark:bg-surface-800 rounded-3xl border border-brand-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-brand-500/10 transition duration-500">
-              <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-500/25 group-hover:scale-110 transition-transform duration-300">
+              <div className="w-14 h-14 bg-linear-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-500/25 group-hover:scale-110 transition-transform duration-300">
                 <Target className="w-7 h-7 text-white" />
               </div>
               <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">Sứ mệnh</h2>
@@ -90,7 +90,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="group p-8 lg:p-10 bg-purple-50 dark:bg-surface-800 rounded-3xl border border-purple-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-purple-500/10 transition duration-500">
-              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/25 group-hover:scale-110 transition-transform duration-300">
+              <div className="w-14 h-14 bg-linear-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/25 group-hover:scale-110 transition-transform duration-300">
                 <Eye className="w-7 h-7 text-white" />
               </div>
               <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">Tầm nhìn</h2>
@@ -119,7 +119,7 @@ export default function AboutPage() {
               const Icon = val.icon;
               return (
                 <div key={val.title} className="group p-6 lg:p-8 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition duration-500 hover:-translate-y-2 text-center">
-                  <div className={`w-14 h-14 mx-auto mb-5 bg-gradient-to-br ${val.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-14 h-14 mx-auto mb-5 bg-linear-to-br ${val.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{val.title}</h3>
@@ -143,7 +143,7 @@ export default function AboutPage() {
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3">Hành trình phát triển</h2>
           </div>
           <div className="relative">
-            <div className="absolute left-6 lg:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-500 via-purple-500 to-pink-500 -translate-x-1/2" />
+            <div className="absolute left-6 lg:left-1/2 top-0 bottom-0 w-0.5 bg-linear-to-b from-brand-500 via-purple-500 to-pink-500 -translate-x-1/2" />
             <div className="space-y-12">
               {TIMELINE.map((item, i) => (
                 <div key={item.year} className={`relative flex items-start gap-6 lg:gap-12 ${i % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
@@ -176,7 +176,7 @@ export default function AboutPage() {
               <div key={member.name} className="group text-center">
                 <div className={`
                   w-28 h-28 lg:w-32 lg:h-32 mx-auto mb-4 
-                  bg-gradient-to-br ${member.gradient} 
+                  bg-linear-to-br ${member.gradient} 
                   rounded-[2rem] overflow-hidden flex items-center justify-center 
                   shadow-xl shadow-gray-200/50 relative
                   group-hover:scale-[1.05] group-hover:shadow-2xl group-hover:shadow-gray-300/50 
@@ -201,16 +201,16 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+      <section className="py-16 lg:py-24 bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-brand-500/15 rounded-full blur-3xl" />
         </div>
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">
-            Cùng DealWear <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">mua sắm thông minh</span>
+            Cùng DealWear <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">mua sắm thông minh</span>
           </h2>
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">Khám phá hàng ngàn sản phẩm chất lượng với giá ưu đãi tốt nhất.</p>
-          <Link to="/products" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
+          <Link to="/products" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-linear-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
             Khám phá sản phẩm
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </Link>

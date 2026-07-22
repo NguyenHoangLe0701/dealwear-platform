@@ -33,7 +33,7 @@ function ProductCard({ product, shop }) {
         ) : (
           <img src={product.imageUrl} alt={product.name} loading="lazy" onError={() => setImgErr(true)} className="w-full h-full object-cover transition-transform duration-700" style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)' }} />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent transition-opacity" style={{ opacity: hovered ? 1 : 0 }} />
+        <div className="absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent transition-opacity" style={{ opacity: hovered ? 1 : 0 }} />
         {savingsPercent > 0 && <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-rose-500 text-white text-[9px] font-black tracking-wider rounded-full">-{savingsPercent}%</span>}
         {/* Contact CTA */}
         <div className="absolute bottom-0 left-0 right-0 transition duration-300" style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'translateY(0)' : 'translateY(8px)' }}>
@@ -203,7 +203,7 @@ export default function ShopDetailPage() {
 
   if (loadingShop) {
     return (
-      <div className="min-h-screen bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
+      <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-gray-200 dark:border-surface-700 border-t-gray-900 rounded-full animate-spin"></div>
       </div>
     );
@@ -211,7 +211,7 @@ export default function ShopDetailPage() {
 
   if (shopError || !shop) {
     return (
-      <div className="min-h-screen bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
+      <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight mb-2">Cửa hàng không tồn tại</h2>
           <Link to="/shops" className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] hover:bg-gray-700 transition-colors"><ArrowLeft className="w-3.5 h-3.5" />Về danh sách shop</Link>
@@ -221,13 +221,13 @@ export default function ShopDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-surface-900">
+    <div className="min-h-dvh bg-white dark:bg-surface-900">
       {/* Hero */}
       <div className="relative w-full" style={{ height: '60vh', minHeight: 400 }}>
         {imgError ? <div className="absolute inset-0 bg-gray-900" /> : (
           <img loading="lazy" src={shop.coverImage || shop.logo} alt={shop.name} className="absolute inset-0 w-full h-full object-cover" onError={() => setImgError(true)} />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/20" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/20" />
         <div className="absolute top-0 left-0 right-0 pt-[88px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <Link to="/shops" className="inline-flex items-center gap-2 text-white/70 hover:text-white text-[10px] font-black uppercase tracking-[0.15em] transition-colors group">

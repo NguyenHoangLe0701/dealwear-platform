@@ -28,7 +28,7 @@ export default function Table({ columns, data, onRowClick, emptyMessage = 'Khôn
           ) : (
             data.map((row, idx) => (
               <tr
-                key={row.id || idx}
+                key={row.id || Object.values(row).join('-')}
                 onClick={() => onRowClick?.(row)}
                 className={`
                   bg-transparent hover:bg-surface-700/30 transition-colors duration-150

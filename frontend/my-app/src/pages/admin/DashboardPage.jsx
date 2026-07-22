@@ -339,7 +339,7 @@ export default function DashboardPage() {
         {liveStats.map((card) => (
           <Card key={card.id} hover className="relative overflow-hidden">
             {/* Gradient accent bar */}
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.gradient}`} />
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${card.gradient}`} />
 
             <div className="flex items-start justify-between">
               <div>

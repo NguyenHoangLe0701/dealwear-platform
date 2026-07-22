@@ -216,7 +216,7 @@ function GalleryGridView({ brands, setActiveIndex }) {
                 }}
               />
               {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
 
               {/* Brand info */}
               <div className="absolute bottom-0 left-0 right-0 p-3 text-left">
@@ -343,7 +343,7 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.6 }}
-        className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex flex-col md:flex-row justify-between items-end md:items-start text-[10px] md:text-xs tracking-widest text-gray-400 gap-4 z-20 bg-gradient-to-t from-[#0a0a0c] to-transparent pt-12"
+        className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex flex-col md:flex-row justify-between items-end md:items-start text-[10px] md:text-xs tracking-widest text-gray-400 gap-4 z-20 bg-linear-to-t from-[#0a0a0c] to-transparent pt-12"
       >
         <div className="hidden md:block w-1/4 leading-relaxed">
           THƯƠNG HIỆU NỔI BẬT <br />

@@ -826,11 +826,12 @@ function ProductAddEditModal({
 
           {/* Affiliate Link */}
           <div>
-            <label className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-1.5">
+            <label htmlFor="prod-affiliate-link" className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-1.5">
               <Link2 className="w-4 h-4 text-brand-400" />
               Link Affiliate (Shopee)
             </label>
             <input
+              id="prod-affiliate-link"
               type="text"
               value={form.affiliateLink}
               onChange={(e) => setField('affiliateLink', e.target.value)}

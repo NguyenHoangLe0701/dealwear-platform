@@ -128,10 +128,10 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-white dark:bg-surface-900 min-h-screen selection:bg-brand-500/20 selection:text-brand-600 dark:selection:text-brand-400">
+    <div className="bg-white dark:bg-surface-900 min-h-dvh selection:bg-brand-500/20 selection:text-brand-600 dark:selection:text-brand-400">
 
       {/* ── HERO BANNER ── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 pt-16 pb-32 lg:pt-20 lg:pb-44">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-950 via-gray-900 to-gray-950 pt-16 pb-32 lg:pt-20 lg:pb-44">
         {/* Background glow effects */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-brand-600/15 rounded-full blur-[140px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-600/15 rounded-full blur-[100px] pointer-events-none" />
@@ -140,17 +140,17 @@ export default function ContactPage() {
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           {/* Section label */}
           <div className="flex items-center justify-center gap-4 mb-8">
-            <span className="h-px w-10 bg-gradient-to-r from-transparent to-brand-400" />
+            <span className="h-px w-10 bg-linear-to-r from-transparent to-brand-400" />
             <span className="text-brand-300 text-xs font-black tracking-[0.3em] uppercase">
               Liên hệ với chúng tôi
             </span>
-            <span className="h-px w-10 bg-gradient-to-l from-transparent to-brand-400" />
+            <span className="h-px w-10 bg-linear-to-l from-transparent to-brand-400" />
           </div>
 
           {/* Main Title */}
           <h1 className="text-4xl sm:text-5xl lg:text-7xl font-black text-white leading-tight tracking-tight mb-6">
             Chúng tôi luôn ở đây để{' '}
-            <span className="block bg-gradient-to-r from-brand-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent pb-2">
+            <span className="block bg-linear-to-r from-brand-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent pb-2">
               lắng nghe bạn
             </span>
           </h1>
@@ -198,9 +198,9 @@ export default function ContactPage() {
             {/* ── LEFT: MAIN FORM (7 COLS) ── */}
             <div className="lg:col-span-7 bg-white dark:bg-surface-800/80 backdrop-blur-xl rounded-[2.5rem] border border-gray-100 dark:border-surface-700/80 shadow-2xl shadow-gray-900/10 dark:shadow-none overflow-hidden h-fit self-start">
               {/* Form Header */}
-              <div className="px-8 py-6 lg:px-10 lg:py-8 border-b border-gray-100 dark:border-surface-700/80 bg-gradient-to-r from-gray-50/50 to-white dark:from-surface-800 dark:to-surface-800/50">
+              <div className="px-8 py-6 lg:px-10 lg:py-8 border-b border-gray-100 dark:border-surface-700/80 bg-linear-to-r from-gray-50/50 to-white dark:from-surface-800 dark:to-surface-800/50">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-brand-500 via-brand-600 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/30 text-white shrink-0">
+                  <div className="w-12 h-12 bg-linear-to-br from-brand-500 via-brand-600 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/30 text-white shrink-0">
                     <Send className="w-6 h-6" />
                   </div>
                   <div>
@@ -266,7 +266,7 @@ export default function ContactPage() {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full flex items-center justify-center gap-3 px-8 py-5 bg-gradient-to-r from-brand-500 via-brand-600 to-cyan-500 hover:from-brand-600 hover:via-brand-700 hover:to-cyan-600 text-white font-black rounded-2xl shadow-xl shadow-brand-500/25 transition duration-300 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed group text-base"
+                        className="w-full flex items-center justify-center gap-3 px-8 py-5 bg-linear-to-r from-brand-500 via-brand-600 to-cyan-500 hover:from-brand-600 hover:via-brand-700 hover:to-cyan-600 text-white font-black rounded-2xl shadow-xl shadow-brand-500/25 transition duration-300 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed group text-base"
                       >
                         {isSubmitting ? (
                           <div className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin" />
@@ -296,6 +296,7 @@ export default function ContactPage() {
                   allowFullScreen=""
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
+                  sandbox="allow-scripts allow-same-origin"
                 />
                 {/* Overlay Info Card */}
                 <div className="absolute bottom-4 left-4 right-4 p-4 bg-gray-900/90 backdrop-blur-md rounded-3xl border border-white/10 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
@@ -313,7 +314,7 @@ export default function ContactPage() {
 
 
               {/* FAQ Section Shortcut */}
-              <div className="bg-gradient-to-br from-brand-600 via-brand-500 to-cyan-500 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-brand-500/20">
+              <div className="bg-linear-to-br from-brand-600 via-brand-500 to-cyan-500 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-brand-500/20">
                 {/* Decorative background blurs */}
                 <div className="absolute -right-10 -top-10 w-40 h-40 bg-white/15 rounded-full blur-2xl pointer-events-none" />
                 <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-black/10 rounded-full blur-2xl pointer-events-none" />

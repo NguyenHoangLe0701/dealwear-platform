@@ -119,7 +119,7 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-surface-900 flex items-center justify-center pt-[72px]">
+      <div className="min-h-dvh bg-gray-50 dark:bg-surface-900 flex items-center justify-center pt-[72px]">
         <div className="text-center p-8 bg-white dark:bg-surface-800 rounded-3xl shadow-sm border border-gray-100 dark:border-surface-700">
           <User className="w-12 h-12 text-gray-300 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Vui lòng đăng nhập</h2>
@@ -143,7 +143,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f3f4f6] dark:bg-surface-900 pt-[72px] pb-20">
+    <div className="min-h-dvh bg-[#f3f4f6] dark:bg-surface-900 pt-[72px] pb-20">
       <div className="max-w-6xl mx-auto px-4 py-10 lg:py-16">
         
         {/* Header Title Section */}

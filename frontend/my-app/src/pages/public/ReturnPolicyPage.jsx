@@ -41,9 +41,9 @@ const POLICIES = [
 
 export default function ReturnPolicyPage() {
   return (
-    <div className="bg-white dark:bg-surface-900 min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-dvh">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -55,7 +55,7 @@ export default function ReturnPolicyPage() {
             <span className="h-px w-8 bg-brand-400" />
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
-            Chính sách <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">đổi trả</span>
+            Chính sách <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">đổi trả</span>
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto hero-slide-up" style={{ animationDelay: '0.2s' }}>
             DealWear cam kết đổi trả dễ dàng, minh bạch. Quyền lợi của bạn luôn được bảo vệ.
@@ -71,7 +71,7 @@ export default function ReturnPolicyPage() {
               const Icon = p.icon;
               return (
                 <div key={p.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl transition duration-500 hover:-translate-y-2 text-center">
-                  <div className={`w-14 h-14 mx-auto mb-4 bg-gradient-to-br ${p.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-14 h-14 mx-auto mb-4 bg-linear-to-br ${p.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
                   <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{p.value}</div>
@@ -95,7 +95,7 @@ export default function ReturnPolicyPage() {
             {/* Eligible */}
             <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-emerald-100 shadow-lg shadow-emerald-500/5">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-linear-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
                   <CheckCircle className="w-5 h-5 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">Được đổi trả</h3>
@@ -112,7 +112,7 @@ export default function ReturnPolicyPage() {
             {/* Not Eligible */}
             <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-red-100 shadow-lg shadow-red-500/5">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-rose-500 rounded-xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-linear-to-br from-red-500 to-rose-500 rounded-xl flex items-center justify-center">
                   <XCircle className="w-5 h-5 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">Không được đổi trả</h3>
@@ -144,13 +144,13 @@ export default function ReturnPolicyPage() {
           </div>
           <div className="relative">
             {/* Vertical line */}
-            <div className="absolute left-6 lg:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-500 via-purple-500 to-pink-500" />
+            <div className="absolute left-6 lg:left-8 top-0 bottom-0 w-0.5 bg-linear-to-b from-brand-500 via-purple-500 to-pink-500" />
             <div className="space-y-10">
               {RETURN_STEPS.map((s) => {
                 const Icon = s.icon;
                 return (
                   <div key={s.step} className="relative flex items-start gap-6 lg:gap-8">
-                    <div className="relative z-10 w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25 shrink-0">
+                    <div className="relative z-10 w-12 h-12 lg:w-16 lg:h-16 bg-linear-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25 shrink-0">
                       <Icon className="w-6 h-6 lg:w-7 lg:h-7 text-white" />
                     </div>
                     <div className="pt-1 lg:pt-3">
@@ -185,7 +185,7 @@ export default function ReturnPolicyPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+      <section className="py-16 lg:py-24 bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-brand-500/15 rounded-full blur-3xl" />
         </div>
@@ -193,7 +193,7 @@ export default function ReturnPolicyPage() {
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">Cần hỗ trợ đổi trả?</h2>
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">Đội ngũ DealWear luôn sẵn sàng hỗ trợ bạn 24/7.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
+            <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-linear-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
               Liên hệ hỗ trợ
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </Link>

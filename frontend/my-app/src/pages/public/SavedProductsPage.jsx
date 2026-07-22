@@ -88,7 +88,7 @@ export default function SavedProductsPage() {
   }, [user, savedProducts.length]); // Refresh khi savedProducts thay đổi (optional)
 
   return (
-    <div className="min-h-screen bg-[#FDFDFD] dark:bg-surface-900 pt-[140px] pb-20">
+    <div className="min-h-dvh bg-[#FDFDFD] dark:bg-surface-900 pt-[140px] pb-20">
       {/* Breadcrumbs & Simple Banner */}
       <div className="bg-gray-50/50 dark:bg-surface-800/50 border-b border-gray-100 dark:border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

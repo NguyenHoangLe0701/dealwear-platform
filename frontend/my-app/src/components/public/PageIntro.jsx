@@ -12,7 +12,7 @@ const MotionSpan = m.span;
 
 const PANEL_EASE = [0.76, 0, 0.24, 1];
 
-export default function PageIntro({ onComplete }) {
+export default function PageIntro({ onComplete = () => {} }) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -138,6 +138,3 @@ PageIntro.propTypes = {
   onComplete: PropTypes.func,
 };
 
-PageIntro.defaultProps = {
-  onComplete: () => {},
-};

@@ -158,7 +158,7 @@ export default function HomePage() {
         <section className="py-16 bg-white dark:bg-surface-900">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div
-              className="relative overflow-hidden rounded-[40px] p-12 lg:p-20 text-center bg-gradient-to-br from-[#EBF4FF] to-[#F0E8FF] dark:from-surface-800 dark:to-surface-900"
+              className="relative overflow-hidden rounded-[40px] p-12 lg:p-20 text-center bg-linear-to-br from-[#EBF4FF] to-[#F0E8FF] dark:from-surface-800 dark:to-surface-900"
             >
               {/* Blob decorations */}
               <div className="absolute -top-16 -right-16 w-56 h-56 bg-blue-200/40 dark:bg-blue-900/20 rounded-full blur-3xl pointer-events-none" />

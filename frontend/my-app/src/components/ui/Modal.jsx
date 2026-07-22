@@ -65,11 +65,11 @@ export default function Modal({
         `}
       >
         {/* Subtle top glow */}
-        <div className="absolute -top-24 inset-x-0 h-48 bg-gradient-to-b from-brand-500/10 to-transparent blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 inset-x-0 h-48 bg-linear-to-b from-brand-500/10 to-transparent blur-3xl pointer-events-none" />
 
         {/* Header */}
         <div className="relative flex items-center justify-between px-8 py-5 border-b border-surface-700/50">
-          <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-surface-50 to-surface-300">
+          <h3 className="text-xl font-bold text-transparent bg-clip-text bg-linear-to-r from-surface-50 to-surface-300">
             {title}
           </h3>
           <button type="button"

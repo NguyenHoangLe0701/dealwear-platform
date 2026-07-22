@@ -54,7 +54,7 @@ export default function Avatar({
         <div
           className={`
             ${sizeClasses[size]} rounded-full
-            bg-gradient-to-br from-brand-500 to-brand-600
+            bg-linear-to-br from-brand-500 to-brand-600
             flex items-center justify-center font-semibold text-white
             ring-2 ring-surface-600/50
           `}

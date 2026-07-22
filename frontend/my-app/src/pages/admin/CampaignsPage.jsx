@@ -527,10 +527,10 @@ function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, 
         </div>
         {/* Product Linking */}
         <div>
-          <label className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-3">
+          <div className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-3">
             <Link2 className="w-4 h-4 text-brand-400" />Gắn sản phẩm vào chiến dịch
             <span className="text-xs text-surface-500">({form.linkedProducts.length} đã chọn)</span>
-          </label>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-1">
             {products.flatMap((p) => {
               if (p.status !== 'active') return [];

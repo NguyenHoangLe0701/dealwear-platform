@@ -168,7 +168,7 @@ export default function PublicProductsPage() {
   const hasCatHero    = category !== 'Tất cả';
 
   return (
-    <div className="min-h-screen bg-[#F5F1EC] dark:bg-surface-900">
+    <div className="min-h-dvh bg-[#F5F1EC] dark:bg-surface-900">
 
       {/* ══════════════════════════════════════════
           DEFAULT HERO (Tất cả)
@@ -319,7 +319,7 @@ export default function PublicProductsPage() {
 
       {/* ══ Breadcrumb Bar ══ */}
       <div
-        className="relative border-b border-[#E0D8CE] dark:border-surface-800 overflow-hidden bg-gradient-to-br from-[#F5F1EC] via-[#EDE7DF] to-[#E8E0D6] dark:from-surface-900 dark:via-surface-850 dark:to-surface-800"
+        className="relative border-b border-[#E0D8CE] dark:border-surface-800 overflow-hidden bg-linear-to-br from-[#F5F1EC] via-[#EDE7DF] to-[#E8E0D6] dark:from-surface-900 dark:via-surface-850 dark:to-surface-800"
       >
         <div
           className="absolute inset-0 opacity-[0.04] pointer-events-none"

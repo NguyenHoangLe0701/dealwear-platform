@@ -92,7 +92,7 @@ export default function SecondhandPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFDFD]">
+    <div className="min-h-dvh bg-[#FDFDFD]">
       <Helmet>
         <title>Hàng Hiệu Secondhand Tuyển Chọn | DealWear</title>
         <meta name="description" content="Khám phá bộ sưu tập hàng hiệu secondhand cao cấp đã qua kiểm định tại DealWear. Chất lượng tuyệt hảo, giá trị trường tồn." />
@@ -112,7 +112,7 @@ export default function SecondhandPage() {
             className="w-full h-full object-cover opacity-95"
           />
           {/* Gradient starts from top to cover header area smoothly */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/60 lg:via-white/85 lg:to-transparent lg:w-[65%] w-full" />
+          <div className="absolute inset-0 bg-linear-to-r from-white via-white/90 to-white/60 lg:via-white/85 lg:to-transparent lg:w-[65%] w-full" />
         </div>
 
         {/* Floating Product Tags for depth */}
@@ -158,7 +158,7 @@ export default function SecondhandPage() {
             </MotionDiv>
             
             <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-gray-900 dark:text-white mb-6 tracking-tighter leading-[1.05]">
-              DI SẢN <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-emerald-400 uppercase italic">Thời trang</span><br/>
+              DI SẢN <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-emerald-400 uppercase italic">Thời trang</span><br/>
               TRONG TẦM TAY.
             </h1>
             
@@ -348,7 +348,7 @@ export default function SecondhandPage() {
                     alt={cat.name} 
                     className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-110 transition duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
                   
                   <div className="absolute bottom-8 left-8 right-8">
                      <cat.icon className="w-8 h-8 text-white mb-4 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0 transition duration-500" />

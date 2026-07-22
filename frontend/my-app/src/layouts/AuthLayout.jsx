@@ -121,12 +121,12 @@ export default function AuthLayout() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
+    <div className="min-h-dvh flex flex-col lg:flex-row">
       <ScrollRestoration />
       {/* ──── Left Branding Panel ──── */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-surface-950 sticky top-0 h-screen">
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-surface-950 sticky top-0 h-dvh">
         {/* Animated gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-900/80 via-surface-950 to-brand-950" />
+        <div className="absolute inset-0 bg-linear-to-br from-brand-900/80 via-surface-950 to-brand-950" />
         <div className="absolute top-0 left-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 right-0 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
 
@@ -138,7 +138,7 @@ export default function AuthLayout() {
 
           <h1 className="text-4xl xl:text-5xl font-bold text-surface-100 leading-tight mb-6">
             Biến mỗi lượt click{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-brand-300">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-400 to-brand-300">
               thành thu nhập
             </span>
           </h1>

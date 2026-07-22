@@ -118,9 +118,9 @@ export default function FAQPage() {
   });
 
   return (
-    <div className="bg-white dark:bg-surface-900 min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-dvh">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -131,7 +131,7 @@ export default function FAQPage() {
             FAQ
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
-            Câu hỏi <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">thường gặp</span>
+            Câu hỏi <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">thường gặp</span>
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8 hero-slide-up" style={{ animationDelay: '0.2s' }}>
             Tìm câu trả lời nhanh cho mọi thắc mắc về DealWear
@@ -197,7 +197,7 @@ export default function FAQPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+      <section className="py-16 lg:py-24 bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-brand-500/15 rounded-full blur-3xl" />
         </div>
@@ -205,7 +205,7 @@ export default function FAQPage() {
           <MessageCircle className="w-12 h-12 text-brand-400 mx-auto mb-6" />
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">Không tìm thấy câu trả lời?</h2>
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">Đội ngũ hỗ trợ DealWear luôn sẵn sàng giải đáp mọi thắc mắc của bạn 24/7.</p>
-          <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
+          <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-linear-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
             Liên hệ chúng tôi
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </Link>

@@ -91,9 +91,9 @@ export default function TermsPage() {
   ];
 
   return (
-    <div className="bg-white dark:bg-surface-900 min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-dvh">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
         </div>
@@ -103,7 +103,7 @@ export default function TermsPage() {
             Pháp lý
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
-            Điều khoản <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">sử dụng</span>
+            Điều khoản <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">sử dụng</span>
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto hero-slide-up" style={{ animationDelay: '0.2s' }}>
             Cập nhật lần cuối: 01/04/2026. Vui lòng đọc kỹ trước khi sử dụng dịch vụ của chúng tôi.
@@ -134,7 +134,7 @@ export default function TermsPage() {
               return (
                 <div key={section.id} id={section.id} className="scroll-mt-24">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <div className="w-10 h-10 bg-linear-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/20">
                       <Icon className="w-5 h-5 text-white" />
                     </div>
                     <h2 className="text-xl lg:text-2xl font-bold text-gray-900 dark:text-white">{section.title}</h2>

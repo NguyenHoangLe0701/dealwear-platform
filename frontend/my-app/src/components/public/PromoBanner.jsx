@@ -82,7 +82,7 @@ function PromoProductCard({ product }) {
 
         {/* Gradient on hover */}
         <div
-          className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent transition-opacity duration-400"
+          className="absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent transition-opacity duration-400"
           style={{ opacity: hovered ? 1 : 0 }}
         />
 

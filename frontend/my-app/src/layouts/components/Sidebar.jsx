@@ -15,7 +15,7 @@ const linkBase =
 const linkInactive =
   'text-surface-400 hover:text-surface-100 hover:bg-surface-700/50';
 const linkActive =
-  'text-white bg-gradient-to-r from-brand-600 to-brand-500 shadow-lg shadow-brand-500/20';
+  'text-white bg-linear-to-r from-brand-600 to-brand-500 shadow-lg shadow-brand-500/20';
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const { user } = useAuth();
@@ -66,7 +66,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Bottom section */}
       <div className="px-4 py-4 border-t border-surface-700/40">
         {!collapsed && (
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gradient-to-r from-brand-600/15 to-brand-500/10 border border-brand-500/20">
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-linear-to-r from-brand-600/15 to-brand-500/10 border border-brand-500/20">
             <div className="w-8 h-8 rounded-lg bg-brand-500/20 flex items-center justify-center">
               <span className="text-xs font-bold text-brand-400">PRO</span>
             </div>
@@ -94,7 +94,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Sidebar */}
       <aside
         className={`
-          group fixed top-0 left-0 z-50 h-screen flex flex-col
+          group fixed top-0 left-0 z-50 h-dvh flex flex-col
           bg-surface-850/95 backdrop-blur-xl border-r border-surface-700/40
           transition duration-300 ease-in-out
           lg:sticky lg:z-30

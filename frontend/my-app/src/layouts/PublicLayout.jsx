@@ -117,7 +117,7 @@ export default function PublicLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-surface-900 flex flex-col overflow-x-hidden public-site-root cursor-default">
+    <div className="min-h-dvh bg-white dark:bg-surface-900 flex flex-col overflow-x-hidden public-site-root cursor-default">
       <CustomCursor />
       <InitialLoader />
       <ScrollRestoration />

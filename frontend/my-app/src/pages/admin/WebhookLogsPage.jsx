@@ -103,7 +103,7 @@ export default function WebhookLogsPage() {
         </div>
       </div>
 
-      <Card className="bg-gradient-to-r from-brand-900/20 to-surface-800/50 border-brand-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]">
+      <Card className="bg-linear-to-r from-brand-900/20 to-surface-800/50 border-brand-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]">
         <div className="flex flex-col sm:flex-row items-end gap-4 p-2">
           <div className="flex-1 w-full">
             <label htmlFor="manual-sync-input" className="text-sm font-medium text-surface-300 mb-2 block">Đồng bộ đơn hàng thủ công (Manual Sync)</label>

@@ -115,9 +115,9 @@ export default function BlogPage() {
   const regularPosts = filteredPosts.filter((p) => !p.featured || activeCategory !== 'Tất cả' || searchQuery);
 
   return (
-    <div className="bg-white dark:bg-surface-900 min-h-screen">
+    <div className="bg-white dark:bg-surface-900 min-h-dvh">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
+      <section className="relative overflow-hidden bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 pt-12 pb-20 lg:pt-16 lg:pb-28">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[100px]" />
           <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
@@ -128,7 +128,7 @@ export default function BlogPage() {
             DealWear Blog
           </div>
           <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 hero-slide-up" style={{ animationDelay: '0.1s' }}>
-            Khám phá <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">bài viết mới nhất</span>
+            Khám phá <span className="bg-linear-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">bài viết mới nhất</span>
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto hero-slide-up" style={{ animationDelay: '0.2s' }}>
             Cập nhật xu hướng, mẹo mua sắm thông minh và review sản phẩm từ đội ngũ DealWear
@@ -178,9 +178,9 @@ export default function BlogPage() {
       {featuredPost && activeCategory === 'Tất cả' && !searchQuery && (
         <section className="py-12 lg:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-gray-800 p-8 lg:p-12 cursor-pointer hover:shadow-2xl transition duration-500">
+            <div className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-gray-900 to-gray-800 p-8 lg:p-12 cursor-pointer hover:shadow-2xl transition duration-500">
               <div className="absolute inset-0 pointer-events-none">
-                <div className={`absolute -top-20 -right-20 w-[400px] h-[400px] bg-gradient-to-br ${featuredPost.gradient} opacity-20 rounded-full blur-[80px] group-hover:opacity-30 transition-opacity duration-500`} />
+                <div className={`absolute -top-20 -right-20 w-[400px] h-[400px] bg-linear-to-br ${featuredPost.gradient} opacity-20 rounded-full blur-[80px] group-hover:opacity-30 transition-opacity duration-500`} />
               </div>
               <div className="relative z-10 grid lg:grid-cols-2 gap-8 items-center">
                 <div>
@@ -198,7 +198,7 @@ export default function BlogPage() {
                     <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" />{featuredPost.readTime}</span>
                   </div>
                 </div>
-                <div className={`hidden lg:flex h-64 bg-gradient-to-br ${featuredPost.gradient} rounded-2xl items-center justify-center opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-500`}>
+                <div className={`hidden lg:flex h-64 bg-linear-to-br ${featuredPost.gradient} rounded-2xl items-center justify-center opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-500`}>
                   <BookOpen className="w-20 h-20 text-white/50" />
                 </div>
               </div>
@@ -221,7 +221,7 @@ export default function BlogPage() {
               {regularPosts.map((post) => (
                 <article key={post.id} className="group bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 overflow-hidden hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition duration-500 cursor-pointer">
                   {/* Card Image Placeholder */}
-                  <div className={`h-48 bg-gradient-to-br ${post.gradient} flex items-center justify-center relative overflow-hidden`}>
+                  <div className={`h-48 bg-linear-to-br ${post.gradient} flex items-center justify-center relative overflow-hidden`}>
                     <BookOpen className="w-12 h-12 text-white/40 group-hover:scale-110 transition-transform duration-500" />
                     <div className="absolute top-4 left-4">
                       <span className="px-3 py-1 bg-white/20 backdrop-blur-sm text-white text-xs font-semibold rounded-full">{post.category}</span>

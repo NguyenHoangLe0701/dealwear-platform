@@ -339,7 +339,7 @@ export default function ShopsPage() {
   const borderColor = isDark ? '#222' : '#f0f0f0';
 
   return (
-    <div className="min-h-screen" style={{ background: bg }}>
+    <div className="min-h-dvh" style={{ background: bg }}>
       {introVisible && <PageIntro onComplete={() => setIntroVisible(false)} />}
 
       <div className="w-full flex flex-col pt-[80px]" style={{ background: '#0a0a0c' }}>

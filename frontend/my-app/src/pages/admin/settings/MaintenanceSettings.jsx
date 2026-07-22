@@ -8,7 +8,7 @@ import api from '../../../services/api';
 import { getCurrentUser, sendOtp } from '../../../services/authService';
 import useAuth from '../../../hooks/useAuth';
 
-function ToggleSwitch({ active, onChange, disabled }) {
+function ToggleSwitch({ active, onChange, disabled = false }) {
   return (
     <button
       type="button"
@@ -39,9 +39,6 @@ ToggleSwitch.propTypes = {
   disabled: PropTypes.bool,
 };
 
-ToggleSwitch.defaultProps = {
-  disabled: false,
-};
 
 export default function MaintenanceSettings() {
   const { logout } = useAuth();
