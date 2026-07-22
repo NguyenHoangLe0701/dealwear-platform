@@ -80,7 +80,7 @@ export default function AboutPage() {
       <section className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-            <div className="group p-8 lg:p-10 bg-brand-50 dark:bg-surface-800 rounded-3xl border border-brand-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-brand-500/10 transition-all duration-500">
+            <div className="group p-8 lg:p-10 bg-brand-50 dark:bg-surface-800 rounded-3xl border border-brand-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-brand-500/10 transition duration-500">
               <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-500/25 group-hover:scale-110 transition-transform duration-300">
                 <Target className="w-7 h-7 text-white" />
               </div>
@@ -89,7 +89,7 @@ export default function AboutPage() {
                 Kết nối người tiêu dùng Việt Nam với những sản phẩm chất lượng nhất, giá tốt nhất thông qua nền tảng công nghệ thông minh.
               </p>
             </div>
-            <div className="group p-8 lg:p-10 bg-purple-50 dark:bg-surface-800 rounded-3xl border border-purple-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-500">
+            <div className="group p-8 lg:p-10 bg-purple-50 dark:bg-surface-800 rounded-3xl border border-purple-100 dark:border-surface-700 hover:shadow-2xl hover:shadow-purple-500/10 transition duration-500">
               <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/25 group-hover:scale-110 transition-transform duration-300">
                 <Eye className="w-7 h-7 text-white" />
               </div>
@@ -118,7 +118,7 @@ export default function AboutPage() {
             {VALUES.map((val) => {
               const Icon = val.icon;
               return (
-                <div key={val.title} className="group p-6 lg:p-8 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2 text-center">
+                <div key={val.title} className="group p-6 lg:p-8 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition duration-500 hover:-translate-y-2 text-center">
                   <div className={`w-14 h-14 mx-auto mb-5 bg-gradient-to-br ${val.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
@@ -180,7 +180,7 @@ export default function AboutPage() {
                   rounded-[2rem] overflow-hidden flex items-center justify-center 
                   shadow-xl shadow-gray-200/50 relative
                   group-hover:scale-[1.05] group-hover:shadow-2xl group-hover:shadow-gray-300/50 
-                  transition-all duration-500 ring-4 ring-white
+                  transition duration-500 ring-4 ring-white
                 `}>
                   {member.image ? (
                     <img loading="lazy" src={member.image} alt={member.name} className="w-full h-full object-cover" />
@@ -210,7 +210,7 @@ export default function AboutPage() {
             Cùng DealWear <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">mua sắm thông minh</span>
           </h2>
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">Khám phá hàng ngàn sản phẩm chất lượng với giá ưu đãi tốt nhất.</p>
-          <Link to="/products" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition-all duration-300 hover:-translate-y-1 group">
+          <Link to="/products" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
             Khám phá sản phẩm
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </Link>

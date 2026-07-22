@@ -269,7 +269,7 @@ export default function CommissionsPage() {
               onClick={handleUpload} 
               disabled={!selectedFile || isUploading} 
               className={`
-                min-w-[140px] shadow-lg transition-all duration-300
+                min-w-[140px] shadow-lg transition duration-300
                 ${isUploading ? 'bg-surface-700 text-surface-400' : 'bg-gradient-to-r from-brand-500 to-info-500 hover:from-brand-400 hover:to-info-400 text-white hover:shadow-brand-500/25'}
               `}
             >
@@ -298,7 +298,7 @@ export default function CommissionsPage() {
           <div className="relative group mt-2">
             <div className="absolute inset-0 bg-gradient-to-r from-brand-500/20 via-info-500/20 to-brand-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className={`
-              relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300
+              relative border-2 border-dashed rounded-2xl p-10 text-center transition duration-300
               ${selectedFile ? 'border-success-500/50 bg-success-500/5' : 'border-surface-600 hover:border-brand-500/50 bg-surface-800/30 hover:bg-surface-800/60'}
             `}>
               <input 
@@ -334,7 +334,7 @@ export default function CommissionsPage() {
           
           <div className="bg-warning-500/10 border border-warning-500/20 rounded-lg p-3 mt-4">
             <p className="text-xs text-warning-400 flex gap-2 items-start">
-              <Activity className="w-4 h-4 flex-shrink-0" />
+              <Activity className="w-4 h-4 shrink-0" />
               <span>Quá trình đối soát có thể mất vài giây tùy vào kích thước file. Vui lòng không tắt hộp thoại khi đang xử lý!</span>
             </p>
           </div>

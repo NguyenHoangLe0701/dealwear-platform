@@ -179,14 +179,14 @@ export default function HomePage() {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Link
                     to="/products"
-                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-brand-600 hover:bg-gray-700 dark:hover:bg-brand-700 text-white font-bold rounded-full shadow-lg transition-all duration-300 hover:-translate-y-0.5 group"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-brand-600 hover:bg-gray-700 dark:hover:bg-brand-700 text-white font-bold rounded-full shadow-lg transition duration-300 hover:-translate-y-0.5 group"
                   >
                     Xem Deals Hôm Nay
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white dark:bg-surface-900 hover:bg-gray-50 dark:hover:bg-surface-800 text-gray-700 dark:text-surface-200 font-semibold rounded-full border border-gray-200 dark:border-surface-700 shadow-sm transition-all duration-300"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white dark:bg-surface-900 hover:bg-gray-50 dark:hover:bg-surface-800 text-gray-700 dark:text-surface-200 font-semibold rounded-full border border-gray-200 dark:border-surface-700 shadow-sm transition duration-300"
                   >
                     Tạo tài khoản miễn phí
                   </Link>

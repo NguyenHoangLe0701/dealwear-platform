@@ -43,7 +43,7 @@ export default function Avatar({
   const finalSrc = getFullSrc(src);
 
   return (
-    <div className={`relative inline-flex flex-shrink-0 ${className}`}>
+    <div className={`relative inline-flex shrink-0 ${className}`}>
       {finalSrc ? (
         <img loading="lazy"
           src={finalSrc}

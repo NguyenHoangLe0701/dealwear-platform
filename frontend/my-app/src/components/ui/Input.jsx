@@ -42,7 +42,7 @@ export default function Input({
           type={inputType}
           className={`
             w-full rounded-lg border bg-surface-800/60 text-surface-100
-            placeholder:text-surface-500 transition-all duration-200 text-sm
+            placeholder:text-surface-500 transition duration-200 text-sm
             focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500
             ${Icon ? 'pl-10' : 'pl-3.5'} 
             ${prClass} 

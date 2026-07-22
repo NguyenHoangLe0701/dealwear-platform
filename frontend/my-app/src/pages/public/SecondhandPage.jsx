@@ -179,10 +179,10 @@ export default function SecondhandPage() {
             </div>
 
             <div className="flex flex-wrap gap-4">
-               <a href="#listing" className="px-10 py-4.5 bg-gray-900 text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-emerald-600 transition-all shadow-xl shadow-gray-900/10 active:scale-95">
+               <a href="#listing" className="px-10 py-4.5 bg-gray-900 text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-emerald-600 transition shadow-xl shadow-gray-900/10 active:scale-95">
                   Bắt đầu mua sắm
                </a>
-               <Link to="/about" className="px-10 py-4.5 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-gray-50 dark:hover:bg-surface-800 transition-all flex items-center gap-2">
+               <Link to="/about" className="px-10 py-4.5 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-gray-50 dark:hover:bg-surface-800 transition flex items-center gap-2">
                   Quy trình 7 bước
                   <ArrowRight className="w-4 h-4" />
                </Link>
@@ -202,7 +202,7 @@ export default function SecondhandPage() {
                { icon: Award, title: 'Eco Partner', desc: 'Nguồn hàng bền vững, uy tín', val: 'Certified' },
              ].map((item) => (
                <div key={item.val} className="flex items-start gap-5 group">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-gray-50 dark:bg-surface-800 border border-gray-100 dark:border-surface-800 flex items-center justify-center group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/20 group-hover:border-emerald-200 dark:group-hover:border-emerald-900/30 transition-all duration-300">
+                  <div className="shrink-0 w-12 h-12 rounded-2xl bg-gray-50 dark:bg-surface-800 border border-gray-100 dark:border-surface-800 flex items-center justify-center group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/20 group-hover:border-emerald-200 dark:group-hover:border-emerald-900/30 transition duration-300">
                      <item.icon className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" />
                   </div>
                   <div className="space-y-1">
@@ -275,7 +275,7 @@ export default function SecondhandPage() {
                   viewport={{ once: true }}
                   className="group"
                 >
-                  <Link to={`/products/${p.id}`} className="block relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-surface-700 mb-8 shadow-sm group-hover:shadow-2xl group-hover:-translate-y-2 transition-all duration-700">
+                  <Link to={`/products/${p.id}`} className="block relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-surface-700 mb-8 shadow-sm group-hover:shadow-2xl group-hover:-translate-y-2 transition duration-700">
                     <img loading="lazy" 
                       src={p.imageUrl} 
                       alt={p.name} 
@@ -312,7 +312,7 @@ export default function SecondhandPage() {
                         href={`https://zalo.me/${p.contactInfo || '0969581049'}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-2 px-6 py-4 bg-gray-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 transition-all"
+                        className="flex items-center gap-2 px-6 py-4 bg-gray-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 transition"
                       >
                         <MessageCircle className="w-4 h-4" />
                         Liên hệ
@@ -346,17 +346,17 @@ export default function SecondhandPage() {
                   <img loading="lazy" 
                     src={cat.img} 
                     alt={cat.name} 
-                    className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-110 transition-all duration-700"
+                    className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-110 transition duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   
                   <div className="absolute bottom-8 left-8 right-8">
-                     <cat.icon className="w-8 h-8 text-white mb-4 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0 transition-all duration-500" />
+                     <cat.icon className="w-8 h-8 text-white mb-4 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0 transition duration-500" />
                      <h3 className="text-2xl font-black text-white uppercase tracking-tight">{cat.name}</h3>
                      <p className="text-gray-300 text-xs font-bold uppercase tracking-widest mt-1">{cat.count}</p>
                   </div>
 
-                  <div className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all">
+                  <div className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition">
                      <ArrowUpRight className="w-5 h-5" />
                   </div>
                </Link>
@@ -381,7 +381,7 @@ export default function SecondhandPage() {
 
             <div className="max-w-2xl mx-auto bg-white dark:bg-surface-900 rounded-[2.5rem] p-8 shadow-2xl shadow-emerald-900/5">
               <div 
-                className={`relative border-2 border-dashed rounded-[2rem] transition-all duration-300 p-12 text-center flex flex-col items-center justify-center min-h-[300px] overflow-hidden ${
+                className={`relative border-2 border-dashed rounded-[2rem] transition duration-300 p-12 text-center flex flex-col items-center justify-center min-h-[300px] overflow-hidden ${
                   dragActive ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-900/20 scale-[1.02]' : 'border-gray-200 dark:border-surface-700 bg-gray-50/50 dark:bg-surface-800/50 hover:bg-gray-50 dark:hover:bg-surface-800'
                 }`}
               >
@@ -446,7 +446,7 @@ export default function SecondhandPage() {
                   <button type="button" 
                     onClick={handleSubmitAppraisal}
                     disabled={isSubmitting}
-                    className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     {isSubmitting ? 'Đang gửi...' : 'Gửi yêu cầu thẩm định'}
                     {!isSubmitting && <ArrowUpRight className="w-4 h-4" />}

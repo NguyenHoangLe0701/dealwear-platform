@@ -20,7 +20,7 @@ function ToggleSwitch({ checked, onChange, id }) {
       aria-checked={checked}
       onClick={onChange}
       className={`
-        relative w-11 h-6 rounded-full transition-all duration-300 cursor-pointer flex-shrink-0
+        relative w-11 h-6 rounded-full transition duration-300 cursor-pointer shrink-0
         ${checked
           ? 'bg-brand-500 shadow-[0_0_12px_rgba(var(--brand-rgb),0.3)]'
           : 'bg-surface-600 hover:bg-surface-500'}
@@ -29,7 +29,7 @@ function ToggleSwitch({ checked, onChange, id }) {
       <span
         className={`
           absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white shadow-md
-          transition-all duration-300 ease-out
+          transition duration-300 ease-out
           ${checked ? 'left-[22px] scale-110' : 'left-[3px] scale-100'}
         `}
       />
@@ -48,7 +48,7 @@ function NotificationRow({ icon, label, description, checked, onChange, id }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3.5 px-1 group">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="p-2 bg-surface-700/50 rounded-lg group-hover:bg-surface-700 transition-colors flex-shrink-0">
+        <div className="p-2 bg-surface-700/50 rounded-lg group-hover:bg-surface-700 transition-colors shrink-0">
           <Icon className="w-4 h-4 text-surface-400" />
         </div>
         <div className="min-w-0">
@@ -352,7 +352,7 @@ export default function NotificationSettings() {
                   key={key}
                   onClick={() => setBulkChannel(key)}
                   className={`
-                    px-3.5 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer
+                    px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer
                     ${bulkChannel === key
                       ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/20'
                       : 'bg-surface-700/50 text-surface-400 hover:bg-surface-700 hover:text-surface-200'}
@@ -375,7 +375,7 @@ export default function NotificationSettings() {
               value={bulkMessage}
               onChange={(e) => setBulkMessage(e.target.value)}
               placeholder="Nhập nội dung thông báo gửi đến người dùng..."
-              className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm text-surface-100 p-3.5 focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all outline-none resize-none placeholder:text-surface-500"
+              className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm text-surface-100 p-3.5 focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition outline-none resize-none placeholder:text-surface-500"
             />
             <p className="text-[10px] text-surface-500 mt-1.5">
               {bulkMessage.length} ký tự • Gửi qua: {channelLabel[bulkChannel]}

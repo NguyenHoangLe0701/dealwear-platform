@@ -99,7 +99,7 @@ function PromoProductCard({ product }) {
           const showQuickBuy = hovered || isTouch;
           return (
             <div
-              className="absolute bottom-0 left-0 right-0 transition-all duration-300"
+              className="absolute bottom-0 left-0 right-0 transition duration-300"
               style={{
                 opacity: showQuickBuy ? 1 : 0,
                 transform: showQuickBuy ? 'translateY(0)' : 'translateY(6px)',
@@ -185,7 +185,7 @@ function CampaignCard({ campaign }) {
           {/* Left: name + meta */}
           <div className="flex items-center gap-3">
             <div
-              className="w-9 h-9 rounded-full flex items-center justify-center text-base font-black flex-shrink-0 overflow-hidden"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-base font-black shrink-0 overflow-hidden"
               style={{ background: meta.accent + '22', color: meta.accent }}
             >
               {(() => {
@@ -235,7 +235,7 @@ function CampaignCard({ campaign }) {
           {/* CTA */}
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-5 py-2 border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.12em] rounded-full hover:bg-white/10 transition-all duration-200 group/btn flex-shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2 border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.12em] rounded-full hover:bg-white/10 transition duration-200 group/btn shrink-0"
           >
             Xem deals
             <ArrowRight className="w-3 h-3 transition-transform group-hover/btn:translate-x-1" />

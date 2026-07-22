@@ -153,7 +153,7 @@ export default function AuthLayout() {
                 key={f.text}
                 className="flex items-center gap-4 px-5 py-3.5 rounded-xl bg-surface-800/40 border border-surface-700/30 backdrop-blur-sm"
               >
-                <div className="w-10 h-10 rounded-lg bg-brand-500/15 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-brand-500/15 flex items-center justify-center shrink-0">
                   <f.icon className="w-5 h-5 text-brand-400" />
                 </div>
                 <span className="text-surface-200 text-sm font-medium">
@@ -169,9 +169,9 @@ export default function AuthLayout() {
       <div className="flex-1 flex items-center justify-center px-6 py-12 lg:px-12 bg-surface-950 relative">
         <Link 
           to="/" 
-          className="absolute top-6 right-6 lg:top-8 lg:right-12 flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-surface-300 hover:text-white bg-surface-800/30 hover:bg-surface-800/80 border border-surface-700/50 hover:border-brand-500/50 rounded-2xl backdrop-blur-md transition-all duration-300 shadow-lg shadow-black/10 hover:shadow-brand-500/10 group uppercase tracking-widest z-50"
+          className="absolute top-6 right-6 lg:top-8 lg:right-12 flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-surface-300 hover:text-white bg-surface-800/30 hover:bg-surface-800/80 border border-surface-700/50 hover:border-brand-500/50 rounded-2xl backdrop-blur-md transition duration-300 shadow-lg shadow-black/10 hover:shadow-brand-500/10 group uppercase tracking-widest z-50"
         >
-          <ArrowLeft className="w-4 h-4 text-surface-500 group-hover:text-brand-400 group-hover:-translate-x-1 transition-all duration-300" />
+          <ArrowLeft className="w-4 h-4 text-surface-500 group-hover:text-brand-400 group-hover:-translate-x-1 transition duration-300" />
           Trang chủ Website
         </Link>
         

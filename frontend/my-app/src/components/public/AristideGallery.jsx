@@ -137,7 +137,7 @@ function GalleryGridView({ brands, setActiveIndex }) {
                   layoutId={`image-${project.id}`}
                   src={project.image}
                   alt={project.title}
-                  className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ${project.isPartner ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
+                  className={`absolute inset-0 w-full h-full object-cover transition duration-500 ${project.isPartner ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
                   style={{ 
                     filter: project.isPartner ? 'grayscale(0%)' : 'grayscale(100%)', 
                     transition: 'filter 0.5s ease, opacity 0.5s ease' 
@@ -250,7 +250,7 @@ function GalleryGridView({ brands, setActiveIndex }) {
           {brands.map((project) => (
             <div
               key={project.id}
-              className="rounded-full transition-all duration-300"
+              className="rounded-full transition duration-300"
               style={{
                 width: '4px',
                 height: '4px',

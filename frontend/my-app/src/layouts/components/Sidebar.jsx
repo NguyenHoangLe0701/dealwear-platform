@@ -11,7 +11,7 @@ import adminMenuGroups from '../../constants/menuItems';
 import useAuth from '../../hooks/useAuth';
 
 const linkBase =
-  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200';
+  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition duration-200';
 const linkInactive =
   'text-surface-400 hover:text-surface-100 hover:bg-surface-700/50';
 const linkActive =
@@ -24,7 +24,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
     <>
       {/* Logo */}
       <div className="flex items-center justify-between px-4 pt-6 pb-5">
-        <NavLink to="/" className="flex-shrink-0 transition-opacity hover:opacity-80">
+        <NavLink to="/" className="shrink-0 transition-opacity hover:opacity-80">
           <Logo collapsed={collapsed} role={user?.role} />
         </NavLink>
         {/* Mobile close button */}
@@ -55,7 +55,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
                 }
                 title={collapsed ? item.label : undefined}
               >
-                <item.icon className="w-5 h-5 flex-shrink-0" />
+                <item.icon className="w-5 h-5 shrink-0" />
                 {!collapsed && <span>{item.label}</span>}
               </NavLink>
             ))}
@@ -96,7 +96,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         className={`
           group fixed top-0 left-0 z-50 h-screen flex flex-col
           bg-surface-850/95 backdrop-blur-xl border-r border-surface-700/40
-          transition-all duration-300 ease-in-out
+          transition duration-300 ease-in-out
           lg:sticky lg:z-30
 
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -115,7 +115,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
             absolute top-1/2 -translate-y-1/2 -right-3.5 w-7 h-7
             bg-surface-800 border border-surface-600 rounded-full
             text-surface-400 hover:text-brand-400 hover:border-brand-500/50
-            transition-all duration-300 shadow-lg z-50
+            transition duration-300 shadow-lg z-50
             opacity-0 group-hover:opacity-100
           `}
         >

@@ -50,7 +50,7 @@ export default function CategoryCard({ name, count }) {
   return (
     <Link
       to={`/products?category=${encodeURIComponent(name)}`}
-      className={`group relative overflow-hidden rounded-2xl aspect-[4/3] flex flex-col justify-end p-6 shadow-xl ${config.shadow} hover:shadow-2xl transition-all duration-500 hover:-translate-y-2`}
+      className={`group relative overflow-hidden rounded-2xl aspect-[4/3] flex flex-col justify-end p-6 shadow-xl ${config.shadow} hover:shadow-2xl transition duration-500 hover:-translate-y-2`}
     >
       {/* Background Image */}
       {config.bg && (

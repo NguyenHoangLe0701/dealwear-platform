@@ -353,7 +353,7 @@ export default function PublicProductsPage() {
             {/* Filter toggle */}
             <button type="button"
               onClick={() => setFilterOpen(!filterOpen)}
-              className={`flex items-center gap-2 flex-shrink-0 transition-colors ${
+              className={`flex items-center gap-2 shrink-0 transition-colors ${
                 filterOpen || activeFilters > 0
                   ? 'text-[#1A1209] dark:text-white'
                   : 'text-[#6B5E4E] dark:text-surface-400 hover:text-[#1A1209] dark:hover:text-white'
@@ -371,7 +371,7 @@ export default function PublicProductsPage() {
                 <button type="button"
                   key={cat}
                   onClick={() => handleCategoryChange(cat)}
-                  className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
+                  className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap rounded-full border transition duration-200 shrink-0 ${
                     category === cat
                       ? 'bg-[#1A1209] dark:bg-white text-white dark:text-surface-900 border-[#1A1209] dark:border-white'
                       : 'bg-transparent text-[#6B5E4E] dark:text-surface-300 border-[#C8BFB4] dark:border-surface-700 hover:border-[#1A1209] dark:hover:border-white hover:text-[#1A1209] dark:hover:text-white'
@@ -383,7 +383,7 @@ export default function PublicProductsPage() {
             </div>
 
             {/* Sort */}
-            <div className="relative flex-shrink-0 hidden sm:block">
+            <div className="relative shrink-0 hidden sm:block">
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
@@ -401,7 +401,7 @@ export default function PublicProductsPage() {
 
       {/* ══ Search Panel (expandable) ══ */}
       <div
-        className="bg-[#F5F1EC] dark:bg-surface-900 border-b border-[#E8E2DA] dark:border-surface-800 overflow-hidden transition-all duration-300 ease-in-out"
+        className="bg-[#F5F1EC] dark:bg-surface-900 border-b border-[#E8E2DA] dark:border-surface-800 overflow-hidden transition duration-300 ease-in-out"
         style={{ maxHeight: filterOpen ? 96 : 0 }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">

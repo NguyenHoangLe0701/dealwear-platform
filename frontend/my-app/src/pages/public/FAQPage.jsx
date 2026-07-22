@@ -91,9 +91,9 @@ function FAQItem({ faq }) {
         className="w-full flex items-center justify-between gap-4 p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors"
       >
         <span className="text-base lg:text-lg font-semibold text-gray-900 dark:text-white">{faq.q}</span>
-        <ChevronDown className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180 text-brand-500' : ''}`} />
+        <ChevronDown className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-300 ${open ? 'rotate-180 text-brand-500' : ''}`} />
       </button>
-      <div className={`overflow-hidden transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+      <div className={`overflow-hidden transition duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
         <div className="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-500 dark:text-surface-400 leading-relaxed">{faq.a}</div>
       </div>
     </div>
@@ -145,7 +145,7 @@ export default function FAQPage() {
                 placeholder="Tìm kiếm câu hỏi..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-13 pr-5 py-4 bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder:text-gray-500 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+                className="w-full pl-13 pr-5 py-4 bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder:text-gray-500 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
               />
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function FAQPage() {
                 <button type="button"
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ${
+                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition duration-300 ${
                     activeCategory === cat.id
                       ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
                       : 'bg-white dark:bg-surface-900 text-gray-600 dark:text-surface-300 border border-gray-200 dark:border-surface-700 hover:border-brand-300 hover:text-brand-600'
@@ -205,7 +205,7 @@ export default function FAQPage() {
           <MessageCircle className="w-12 h-12 text-brand-400 mx-auto mb-6" />
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">Không tìm thấy câu trả lời?</h2>
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">Đội ngũ hỗ trợ DealWear luôn sẵn sàng giải đáp mọi thắc mắc của bạn 24/7.</p>
-          <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition-all duration-300 hover:-translate-y-1 group">
+          <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
             Liên hệ chúng tôi
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </Link>

@@ -130,7 +130,7 @@ export default function ShoppingGuidePage() {
                   className={`flex flex-col ${isEven ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-10 lg:gap-20`}
                 >
                   {/* Visual */}
-                  <div className="flex-shrink-0">
+                  <div className="shrink-0">
                     <div className={`relative w-44 h-44 lg:w-56 lg:h-56 bg-gradient-to-br ${s.gradient} rounded-3xl flex items-center justify-center shadow-2xl`}>
                       <Icon className="w-20 h-20 lg:w-24 lg:h-24 text-white/80" />
                       <div className="absolute -top-4 -left-4 w-11 h-11 bg-white dark:bg-surface-900 rounded-full flex items-center justify-center shadow-lg text-lg font-black text-gray-900 dark:text-white">
@@ -150,7 +150,7 @@ export default function ShoppingGuidePage() {
                     <div className="space-y-2.5">
                       {s.tips.map((tip) => (
                         <div key={tip} className="flex items-start gap-2.5 text-sm text-gray-600 dark:text-surface-300">
-                          <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                          <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
                           <span>{tip}</span>
                         </div>
                       ))}
@@ -186,7 +186,7 @@ export default function ShoppingGuidePage() {
               return (
                 <div
                   key={tip.title}
-                  className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-2"
+                  className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition duration-500 hover:-translate-y-2"
                 >
                   <Icon className={`w-8 h-8 ${tip.color} mb-4`} />
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{tip.title}</h3>
@@ -216,7 +216,7 @@ export default function ShoppingGuidePage() {
           </p>
           <Link
             to="/products"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition-all duration-300 hover:-translate-y-1 group"
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group"
           >
             Bắt đầu mua sắm
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />

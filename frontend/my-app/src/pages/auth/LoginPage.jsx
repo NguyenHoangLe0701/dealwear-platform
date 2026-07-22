@@ -207,7 +207,7 @@ export default function LoginPage() {
               name="rememberMe"
               checked={form.rememberMe}
               onChange={handleChange}
-              className="w-4 h-4 rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50 transition-all cursor-pointer"
+              className="w-4 h-4 rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500/50 transition cursor-pointer"
             />
             <span className="text-sm text-surface-400">Ghi nhớ đăng nhập</span>
           </label>

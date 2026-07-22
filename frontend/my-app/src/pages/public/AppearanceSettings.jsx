@@ -58,7 +58,7 @@ export default function AppearanceSettings() {
               key={color.hex}
               onClick={() => setBrandColor(color.hex)}
               className={`
-                group relative flex flex-col items-center gap-2 p-3 rounded-2xl transition-all duration-300
+                group relative flex flex-col items-center gap-2 p-3 rounded-2xl transition duration-300
                 ${brandColor === color.hex ? 'bg-gray-50 dark:bg-surface-700 dark:ring-surface-600' : 'hover:bg-gray-50 dark:hover:bg-surface-800 dark:hover:bg-surface-700/40'}
               `}
             >
@@ -82,7 +82,7 @@ export default function AppearanceSettings() {
             key={mode}
             onClick={() => setThemeMode(mode)}
             className={`
-              relative overflow-hidden p-6 rounded-3xl border-2 transition-all duration-300 text-left group
+              relative overflow-hidden p-6 rounded-3xl border-2 transition duration-300 text-left group
               ${themeMode === mode ? 'border-brand-500 bg-white dark:bg-surface-800 shadow-lg shadow-brand-500/10' : 'border-gray-100 dark:border-surface-800 bg-gray-50 dark:bg-surface-900 hover:border-gray-200 dark:hover:border-surface-700 hover:bg-gray-100 dark:hover:bg-surface-800'}
             `}
           >

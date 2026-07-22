@@ -76,16 +76,16 @@ export default function OrdersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo mã đơn, khách hàng, sản phẩm..."
-              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
             />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-            <Filter className="w-4 h-4 text-surface-500 flex-shrink-0" />
+            <Filter className="w-4 h-4 text-surface-500 shrink-0" />
             {statusFilters.map((s) => (
               <button type="button"
                 key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition ${
                   statusFilter === s
                     ? 'bg-brand-600 text-white'
                     : 'bg-surface-700/50 text-surface-400 hover:text-surface-200 hover:bg-surface-700'

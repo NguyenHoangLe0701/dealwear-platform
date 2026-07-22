@@ -175,7 +175,7 @@ export default function AllbirdsSplitHero() {
                   to={slide.ctaLeft.to}
                   className="flex items-center justify-center px-5 py-2.5 rounded-full border border-white bg-white/10 backdrop-blur-sm
                              text-white text-[11px] font-black uppercase tracking-[0.15em]
-                             hover:bg-white hover:text-gray-900 dark:hover:text-white transition-all duration-200 whitespace-nowrap"
+                             hover:bg-white hover:text-gray-900 dark:hover:text-white transition duration-200 whitespace-nowrap"
                 >
                   {slide.ctaLeft.label}
                 </Link>
@@ -183,7 +183,7 @@ export default function AllbirdsSplitHero() {
                   to={slide.ctaRight.to}
                   className="flex items-center justify-center px-5 py-2.5 rounded-full border border-white bg-white/10 backdrop-blur-sm
                              text-white text-[11px] font-black uppercase tracking-[0.15em]
-                             hover:bg-white hover:text-gray-900 dark:hover:text-white transition-all duration-200 whitespace-nowrap"
+                             hover:bg-white hover:text-gray-900 dark:hover:text-white transition duration-200 whitespace-nowrap"
                 >
                   {slide.ctaRight.label}
                 </Link>
@@ -225,7 +225,7 @@ export default function AllbirdsSplitHero() {
         <button type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? 'Phát' : 'Tạm dừng'}
-          className="w-8 h-8 flex-shrink-0 text-white hover:text-white/70 transition-colors"
+          className="w-8 h-8 shrink-0 text-white hover:text-white/70 transition-colors"
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
         </button>

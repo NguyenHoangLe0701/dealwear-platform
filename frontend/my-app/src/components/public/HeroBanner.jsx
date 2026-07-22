@@ -137,7 +137,7 @@ export default function HeroBanner() {
         </div>
       </div>
 
-      <div className="absolute inset-0 pointer-events-none transition-all duration-1000 z-0" style={{ background: cat.radial }} />
+      <div className="absolute inset-0 pointer-events-none transition duration-1000 z-0" style={{ background: cat.radial }} />
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-0" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
 
       {/* ═══ Main Content ═══ */}
@@ -264,7 +264,7 @@ export default function HeroBanner() {
           <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-2.5 w-full px-4 sm:px-0">
             <Link
               to={cat.path}
-              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 text-white text-[14px] font-black rounded-full shadow-xl transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl group"
+              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 text-white text-[14px] font-black rounded-full shadow-xl transition duration-200 hover:-translate-y-1 hover:shadow-2xl group"
               style={{ background: cat.btnGradient, boxShadow: `0 10px 32px ${cat.accent}45` }}
             >
               <Flame className="w-4 h-4" />
@@ -273,7 +273,7 @@ export default function HeroBanner() {
             </Link>
             <Link
               to="/products"
-              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 text-[14px] font-semibold rounded-full border-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 text-white"
+              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 text-[14px] font-semibold rounded-full border-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 text-white"
               style={{ borderColor: 'rgba(255,255,255,0.3)' }}
             >
               <TrendingUp className="w-4 h-4" />
@@ -287,7 +287,7 @@ export default function HeroBanner() {
               <button
                 key={c.label}
                 onClick={() => setSlideState({ prevActive: active, active: i })}
-                className="transition-all duration-300 rounded-full"
+                className="transition duration-300 rounded-full"
                 style={{
                   width: i === active ? '24px' : '7px',
                   height: '7px',
@@ -305,11 +305,11 @@ export default function HeroBanner() {
           <m.div
             animate={{ rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-            className="absolute w-[440px] h-[440px] rounded-full border border-dashed opacity-20 transition-all duration-1000"
+            className="absolute w-[440px] h-[440px] rounded-full border border-dashed opacity-20 transition duration-1000"
             style={{ borderColor: cat.accent }}
           />
           <div
-            className="absolute w-[350px] h-[350px] rounded-full border-2 opacity-10 transition-all duration-1000"
+            className="absolute w-[350px] h-[350px] rounded-full border-2 opacity-10 transition duration-1000"
             style={{ borderColor: cat.accent }}
           />
 
@@ -328,7 +328,7 @@ export default function HeroBanner() {
             transition={{ delay: 0.5, type: 'spring', stiffness: 100 }}
             className="absolute top-10 left-0 bg-white dark:bg-surface-900 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] px-4 py-3.5 flex items-center gap-3 border border-gray-100 dark:border-surface-800 z-20"
           >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0" style={{ background: cat.accentLight }}>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style={{ background: cat.accentLight }}>
               {cat.emoji}
             </div>
             <div>

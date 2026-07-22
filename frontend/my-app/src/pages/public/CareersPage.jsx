@@ -101,7 +101,7 @@ export default function CareersPage() {
             {BENEFITS.map((b) => {
               const Icon = b.icon;
               return (
-                <div key={b.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500 hover:-translate-y-1">
+                <div key={b.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-500/5 transition duration-500 hover:-translate-y-1">
                   <div className={`w-12 h-12 bg-gradient-to-br ${b.gradient} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-6 h-6 text-white" />
                   </div>
@@ -127,7 +127,7 @@ export default function CareersPage() {
           </div>
           <div className="space-y-4">
             {POSITIONS.map((pos) => (
-              <div key={pos.id} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-lg transition-all duration-300 cursor-pointer">
+              <div key={pos.id} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-lg transition duration-300 cursor-pointer">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
@@ -150,7 +150,7 @@ export default function CareersPage() {
                       <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{pos.type}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-brand-600 font-semibold text-sm group-hover:gap-3 transition-all">
+                  <div className="flex items-center gap-2 text-brand-600 font-semibold text-sm group-hover:gap-3 transition">
                     Ứng tuyển <ChevronRight className="w-4 h-4" />
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export default function CareersPage() {
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">
             Gửi CV của bạn và chúng tôi sẽ liên hệ khi có vị trí phù hợp.
           </p>
-          <a href="mailto:careers@dealwear.vn" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition-all duration-300 hover:-translate-y-1 group">
+          <a href="mailto:careers@dealwear.vn" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
             Gửi CV ngay
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </a>

@@ -148,7 +148,7 @@ export default function BlogPage() {
                 placeholder="Tìm kiếm bài viết..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                className="w-full pl-11 pr-4 py-3 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
               />
             </div>
             {/* Categories */}
@@ -157,7 +157,7 @@ export default function BlogPage() {
                 <button type="button"
                   key={cat.name}
                   onClick={() => setActiveCategory(cat.name)}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ${
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition duration-300 ${
                     activeCategory === cat.name
                       ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
                       : 'bg-white dark:bg-surface-900 text-gray-600 dark:text-surface-300 border border-gray-200 dark:border-surface-700 hover:border-brand-300 hover:text-brand-600'
@@ -178,7 +178,7 @@ export default function BlogPage() {
       {featuredPost && activeCategory === 'Tất cả' && !searchQuery && (
         <section className="py-12 lg:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-gray-800 p-8 lg:p-12 cursor-pointer hover:shadow-2xl transition-all duration-500">
+            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-gray-800 p-8 lg:p-12 cursor-pointer hover:shadow-2xl transition duration-500">
               <div className="absolute inset-0 pointer-events-none">
                 <div className={`absolute -top-20 -right-20 w-[400px] h-[400px] bg-gradient-to-br ${featuredPost.gradient} opacity-20 rounded-full blur-[80px] group-hover:opacity-30 transition-opacity duration-500`} />
               </div>
@@ -198,7 +198,7 @@ export default function BlogPage() {
                     <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" />{featuredPost.readTime}</span>
                   </div>
                 </div>
-                <div className={`hidden lg:flex h-64 bg-gradient-to-br ${featuredPost.gradient} rounded-2xl items-center justify-center opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500`}>
+                <div className={`hidden lg:flex h-64 bg-gradient-to-br ${featuredPost.gradient} rounded-2xl items-center justify-center opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-500`}>
                   <BookOpen className="w-20 h-20 text-white/50" />
                 </div>
               </div>
@@ -219,7 +219,7 @@ export default function BlogPage() {
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {regularPosts.map((post) => (
-                <article key={post.id} className="group bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 overflow-hidden hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition-all duration-500 cursor-pointer">
+                <article key={post.id} className="group bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 overflow-hidden hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition duration-500 cursor-pointer">
                   {/* Card Image Placeholder */}
                   <div className={`h-48 bg-gradient-to-br ${post.gradient} flex items-center justify-center relative overflow-hidden`}>
                     <BookOpen className="w-12 h-12 text-white/40 group-hover:scale-110 transition-transform duration-500" />
@@ -245,7 +245,7 @@ export default function BlogPage() {
                         <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{post.likes}</span>
                         <span className="flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" />{post.comments}</span>
                       </div>
-                      <span className="text-brand-600 text-sm font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+                      <span className="text-brand-600 text-sm font-semibold flex items-center gap-1 group-hover:gap-2 transition">
                         Đọc <ChevronRight className="w-4 h-4" />
                       </span>
                     </div>
@@ -257,7 +257,7 @@ export default function BlogPage() {
 
           {/* Load More */}
           <div className="text-center mt-12">
-            <button type="button" className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 dark:bg-surface-700 hover:bg-gray-200 text-gray-700 dark:text-surface-200 font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5">
+            <button type="button" className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 dark:bg-surface-700 hover:bg-gray-200 text-gray-700 dark:text-surface-200 font-semibold rounded-xl transition duration-300 hover:-translate-y-0.5">
               Xem thêm bài viết
               <ArrowRight className="w-4 h-4" />
             </button>

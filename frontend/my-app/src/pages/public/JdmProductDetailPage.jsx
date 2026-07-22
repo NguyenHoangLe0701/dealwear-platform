@@ -102,7 +102,7 @@ const JdmProductDetailPage = () => {
                 <button type="button"
                   key={img}
                   onClick={() => setMainImage(img)}
-                  className={`aspect-[3/4] rounded-lg overflow-hidden border-2 transition-all ${
+                  className={`aspect-[3/4] rounded-lg overflow-hidden border-2 transition ${
                     mainImage === img ? 'border-black' : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                 >
@@ -148,7 +148,7 @@ const JdmProductDetailPage = () => {
                     <button type="button"
                       key={type}
                       onClick={() => setSelectedType(type)}
-                      className={`py-2 text-sm font-semibold rounded-xl border transition-all duration-200 ${
+                      className={`py-2 text-sm font-semibold rounded-xl border transition duration-200 ${
                         selectedType === type
                         ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 shadow-sm'
                         : 'border-transparent bg-white/50 dark:bg-surface-800/50 text-gray-500 dark:text-surface-400 hover:bg-white dark:hover:bg-surface-800'
@@ -168,7 +168,7 @@ const JdmProductDetailPage = () => {
                     <button type="button"
                       key={size}
                       onClick={() => setSelectedSize(size)}
-                      className={`py-2 text-sm font-semibold rounded-xl border transition-all duration-200 ${
+                      className={`py-2 text-sm font-semibold rounded-xl border transition duration-200 ${
                         selectedSize === size
                         ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 shadow-sm'
                         : 'border-transparent bg-white/50 dark:bg-surface-800/50 text-gray-500 dark:text-surface-400 hover:bg-white dark:hover:bg-surface-800'

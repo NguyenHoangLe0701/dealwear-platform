@@ -74,7 +74,7 @@ export default function Modal({
           </h3>
           <button type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition-all duration-200"
+            className="p-2 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition duration-200"
           >
             <X className="w-5 h-5" />
           </button>

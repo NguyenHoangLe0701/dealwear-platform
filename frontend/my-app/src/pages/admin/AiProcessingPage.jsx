@@ -82,7 +82,7 @@ export default function AiProcessingPage() {
                   onChange={(e) => setProductName(e.target.value)} 
                   rows={4} 
                   placeholder="VD: Áo phông form rộng nam nữ unisex, chất cotton 100% dày dặn..."
-                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 placeholder:text-surface-500 resize-none transition-all" 
+                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 placeholder:text-surface-500 resize-none transition" 
                 />
               </div>
 
@@ -92,7 +92,7 @@ export default function AiProcessingPage() {
                   id="platform"
                   value={platform} 
                   onChange={(e) => setPlatform(e.target.value)}
-                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all">
+                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition">
                   <option value="Facebook">Facebook (Bài đăng / Group)</option>
                   <option value="TikTok">TikTok (Caption video)</option>
                   <option value="Instagram">Instagram (Reels / Post)</option>
@@ -106,7 +106,7 @@ export default function AiProcessingPage() {
                   id="tone"
                   value={tone} 
                   onChange={(e) => setTone(e.target.value)}
-                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all">
+                  className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition">
                   <option value="Giật gân, chốt sale, tạo sự khan hiếm">🔥 Giật gân, tạo khan hiếm</option>
                   <option value="Hài hước, Gen Z, đu trend">😂 Hài hước, Gen Z, Trending</option>
                   <option value="Chuyên nghiệp, chi tiết lợi ích sản phẩm">💼 Chuyên nghiệp, chi tiết</option>
@@ -167,7 +167,7 @@ export default function AiProcessingPage() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium transition-all animate-fade-in ${
+        <div className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium transition animate-fade-in ${
           toast.type === 'error'
             ? 'bg-danger-500/90 text-white border border-danger-400/30'
             : 'bg-brand-500/90 text-white border border-brand-400/30'

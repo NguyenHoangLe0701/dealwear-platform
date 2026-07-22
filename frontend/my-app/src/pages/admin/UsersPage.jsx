@@ -428,7 +428,7 @@ export default function UsersPage() {
               value={search} 
               onChange={(e) => setSearch(e.target.value)} 
               placeholder="Tìm kiếm nhanh trong danh sách..." 
-              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all" 
+              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition" 
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -501,7 +501,7 @@ export default function UsersPage() {
 
       {/* Toast notification */}
       {toast && (
-        <div className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium transition-all animate-fade-in ${
+        <div className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium transition animate-fade-in ${
           toast.type === 'error'
             ? 'bg-error-500/90 text-white border border-error-400/30'
             : 'bg-brand-500/90 text-white border border-brand-400/30'

@@ -114,7 +114,7 @@ export default function PublicFooter() {
               <img loading="lazy" 
                 src={logoDark} 
                 alt="DealWear Logo" 
-                className="h-[60px] w-auto object-contain drop-shadow-sm transition-all duration-300 group-hover:scale-110"
+                className="h-[60px] w-auto object-contain drop-shadow-sm transition duration-300 group-hover:scale-110"
               />
               <div className="flex flex-col justify-center pt-1">
                 <span className="text-[20px] font-black tracking-tight leading-none text-white">
@@ -180,7 +180,7 @@ export default function PublicFooter() {
                     key={label}
                     href={href}
                     aria-label={label}
-                    className="w-9 h-9 bg-gray-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-gray-400 dark:text-surface-500 hover:text-white transition-all duration-300 hover:-translate-y-1"
+                    className="w-9 h-9 bg-gray-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-gray-400 dark:text-surface-500 hover:text-white transition duration-300 hover:-translate-y-1"
                   >
                     <Icon className="w-4 h-4" />
                   </a>

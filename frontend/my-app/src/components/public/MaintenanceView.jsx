@@ -375,9 +375,9 @@ export default function MaintenanceView() {
         <div className="relative z-10 flex flex-col items-center gap-5 w-full max-w-3xl mx-auto py-1 sm:py-2">
           
           {/* Logo & Platform Name: Brand DW Style (Stacked text) */}
-          <div className="w-full flex items-center justify-center gap-2.5 sm:gap-3 mb-2 flex-shrink-0 mx-auto -translate-x-[4px]">
-            <img loading="lazy" src={logoDark} alt="DealWear Logo" className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.15)] flex-shrink-0" />
-            <div className="flex flex-col text-left justify-center flex-shrink-0">
+          <div className="w-full flex items-center justify-center gap-2.5 sm:gap-3 mb-2 shrink-0 mx-auto -translate-x-[4px]">
+            <img loading="lazy" src={logoDark} alt="DealWear Logo" className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.15)] shrink-0" />
+            <div className="flex flex-col text-left justify-center shrink-0">
               <span className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none drop-shadow">
                 {generalSettings.sitename}
               </span>
@@ -388,7 +388,7 @@ export default function MaintenanceView() {
           </div>
 
           {/* Main Text: Bold, premium typography in white followed by a short clean sub-text */}
-          <div className="space-y-3 max-w-lg flex-shrink-0">
+          <div className="space-y-3 max-w-lg shrink-0">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-tight drop-shadow-md">
               Hệ thống đang được bảo trì định kỳ
             </h1>
@@ -401,7 +401,7 @@ export default function MaintenanceView() {
           </div>
 
           {/* Countdown Timer: An active countdown displaying large, crisp glowing red numbers */}
-          <div className="w-full flex items-center justify-center gap-2 sm:gap-3 text-4xl sm:text-5xl font-black text-red-500 tracking-tight drop-shadow-[0_0_30px_rgba(239,68,68,0.6)] my-1 flex-shrink-0">
+          <div className="w-full flex items-center justify-center gap-2 sm:gap-3 text-4xl sm:text-5xl font-black text-red-500 tracking-tight drop-shadow-[0_0_30px_rgba(239,68,68,0.6)] my-1 shrink-0">
             <span>{timeLeft.hours}</span>
             <span className="text-red-500/60">:</span>
             <span>{timeLeft.minutes}</span>
@@ -410,11 +410,11 @@ export default function MaintenanceView() {
           </div>
 
           {/* Nút tải lại trang */}
-          <div className="flex justify-center w-full flex-shrink-0">
+          <div className="flex justify-center w-full shrink-0">
             <button
               type="button"
               onClick={handleCheckRetry}
-              className="px-8 py-3 rounded-xl bg-[#21262d] hover:bg-[#30363d] text-slate-200 font-bold border border-[#30363d] shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm backdrop-blur-md"
+              className="px-8 py-3 rounded-xl bg-[#21262d] hover:bg-[#30363d] text-slate-200 font-bold border border-[#30363d] shadow-xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm backdrop-blur-md"
             >
               <RefreshCw className="w-3.5 h-3.5 text-emerald-400" /> 
               Thử tải lại trang
@@ -422,11 +422,11 @@ export default function MaintenanceView() {
           </div>
 
           {/* THIẾT KẾ GỌN NHẸ & KHÔNG BORDER: Tối ưu căn chỉnh thẳng hàng cho Mobile (xếp dọc giữa) và Tablet/Desktop (xếp ngang) */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-center gap-4 sm:gap-8 md:gap-12 w-full pt-3 mt-1 flex-shrink-0 mx-auto max-w-fit sm:max-w-none">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-center gap-4 sm:gap-8 md:gap-12 w-full pt-3 mt-1 shrink-0 mx-auto max-w-fit sm:max-w-none">
             
             {/* Email */}
-            <a href={`mailto:${generalSettings.email}`} className="flex items-center gap-3 group cursor-pointer transition-all">
-              <Mail className="w-4 h-4 text-slate-400 group-hover:text-emerald-400 transition-colors flex-shrink-0" />
+            <a href={`mailto:${generalSettings.email}`} className="flex items-center gap-3 group cursor-pointer transition">
+              <Mail className="w-4 h-4 text-slate-400 group-hover:text-emerald-400 transition-colors shrink-0" />
               <div className="text-left">
                 <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block leading-none mb-1">Email hỗ trợ</span>
                 <span className="text-xs font-extrabold text-white group-hover:text-emerald-400 transition-colors block leading-none">{generalSettings.email}</span>
@@ -434,8 +434,8 @@ export default function MaintenanceView() {
             </a>
 
             {/* Hotline */}
-            <a href={`tel:${generalSettings.phone}`} className="flex items-center gap-3 group cursor-pointer transition-all">
-              <Phone className="w-4 h-4 text-slate-400 group-hover:text-cyan-400 transition-colors flex-shrink-0" />
+            <a href={`tel:${generalSettings.phone}`} className="flex items-center gap-3 group cursor-pointer transition">
+              <Phone className="w-4 h-4 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
               <div className="text-left">
                 <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block leading-none mb-1">Hotline CSKH</span>
                 <span className="text-xs font-extrabold text-white group-hover:text-cyan-400 transition-colors block leading-none">{generalSettings.phone}</span>
@@ -443,8 +443,8 @@ export default function MaintenanceView() {
             </a>
 
             {/* Văn phòng & Giờ làm việc */}
-            <div className="flex items-center gap-3 group transition-all">
-              <MapPin className="w-4 h-4 text-slate-400 group-hover:text-amber-400 transition-colors flex-shrink-0" />
+            <div className="flex items-center gap-3 group transition">
+              <MapPin className="w-4 h-4 text-slate-400 group-hover:text-amber-400 transition-colors shrink-0" />
               <div className="text-left">
                 <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block leading-none mb-1">Văn phòng ({generalSettings.workingHours})</span>
                 <span className="text-xs font-extrabold text-white group-hover:text-amber-400 transition-colors block leading-none">{generalSettings.address}</span>
@@ -482,7 +482,7 @@ export default function MaintenanceView() {
 
                 {adminError && (
                   <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs sm:text-sm font-semibold leading-relaxed flex items-center gap-2.5 animate-shake">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-400" />
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
                     <span>{adminError}</span>
                   </div>
                 )}
@@ -500,7 +500,7 @@ export default function MaintenanceView() {
                       placeholder="admin@dealwear.vn"
                       required
                       autoFocus
-                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-medium"
+                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition font-medium"
                     />
                   </div>
 
@@ -515,7 +515,7 @@ export default function MaintenanceView() {
                       onChange={(e) => setAdminPassword(e.target.value)}
                       placeholder="••••••••"
                       required
-                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-medium"
+                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition font-medium"
                     />
                   </div>
 
@@ -533,7 +533,7 @@ export default function MaintenanceView() {
                     <button
                       type="submit"
                       disabled={adminLoading}
-                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-slate-900 font-black rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
+                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-slate-900 font-black rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
                     >
                       {adminLoading ? 'Đang xác thực...' : 'Đăng nhập & Tiếp tục'}
                     </button>
@@ -560,7 +560,7 @@ export default function MaintenanceView() {
 
                 {adminError && (
                   <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs sm:text-sm font-semibold leading-relaxed flex items-center gap-2.5 animate-shake">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-400" />
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
                     <span>{adminError}</span>
                   </div>
                 )}
@@ -579,7 +579,7 @@ export default function MaintenanceView() {
                       placeholder="123456"
                       required
                       autoFocus
-                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-medium tracking-widest text-center text-lg"
+                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition font-medium tracking-widest text-center text-lg"
                     />
                   </div>
 
@@ -587,7 +587,7 @@ export default function MaintenanceView() {
                     <button
                       type="submit"
                       disabled={adminLoading}
-                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-slate-900 font-black rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
+                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-slate-900 font-black rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
                     >
                       {adminLoading ? 'Đang xác thực...' : 'Xác thực & Vào Dashboard'}
                     </button>
@@ -595,7 +595,7 @@ export default function MaintenanceView() {
                     <button
                       type="button"
                       onClick={() => { setAdminStep(1); setAdminError(''); setSuccessMsg(''); setMfaCode(''); setCaptchaValue(null); }}
-                      className="w-full py-2.5 bg-transparent hover:bg-[#21262d] text-slate-400 hover:text-white font-semibold rounded-xl transition-all text-xs cursor-pointer border border-transparent hover:border-[#30363d]"
+                      className="w-full py-2.5 bg-transparent hover:bg-[#21262d] text-slate-400 hover:text-white font-semibold rounded-xl transition text-xs cursor-pointer border border-transparent hover:border-[#30363d]"
                     >
                       Quay lại đăng nhập
                     </button>
@@ -626,7 +626,7 @@ export default function MaintenanceView() {
 
                 {adminError && (
                   <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs sm:text-sm font-semibold leading-relaxed flex items-center gap-2.5 animate-shake">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-400" />
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
                     <span>{adminError}</span>
                   </div>
                 )}
@@ -645,7 +645,7 @@ export default function MaintenanceView() {
                       placeholder="123456"
                       required
                       autoFocus
-                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-medium tracking-widest text-center text-lg"
+                      className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition font-medium tracking-widest text-center text-lg"
                     />
                   </div>
 
@@ -653,7 +653,7 @@ export default function MaintenanceView() {
                     <button
                       type="submit"
                       disabled={adminLoading}
-                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-slate-900 font-black rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
+                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-slate-900 font-black rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
                     >
                       {adminLoading ? 'Đang kiểm tra...' : 'Xác nhận & Vào Dashboard'}
                     </button>
@@ -662,7 +662,7 @@ export default function MaintenanceView() {
                       <button
                         type="button"
                         onClick={() => { setAdminStep(1); setAdminError(''); setSuccessMsg(''); setMfaCode(''); setCaptchaValue(null); setCountdown(0); }}
-                        className="flex-1 py-2.5 bg-transparent hover:bg-[#21262d] text-slate-400 hover:text-white font-semibold rounded-xl transition-all text-xs cursor-pointer border border-transparent hover:border-[#30363d]"
+                        className="flex-1 py-2.5 bg-transparent hover:bg-[#21262d] text-slate-400 hover:text-white font-semibold rounded-xl transition text-xs cursor-pointer border border-transparent hover:border-[#30363d]"
                       >
                         Quay lại
                       </button>
@@ -670,7 +670,7 @@ export default function MaintenanceView() {
                         type="button"
                         onClick={handleResendEmailOtp}
                         disabled={adminLoading || countdown > 0}
-                        className="flex-1 py-2.5 bg-[#21262d] hover:bg-[#30363d] text-slate-200 font-semibold rounded-xl transition-all text-xs cursor-pointer border border-[#30363d] disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 py-2.5 bg-[#21262d] hover:bg-[#30363d] text-slate-200 font-semibold rounded-xl transition text-xs cursor-pointer border border-[#30363d] disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {countdown > 0 ? `Gửi lại sau (${countdown}s)` : 'Gửi lại mã OTP'}
                       </button>

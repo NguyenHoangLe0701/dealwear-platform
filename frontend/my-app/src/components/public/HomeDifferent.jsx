@@ -107,7 +107,7 @@ export default function HomeDifferent() {
             ].map((item) => (
               <div 
                 key={item.id}
-                className="bg-white dark:bg-surface-900 p-8 rounded-[2rem] border border-gray-100 dark:border-surface-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+                className="bg-white dark:bg-surface-900 p-8 rounded-[2rem] border border-gray-100 dark:border-surface-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 group"
               >
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-3xl drop-shadow-md">{item.icon}</span>

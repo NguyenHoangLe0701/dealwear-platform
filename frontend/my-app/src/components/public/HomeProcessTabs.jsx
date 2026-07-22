@@ -84,7 +84,7 @@ export default function HomeProcessTabs() {
                 <button type="button"
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative z-10 w-1/2 sm:w-[160px] py-3.5 text-sm font-bold rounded-xl transition-all duration-300 ${
+                  className={`relative z-10 w-1/2 sm:w-[160px] py-3.5 text-sm font-bold rounded-xl transition duration-300 ${
                     activeTab === tab.id ? 'text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-surface-400 hover:text-gray-700'
                   }`}
                 >

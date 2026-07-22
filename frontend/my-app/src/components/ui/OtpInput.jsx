@@ -54,7 +54,7 @@ export default function OtpInput({ value, onChange, length = 6, error, isSuccess
 
   const getInputClassName = (digit, index) => {
     const isFocused = focusedIndex === index;
-    const base = 'w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold rounded-xl border-2 transition-all duration-200 outline-none';
+    const base = 'w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold rounded-xl border-2 transition duration-200 outline-none';
 
     if (isSuccess && digit) {
       return `${base} bg-emerald-500/15 border-emerald-500 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.35)]`;

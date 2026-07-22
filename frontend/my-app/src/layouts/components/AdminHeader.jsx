@@ -143,7 +143,7 @@ export default function AdminHeader({ onMenuToggle }) {
             onKeyDown={handleKeyDown}
             placeholder="Tìm kiếm nhanh..."
             aria-label="Tìm kiếm nhanh"
-            className="w-full h-[42px] pl-11 pr-4 text-[13px] rounded-xl bg-surface-700/20 border border-surface-700/50 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 focus:bg-surface-700/40 transition-all duration-200"
+            className="w-full h-[42px] pl-11 pr-4 text-[13px] rounded-xl bg-surface-700/20 border border-surface-700/50 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 focus:bg-surface-700/40 transition duration-200"
           />
           
           {isDropdownOpen && query && (
@@ -188,7 +188,7 @@ export default function AdminHeader({ onMenuToggle }) {
         {/* View Public Site Action */}
         <button type="button"
           onClick={() => navigate('/')}
-          className="p-2.5 text-surface-400 hover:text-surface-100 transition-all duration-200 group"
+          className="p-2.5 text-surface-400 hover:text-surface-100 transition duration-200 group"
           title="Trang Chủ Website"
         >
           <Home className="w-5 h-5 group-hover:scale-110 transition-transform" />
@@ -201,7 +201,7 @@ export default function AdminHeader({ onMenuToggle }) {
 
         <Dropdown
           trigger={
-            <div className="flex items-center gap-3 py-1.5 px-2 hover:bg-surface-700/50 transition-all duration-200 cursor-pointer group">
+            <div className="flex items-center gap-3 py-1.5 px-2 hover:bg-surface-700/50 transition duration-200 cursor-pointer group">
               <Avatar src={user?.avatarUrl} name={user?.fullName || 'Người dùng'} size="md" status="online" />
               <div className="hidden md:block text-left">
                 <p className="text-sm font-semibold text-surface-100 leading-none">

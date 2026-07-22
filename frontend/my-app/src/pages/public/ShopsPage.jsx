@@ -74,12 +74,12 @@ function ShopCard({ shop, isDark }) {
   return (
     <Link
       to={`/shops/${shop.slug}`}
-      className="group block transition-all duration-500"
+      className="group block transition duration-500"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <div 
-        className="relative overflow-hidden mb-4 p-4 transition-all duration-500"
+        className="relative overflow-hidden mb-4 p-4 transition duration-500"
         style={{ 
           background: theme.imageContainerBg, 
           borderRadius: theme.borderRadius,
@@ -216,14 +216,14 @@ function ShopFilters({ search, setSearch, activeCategory, setActiveCategory, isD
           </div>
           <div className="relative hidden sm:block">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: textMuted }} />
-            <input type="text" placeholder="Tìm cửa hàng..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 pr-4 py-2.5 text-[11px] font-semibold rounded-full transition-all w-56 outline-none" style={{ background: isDark ? '#1c1c1e' : '#fff', border: `1px solid ${borderColor}`, color: textPrimary }} />
+            <input type="text" placeholder="Tìm cửa hàng..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 pr-4 py-2.5 text-[11px] font-semibold rounded-full transition w-56 outline-none" style={{ background: isDark ? '#1c1c1e' : '#fff', border: `1px solid ${borderColor}`, color: textPrimary }} />
           </div>
         </div>
         <div className="flex items-center gap-1.5 pb-0 overflow-x-auto scrollbar-none">
           {shopCategories.map(cat => {
             const isActive = activeCategory === cat;
             return (
-              <button type="button" key={cat} onClick={() => setActiveCategory(cat)} className="flex-shrink-0 px-4 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] border-b-2 transition-all duration-200" style={{ borderColor: isActive ? 'var(--color-brand-500)' : 'transparent', color: isActive ? 'var(--color-brand-500)' : textMuted }}>
+              <button type="button" key={cat} onClick={() => setActiveCategory(cat)} className="shrink-0 px-4 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] border-b-2 transition duration-200" style={{ borderColor: isActive ? 'var(--color-brand-500)' : 'transparent', color: isActive ? 'var(--color-brand-500)' : textMuted }}>
                 {cat}
               </button>
             );
@@ -255,7 +255,7 @@ function BottomCTA({ isDark, brandColor, borderColor, textPrimary, textMuted }) 
         <p className="text-[9px] font-black uppercase tracking-[0.25em] mb-4" style={{ color: 'var(--color-brand-400)' }}>Đối tác cửa hàng</p>
         <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tighter mb-4" style={{ color: textPrimary }}>Muốn hợp tác với DealWear?</h2>
         <p className="text-sm leading-relaxed mb-8" style={{ color: textMuted }}>Chúng tôi đang tìm kiếm các cửa hàng chất lượng để mang đến những deal tốt nhất cho cộng đồng mua sắm thông minh.</p>
-        <Link to="/contact" className="inline-flex items-center gap-3 px-8 py-4 text-[11px] font-black uppercase tracking-[0.2em] transition-all duration-300 hover:gap-4" style={{ background: 'var(--color-brand-500)', color: '#fff' }}>
+        <Link to="/contact" className="inline-flex items-center gap-3 px-8 py-4 text-[11px] font-black uppercase tracking-[0.2em] transition duration-300 hover:gap-4" style={{ background: 'var(--color-brand-500)', color: '#fff' }}>
           Liên hệ hợp tác <ExternalLink className="w-3.5 h-3.5" />
         </Link>
       </div>

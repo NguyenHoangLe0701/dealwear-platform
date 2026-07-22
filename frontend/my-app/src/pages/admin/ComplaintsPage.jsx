@@ -132,7 +132,7 @@ export default function ComplaintsPage() {
         </div>
         <div className="flex gap-3 relative z-10">
           <button type="button" onClick={handleMarkAllRead} disabled={unreadCount === 0}
-            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition ${
               unreadCount > 0
                 ? 'bg-surface-200 text-surface-900 hover:bg-surface-300 border border-surface-300'
                 : 'bg-surface-800 text-surface-500 border border-surface-700 cursor-not-allowed'
@@ -141,7 +141,7 @@ export default function ComplaintsPage() {
             <CheckCircle className="w-4 h-4" /> Đánh dấu đã đọc tất cả
           </button>
           <button type="button" onClick={() => openDeleteModal(null)} disabled={complaints.length === 0}
-            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition ${
               complaints.length > 0
                 ? 'bg-danger-500/10 text-danger-500 hover:bg-danger-500 hover:text-white border border-danger-500/20'
                 : 'bg-surface-800 text-surface-500 border border-surface-700 cursor-not-allowed'
@@ -157,7 +157,7 @@ export default function ComplaintsPage() {
         <div className="flex gap-2 w-full sm:w-auto p-1 bg-surface-800 rounded-xl border border-surface-700/50">
           {[['all','Tất cả'],['unread','Chưa đọc'],['read','Đã đọc']].map(([val, label]) => (
             <button type="button" key={val} onClick={() => setFilterStatus(val)}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition ${
                 filterStatus === val
                   ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
                   : 'text-surface-500 hover:text-surface-100 hover:bg-surface-700/50'
@@ -169,7 +169,7 @@ export default function ComplaintsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
           <input type="text" placeholder="Tìm kiếm tin nhắn..." value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-surface-700/50 border border-surface-600/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-100 placeholder-surface-500 focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition-all"
+            className="w-full bg-surface-700/50 border border-surface-600/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-100 placeholder-surface-500 focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition"
           />
         </div>
       </div>
@@ -188,7 +188,7 @@ export default function ComplaintsPage() {
 
         {filteredComplaints.map(c => (
           <div key={c.id}
-            className={`group flex gap-4 p-4 rounded-xl border transition-all relative overflow-hidden ${
+            className={`group flex gap-4 p-4 rounded-xl border transition relative overflow-hidden ${
               c.read
                 ? 'bg-surface-800/50 border-surface-700/50 hover:border-surface-600'
                 : 'bg-surface-800 border-brand-500/30 hover:border-brand-500/60 shadow-lg shadow-brand-500/5'
@@ -197,7 +197,7 @@ export default function ComplaintsPage() {
             {!c.read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-500" />}
 
             {/* Icon */}
-            <div className="mt-1 w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-brand-500/10 text-brand-400 border border-brand-500/20">
+            <div className="mt-1 w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-brand-500/10 text-brand-400 border border-brand-500/20">
               <Mail className="w-5 h-5" />
             </div>
 

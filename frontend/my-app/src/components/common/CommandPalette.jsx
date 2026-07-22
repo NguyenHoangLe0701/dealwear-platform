@@ -162,7 +162,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                         key={item.id}
                         onClick={() => handleSelect(item)}
                         onMouseEnter={() => setSelectedIndex(idx)}
-                        className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all text-left ${
+                        className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition text-left ${
                           selectedIndex === idx ? 'bg-brand-500/10 border-l-4 border-brand-500' : 'hover:bg-surface-800/50 border-l-4 border-transparent'
                         }`}
                       >

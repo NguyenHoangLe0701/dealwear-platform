@@ -174,11 +174,11 @@ export default function PartnerShopsPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm shop..." className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all" />
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm shop..." className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition" />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             {shopCategories.map(cat => (
-              <button type="button" key={cat} onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${catFilter === cat ? 'bg-brand-600 text-white' : 'bg-surface-700/50 text-surface-400 hover:text-surface-200'}`}>{cat}</button>
+              <button type="button" key={cat} onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition ${catFilter === cat ? 'bg-brand-600 text-white' : 'bg-surface-700/50 text-surface-400 hover:text-surface-200'}`}>{cat}</button>
             ))}
           </div>
         </div>
@@ -198,7 +198,7 @@ export default function PartnerShopsPage() {
                 aria-expanded={expandedShop === shop.id}
                 title="Xem sản phẩm"
               >
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0 group-hover:border-brand-500/50 transition-colors">
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 shrink-0 group-hover:border-brand-500/50 transition-colors">
                   {shop.logo ? <img loading="lazy" src={shop.logo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} /> : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -264,7 +264,7 @@ export default function PartnerShopsPage() {
                             <tr key={prod.id} className="hover:bg-surface-800/30 transition-colors">
                               <td className="px-3 py-2.5">
                                 <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface-700/50 flex-shrink-0">
+                                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface-700/50 shrink-0">
                                     {prod.imageUrl ? <img loading="lazy" src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Package className="w-4 h-4 text-surface-500" /></div>}
                                   </div>
                                   <div className="min-w-0"><p className="font-medium text-surface-200 truncate max-w-[200px]">{prod.name}</p><p className="text-xs text-surface-500">{prod.category}</p></div>
@@ -302,7 +302,7 @@ export default function PartnerShopsPage() {
             <Input id="shop-name" label="Tên Shop *" value={shopForm.name} onChange={e => setShopField('name', e.target.value)} placeholder="Nike Store HCM" />
             <div className="flex flex-col gap-1.5">
               <label htmlFor="shop-category" className="text-sm font-medium text-surface-300">Danh mục</label>
-              <select id="shop-category" value={shopForm.category} onChange={e => setShopField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">
+              <select id="shop-category" value={shopForm.category} onChange={e => setShopField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition">
                 {shopCategories.flatMap(c => c === 'Tất cả' ? [] : [<option key={c} value={c}>{c}</option>])}
               </select>
             </div>
@@ -311,7 +311,7 @@ export default function PartnerShopsPage() {
             <Input id="shop-logo" label="Logo URL" value={shopForm.logo} onChange={e => setShopField('logo', e.target.value)} placeholder="https://..." />
             <Input id="shop-cover" label="Cover Image URL" value={shopForm.coverImage} onChange={e => setShopField('coverImage', e.target.value)} placeholder="https://..." />
           </div>
-          <div><label htmlFor="shop-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="shop-desc" value={shopForm.description} onChange={e => setShopField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all resize-none placeholder:text-surface-500" placeholder="Mô tả cửa hàng..." /></div>
+          <div><label htmlFor="shop-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="shop-desc" value={shopForm.description} onChange={e => setShopField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition resize-none placeholder:text-surface-500" placeholder="Mô tả cửa hàng..." /></div>
           
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input id="shop-commission" label="% Markup (hoa hồng)" type="number" value={shopForm.commissionRate} onChange={e => setShopField('commissionRate', e.target.value)} placeholder="15" />
@@ -360,14 +360,14 @@ export default function PartnerShopsPage() {
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5"><label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục SP</label><select id="prod-category" value={prodForm.category} onChange={e => setProdField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all">{productCategories.flatMap(c => c === 'Tất cả' ? [] : [<option key={c} value={c}>{c}</option>])}</select></div>
+            <div className="flex flex-col gap-1.5"><label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục SP</label><select id="prod-category" value={prodForm.category} onChange={e => setProdField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition">{productCategories.flatMap(c => c === 'Tất cả' ? [] : [<option key={c} value={c}>{c}</option>])}</select></div>
             <Input id="prod-img" label="URL ảnh" value={prodForm.imageUrl} onChange={e => setProdField('imageUrl', e.target.value)} placeholder="https://..." />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="prod-sizes" label="Sizes (phân cách bởi dấu phẩy)" value={prodForm.sizes} onChange={e => setProdField('sizes', e.target.value)} placeholder="S, M, L, XL" />
             <Input id="prod-colors" label="Màu sắc (phân cách bởi dấu phẩy)" value={prodForm.colors} onChange={e => setProdField('colors', e.target.value)} placeholder="Đen, Trắng, Xám" />
           </div>
-          <div><label htmlFor="prod-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="prod-desc" value={prodForm.description} onChange={e => setProdField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all resize-none placeholder:text-surface-500" placeholder="Mô tả sản phẩm..." /></div>
+          <div><label htmlFor="prod-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="prod-desc" value={prodForm.description} onChange={e => setProdField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition resize-none placeholder:text-surface-500" placeholder="Mô tả sản phẩm..." /></div>
         </div>
       </Modal>
 

@@ -16,7 +16,7 @@ function ToggleSwitch({ active, onChange, disabled }) {
       disabled={disabled}
       aria-label={active ? 'Tắt bảo trì' : 'Bật bảo trì'}
       className={`
-        relative inline-flex items-center h-7 w-14 rounded-full p-1 transition-all duration-300 focus:outline-none
+        relative inline-flex items-center h-7 w-14 rounded-full p-1 transition duration-300 focus:outline-none
         ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
         ${active
           ? 'bg-red-500 shadow-[0_0_16px_rgba(239,68,68,0.5)]'
@@ -325,7 +325,7 @@ export default function MaintenanceSettings() {
         </div>
 
         {/* CHẾ ĐỘ 1: BẬT BẢO TRÌ NGAY LẬP TỨC */}
-        <div className={`p-6 rounded-3xl border transition-all duration-300 ${settings.isScheduledEnable ? 'bg-surface-800/20 border-surface-700/30 opacity-40 pointer-events-none' : 'bg-surface-800/60 border-surface-700/80 shadow-lg'}`}>
+        <div className={`p-6 rounded-3xl border transition duration-300 ${settings.isScheduledEnable ? 'bg-surface-800/20 border-surface-700/30 opacity-40 pointer-events-none' : 'bg-surface-800/60 border-surface-700/80 shadow-lg'}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className={`p-3 rounded-2xl border ${settings.isMaintenanceMode ? 'bg-red-500/20 border-red-500/30 text-red-500' : 'bg-surface-700 border-surface-600 text-surface-400'}`}>
@@ -354,7 +354,7 @@ export default function MaintenanceSettings() {
         </div>
 
         {/* CHẾ ĐỘ 2: LÊN LỊCH HẸN GIỜ TỰ ĐỘNG BẬT */}
-        <div className={`p-6 rounded-3xl border transition-all duration-300 ${settings.isMaintenanceMode ? 'bg-surface-800/20 border-surface-700/30 opacity-40 pointer-events-none' : 'bg-surface-800/60 border-surface-700/80 shadow-lg'}`}>
+        <div className={`p-6 rounded-3xl border transition duration-300 ${settings.isMaintenanceMode ? 'bg-surface-800/20 border-surface-700/30 opacity-40 pointer-events-none' : 'bg-surface-800/60 border-surface-700/80 shadow-lg'}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className={`p-3 rounded-2xl border ${settings.isScheduledEnable ? 'bg-brand-500/20 border-brand-500/30 text-brand-400' : 'bg-surface-700 border-surface-600 text-surface-400'}`}>
@@ -392,7 +392,7 @@ export default function MaintenanceSettings() {
                   type="datetime-local"
                   value={settings.scheduledDate || ''}
                   onChange={(e) => handleChange('scheduledDate', e.target.value)}
-                  className="w-full rounded-2xl border border-brand-500/30 bg-white dark:bg-surface-800/80 text-sm p-3.5 font-bold text-black dark:text-white focus:ring-2 focus:ring-brand-500/60 transition-all outline-none shadow-inner"
+                  className="w-full rounded-2xl border border-brand-500/30 bg-white dark:bg-surface-800/80 text-sm p-3.5 font-bold text-black dark:text-white focus:ring-2 focus:ring-brand-500/60 transition outline-none shadow-inner"
                 />
               </div>
             </div>
@@ -421,7 +421,7 @@ export default function MaintenanceSettings() {
                 type="datetime-local"
                 value={settings.targetDate}
                 onChange={(e) => handleChange('targetDate', e.target.value)}
-                className="w-full rounded-2xl border border-surface-700 bg-white dark:bg-surface-800/60 text-sm p-3.5 font-bold text-black dark:text-white focus:ring-2 focus:ring-brand-500/40 transition-all outline-none shadow-inner"
+                className="w-full rounded-2xl border border-surface-700 bg-white dark:bg-surface-800/60 text-sm p-3.5 font-bold text-black dark:text-white focus:ring-2 focus:ring-brand-500/40 transition outline-none shadow-inner"
               />
             </div>
 
@@ -432,7 +432,7 @@ export default function MaintenanceSettings() {
                 rows={3} 
                 value={settings.message}
                 onChange={(e) => handleChange('message', e.target.value)}
-                className="w-full rounded-2xl border border-surface-700 bg-surface-900/60 text-sm p-4 text-surface-200 focus:ring-2 focus:ring-brand-500/40 transition-all outline-none resize-none shadow-inner" 
+                className="w-full rounded-2xl border border-surface-700 bg-surface-900/60 text-sm p-4 text-surface-200 focus:ring-2 focus:ring-brand-500/40 transition outline-none resize-none shadow-inner" 
                 placeholder="Chúng tôi xin lỗi vì sự bất tiện này."
               />
             </div>
@@ -485,7 +485,7 @@ export default function MaintenanceSettings() {
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="Nhập mật khẩu của bạn..."
-                    className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 text-white focus:ring-2 focus:ring-brand-500/40 transition-all outline-none"
+                    className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 text-white focus:ring-2 focus:ring-brand-500/40 transition outline-none"
                     autoFocus
                   />
                 </div>
@@ -510,7 +510,7 @@ export default function MaintenanceSettings() {
                     value={adminOtp}
                     onChange={(e) => setAdminOtp(e.target.value)}
                     maxLength={6}
-                    className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-center text-2xl tracking-[12px] p-3 font-bold text-brand-400 focus:ring-2 focus:ring-brand-500/40 transition-all outline-none"
+                    className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-center text-2xl tracking-[12px] p-3 font-bold text-brand-400 focus:ring-2 focus:ring-brand-500/40 transition outline-none"
                     autoFocus
                   />
                   <p className="text-[11px] text-surface-400 mt-2 text-center">

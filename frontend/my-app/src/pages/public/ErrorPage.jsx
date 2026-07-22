@@ -35,7 +35,7 @@ export default function ErrorPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-500 hover:bg-brand-600 text-white font-black uppercase tracking-[0.15em] rounded-2xl shadow-xl shadow-brand-500/20 transition-all active:scale-95 group"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-500 hover:bg-brand-600 text-white font-black uppercase tracking-[0.15em] rounded-2xl shadow-xl shadow-brand-500/20 transition active:scale-95 group"
             >
               <Home className="w-4 h-4" />
               Về trang chủ
@@ -43,7 +43,7 @@ export default function ErrorPage() {
             
             <button type="button"
               onClick={() => window.location.reload()}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-black uppercase tracking-[0.15em] rounded-2xl border border-white/10 transition-all active:scale-95"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-black uppercase tracking-[0.15em] rounded-2xl border border-white/10 transition active:scale-95"
             >
               <RefreshCcw className="w-4 h-4" />
               Thử lại

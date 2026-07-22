@@ -41,7 +41,7 @@ const SUPPORT_TOPICS = [
   'Góp ý & Các vấn đề khác',
 ];
 
-const INPUT_CLS = 'w-full px-5 py-4 bg-gray-50/80 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-2xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all duration-300 shadow-sm';
+const INPUT_CLS = 'w-full px-5 py-4 bg-gray-50/80 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-2xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition duration-300 shadow-sm';
 
 export default function ContactPage() {
   const { themeMode } = useTheme();
@@ -176,7 +176,7 @@ export default function ContactPage() {
               <Wrapper
                 key={info.title}
                 {...wrapperProps}
-                className={`group flex flex-col items-center text-center p-7 rounded-3xl bg-white dark:bg-surface-800 border ${info.border} shadow-xl shadow-gray-900/5 dark:shadow-none hover:shadow-2xl ${info.glow} transition-all duration-500 hover:-translate-y-2`}
+                className={`group flex flex-col items-center text-center p-7 rounded-3xl bg-white dark:bg-surface-800 border ${info.border} shadow-xl shadow-gray-900/5 dark:shadow-none hover:shadow-2xl ${info.glow} transition duration-500 hover:-translate-y-2`}
               >
                 <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-5 ${info.bg} border ${info.border} group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-md shadow-gray-900/5`}>
                   <Icon className={`w-6 h-6 ${info.color}`} />
@@ -200,7 +200,7 @@ export default function ContactPage() {
               {/* Form Header */}
               <div className="px-8 py-6 lg:px-10 lg:py-8 border-b border-gray-100 dark:border-surface-700/80 bg-gradient-to-r from-gray-50/50 to-white dark:from-surface-800 dark:to-surface-800/50">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-brand-500 via-brand-600 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/30 text-white flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-brand-500 via-brand-600 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/30 text-white shrink-0">
                     <Send className="w-6 h-6" />
                   </div>
                   <div>
@@ -223,7 +223,7 @@ export default function ContactPage() {
                     </p>
                     <button type="button" 
                       onClick={() => setSubmitted(false)} 
-                      className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-surface-700 dark:hover:bg-surface-600 text-gray-800 dark:text-surface-200 font-bold rounded-2xl transition-all duration-200 text-sm"
+                      className="inline-flex items-center gap-2 px-8 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-surface-700 dark:hover:bg-surface-600 text-gray-800 dark:text-surface-200 font-bold rounded-2xl transition duration-200 text-sm"
                     >
                       Gửi tin nhắn khác
                     </button>
@@ -266,7 +266,7 @@ export default function ContactPage() {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full flex items-center justify-center gap-3 px-8 py-5 bg-gradient-to-r from-brand-500 via-brand-600 to-cyan-500 hover:from-brand-600 hover:via-brand-700 hover:to-cyan-600 text-white font-black rounded-2xl shadow-xl shadow-brand-500/25 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed group text-base"
+                        className="w-full flex items-center justify-center gap-3 px-8 py-5 bg-gradient-to-r from-brand-500 via-brand-600 to-cyan-500 hover:from-brand-600 hover:via-brand-700 hover:to-cyan-600 text-white font-black rounded-2xl shadow-xl shadow-brand-500/25 transition duration-300 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed group text-base"
                       >
                         {isSubmitting ? (
                           <div className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin" />
@@ -291,7 +291,7 @@ export default function ContactPage() {
                 <iframe
                   title="Google Map Location"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.4749216172674!2d106.61553537583648!3d10.851445757805193!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752b2a11844fb9%3A0xbed3d5f0a6d6e0fe!2zVHLGsOG7nW5nIMSQ4bqhaSBI4buNYyBHaWFvIFRow7RuZyBW4bqtbiBU4bqjaSBUaMOgbmggUGjhu5EgSOG7kyBDaMOtIE1pbmggKFVUSCkgLSBDxqEgc-G7nyAz!5e0!3m2!1svi!2s!4v1714223600000!5m2!1svi!2s"
-                  className="w-full h-full grayscale-[0.2] contrast-105 group-hover:grayscale-0 transition-all duration-700"
+                  className="w-full h-full grayscale-[0.2] contrast-105 group-hover:grayscale-0 transition duration-700"
                   style={{ border: 0 }}
                   allowFullScreen=""
                   loading="lazy"
@@ -300,7 +300,7 @@ export default function ContactPage() {
                 {/* Overlay Info Card */}
                 <div className="absolute bottom-4 left-4 right-4 p-4 bg-gray-900/90 backdrop-blur-md rounded-3xl border border-white/10 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 bg-brand-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md shadow-brand-500/30">
+                    <div className="w-10 h-10 bg-brand-500 rounded-2xl flex items-center justify-center shrink-0 shadow-md shadow-brand-500/30">
                       <MapPin className="w-5 h-5 text-white" />
                     </div>
                     <div>
@@ -333,7 +333,7 @@ export default function ContactPage() {
 
                   <Link 
                     to="/faq" 
-                    className="inline-flex items-center justify-center gap-2.5 w-full py-4 px-6 bg-white/20 hover:bg-white/30 active:bg-white/40 backdrop-blur-md text-white font-black text-sm rounded-2xl border border-white/30 transition-all duration-300 hover:shadow-lg group"
+                    className="inline-flex items-center justify-center gap-2.5 w-full py-4 px-6 bg-white/20 hover:bg-white/30 active:bg-white/40 backdrop-blur-md text-white font-black text-sm rounded-2xl border border-white/30 transition duration-300 hover:shadow-lg group"
                   >
                     Xem câu hỏi thường gặp
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

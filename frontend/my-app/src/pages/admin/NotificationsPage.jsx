@@ -184,7 +184,7 @@ export default function NotificationsPage() {
           <button type="button" 
             onClick={handleMarkAllAsRead}
             disabled={unreadCount === 0}
-            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition ${
               unreadCount > 0 
                 ? 'bg-surface-200 text-surface-900 hover:bg-surface-300 border border-surface-300' 
                 : 'bg-surface-800 text-surface-500 border border-surface-700 cursor-not-allowed'
@@ -197,7 +197,7 @@ export default function NotificationsPage() {
           <button type="button" 
             onClick={handleDeleteAll}
             disabled={notifications.length === 0}
-            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition ${
               notifications.length > 0 
                 ? 'bg-danger-500/10 text-danger-500 hover:bg-danger-500 hover:text-white border border-danger-500/20' 
                 : 'bg-surface-800 text-surface-500 border border-surface-700 cursor-not-allowed'
@@ -216,7 +216,7 @@ export default function NotificationsPage() {
             <button type="button"
               key={f}
               onClick={() => setFilter(f)}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition ${
                 filter === f 
                   ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25' 
                   : 'text-surface-500 hover:text-surface-100 hover:bg-surface-700/50'
@@ -236,7 +236,7 @@ export default function NotificationsPage() {
             placeholder="Tìm kiếm thông báo..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-surface-700/50 border border-surface-600/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-100 placeholder-surface-500 focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition-all"
+            className="w-full bg-surface-700/50 border border-surface-600/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-100 placeholder-surface-500 focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition"
           />
         </div>
       </div>
@@ -267,7 +267,7 @@ export default function NotificationsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 onClick={() => handleNotificationClick(n)}
-                className={`group flex flex-col sm:flex-row gap-4 p-4 rounded-xl border transition-all cursor-pointer relative overflow-hidden ${
+                className={`group flex flex-col sm:flex-row gap-4 p-4 rounded-xl border transition cursor-pointer relative overflow-hidden ${
                   n.read 
                     ? 'bg-surface-800/50 border-surface-700/50 hover:border-surface-600'
                     : 'bg-surface-800 border-brand-500/30 hover:border-brand-500/60 shadow-lg shadow-brand-500/5'
@@ -277,7 +277,7 @@ export default function NotificationsPage() {
                   <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-500" />
                 )}
                 
-                <div className={`mt-1 w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 border ${getNotificationColor(n.type)}`}>
+                <div className={`mt-1 w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${getNotificationColor(n.type)}`}>
                   {getNotificationIcon(n.type)}
                 </div>
                 

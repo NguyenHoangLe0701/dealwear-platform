@@ -26,7 +26,7 @@ function ProductCard({ product, shop }) {
   };
 
   return (
-    <article className="group bg-white dark:bg-surface-900 overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl rounded-xl" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    <article className="group bg-white dark:bg-surface-900 overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-xl rounded-xl" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <div className="relative overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '3/4' }}>
         {imgErr ? (
           <div className="w-full h-full flex items-center justify-center text-4xl font-black text-gray-200">{product.name[0]}</div>
@@ -36,7 +36,7 @@ function ProductCard({ product, shop }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent transition-opacity" style={{ opacity: hovered ? 1 : 0 }} />
         {savingsPercent > 0 && <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-rose-500 text-white text-[9px] font-black tracking-wider rounded-full">-{savingsPercent}%</span>}
         {/* Contact CTA */}
-        <div className="absolute bottom-0 left-0 right-0 transition-all duration-300" style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'translateY(0)' : 'translateY(8px)' }}>
+        <div className="absolute bottom-0 left-0 right-0 transition duration-300" style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'translateY(0)' : 'translateY(8px)' }}>
           <div className="flex">
             {shop.contactZalo && <a href={shop.contactZalo} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-blue-600/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.1em] hover:bg-blue-700 transition-colors" onClick={e => e.stopPropagation()}><MessageSquare className="w-3 h-3" />Zalo</a>}
             {shop.contactMessenger && <a href={shop.contactMessenger} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-purple-600/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.1em] hover:bg-purple-700 transition-colors" onClick={e => e.stopPropagation()}><MessageSquare className="w-3 h-3" />Messenger</a>}
@@ -241,7 +241,7 @@ export default function ShopDetailPage() {
             <h1 className="text-5xl sm:text-6xl lg:text-[7rem] font-black text-white uppercase tracking-tighter leading-none mb-3">{shop.name}</h1>
             <p className="text-white/60 text-sm italic max-w-2xl mb-3">{shop.description}</p>
             {shop.discountCode && (
-              <button type="button" onClick={copyCode} className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 rounded-full text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition-all">
+              <button type="button" onClick={copyCode} className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 rounded-full text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition">
                 <Tag className="w-3.5 h-3.5" />{copied ? 'Đã copy mã!' : `Mã giảm giá: ${shop.discountCode} (-${shop.discountPercent}%)`}{!copied && <Copy className="w-3 h-3" />}
               </button>
             )}
@@ -272,7 +272,7 @@ export default function ShopDetailPage() {
               <h2 className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Sản phẩm</h2>
             </div>
             {shop.discountCode && (
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-full flex-shrink-0">
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-full shrink-0">
                 <Tag className="w-3 h-3 text-emerald-600" />
                 <span className="text-[10px] font-bold text-emerald-700">Dùng mã <strong>{shop.discountCode}</strong> giảm {shop.discountPercent}%</span>
               </div>
@@ -285,13 +285,13 @@ export default function ShopDetailPage() {
               {/* Search */}
               <div className="relative flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm kiếm sản phẩm..." className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all" />
+                <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm kiếm sản phẩm..." className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
               </div>
             </div>
             {/* Category pills */}
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
               {productCategories.map(cat => (
-                <button type="button" key={cat} onClick={() => setActiveCategory(cat)} className={`flex-shrink-0 px-4 py-2 text-[10px] font-black uppercase tracking-[0.1em] rounded-full transition-all duration-200 ${activeCategory === cat ? 'bg-gray-900 text-white shadow-lg' : 'bg-white dark:bg-surface-900 text-gray-500 dark:text-surface-400 border border-gray-200 dark:border-surface-700 hover:border-gray-300 hover:text-gray-700'}`}>
+                <button type="button" key={cat} onClick={() => setActiveCategory(cat)} className={`shrink-0 px-4 py-2 text-[10px] font-black uppercase tracking-[0.1em] rounded-full transition duration-200 ${activeCategory === cat ? 'bg-gray-900 text-white shadow-lg' : 'bg-white dark:bg-surface-900 text-gray-500 dark:text-surface-400 border border-gray-200 dark:border-surface-700 hover:border-gray-300 hover:text-gray-700'}`}>
                   {cat}
                 </button>
               ))}

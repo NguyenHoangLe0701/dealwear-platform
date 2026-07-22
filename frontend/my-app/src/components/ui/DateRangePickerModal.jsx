@@ -163,13 +163,13 @@ export default function DateRangePickerModal({ isOpen, onClose, onApply, current
 
           {error && (
             <div className="mt-2 flex items-center gap-2 p-3 rounded-lg bg-danger-500/10 text-danger-400 text-sm animate-fade-in border border-danger-500/20">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div className="mt-auto pt-4 text-xs text-surface-500 flex items-start gap-2">
-            <Calendar className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <Calendar className="w-4 h-4 shrink-0 mt-0.5" />
             <p>Dữ liệu phân tích sẽ được truy vấn dựa trên mốc thời gian thực tế ghi nhận lượt Click hoặc Đơn hàng thành công từ Shopee.</p>
           </div>
         </div>

@@ -20,14 +20,14 @@ const ToggleItem = ({ label, desc }) => {
   return (
     <button type="button" 
       onClick={() => setIsEnabled(!isEnabled)}
-      className="w-full flex items-center justify-between p-5 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl hover:border-brand-200 transition-all cursor-pointer group text-left"
+      className="w-full flex items-center justify-between p-5 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl hover:border-brand-200 transition cursor-pointer group text-left"
     >
       <div>
         <p className="text-sm font-bold text-gray-900 dark:text-white">{label}</p>
         <p className="text-xs text-gray-500 dark:text-surface-400 font-medium mt-0.5">{desc}</p>
       </div>
-      <div className={`w-11 h-6 rounded-full p-1 transition-all duration-300 ${isEnabled ? 'bg-brand-600' : 'bg-gray-200'}`}>
-        <div className={`w-4 h-4 bg-white dark:bg-surface-800 rounded-full shadow-sm transition-all duration-300 transform ${isEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+      <div className={`w-11 h-6 rounded-full p-1 transition duration-300 ${isEnabled ? 'bg-brand-600' : 'bg-gray-200'}`}>
+        <div className={`w-4 h-4 bg-white dark:bg-surface-800 rounded-full shadow-sm transition duration-300 transform ${isEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
       </div>
     </button>
   );
@@ -163,7 +163,7 @@ export default function ProfilePage() {
                   alt="Avatar"
                   className="w-32 h-32 lg:w-40 lg:h-40 rounded-full border-4 border-gray-50 dark:border-surface-700 shadow-sm object-cover bg-white dark:bg-surface-800"
                 />
-                <label className="absolute bottom-1 right-1 p-2.5 bg-brand-600 text-white rounded-full cursor-pointer hover:bg-brand-700 transition-all shadow-lg z-10 border-4 border-white">
+                <label className="absolute bottom-1 right-1 p-2.5 bg-brand-600 text-white rounded-full cursor-pointer hover:bg-brand-700 transition shadow-lg z-10 border-4 border-white">
                   <Camera className="w-5 h-5" />
                   <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
                 </label>
@@ -206,7 +206,7 @@ export default function ProfilePage() {
                   <button type="button" 
                     key={item.id} 
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full flex items-center justify-between p-4 rounded-2xl font-bold text-sm transition-all ${
+                    className={`w-full flex items-center justify-between p-4 rounded-2xl font-bold text-sm transition ${
                       activeTab === item.id 
                         ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/20' 
                         : 'text-gray-500 dark:text-surface-400 hover:bg-gray-50 dark:hover:bg-surface-800 dark:bg-surface-900 hover:text-gray-900 dark:hover:text-white dark:text-surface-50'
@@ -265,7 +265,7 @@ export default function ProfilePage() {
                           name="fullName"
                           value={formData.fullName}
                           onChange={handleChange}
-                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-white"
+                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition font-bold text-gray-900 dark:text-white"
                           placeholder="Nhập họ tên..."
                           required
                         />
@@ -282,7 +282,7 @@ export default function ProfilePage() {
                           name="phoneNumber"
                           value={formData.phoneNumber}
                           onChange={handleChange}
-                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-white"
+                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition font-bold text-gray-900 dark:text-white"
                           placeholder="Nhập SĐT..."
                         />
                       </div>
@@ -298,7 +298,7 @@ export default function ProfilePage() {
                           name="avatarUrl"
                           value={formData.avatarUrl}
                           onChange={handleChange}
-                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition-all font-bold text-gray-900 dark:text-white"
+                          className="w-full pl-14 pr-6 py-5 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/5 outline-none transition font-bold text-gray-900 dark:text-white"
                           placeholder="https://..."
                         />
                       </div>
@@ -309,7 +309,7 @@ export default function ProfilePage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex items-center gap-3 px-12 py-5 bg-gray-900 text-white font-black rounded-2xl hover:bg-brand-600 transition-all shadow-2xl shadow-gray-900/20 active:scale-95 disabled:opacity-50 uppercase tracking-widest text-sm"
+                      className="flex items-center gap-3 px-12 py-5 bg-gray-900 text-white font-black rounded-2xl hover:bg-brand-600 transition shadow-2xl shadow-gray-900/20 active:scale-95 disabled:opacity-50 uppercase tracking-widest text-sm"
                     >
                       {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
                       Cập nhật hồ sơ
@@ -356,7 +356,7 @@ export default function ProfilePage() {
                   </div>
 
                   {/* Contact Card - Professional Style */}
-                  <div className="bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600/60 rounded-2xl overflow-hidden shadow-sm hover:border-brand-300 transition-all">
+                  <div className="bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-600/60 rounded-2xl overflow-hidden shadow-sm hover:border-brand-300 transition">
                     <div className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="space-y-4">
                         <div className="flex items-center gap-2">
@@ -418,7 +418,7 @@ export default function ProfilePage() {
                           color: 'amber'
                         }
                       ].map((item) => (
-                        <div key={item.title} className="flex gap-4 p-5 rounded-2xl bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 hover:shadow-md hover:shadow-gray-200/20 transition-all group">
+                        <div key={item.title} className="flex gap-4 p-5 rounded-2xl bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 hover:shadow-md hover:shadow-gray-200/20 transition group">
                           <div className={`w-10 h-10 rounded-xl bg-${item.color}-50 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
                             <item.icon className={`w-5 h-5 text-${item.color}-600`} />
                           </div>

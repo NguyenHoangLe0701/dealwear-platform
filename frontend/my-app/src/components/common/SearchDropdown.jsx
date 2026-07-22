@@ -32,7 +32,7 @@ export default function SearchDropdown({ results, selectedIndex, onSelect, onHov
                   key={item.id}
                   onMouseEnter={() => onHover(idx)}
                   onClick={() => onSelect(item)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-left ${
                     selectedIndex === idx ? 'bg-brand-500/10 text-white' : 'text-surface-300 hover:bg-surface-800/50'
                   }`}
                 >

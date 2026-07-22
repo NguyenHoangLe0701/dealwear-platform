@@ -231,8 +231,8 @@ export default function ShopConsolePage() {
                 Crawler Command Center
               </h2>
               <div className="flex items-center gap-2 p-1 bg-surface-800/50 rounded-lg border border-surface-700/50">
-                <button type="button" onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><LayoutGrid className="w-4 h-4" /></button>
-                <button type="button" onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><List className="w-4 h-4" /></button>
+                <button type="button" onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition ${viewMode === 'grid' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><LayoutGrid className="w-4 h-4" /></button>
+                <button type="button" onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition ${viewMode === 'list' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><List className="w-4 h-4" /></button>
               </div>
             </div>
 
@@ -245,7 +245,7 @@ export default function ShopConsolePage() {
                   type="text" 
                   defaultValue={shop.website}
                   placeholder="Instagram URL..." 
-                  className="w-full bg-surface-950/50 border border-surface-700 rounded-xl py-3 pl-10 pr-4 text-sm text-surface-100 placeholder:text-surface-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 transition-all shadow-inner"
+                  className="w-full bg-surface-950/50 border border-surface-700 rounded-xl py-3 pl-10 pr-4 text-sm text-surface-100 placeholder:text-surface-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 transition shadow-inner"
                 />
               </div>
               <Button 
@@ -302,7 +302,7 @@ export default function ShopConsolePage() {
               <button type="button"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition duration-300 ${
                   activeTab === tab.id 
                     ? 'bg-surface-800 text-white shadow-xl ring-1 ring-surface-700' 
                     : 'text-surface-500 hover:text-surface-300'
@@ -324,7 +324,7 @@ export default function ShopConsolePage() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Tìm sản phẩm..." 
-              className="w-full bg-surface-900/60 border border-surface-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all"
+              className="w-full bg-surface-900/60 border border-surface-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
             />
           </div>
         </div>
@@ -342,7 +342,7 @@ export default function ShopConsolePage() {
           <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" : "space-y-3"}>
             {filteredProducts.map(prod => (
               viewMode === 'grid' ? (
-                <Card key={prod.id} className="group overflow-hidden border-surface-700/50 bg-surface-900/40 hover:border-brand-500/50 transition-all duration-500 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-500/5">
+                <Card key={prod.id} className="group overflow-hidden border-surface-700/50 bg-surface-900/40 hover:border-brand-500/50 transition duration-500 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-500/5">
                   <div className="aspect-[4/5] relative overflow-hidden bg-surface-800">
                     {prod.imageUrl ? (
                       <img loading="lazy" src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
@@ -402,7 +402,7 @@ export default function ShopConsolePage() {
                 </Card>
               ) : (
                 <div key={prod.id} className="p-3 bg-surface-900/40 border border-surface-700/50 rounded-xl hover:bg-surface-800/40 transition-colors flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-800 flex-shrink-0">
+                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-800 shrink-0">
                     <img loading="lazy" src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -454,7 +454,7 @@ export default function ShopConsolePage() {
                         <button 
                           key={img} 
                           type="button"
-                          className={`aspect-square rounded-lg overflow-hidden border cursor-pointer transition-all ${editFormData.imageUrl === img ? 'border-brand-500 scale-105 shadow-lg shadow-brand-500/20' : 'border-surface-700 bg-surface-800 hover:border-surface-500'}`} 
+                          className={`aspect-square rounded-lg overflow-hidden border cursor-pointer transition ${editFormData.imageUrl === img ? 'border-brand-500 scale-105 shadow-lg shadow-brand-500/20' : 'border-surface-700 bg-surface-800 hover:border-surface-500'}`} 
                           onClick={() => setEditFormData({...editFormData, imageUrl: img})}
                         >
                           <img loading="lazy" src={img} alt="" className="w-full h-full object-cover" />

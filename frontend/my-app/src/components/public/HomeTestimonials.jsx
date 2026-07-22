@@ -69,7 +69,7 @@ export default function HomeTestimonials() {
               {TESTIMONIALS.map((t) => (
                 <div
                   key={t.id}
-                  className="snap-center shrink-0 w-[280px] sm:w-[340px] bg-gray-100 p-6 sm:p-8 rounded-[1.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.08)] border border-gray-200 flex flex-col justify-between h-[320px] sm:h-[350px] rotate-[-3deg] hover:rotate-0 hover:-translate-y-16 sm:hover:-translate-y-24 transition-all duration-500 origin-bottom"
+                  className="snap-center shrink-0 w-[280px] sm:w-[340px] bg-gray-100 p-6 sm:p-8 rounded-[1.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.08)] border border-gray-200 flex flex-col justify-between h-[320px] sm:h-[350px] rotate-[-3deg] hover:rotate-0 hover:-translate-y-16 sm:hover:-translate-y-24 transition duration-500 origin-bottom"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center gap-1">

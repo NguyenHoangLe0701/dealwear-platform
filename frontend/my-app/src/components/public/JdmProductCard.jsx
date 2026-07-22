@@ -35,7 +35,7 @@ const JdmProductCard = ({ product, isDark }) => {
       >
         {/* Image Container */}
         <div 
-          className="relative overflow-hidden mb-4 transition-all duration-700 ease-out"
+          className="relative overflow-hidden mb-4 transition duration-700 ease-out"
           style={{ 
             background: theme.imageBg, 
             borderRadius: '1rem',
@@ -54,12 +54,12 @@ const JdmProductCard = ({ product, isDark }) => {
             className={`absolute inset-0 bg-black/5 transition-opacity duration-500 flex flex-col justify-between p-4 ${hovered ? 'opacity-100' : 'opacity-0'}`}
           >
             <div className="flex justify-end">
-              <button type="button" className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-black hover:bg-black hover:text-white transition-all duration-300 shadow-lg">
+              <button type="button" className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-black hover:bg-black hover:text-white transition duration-300 shadow-lg">
                 <Heart size={18} />
               </button>
             </div>
             
-            <button type="button" className="w-full py-3 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-xl flex items-center justify-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 shadow-2xl">
+            <button type="button" className="w-full py-3 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-xl flex items-center justify-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition duration-500 shadow-2xl">
               <ShoppingBag size={14} />
               Xem Ngay
             </button>

@@ -92,7 +92,7 @@ export default function SettingsPage() {
 
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Sidebar Navigation - Balanced Style */}
-        <aside className="w-full lg:w-72 flex-shrink-0">
+        <aside className="w-full lg:w-72 shrink-0">
           <Card padding="p-1.5" className="sticky top-24 border-surface-700/40 shadow-xl bg-surface-800/40 backdrop-blur-sm">
             <nav className="space-y-1">
               {tabs.map((tab) => {
@@ -102,7 +102,7 @@ export default function SettingsPage() {
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={`
-                      w-full flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium transition-all group
+                      w-full flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium transition group
                       ${isActive 
                         ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/20' 
                         : 'text-surface-400 hover:text-surface-100 hover:bg-surface-700/60'}
@@ -144,7 +144,7 @@ export default function SettingsPage() {
                     <Input id="set-url" label="Website URL" icon={Link} defaultValue={generalSettings.url} />
                     <div>
                       <label htmlFor="set-bio" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">Giới thiệu ngắn</label>
-                      <textarea id="set-bio" rows={3} className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 focus:ring-2 focus:ring-brand-500/40 transition-all outline-none resize-none" defaultValue={generalSettings.bio} />
+                      <textarea id="set-bio" rows={3} className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm p-3 focus:ring-2 focus:ring-brand-500/40 transition outline-none resize-none" defaultValue={generalSettings.bio} />
                     </div>
                   </div>
                 </div>

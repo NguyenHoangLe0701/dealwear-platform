@@ -70,7 +70,7 @@ export default function ReturnPolicyPage() {
             {POLICIES.map((p) => {
               const Icon = p.icon;
               return (
-                <div key={p.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 text-center">
+                <div key={p.title} className="group p-6 bg-white dark:bg-surface-900 rounded-2xl border border-gray-100 dark:border-surface-800 hover:border-brand-200 hover:shadow-xl transition duration-500 hover:-translate-y-2 text-center">
                   <div className={`w-14 h-14 mx-auto mb-4 bg-gradient-to-br ${p.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7 text-white" />
                   </div>
@@ -103,7 +103,7 @@ export default function ReturnPolicyPage() {
               <div className="space-y-3">
                 {ELIGIBLE.map((item) => (
                   <div key={item} className="flex items-start gap-3 text-sm text-gray-600 dark:text-surface-300">
-                    <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -120,7 +120,7 @@ export default function ReturnPolicyPage() {
               <div className="space-y-3">
                 {NOT_ELIGIBLE.map((item) => (
                   <div key={item} className="flex items-start gap-3 text-sm text-gray-600 dark:text-surface-300">
-                    <XCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+                    <XCircle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -150,7 +150,7 @@ export default function ReturnPolicyPage() {
                 const Icon = s.icon;
                 return (
                   <div key={s.step} className="relative flex items-start gap-6 lg:gap-8">
-                    <div className="relative z-10 w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25 flex-shrink-0">
+                    <div className="relative z-10 w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25 shrink-0">
                       <Icon className="w-6 h-6 lg:w-7 lg:h-7 text-white" />
                     </div>
                     <div className="pt-1 lg:pt-3">
@@ -170,7 +170,7 @@ export default function ReturnPolicyPage() {
       <section className="py-12 bg-amber-50 dark:bg-amber-900/10 border-y border-amber-100 dark:border-amber-900/20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start gap-4">
-            <AlertTriangle className="w-6 h-6 text-amber-500 flex-shrink-0 mt-1" />
+            <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0 mt-1" />
             <div>
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Lưu ý quan trọng</h3>
               <ul className="space-y-1.5 text-sm text-gray-600 dark:text-surface-300">
@@ -193,11 +193,11 @@ export default function ReturnPolicyPage() {
           <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">Cần hỗ trợ đổi trả?</h2>
           <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">Đội ngũ DealWear luôn sẵn sàng hỗ trợ bạn 24/7.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition-all duration-300 hover:-translate-y-1 group">
+            <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold rounded-2xl shadow-2xl shadow-brand-500/30 transition duration-300 hover:-translate-y-1 group">
               Liên hệ hỗ trợ
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </Link>
-            <a href="tel:0969581049" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-semibold rounded-2xl border border-white/20 transition-all duration-300">
+            <a href="tel:0969581049" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-semibold rounded-2xl border border-white/20 transition duration-300">
               <Phone className="w-5 h-5" />
               0969581049
             </a>

@@ -24,7 +24,7 @@ function ToggleSwitch({ checked, onChange, id }) {
       aria-checked={checked}
       onClick={onChange}
       className={`
-        relative w-11 h-6 rounded-full transition-all duration-300 cursor-pointer flex-shrink-0
+        relative w-11 h-6 rounded-full transition duration-300 cursor-pointer shrink-0
         ${checked
           ? 'bg-brand-500 shadow-[0_0_12px_rgba(var(--brand-rgb),0.3)]'
           : 'bg-surface-600 hover:bg-surface-500'}
@@ -33,7 +33,7 @@ function ToggleSwitch({ checked, onChange, id }) {
       <span
         className={`
           absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white shadow-md
-          transition-all duration-300 ease-out
+          transition duration-300 ease-out
           ${checked ? 'left-[22px] scale-110' : 'left-[3px] scale-100'}
         `}
       />
@@ -69,7 +69,7 @@ function PasswordStrength({ password }) {
         {[0, 1, 2, 3].map((i) => (
           <div
             key={`strength-bar-${i}`}
-            className={`h-1 flex-1 rounded-full transition-all duration-300 ${
+            className={`h-1 flex-1 rounded-full transition duration-300 ${
               i < strength ? strengthColor : 'bg-surface-700'
             }`}
           />
@@ -499,7 +499,7 @@ function TwoFactorCard() {
                       'Nhập mã 6 chữ số từ ứng dụng để xác nhận',
                     ].map((step, i) => (
                       <li key={`step-${step}`} className="flex items-start gap-3">
-                        <span className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                           {i + 1}
                         </span>
                         <span className="text-xs text-surface-300 leading-relaxed">{step}</span>
@@ -557,7 +557,7 @@ function TwoFactorCard() {
           <div className="p-6">
             <div className="p-4 rounded-xl bg-warning-500/5 border border-warning-500/20">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="w-4 h-4 text-warning-400 flex-shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-warning-400 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-xs font-medium text-warning-400">Tài khoản chưa được bảo vệ đầy đủ</p>
                   <p className="text-[11px] text-surface-500 mt-1 leading-relaxed">
@@ -687,7 +687,7 @@ function LoggedDevicesCard() {
                 }`}
               >
                 <div className={`
-                  p-2.5 rounded-xl flex-shrink-0
+                  p-2.5 rounded-xl shrink-0
                   ${device.current
                     ? 'bg-brand-500/15 border border-brand-500/25'
                     : 'bg-surface-700/50 border border-surface-700/30'}
@@ -732,7 +732,7 @@ function LoggedDevicesCard() {
                       confirmText: 'Đăng xuất',
                       onConfirm: () => handleLogoutDevice(device.id)
                     })}
-                    className="text-danger-400 hover:text-danger-400 hover:bg-danger-500/10 flex-shrink-0"
+                    className="text-danger-400 hover:text-danger-400 hover:bg-danger-500/10 shrink-0"
                   >
                     Đăng xuất
                   </Button>

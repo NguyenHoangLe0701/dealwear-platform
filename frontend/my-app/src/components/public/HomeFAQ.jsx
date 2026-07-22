@@ -45,7 +45,7 @@ export default function HomeFAQ() {
             return (
               <div 
                 key={faq.id}
-                className={`border rounded-2xl transition-all duration-300 overflow-hidden ${
+                className={`border rounded-2xl transition duration-300 overflow-hidden ${
                   isOpen ? 'bg-[#bbc2fb]/20 dark:bg-brand-900/20 border-[#bbc2fb] dark:border-brand-700' : 'bg-white dark:bg-surface-900 border-gray-100 dark:border-surface-800 hover:border-gray-200 dark:hover:border-surface-700'
                 }`}
               >
@@ -61,7 +61,7 @@ export default function HomeFAQ() {
                   </div>
                 </button>
                 <div 
-                  className={`px-6 overflow-hidden transition-all duration-500 ease-in-out ${
+                  className={`px-6 overflow-hidden transition duration-500 ease-in-out ${
                     isOpen ? 'max-h-60 pb-5 opacity-100' : 'max-h-0 opacity-0'
                   }`}
                 >

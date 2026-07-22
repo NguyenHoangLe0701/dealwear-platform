@@ -116,7 +116,7 @@ export default function SavedProductsPage() {
             <div className="flex flex-wrap items-center gap-3">
               <button type="button"
                 onClick={handleShare}
-                className="relative flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-gray-600 dark:text-surface-300 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 rounded-xl hover:border-brand-500 hover:text-brand-600 transition-all"
+                className="relative flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-gray-600 dark:text-surface-300 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 rounded-xl hover:border-brand-500 hover:text-brand-600 transition"
               >
                 <Share2 className="w-4 h-4" />
                 {copySuccess ? 'Đã sao chép!' : 'Chia sẻ'}
@@ -125,7 +125,7 @@ export default function SavedProductsPage() {
               {savedProducts.length > 0 && (
                 <button type="button"
                   onClick={() => setShowClearModal(true)}
-                  className="flex items-center gap-2 px-6 py-3 text-xs font-black uppercase tracking-widest text-rose-500 hover:text-white border border-rose-200 hover:bg-rose-500 hover:border-rose-500 rounded-xl transition-all duration-300"
+                  className="flex items-center gap-2 px-6 py-3 text-xs font-black uppercase tracking-widest text-rose-500 hover:text-white border border-rose-200 hover:bg-rose-500 hover:border-rose-500 rounded-xl transition duration-300"
                 >
                   <Trash2 className="w-4 h-4" />
                   Xóa tất cả
@@ -166,7 +166,7 @@ export default function SavedProductsPage() {
               
               <Link
                 to="/products"
-                className="inline-flex items-center gap-3 px-10 py-5 bg-gray-900 text-white text-sm font-black uppercase tracking-widest rounded-2xl hover:bg-brand-600 transition-all shadow-2xl shadow-gray-900/20 active:scale-95"
+                className="inline-flex items-center gap-3 px-10 py-5 bg-gray-900 text-white text-sm font-black uppercase tracking-widest rounded-2xl hover:bg-brand-600 transition shadow-2xl shadow-gray-900/20 active:scale-95"
               >
                 <ShoppingBag className="w-5 h-5" />
                 Khám phá ngay

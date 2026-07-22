@@ -341,7 +341,7 @@ export default function PublicNavbar() {
 
   return (
     <nav
-      className="fixed left-0 right-0 z-50 transition-all duration-300"
+      className="fixed left-0 right-0 z-50 transition duration-300"
       style={{ top: `${TICKER_HEIGHT}px` }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -353,7 +353,7 @@ export default function PublicNavbar() {
           <div className="flex items-center justify-between gap-6 h-[70px]">
 
             {/* Logo chính thức to bằng chữ (h-[54px]) + Tên trang web + Slogan */}
-            <Link to="/" className="flex items-center gap-3 flex-shrink-0 group">
+            <Link to="/" className="flex items-center gap-3 shrink-0 group">
               <img loading="lazy"
                 src={isDark ? logoDark : logoLight}
                 alt="DealWear Logo"
@@ -384,7 +384,7 @@ export default function PublicNavbar() {
                 />
                 <button
                   type="submit"
-                  className={`absolute right-1.5 top-1.5 bottom-1.5 px-5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all duration-150 active:scale-[0.97] ${styles.searchBtn}`}
+                  className={`absolute right-1.5 top-1.5 bottom-1.5 px-5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition duration-150 active:scale-[0.97] ${styles.searchBtn}`}
                 >
                   Tìm kiếm
                 </button>
@@ -392,7 +392,7 @@ export default function PublicNavbar() {
             </form>
 
             {/* Right actions */}
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
 
               {/* Saved */}
               <Link to="/saved" className={`relative p-2.5 rounded-xl transition-colors duration-200 ${styles.iconBtn}`}>
@@ -421,7 +421,7 @@ export default function PublicNavbar() {
               ) : (
                 <Link
                   to="/login"
-                  className={`hidden sm:inline-flex items-center gap-2 px-5 py-2 text-sm font-bold rounded-xl transition-all duration-200 hover:-translate-y-0.5 ${styles.loginBtn}`}
+                  className={`hidden sm:inline-flex items-center gap-2 px-5 py-2 text-sm font-bold rounded-xl transition duration-200 hover:-translate-y-0.5 ${styles.loginBtn}`}
                 >
                   <User className="w-4 h-4" />
                   Đăng nhập

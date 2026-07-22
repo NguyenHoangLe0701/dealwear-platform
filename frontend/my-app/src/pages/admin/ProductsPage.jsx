@@ -173,7 +173,7 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
             <tr key={p.id} className="hover:bg-surface-800/30 transition-colors group">
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 flex-shrink-0">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 shrink-0">
                     {p.imageUrl ? (
                       <img loading="lazy"
                         src={p.imageUrl}
@@ -225,7 +225,7 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
                 {p.affiliateLink ? (
                   <button type="button"
                     onClick={() => copyLink(p.id)}
-                    className="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-all"
+                    className="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-700/50 text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition"
                     title="Copy Link Redirector"
                   >
                     {copiedId === p.id ? (
@@ -531,7 +531,7 @@ export default function ProductsPage() {
           { label: 'EPC (Thu nhập/Click)', value: formatCurrency(statsData?.epc || 0), color: 'text-warning-400', bg: 'bg-warning-500/10 border-warning-500/20', icon: TrendingUp },
           { label: 'Tỷ lệ chuyển đổi', value: `${statsData?.conversionRate || 0}%`, color: 'text-info-400', bg: 'bg-info-500/10 border-info-500/20', icon: CheckCheck },
         ].map((s) => (
-          <div key={s.label} className={`p-4 rounded-xl border ${s.bg} transition-all relative overflow-hidden`}>
+          <div key={s.label} className={`p-4 rounded-xl border ${s.bg} transition relative overflow-hidden`}>
             <s.icon className={`absolute right-4 bottom-4 w-12 h-12 opacity-10 ${s.color}`} />
             <p className="text-xs text-surface-400 font-medium">{s.label}</p>
             <p className={`text-2xl font-bold mt-1 ${s.color}`}>{s.value}</p>
@@ -565,16 +565,16 @@ export default function ProductsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo tên hoặc SKU..."
-              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
             />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-            <Filter className="w-4 h-4 text-surface-500 flex-shrink-0" />
+            <Filter className="w-4 h-4 text-surface-500 shrink-0" />
             {filterCategories.map((cat) => (
               <button type="button"
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition ${
                   categoryFilter === cat
                     ? 'bg-brand-600 text-white'
                     : 'bg-surface-700/50 text-surface-400 hover:text-surface-200 hover:bg-surface-700'
@@ -701,7 +701,7 @@ function ProductAddEditModal({
               value={form.imageUrl}
               onChange={(e) => { setField('imageUrl', e.target.value); setImagePreviewError(false); }}
               placeholder="https://images.unsplash.com/..."
-              className="w-full px-3 py-2 text-xs rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+              className="w-full px-3 py-2 text-xs rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
             />
           </div>
 
@@ -712,7 +712,7 @@ function ProductAddEditModal({
               {statusOptions.map((opt) => (
                 <label
                   key={opt.value}
-                  className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer border transition-all ${
+                  className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer border transition ${
                     form.status === opt.value
                       ? 'border-brand-500/50 bg-brand-500/10'
                       : 'border-surface-700 bg-surface-800/30 hover:border-surface-600'
@@ -759,7 +759,7 @@ function ProductAddEditModal({
                 id="prod-category"
                 value={form.category}
                 onChange={(e) => setField('category', e.target.value)}
-                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all"
+                className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
               >
                 {categoryOptions.map((cat) => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -835,7 +835,7 @@ function ProductAddEditModal({
               value={form.affiliateLink}
               onChange={(e) => setField('affiliateLink', e.target.value)}
               placeholder="https://shope.ee/aff-..."
-              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500"
+              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition placeholder:text-surface-500"
             />
             <p className="text-xs text-surface-500 mt-1.5">
               💡 Link này sẽ được dùng làm nút "Mua ngay" trên website công khai
@@ -851,7 +851,7 @@ function ProductAddEditModal({
               onChange={(e) => setField('description', e.target.value)}
               placeholder="Mô tả chi tiết sản phẩm, chất liệu, kích thước, tính năng..."
               rows={3}
-              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all placeholder:text-surface-500 resize-none"
+              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition placeholder:text-surface-500 resize-none"
             />
           </div>
         </div>

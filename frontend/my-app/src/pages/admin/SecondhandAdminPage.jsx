@@ -119,7 +119,7 @@ export default function SecondhandAdminPage() {
       label: 'Tin Đăng (Sản phẩm)',
       render: (_, row) => (
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-lg bg-surface-800 border border-surface-700/50 overflow-hidden flex-shrink-0">
+          <div className="w-12 h-12 rounded-lg bg-surface-800 border border-surface-700/50 overflow-hidden shrink-0">
             {row.imageUrl ? (
               <img loading="lazy" src={row.imageUrl} alt={row.name} className="w-full h-full object-cover" />
             ) : (
@@ -196,7 +196,7 @@ export default function SecondhandAdminPage() {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`
-              flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all
+              flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition
               ${activeTab === tab.id 
                 ? `border-brand-500 text-surface-100` 
                 : `border-transparent text-surface-400 hover:text-surface-200 hover:border-surface-600`}
@@ -292,7 +292,7 @@ export default function SecondhandAdminPage() {
               <div>
                 <div className="flex justify-between items-start gap-4">
                   <h2 className="text-xl font-bold text-surface-100">{currentItem.name}</h2>
-                  <Badge variant="warning" className="flex-shrink-0">{currentItem.condition}% New</Badge>
+                  <Badge variant="warning" className="shrink-0">{currentItem.condition}% New</Badge>
                 </div>
                 <div className="flex items-center gap-4 mt-2">
                   <p className="text-2xl font-bold text-emerald-400">{formatCurrency(currentItem.price)}</p>
@@ -342,7 +342,7 @@ export default function SecondhandAdminPage() {
 
               {currentItem.price < currentItem.originalPrice * 0.1 && (
                 <div className="p-3 rounded-lg border border-warning-500/30 bg-warning-500/10 flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-warning-500 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-warning-500 shrink-0 mt-0.5" />
                   <p className="text-xs text-warning-200 leading-relaxed">
                     <strong className="text-warning-400">Cảnh báo rủi ro:</strong> Giá bán ra ({formatCurrency(currentItem.price)}) thấp hơn 90% so với giá gốc. Vui lòng kiểm tra kỹ tính chính hãng của sản phẩm.
                   </p>

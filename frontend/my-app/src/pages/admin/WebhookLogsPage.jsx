@@ -115,7 +115,7 @@ export default function WebhookLogsPage() {
                 value={syncOrderSn} 
                 onChange={(e) => setSyncOrderSn(e.target.value)} 
                 placeholder="Ví dụ: 260502A1B2C3D..." 
-                className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-900 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all" 
+                className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-900 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition" 
               />
             </div>
           </div>

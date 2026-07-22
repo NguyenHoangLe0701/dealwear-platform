@@ -168,7 +168,7 @@ export default function NotificationHub() {
     <Dropdown
       trigger={
         <div 
-          className="relative p-2.5 text-surface-400 hover:text-surface-100 transition-all duration-200 group cursor-pointer"
+          className="relative p-2.5 text-surface-400 hover:text-surface-100 transition duration-200 group cursor-pointer"
           title="Thông báo"
         >
           <Bell className="w-5 h-5 group-hover:scale-110 transition-transform" />
@@ -209,9 +209,9 @@ export default function NotificationHub() {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     onClick={() => handleNotificationClick(n)}
-                    className={`group relative flex gap-4 px-4 py-3 hover:bg-surface-700/30 transition-all cursor-pointer ${n.read ? '' : 'bg-brand-500/5'}`}
+                    className={`group relative flex gap-4 px-4 py-3 hover:bg-surface-700/30 transition cursor-pointer ${n.read ? '' : 'bg-brand-500/5'}`}
                   >
-                    <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getNotificationColor(n.type)}`}>
+                    <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${getNotificationColor(n.type)}`}>
                       {getNotificationIcon(n.type)}
                     </div>
                     <div className="flex-1 min-w-0">

@@ -37,7 +37,7 @@ export default function Button({
       disabled={disabled || loading}
       className={`
         inline-flex items-center justify-center font-medium
-        transition-all duration-200 cursor-pointer
+        transition duration-200 cursor-pointer
         disabled:opacity-50 disabled:cursor-not-allowed
         active:scale-[0.97]
         ${variants[variant]}

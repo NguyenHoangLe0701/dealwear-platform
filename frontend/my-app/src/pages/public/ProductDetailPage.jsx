@@ -118,7 +118,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
             alt={product.name}
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-all duration-700"
+            className="w-full h-full object-cover transition duration-700"
             style={{
               opacity: imgLoaded ? 1 : 0,
               transform: imgLoaded ? 'scale(1)' : 'scale(1.02)',
@@ -146,7 +146,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
           <div className="relative">
             <button type="button"
               onClick={handleHeartToggle}
-              className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110 ${
+              className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition duration-200 hover:scale-110 ${
                 saved
                   ? 'bg-white/90 backdrop-blur-sm text-rose-500'
                   : 'bg-white/90 backdrop-blur-sm text-gray-500 dark:text-surface-400 hover:text-rose-500'
@@ -172,7 +172,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
 
           <button type="button"
             onClick={handleShare}
-            className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:hover:text-white shadow-md transition-all duration-200 hover:scale-110"
+            className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-500 dark:text-surface-400 hover:text-gray-900 dark:hover:text-white shadow-md transition duration-200 hover:scale-110"
             title={copied ? 'Đã sao chép!' : 'Chia sẻ'}
           >
             {copied
@@ -185,7 +185,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
 
       {/* Eco note below image */}
       <div className="mt-5 flex items-center gap-2 text-[11px] text-gray-400">
-        <Leaf className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+        <Leaf className="w-3.5 h-3.5 text-green-500 shrink-0" />
         <span>Sản phẩm được kiểm duyệt chất lượng trước khi đăng tải</span>
       </div>
     </div>
@@ -288,7 +288,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
       <div className="flex flex-col gap-3">
         <button type="button"
           onClick={() => handleBuyNow()}
-          className="flex items-center justify-center gap-3 w-full py-4 bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-brand-500/25"
+          className="flex items-center justify-center gap-3 w-full py-4 bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-brand-500/25"
         >
           Mua ngay
           <ExternalLink className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -298,7 +298,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
         <div className="relative">
           <button type="button"
             onClick={handleHeartToggle}
-            className={`w-full py-4 text-[11px] font-black uppercase tracking-[0.18em] rounded-full border-2 transition-all duration-200 flex items-center justify-center gap-2 ${
+            className={`w-full py-4 text-[11px] font-black uppercase tracking-[0.18em] rounded-full border-2 transition duration-200 flex items-center justify-center gap-2 ${
               saved
                 ? 'border-rose-500 text-rose-500'
                 : 'border-gray-200 dark:border-surface-700 text-gray-600 dark:text-surface-300 hover:border-gray-900 hover:text-gray-900 dark:hover:text-white'
@@ -325,7 +325,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
 
       {/* Trust */}
       <p className="flex items-start gap-2 text-[11px] text-gray-400 leading-relaxed -mt-1">
-        <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
+        <Check className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
         Bạn sẽ được chuyển sang trang đối tác để hoàn tất mua hàng an toàn.
       </p>
     </div>

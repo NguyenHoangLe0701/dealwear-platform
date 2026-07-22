@@ -36,7 +36,7 @@ const WishlistButton = ({ isSavedPage, saved, onClick, title }) => {
 
   return (
     <button type="button"
-      className={`w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${btnStyles}`}
+      className={`w-9 h-9 rounded-full flex items-center justify-center shadow-md transition duration-300 ${btnStyles}`}
       onClick={onClick}
       title={title}
     >
@@ -59,7 +59,7 @@ WishlistButton.propTypes = {
 
 const QuickShopButton = ({ opacity, transform, onClick }) => (
   <div
-    className="absolute bottom-0 left-0 right-0 z-10 transition-all duration-400"
+    className="absolute bottom-0 left-0 right-0 z-10 transition duration-400"
     style={{ opacity, transform }}
   >
     <button type="button"

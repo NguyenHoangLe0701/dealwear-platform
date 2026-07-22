@@ -72,7 +72,7 @@ function StatusToggle({ active, onChange }) {
       onClick={onChange}
       aria-label={active ? 'Tạm dừng' : 'Kích hoạt'}
       className={`
-        relative w-10 h-[22px] rounded-full transition-all duration-300 cursor-pointer
+        relative w-10 h-[22px] rounded-full transition duration-300 cursor-pointer
         ${active
           ? 'bg-brand-500 shadow-[0_0_12px_rgba(var(--brand-rgb),0.35)]'
           : 'bg-surface-600'}
@@ -81,7 +81,7 @@ function StatusToggle({ active, onChange }) {
       <span
         className={`
           absolute top-[3px] w-4 h-4 rounded-full bg-white shadow-md
-          transition-all duration-300
+          transition duration-300
           ${active ? 'left-[22px]' : 'left-[3px]'}
         `}
       />
@@ -347,7 +347,7 @@ export default function CommissionSettings() {
                   <span className={`text-lg font-bold ${tier.bonus > 0 ? 'text-brand-400' : 'text-surface-500'}`}>
                     +{tier.bonus}%
                   </span>
-                  <Edit3 className="w-3 h-3 text-surface-600 opacity-0 group-hover:opacity-100 group-hover/btn:text-brand-400 transition-all" />
+                  <Edit3 className="w-3 h-3 text-surface-600 opacity-0 group-hover:opacity-100 group-hover/btn:text-brand-400 transition" />
                 </button>
               )}
             </div>
@@ -399,7 +399,7 @@ export default function CommissionSettings() {
             {history.map((item) => (
               <div key={item.id} className="px-6 py-4 flex items-start gap-4 hover:bg-surface-700/10 transition-colors">
                 {/* Timeline dot */}
-                <div className="mt-1.5 flex-shrink-0">
+                <div className="mt-1.5 shrink-0">
                   <div className="w-2 h-2 rounded-full bg-brand-500/60 ring-4 ring-brand-500/10" />
                 </div>
 
@@ -415,7 +415,7 @@ export default function CommissionSettings() {
                   </div>
                 </div>
 
-                <div className="text-right flex-shrink-0">
+                <div className="text-right shrink-0">
                   <p className="text-[11px] text-surface-500">{item.date}</p>
                   <p className="text-[10px] text-surface-600 mt-0.5">{item.user}</p>
                 </div>
