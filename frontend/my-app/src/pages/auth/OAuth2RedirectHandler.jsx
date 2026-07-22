@@ -16,45 +16,49 @@ export default function OAuth2RedirectHandler() {
   const isFetching = useRef(false);
   const searchStr = location.search;
 
+  const [status, setStatus] = useState('idle');
+
   useEffect(() => {
     let timeoutId;
-    let isMounted = true;
-
     if (error) {
-      timeoutId = setTimeout(() => { if (isMounted) navigate('/login'); }, 3000);
-      return () => { isMounted = false; clearTimeout(timeoutId); };
+      timeoutId = setTimeout(() => navigate('/login'), 3000);
+    } else {
+      if (isFetching.current) return;
+      isFetching.current = true;
+      setGlobalLoading(true);
+
+      getCurrentUser()
+        .then(res => {
+          const userObj = res.data.data;
+          handleOAuth2Login(userObj);
+          if (userObj.role === 'ROLE_ADMIN') {
+            navigate('/admin/dashboard', { replace: true });
+          } else {
+            navigate('/', { replace: true });
+          }
+          setStatus('success');
+        })
+        .catch(e => {
+          console.error('Failed to fetch user data after OAuth2 login:', e);
+          setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
+          setStatus('error');
+        });
     }
+    return () => clearTimeout(timeoutId);
+  }, [searchStr, navigate, handleOAuth2Login, setGlobalLoading, error]);
 
-    if (isFetching.current) return;
-    isFetching.current = true;
-
-    setGlobalLoading(true);
-
-    getCurrentUser()
-      .then(res => {
-        if (!isMounted) return;
-        const userObj = res.data.data;
-        handleOAuth2Login(userObj);
-        if (userObj.role === 'ROLE_ADMIN') {
-          navigate('/admin/dashboard', { replace: true });
-        } else {
-          navigate('/', { replace: true });
-        }
-        timeoutId = setTimeout(() => { if (isMounted) setGlobalLoading(false); }, 500);
-      })
-      .catch(e => {
-        if (!isMounted) return;
-        console.error('Failed to fetch user data after OAuth2 login:', e);
-        setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
-        setGlobalLoading(false);
-        timeoutId = setTimeout(() => { if (isMounted) navigate('/login'); }, 3000);
-      });
-
+  useEffect(() => {
+    let timeoutId;
+    if (status === 'success') {
+      timeoutId = setTimeout(() => setGlobalLoading(false), 500);
+    } else if (status === 'error') {
+      setGlobalLoading(false);
+      timeoutId = setTimeout(() => navigate('/login'), 3000);
+    }
     return () => {
-      isMounted = false;
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [searchStr, navigate, handleOAuth2Login, setGlobalLoading, error]);
+  }, [status, setGlobalLoading, navigate]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] animate-fade-in">

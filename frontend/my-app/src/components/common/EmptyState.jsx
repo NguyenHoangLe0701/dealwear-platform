@@ -28,7 +28,7 @@ export default function EmptyState({ title, description, actionText, onAction, l
       </p>
 
       {actionText && onAction && (
-        <button
+        <button type="button"
           onClick={onAction}
           className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gray-900 hover:bg-gray-700 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition duration-300 hover:-translate-y-1 shadow-lg shadow-gray-900/20 active:translate-y-0"
         >

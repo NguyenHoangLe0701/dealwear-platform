@@ -284,7 +284,7 @@ export default function HeroBanner() {
           {/* Slide Dots */}
           <div className="flex items-center gap-2 mt-6">
             {cats.map((c, i) => (
-              <button
+              <button type="button"
                 key={c.label}
                 onClick={() => setSlideState({ prevActive: active, active: i })}
                 className="transition duration-300 rounded-full"
