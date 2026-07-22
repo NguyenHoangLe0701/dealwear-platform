@@ -242,7 +242,8 @@ public class AffiliateProductController {
 
         // 2. Lớp giáp 2: Kiểm tra nguồn gốc (Referer Validation - Anti-Hijacking)
         // Trong thực tế sẽ thay "localhost" bằng domain thật (vd: dealwear.vn)
-        if (referer == null || (!referer.contains("localhost") && !referer.contains("dealwear.vn"))) {
+        // Chú ý: Khi Frontend dùng target="_blank" kèm rel="noopener noreferrer", Referer sẽ bị null.
+        if (referer != null && !referer.contains("localhost") && !referer.contains("dealwear.vn")) {
              log.warn(">>> [SECURITY] Blocked invalid referer. IP: {}, Referer: {}", clientIp, referer);
              return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied: Invalid Origin");
         }
