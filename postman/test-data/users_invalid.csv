@@ -1,0 +1,9 @@
+email,password,name,expected_status
+invalid_email_format,Password123!,User1,400
+test@example,Password123!,User2,400
+@domain.com,Password123!,User3,400
+valid@example.com,123,User4,400
+valid@example.com,,User5,400
+,Password123!,User6,400
+valid@example.com,Password123!,,400
+' OR 1=1 --,Password123!,Hacker,400

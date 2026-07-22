@@ -46,11 +46,11 @@ public class BaseRedisService {
                 return action.get();
             } else {
                 log.warn(">>> [REDIS-LOCK] Could not acquire lock: {}. Timeout reached.", fullLockKey);
-                throw new RuntimeException("Could not acquire distributed lock for " + fullLockKey);
+                throw new IllegalStateException("Could not acquire distributed lock for " + fullLockKey);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException("Lock acquisition interrupted", e);
+            throw new IllegalStateException("Lock acquisition interrupted", e);
         } finally {
             if (lock.isHeldByCurrentThread()) {
                 lock.unlock();

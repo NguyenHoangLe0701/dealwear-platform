@@ -26,7 +26,6 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
@@ -90,7 +89,7 @@ public class AffiliateProductService {
             List<AffiliateProduct> products = requests.stream()
                     .filter(req -> req.getName() != null && !req.getName().isEmpty() && req.getAffiliateLink() != null)
                     .map(this::mapToEntity)
-                    .collect(Collectors.toList());
+                    .toList();
 
             if (products.isEmpty()) {
                 throw new AppException(CommonErrorCode.BAD_REQUEST);
@@ -101,7 +100,7 @@ public class AffiliateProductService {
             
             return savedProducts.stream()
                     .map(this::mapToResponse)
-                    .collect(Collectors.toList());
+                    .toList();
         } catch (AppException e) {
             throw e;
         } catch (Exception e) {

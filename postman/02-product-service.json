@@ -1,0 +1,322 @@
+{
+  "info": {
+    "name": "02 - Product Service (Production Ready)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Shops",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/partner-shops",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "partner-shops"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Shop",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/partner-shops",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "partner-shops"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Shop\"\n}"
+        }
+      }
+    },
+    {
+      "name": "BVA: Create Shop - Empty Name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 (Expected Error)', function () { pm.response.to.have.status(400); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/partner-shops",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "partner-shops"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Security: Create Shop - XSS Payload",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 (Expected Error)', function () { pm.response.to.have.status(400); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/partner-shops",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "partner-shops"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"<script>alert(1)</script>\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Search Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/search/products?q=laptop&page=0",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "search",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "laptop"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Security: Search - SQLi Payload",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 (Expected Error)', function () { pm.response.to.have.status(400); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/search/products?q=laptop%27%3B+DROP+TABLE+products%3B--",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "search",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "laptop'; DROP TABLE products;--"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "AI Recommend",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/ai/recommend/123",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "ai",
+            "recommend",
+            "123"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - Pending Moderation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/admin/moderation/pending",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "admin",
+            "moderation",
+            "pending"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Security: Admin - IDOR attempt with user token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 403 (Expected Error)', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/admin/moderation/pending",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "admin",
+            "moderation",
+            "pending"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "03 - Affiliate Service (Production Ready)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Affiliate Links",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/affiliate/products",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "affiliate",
+            "products"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Affiliate Link",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/affiliate/products",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "affiliate",
+            "products"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"123\",\n  \"campaignId\": \"camp_1\"\n}"
+        }
+      }
+    },
+    {
+      "name": "BVA: Invalid Product ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 (Expected Error)', function () { pm.response.to.have.status(400); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/affiliate/products",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "affiliate",
+            "products"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": -1,\n  \"campaignId\": \"camp_1\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Shopee Webhook Sync",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Shopee-Signature",
+            "value": "valid_hmac"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/webhook/shopee-receive",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "webhook",
+            "shopee-receive"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"SHP123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Security: Shopee Webhook - Invalid HMAC",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 403 (Expected Error)', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Shopee-Signature",
+            "value": "invalid_hmac"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/webhook/shopee-receive",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "webhook",
+            "shopee-receive"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"SHP123\"\n}"
+        }
+      }
+    }
+  ]
+}
