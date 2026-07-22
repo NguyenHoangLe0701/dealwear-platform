@@ -18,7 +18,7 @@ public interface AffiliateClickLogRepository extends JpaRepository<AffiliateClic
     @Query(value = "SELECT product_id as productId, COUNT(id) as clicks FROM affiliate_click_logs GROUP BY product_id ORDER BY clicks DESC LIMIT 5", nativeQuery = true)
     List<Map<String, Object>> findTopClickedProducts();
 
-    @Query("SELECT COUNT(c) FROM AffiliateClickLog c WHERE (:startDate IS NULL OR CAST(c.clickedAt AS timestamp) >= :startDate) AND (:endDate IS NULL OR CAST(c.clickedAt AS timestamp) <= :endDate)")
+    @Query("SELECT COUNT(c) FROM AffiliateClickLog c WHERE (cast(:startDate as timestamp) IS NULL OR c.clickedAt >= :startDate) AND (cast(:endDate as timestamp) IS NULL OR c.clickedAt <= :endDate)")
     long count(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
 
     @Query(value = "SELECT TO_CHAR(clicked_at, 'YYYY-MM-DD') as date, COUNT(id) as clicks " +

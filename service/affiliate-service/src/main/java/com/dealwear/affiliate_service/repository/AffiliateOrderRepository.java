@@ -19,10 +19,10 @@ public interface AffiliateOrderRepository extends JpaRepository<AffiliateOrder, 
     @Query("SELECT o FROM AffiliateOrder o WHERE o.orderSn = :orderSn")
     Optional<AffiliateOrder> findByOrderSnForUpdate(@Param("orderSn") String orderSn);
     
-    @Query("SELECT COALESCE(SUM(o.commission), 0) FROM AffiliateOrder o WHERE o.status = 'COMPLETED' AND (:startDate IS NULL OR CAST(o.orderTime AS timestamp) >= :startDate) AND (:endDate IS NULL OR CAST(o.orderTime AS timestamp) <= :endDate)")
+    @Query("SELECT COALESCE(SUM(o.commission), 0) FROM AffiliateOrder o WHERE o.status = 'COMPLETED' AND (cast(:startDate as timestamp) IS NULL OR o.orderTime >= :startDate) AND (cast(:endDate as timestamp) IS NULL OR o.orderTime <= :endDate)")
     Double getTotalCompletedCommission(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
 
-    @Query("SELECT COUNT(o) FROM AffiliateOrder o WHERE o.status <> 'CANCELLED' AND (:startDate IS NULL OR CAST(o.orderTime AS timestamp) >= :startDate) AND (:endDate IS NULL OR CAST(o.orderTime AS timestamp) <= :endDate)")
+    @Query("SELECT COUNT(o) FROM AffiliateOrder o WHERE o.status <> 'CANCELLED' AND (cast(:startDate as timestamp) IS NULL OR o.orderTime >= :startDate) AND (cast(:endDate as timestamp) IS NULL OR o.orderTime <= :endDate)")
     Long countConversionOrders(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
 
     @Query(value = "SELECT p.category as name, COALESCE(SUM(o.commission), 0) as value " +

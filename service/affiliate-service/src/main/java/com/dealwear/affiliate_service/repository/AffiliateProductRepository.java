@@ -20,9 +20,9 @@ public interface AffiliateProductRepository extends JpaRepository<AffiliateProdu
     Page<AffiliateProduct> findByStatus(String status, Pageable pageable);
 
     @Query("SELECT p FROM AffiliateProduct p WHERE " +
-           "(:keyword IS NULL OR :keyword = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-           "AND (:categoryId IS NULL OR :categoryId = '' OR p.category = :categoryId) " +
-           "AND (:status IS NULL OR :status = '' OR p.status = :status)")
+           "(cast(:keyword as text) IS NULL OR :keyword = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+           "AND (cast(:categoryId as text) IS NULL OR :categoryId = '' OR p.category = :categoryId) " +
+           "AND (cast(:status as text) IS NULL OR :status = '' OR p.status = :status)")
     Page<AffiliateProduct> searchProducts(@Param("keyword") String keyword, 
                                           @Param("categoryId") String categoryId, 
                                           @Param("status") String status, 

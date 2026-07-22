@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 public class RateLimitFilter implements Filter {
 
     private final StringRedisTemplate redisTemplate;
-    private static final int MAX_REQUESTS_PER_MINUTE = 30;
+    private static final int MAX_REQUESTS_PER_MINUTE = 300;
     private static final String RATE_LIMIT_PREFIX = "rate_limit:public:";
 
     @Override
