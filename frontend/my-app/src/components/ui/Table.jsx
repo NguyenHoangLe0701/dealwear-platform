@@ -26,7 +26,7 @@ export default function Table({ columns, data, onRowClick, emptyMessage = 'Khôn
               </td>
             </tr>
           ) : (
-            data.map((row, idx) => (
+            data.map((row) => (
               <tr
                 key={row.id || Object.values(row).join('-')}
                 onClick={() => onRowClick?.(row)}

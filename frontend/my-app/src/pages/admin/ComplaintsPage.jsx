@@ -226,7 +226,7 @@ export default function ComplaintsPage() {
               {/* Replies */}
               {c.replies && c.replies.length > 0 && (
                 <div className="mt-3 space-y-2 pl-4 border-l-2 border-brand-500/30">
-                  {c.replies.map((reply, idx) => (
+                  {c.replies.map((reply) => (
                     <div key={reply.date || reply.message.slice(0, 20)} className="p-3 bg-surface-700/30 rounded-xl border border-brand-500/10">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-bold text-brand-400">Phản hồi của bạn</span>
