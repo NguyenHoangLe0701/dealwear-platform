@@ -21,6 +21,7 @@ import io.hypersistence.tsid.TSID;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public class AuthService {
     private final Optional<SessionRedisService> sessionRedisService;
     private final OtpService otpService;
     private final MfaService mfaService;
+    private final StringRedisTemplate redisTemplate;
     private AuthService self;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -86,8 +88,27 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(AuthRequest request, String ipAddress, String userAgent) {
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new AppException(AuthErrorCode.INVALID_CREDENTIALS));
+        String lockKey = "AUTH:LOCKOUT:" + request.getEmail();
+        String failKey = "AUTH:FAIL:" + request.getEmail();
+
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(lockKey))) {
+            throw new AppException(AuthErrorCode.ACCOUNT_LOCKED, "Tài khoản bị khoá tạm thời do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.");
+        }
+
+        User user = userRepository.findByEmail(request.getEmail()).orElse(null);
+
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            Long fails = redisTemplate.opsForValue().increment(failKey);
+            if (fails != null && fails == 1) {
+                redisTemplate.expire(failKey, java.time.Duration.ofMinutes(15));
+            }
+            if (fails != null && fails >= 5) {
+                redisTemplate.opsForValue().set(lockKey, "LOCKED", java.time.Duration.ofMinutes(15));
+                redisTemplate.delete(failKey);
+                throw new AppException(AuthErrorCode.ACCOUNT_LOCKED, "Nhập sai quá 5 lần. Tài khoản bị khoá tạm thời 15 phút.");
+            }
+            throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
+        }
 
         if (com.dealwear.auth_service.controller.SystemSettingsController.isMaintenanceActive() && !"ADMIN".equalsIgnoreCase(user.getRole())) {
             throw new AppException(AuthErrorCode.SYSTEM_ERROR, "Hệ thống đang bảo trì định kỳ. Vui lòng quay lại sau.");
@@ -101,9 +122,7 @@ public class AuthService {
             throw new AppException(AuthErrorCode.ACCOUNT_DELETED);
         }
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
-        }
+        redisTemplate.delete(failKey);
 
         // --- MFA Check ---
         if (user.isMfaEnabled()) {

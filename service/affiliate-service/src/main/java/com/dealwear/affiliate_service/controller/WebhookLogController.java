@@ -66,7 +66,7 @@ public class WebhookLogController {
 
     // Endpoint nhận Webhook từ Shopee
     @PostMapping("/shopee-receive")
-    public ApiResponse<String> receiveWebhook(
+    public org.springframework.http.ResponseEntity<ApiResponse<String>> receiveWebhook(
             @RequestBody String rawPayload,
             @RequestHeader(value = "X-Shopee-Event-Id", required = false) String eventId,
             @RequestHeader(value = "Authorization", required = false) String signature) {
@@ -78,10 +78,10 @@ public class WebhookLogController {
         if (!webhookLogService.verifySignature(rawPayload, signature)) {
             log.warn(">>> [SECURITY] Webhook signature invalid! Signature: {}", signature);
             // Trả về thông báo lỗi nhưng không tiết lộ quá nhiều thông tin
-            return ApiResponse.<String>builder()
+            return org.springframework.http.ResponseEntity.status(403).body(ApiResponse.<String>builder()
                     .code(1001) // Error code for invalid signature
                     .message("Unauthorized: Invalid Signature")
-                    .build();
+                    .build());
         }
 
         try {
@@ -104,7 +104,7 @@ public class WebhookLogController {
             // Kiểm tra Idempotency
             if (eventId != null && !eventId.isBlank() && webhookEventRepository.existsByEventId(eventId)) {
                 log.info(">>> [WEBHOOK] Duplicate webhook event {}. Already processed. Skipping.", eventId);
-                return ApiResponse.success("Duplicate event - already processed");
+                return org.springframework.http.ResponseEntity.ok(ApiResponse.success("Duplicate event - already processed"));
             }
             
             // Ghi nhận webhook log
@@ -125,14 +125,14 @@ public class WebhookLogController {
                 log.info(">>> [WEBHOOK] Recorded event ID: {} for order: {}", eventId, orderSn);
             }
             
-            return ApiResponse.success("Received and Verified");
+            return org.springframework.http.ResponseEntity.ok(ApiResponse.success("Received and Verified"));
         } catch (Exception e) {
             org.slf4j.LoggerFactory.getLogger(WebhookLogController.class)
                 .error("Lỗi giải mã payload Webhook JSON: {}", e.getMessage(), e);
-            return ApiResponse.<String>builder()
+            return org.springframework.http.ResponseEntity.badRequest().body(ApiResponse.<String>builder()
                     .code(400)
                     .message("Bad Request: JSON parse error")
-                    .build();
+                    .build());
         }
     }
 }
