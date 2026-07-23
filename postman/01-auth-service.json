@@ -92,6 +92,48 @@
       }
     },
     {
+      "name": "Login - Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "var jsonData = pm.response.json();",
+              "if (jsonData.data && jsonData.data.token) { pm.environment.set('admin_token', jsonData.data.token); }",
+              "var xsrf = pm.cookies.get('XSRF-TOKEN');",
+              "if (xsrf) { pm.environment.set('XSRF-TOKEN', xsrf); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@dealwear.vn\",\n  \"password\": \"{{ADMIN_PASSWORD}}\",\n  \"captchaToken\": \"{{CAPTCHA_BYPASS}}\"\n}"
+        }
+      }
+    },
+    {
       "name": "Get Profile (Me) - Happy Path",
       "event": [
         {
