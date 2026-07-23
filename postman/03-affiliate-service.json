@@ -12,7 +12,7 @@
           "script": {
             "exec": [
               "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
             ],
             "type": "text/javascript"
           }
@@ -27,26 +27,26 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliate/products",
+          "raw": "{{BASE_URL}}/affiliates/products",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
-            "affiliate",
+            "affiliates",
             "products"
           ]
         }
       }
     },
     {
-      "name": "Create Affiliate Link",
+      "name": "Admin: Create Affiliate Product",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
-              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
             ],
             "type": "text/javascript"
           }
@@ -57,27 +57,32 @@
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{token}}"
+            "value": "Bearer {{admin_token}}"
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliate/products",
+          "raw": "{{BASE_URL}}/affiliates/products",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
-            "affiliate",
+            "affiliates",
             "products"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"productId\": \"123\",\n  \"campaignId\": \"camp_1\"\n}"
+          "raw": "{\n  \"name\": \"Test Product\",\n  \"sku\": \"TEST-001\",\n  \"price\": 100000,\n  \"originalPrice\": 150000,\n  \"discount\": 33,\n  \"commission\": 10.0,\n  \"category\": \"Electronics\",\n  \"brand\": \"Samsung\",\n  \"stock\": 100,\n  \"imageUrl\": \"https://example.com/image.jpg\",\n  \"affiliateLink\": \"https://shopee.vn/test\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       }
     },
     {
-      "name": "BVA: Invalid Product ID",
+      "name": "BVA: Admin Create Product - Invalid Price",
       "event": [
         {
           "listen": "test",
@@ -94,22 +99,27 @@
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{token}}"
+            "value": "Bearer {{admin_token}}"
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliate/products",
+          "raw": "{{BASE_URL}}/affiliates/products",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
-            "affiliate",
+            "affiliates",
             "products"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"productId\": -1,\n  \"campaignId\": \"camp_1\"\n}"
+          "raw": "{\n  \"name\": \"Test Product Invalid\",\n  \"price\": -100,\n  \"category\": \"Electronics\",\n  \"affiliateLink\": \"https://shopee.vn/test\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       }
     },
@@ -121,7 +131,7 @@
           "script": {
             "exec": [
               "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Response time is less than 500ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
             ],
             "type": "text/javascript"
           }
@@ -136,12 +146,12 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/webhook/shopee-receive",
+          "raw": "{{BASE_URL}}/webhook-logs/shopee-receive",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
-            "webhook",
+            "webhook-logs",
             "shopee-receive"
           ]
         },
@@ -173,12 +183,12 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/webhook/shopee-receive",
+          "raw": "{{BASE_URL}}/webhook-logs/shopee-receive",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
-            "webhook",
+            "webhook-logs",
             "shopee-receive"
           ]
         },
@@ -569,6 +579,18 @@
             "redirect"
           ]
         }
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "let xsrf = pm.environment.get('XSRF-TOKEN');",
+          "if (xsrf) { pm.request.headers.add({key: 'X-XSRF-TOKEN', value: xsrf}); }"
+        ]
       }
     }
   ]

@@ -50,9 +50,11 @@ public class AuthServiceApplication {
         return args -> {
             String tempEmail = System.getProperty("ADMIN_EMAIL");
             if (tempEmail == null) tempEmail = System.getenv().getOrDefault("ADMIN_EMAIL", "admin@dealwear.vn");
+            if (tempEmail != null) tempEmail = tempEmail.trim();
             
             String tempPass = System.getProperty("ADMIN_PASSWORD");
             if (tempPass == null) tempPass = System.getenv("ADMIN_PASSWORD");
+            if (tempPass != null) tempPass = tempPass.trim();
             
             if (tempPass == null || tempPass.isBlank()) {
                 tempPass = io.hypersistence.tsid.TSID.fast().toString().toUpperCase() + "@1";
@@ -66,12 +68,36 @@ public class AuthServiceApplication {
             
             userRepository.findByEmail(finalAdminEmail).ifPresentOrElse(
                 admin -> {
-                    // Cập nhật lại mật khẩu mới nhất từ code cho chắc chắn
-                    admin.setPassword(passwordEncoder.encode(finalAdminPass));
-                    admin.setStatus("ACTIVE");
-                    admin.setRole("ROLE_ADMIN");
-                    userRepository.save(admin);
-                    log.info("Đã cập nhật mật khẩu Admin: {}", finalAdminEmail);
+                    // Trong môi trường Production, Admin có thể tự đổi mật khẩu qua giao diện.
+                    // Do đó, nếu tài khoản đã tồn tại, KHÔNG ĐƯỢC ghi đè mật khẩu từ file .env nữa.
+                    // Chúng ta chỉ đảm bảo tài khoản này có đúng quyền ADMIN và trạng thái ACTIVE.
+                    boolean updated = false;
+                    if (!"ROLE_ADMIN".equals(admin.getRole())) {
+                        admin.setRole("ROLE_ADMIN");
+                        updated = true;
+                    }
+                    if (!"ACTIVE".equals(admin.getStatus())) {
+                        admin.setStatus("ACTIVE");
+                        updated = true;
+                    }
+                    
+                    // Cơ chế Force Reset (Chỉ dùng cho Local Dev hoặc lúc khẩn cấp)
+                    String forceReset = System.getProperty("FORCE_ADMIN_RESET");
+                    if (forceReset == null) forceReset = System.getenv("FORCE_ADMIN_RESET");
+                    if (forceReset != null) forceReset = forceReset.trim();
+                    
+                    if ("true".equalsIgnoreCase(forceReset)) {
+                        admin.setPassword(passwordEncoder.encode(finalAdminPass));
+                        updated = true;
+                        log.warn("CẢNH BÁO: Đã GHI ĐÈ mật khẩu Admin từ .env do cờ FORCE_ADMIN_RESET=true. Hãy tắt cờ này trên Production!");
+                    }
+
+                    if (updated) {
+                        userRepository.save(admin);
+                        log.info("Đã khôi phục quyền/trạng thái cho tài khoản Admin: {}", finalAdminEmail);
+                    } else {
+                        log.info("Tài khoản Admin {} đã tồn tại và hợp lệ.", finalAdminEmail);
+                    }
                 },
                 () -> {
                     User admin = User.builder()

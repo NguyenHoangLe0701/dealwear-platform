@@ -69,7 +69,10 @@ public class WebhookLogController {
     public org.springframework.http.ResponseEntity<ApiResponse<String>> receiveWebhook(
             @RequestBody String rawPayload,
             @RequestHeader(value = "X-Shopee-Event-Id", required = false) String eventId,
-            @RequestHeader(value = "Authorization", required = false) String signature) {
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-Shopee-Signature", required = false) String shopeeSignature) {
+        
+        String signature = (authHeader != null && !authHeader.isEmpty()) ? authHeader : shopeeSignature;
         
         org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WebhookLogController.class);
         log.info(">>> [WEBHOOK] Received Shopee webhook. EventID: {}", eventId);
@@ -127,11 +130,9 @@ public class WebhookLogController {
             
             return org.springframework.http.ResponseEntity.ok(ApiResponse.success("Received and Verified"));
         } catch (Exception e) {
-            org.slf4j.LoggerFactory.getLogger(WebhookLogController.class)
-                .error("Lỗi giải mã payload Webhook JSON: {}", e.getMessage(), e);
             return org.springframework.http.ResponseEntity.badRequest().body(ApiResponse.<String>builder()
                     .code(400)
-                    .message("Bad Request: JSON parse error")
+                    .message("Bad Request: " + e.getMessage() + " (Class: " + e.getClass().getSimpleName() + ")")
                     .build());
         }
     }

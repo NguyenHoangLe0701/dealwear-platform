@@ -50,9 +50,17 @@ public class RateLimitFilter implements Filter {
 
             try {
                 Long currentCount = redisTemplate.opsForValue().increment(redisKey);
-                if (currentCount != null && currentCount == 1) {
-                    // Lần đầu tiên gọi trong window → Đặt TTL = 60 giây
-                    redisTemplate.expire(redisKey, 60, TimeUnit.SECONDS);
+                if (currentCount != null) {
+                    if (currentCount == 1) {
+                        // Lần đầu tiên gọi trong window → Đặt TTL = 60 giây
+                        redisTemplate.expire(redisKey, 60, TimeUnit.SECONDS);
+                    } else {
+                        // Fallback an toàn: Nếu key bị kẹt không có TTL (trả về -1), hãy set TTL cho nó
+                        Long ttl = redisTemplate.getExpire(redisKey);
+                        if (ttl != null && ttl == -1) {
+                            redisTemplate.expire(redisKey, 60, TimeUnit.SECONDS);
+                        }
+                    }
                 }
 
                 if (currentCount != null && currentCount > MAX_REQUESTS_PER_MINUTE) {

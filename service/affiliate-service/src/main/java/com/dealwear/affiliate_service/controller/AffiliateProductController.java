@@ -257,8 +257,15 @@ public class AffiliateProductController {
         // 3. Lớp giáp 3: Giới hạn tần suất (Rate Limiting via Redis)
         String redisKey = "rate_limit:affiliate:go:" + clientIp;
         Long clicks = redisTemplate.opsForValue().increment(redisKey);
-        if (clicks != null && clicks == 1) {
-            redisTemplate.expire(redisKey, 1, TimeUnit.MINUTES);
+        if (clicks != null) {
+            if (clicks == 1) {
+                redisTemplate.expire(redisKey, 1, TimeUnit.MINUTES);
+            } else {
+                Long ttl = redisTemplate.getExpire(redisKey);
+                if (ttl != null && ttl == -1) {
+                    redisTemplate.expire(redisKey, 1, TimeUnit.MINUTES);
+                }
+            }
         }
         if (clicks != null && clicks > 15) { // Tối đa 15 clicks / phút / IP
             log.warn(">>> [SECURITY] Rate limit exceeded for IP: {}", clientIp);
@@ -306,8 +313,15 @@ public class AffiliateProductController {
         // 2. Giới hạn tần suất (Rate Limiting via Redis)
         String redisKey = "rate_limit:affiliate:campaign:" + clientIp;
         Long clicks = redisTemplate.opsForValue().increment(redisKey);
-        if (clicks != null && clicks == 1) {
-            redisTemplate.expire(redisKey, 1, TimeUnit.MINUTES);
+        if (clicks != null) {
+            if (clicks == 1) {
+                redisTemplate.expire(redisKey, 1, TimeUnit.MINUTES);
+            } else {
+                Long ttl = redisTemplate.getExpire(redisKey);
+                if (ttl != null && ttl == -1) {
+                    redisTemplate.expire(redisKey, 1, TimeUnit.MINUTES);
+                }
+            }
         }
         if (clicks != null && clicks > 30) { // Cân nhắc mức limit hợp lý cho public
             log.warn(">>> [SECURITY] Rate limit exceeded on public redirect for IP: {}", clientIp);
