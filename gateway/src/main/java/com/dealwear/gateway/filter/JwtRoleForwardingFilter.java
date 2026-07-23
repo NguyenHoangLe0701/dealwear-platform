@@ -39,14 +39,12 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
         
-        // Skip validation for public auth endpoints
-        if (isPublicPath(path)) {
-            return chain.filter(exchange);
-        }
-
         String jwt = extractJwt(exchange);
         if (jwt == null) {
-            return chain.filter(exchange);
+            if (isPublicPath(path)) {
+                return chain.filter(exchange);
+            }
+            return handleError(exchange, "Missing JWT");
         }
 
         return checkBlacklist(jwt)

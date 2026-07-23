@@ -91,23 +91,50 @@ public class AuthService {
         String lockKey = "AUTH:LOCKOUT:" + request.getEmail();
         String failKey = "AUTH:FAIL:" + request.getEmail();
 
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(lockKey))) {
-            throw new AppException(AuthErrorCode.ACCOUNT_LOCKED, "Tài khoản bị khoá tạm thời do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.");
-        }
+        checkLockout(lockKey);
 
         User user = userRepository.findByEmail(request.getEmail()).orElse(null);
 
         if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            Long fails = redisTemplate.opsForValue().increment(failKey);
-            if (fails != null && fails == 1) {
-                redisTemplate.expire(failKey, java.time.Duration.ofMinutes(15));
-            }
-            if (fails != null && fails >= 5) {
-                redisTemplate.opsForValue().set(lockKey, "LOCKED", java.time.Duration.ofMinutes(15));
-                redisTemplate.delete(failKey);
-                throw new AppException(AuthErrorCode.ACCOUNT_LOCKED, "Nhập sai quá 5 lần. Tài khoản bị khoá tạm thời 15 phút.");
-            }
-            throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
+            handleFailedLogin(failKey, lockKey);
+        }
+
+        validateUserStatus(user);
+
+        redisTemplate.delete(failKey);
+
+        if (user.isMfaEnabled()) {
+            return processMfaLogin(user);
+        }
+
+        String sessionId = TSID.fast().toString();
+        self.recordSession(user, ipAddress, userAgent, sessionId);
+        
+        return self.buildAuthResponse(user, sessionId);
+    }
+
+    private void checkLockout(String lockKey) {
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(lockKey))) {
+            throw new AppException(AuthErrorCode.ACCOUNT_LOCKED, "Tài khoản bị khoá tạm thời do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.");
+        }
+    }
+
+    private void handleFailedLogin(String failKey, String lockKey) {
+        Long fails = redisTemplate.opsForValue().increment(failKey);
+        if (fails != null && fails == 1) {
+            redisTemplate.expire(failKey, java.time.Duration.ofMinutes(15));
+        }
+        if (fails != null && fails >= 5) {
+            redisTemplate.opsForValue().set(lockKey, "LOCKED", java.time.Duration.ofMinutes(15));
+            redisTemplate.delete(failKey);
+            throw new AppException(AuthErrorCode.ACCOUNT_LOCKED, "Nhập sai quá 5 lần. Tài khoản bị khoá tạm thời 15 phút.");
+        }
+        throw new AppException(AuthErrorCode.INVALID_CREDENTIALS);
+    }
+
+    private void validateUserStatus(User user) {
+        if (user == null) {
+            return;
         }
 
         if (com.dealwear.auth_service.controller.SystemSettingsController.isMaintenanceActive() && !"ADMIN".equalsIgnoreCase(user.getRole())) {
@@ -121,32 +148,22 @@ public class AuthService {
         if ("DELETED".equalsIgnoreCase(user.getStatus())) {
             throw new AppException(AuthErrorCode.ACCOUNT_DELETED);
         }
+    }
 
-        redisTemplate.delete(failKey);
+    private AuthResponse processMfaLogin(User user) {
+        String tempSessionId = "TEMP_MFA_" + TSID.fast().toString();
+        CustomUserDetails tempDetails = new CustomUserDetails(user);
+        String tempToken = jwtService.generateToken(tempDetails, tempSessionId);
 
-        // --- MFA Check ---
-        if (user.isMfaEnabled()) {
-            String tempSessionId = "TEMP_MFA_" + TSID.fast().toString();
-            // Generate a short-lived token just for MFA verification (e.g. 5 minutes)
-            CustomUserDetails tempDetails = new CustomUserDetails(user);
-            String tempToken = jwtService.generateToken(tempDetails, tempSessionId); // We might need to restrict this token
-
-            if (MFA_TYPE_EMAIL.equals(user.getMfaType())) {
-                otpService.generateAndSendOtp(user.getEmail(), "Mã xác thực 2 bước (2FA) DealWear");
-            }
-
-            return AuthResponse.builder()
-                    .requiresMfa(true)
-                    .mfaType(user.getMfaType())
-                    .tempToken(tempToken) // Temporary token
-                    .build();
+        if (MFA_TYPE_EMAIL.equals(user.getMfaType())) {
+            otpService.generateAndSendOtp(user.getEmail(), "Mã xác thực 2 bước (2FA) DealWear");
         }
-        // ------------------
 
-        String sessionId = TSID.fast().toString();
-        self.recordSession(user, ipAddress, userAgent, sessionId);
-        
-        return self.buildAuthResponse(user, sessionId);
+        return AuthResponse.builder()
+                .requiresMfa(true)
+                .mfaType(user.getMfaType())
+                .tempToken(tempToken)
+                .build();
     }
 
     public void verifyPassword(String email, String password) {

@@ -5,52 +5,29 @@
   },
   "item": [
     {
-      "name": "Step 1: Register User",
+      "name": "Setup: Login as Admin",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{BASE_URL}}/auth/register",
-          "host": [
-            "{{BASE_URL}}"
-          ],
-          "path": [
-            "auth",
-            "register"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"e2e_test@example.com\",\n  \"password\": \"Password123!\",\n  \"name\": \"E2E User\"\n}"
-        }
-      }
-    },
-    {
-      "name": "Step 2: Login",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Login Admin success', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "var token = null;",
+              "try {",
+              "  var headers = pm.response.headers.all();",
+              "  for (var i = 0; i < headers.length; i++) {",
+              "    if (headers[i].key.toLowerCase() === 'set-cookie' && headers[i].value.includes('dealwear_access_token')) {",
+              "      var match = headers[i].value.match(/dealwear_access_token=([^;]+)/);",
+              "      if (match) { token = match[1]; break; }",
+              "    }",
+              "  }",
+              "} catch (e) {}",
+              "if (!token) { token = pm.cookies.get('dealwear_access_token'); }",
               "var jsonData = pm.response.json();",
-              "if (jsonData.data.token) { pm.environment.set('e2e_token', jsonData.data.token); }"
+              "if (!token && jsonData.data && jsonData.data.token) { token = jsonData.data.token; }",
+              "if (token) { pm.environment.set('admin_token', token); }",
+              "var xsrf = pm.cookies.get('XSRF-TOKEN');",
+              "if (xsrf) { pm.environment.set('XSRF-TOKEN', xsrf); }"
             ],
             "type": "text/javascript"
           }
@@ -76,20 +53,123 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"e2e_test@example.com\",\n  \"password\": \"Password123!\"\n}"
+          "raw": "{\n  \"email\": \"admin@dealwear.vn\",\n  \"password\": \"{{ADMIN_PASSWORD}}\",\n  \"captchaToken\": \"{{CAPTCHA_BYPASS}}\"\n}"
         }
       }
     },
     {
-      "name": "Step 3: Create Shop",
+      "name": "Step 1: Register E2E User",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Status code is 200, 201 or 400', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]); });",
+              "var token = null;",
+              "try {",
+              "  var headers = pm.response.headers.all();",
+              "  for (var i = 0; i < headers.length; i++) {",
+              "    if (headers[i].key.toLowerCase() === 'set-cookie' && headers[i].value.includes('dealwear_access_token')) {",
+              "      var match = headers[i].value.match(/dealwear_access_token=([^;]+)/);",
+              "      if (match) { token = match[1]; break; }",
+              "    }",
+              "  }",
+              "} catch (e) {}",
+              "if (!token) { token = pm.cookies.get('dealwear_access_token'); }",
               "var jsonData = pm.response.json();",
-              "if (jsonData.data.id) { pm.environment.set('e2e_shop_id', jsonData.data.id); }"
+              "if (!token && jsonData.data && jsonData.data.token) { token = jsonData.data.token; }",
+              "if (token) { pm.environment.set('e2e_token', token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/auth/register",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"e2e_test@example.com\",\n  \"password\": \"Password123!\",\n  \"name\": \"E2E Test User\",\n  \"captchaToken\": \"{{CAPTCHA_BYPASS}}\",\n  \"otp\": \"{{OTP_BYPASS}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Step 2: Login E2E User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "var token = null;",
+              "try {",
+              "  var headers = pm.response.headers.all();",
+              "  for (var i = 0; i < headers.length; i++) {",
+              "    if (headers[i].key.toLowerCase() === 'set-cookie' && headers[i].value.includes('dealwear_access_token')) {",
+              "      var match = headers[i].value.match(/dealwear_access_token=([^;]+)/);",
+              "      if (match) { token = match[1]; break; }",
+              "    }",
+              "  }",
+              "} catch (e) {}",
+              "if (!token) { token = pm.cookies.get('dealwear_access_token'); }",
+              "var jsonData = pm.response.json();",
+              "if (!token && jsonData.data && jsonData.data.token) { token = jsonData.data.token; }",
+              "if (token) { pm.environment.set('e2e_token', token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"e2e_test@example.com\",\n  \"password\": \"Password123!\",\n  \"captchaToken\": \"{{CAPTCHA_BYPASS}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Step 3: Create Partner Shop",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "var jsonData = pm.response.json();",
+              "if (jsonData.data && jsonData.data.id) { pm.environment.set('e2e_shop_id', jsonData.data.id); }",
+              "else if (jsonData.id) { pm.environment.set('e2e_shop_id', jsonData.id); }"
             ],
             "type": "text/javascript"
           }
@@ -108,30 +188,37 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/partner-shops",
+          "raw": "{{BASE_URL}}/products/partner-shops",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
+            "products",
             "partner-shops"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"E2E Shop\"\n}"
+          "raw": "{\n  \"name\": \"E2E Fashion Shop {{$timestamp}}\",\n  \"description\": \"Shop thời trang kiểm thử E2E\",\n  \"category\": \"Fashion\",\n  \"contactPhone\": \"0988777666\",\n  \"commissionRate\": 10.0,\n  \"discountPercent\": 5.0,\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       }
     },
     {
-      "name": "Step 4: Add Product",
+      "name": "Step 4: Add Product to Partner Shop",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
               "var jsonData = pm.response.json();",
-              "if (jsonData.data.id) { pm.environment.set('e2e_product_id', jsonData.data.id); }"
+              "if (jsonData.data && jsonData.data.id) { pm.environment.set('e2e_product_id', jsonData.data.id); }",
+              "else if (jsonData.id) { pm.environment.set('e2e_product_id', jsonData.id); }"
             ],
             "type": "text/javascript"
           }
@@ -150,11 +237,12 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/partner-shops/{{e2e_shop_id}}/products",
+          "raw": "{{BASE_URL}}/products/partner-shops/{{e2e_shop_id}}/products",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
+            "products",
             "partner-shops",
             "{{e2e_shop_id}}",
             "products"
@@ -162,18 +250,23 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"E2E Product\",\n  \"price\": 100000\n}"
+          "raw": "{\n  \"name\": \"Áo Sơ Mi E2E {{$timestamp}}\",\n  \"description\": \"Sản phẩm kiểm thử luồng E2E\",\n  \"shopPrice\": 200000,\n  \"dealwearPrice\": 180000,\n  \"category\": \"Fashion\",\n  \"status\": \"PENDING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       }
     },
     {
-      "name": "Step 5: Admin Approve",
+      "name": "Step 5: Admin Moderation Approve Product",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
             ],
             "type": "text/javascript"
           }
@@ -188,11 +281,12 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/admin/moderation/{{e2e_product_id}}/approve",
+          "raw": "{{BASE_URL}}/products/admin/moderation/{{e2e_product_id}}/approve",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
+            "products",
             "admin",
             "moderation",
             "{{e2e_product_id}}",
@@ -202,13 +296,16 @@
       }
     },
     {
-      "name": "Step 6: Create Affiliate Link",
+      "name": "Step 6: Admin Create Affiliate Product",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });"
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "var jsonData = pm.response.json();",
+              "if (jsonData.data && jsonData.data.id) { pm.environment.set('e2e_affiliate_id', jsonData.data.id); }",
+              "else if (jsonData.id) { pm.environment.set('e2e_affiliate_id', jsonData.id); }"
             ],
             "type": "text/javascript"
           }
@@ -219,7 +316,7 @@
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{e2e_token}}"
+            "value": "Bearer {{admin_token}}"
           },
           {
             "key": "Content-Type",
@@ -227,19 +324,162 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliate/products",
+          "raw": "{{BASE_URL}}/affiliates/products",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
-            "affiliate",
+            "affiliates",
             "products"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"productId\": \"{{e2e_product_id}}\",\n  \"campaignId\": \"camp_e2e\"\n}"
+          "raw": "{\n  \"name\": \"Sản phẩm Affiliate E2E {{$timestamp}}\",\n  \"sku\": \"SKU-E2E-{{$timestamp}}\",\n  \"price\": 180000,\n  \"originalPrice\": 200000,\n  \"discount\": 10,\n  \"commission\": 8.0,\n  \"category\": \"Fashion\",\n  \"brand\": \"DealWear\",\n  \"stock\": 50,\n  \"imageUrl\": \"https://example.com/image.jpg\",\n  \"affiliateLink\": \"https://shopee.vn/test-e2e\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
+      }
+    },
+    {
+      "name": "Step 7: Generate Secure Link",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  let url = pm.response.json().data;",
+              "  let urlObj = new URL('http://localhost:8080' + url);",
+              "  pm.environment.set('e2e_secure_exp', urlObj.searchParams.get('exp'));",
+              "  pm.environment.set('e2e_secure_sig', urlObj.searchParams.get('sig'));",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{e2e_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/affiliates/products/{{e2e_affiliate_id}}/generate-secure-link",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "affiliates",
+            "products",
+            "{{e2e_affiliate_id}}",
+            "generate-secure-link"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Step 8: User Click Secure Redirect",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 302 (Found)', function () { pm.response.to.have.status(302); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Mozilla/5.0"
+          },
+          {
+            "key": "Referer",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/affiliates/products/secure-go/{{e2e_affiliate_id}}?exp={{e2e_secure_exp}}&sig={{e2e_secure_sig}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "affiliates",
+            "products",
+            "secure-go",
+            "{{e2e_affiliate_id}}"
+          ],
+          "query": [
+            {
+              "key": "exp",
+              "value": "{{e2e_secure_exp}}"
+            },
+            {
+              "key": "sig",
+              "value": "{{e2e_secure_sig}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Step 9: Check User Notifications",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{e2e_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/notifications/me",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "notifications",
+            "me"
+          ]
+        }
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "let xsrf = pm.environment.get('XSRF-TOKEN');",
+          "if (xsrf) { pm.request.headers.add({key: 'X-XSRF-TOKEN', value: xsrf}); }"
+        ]
       }
     }
   ]

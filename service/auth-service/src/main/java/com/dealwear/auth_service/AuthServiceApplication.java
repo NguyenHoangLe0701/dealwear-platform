@@ -20,6 +20,9 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @EnableAsync
 public class AuthServiceApplication {
 
+    private static final String ROLE_ADMIN = "ADMIN";
+    private static final String STATUS_ACTIVE = "ACTIVE";
+
     public static void main(String[] args) {
         // Load .env from workspace root or current directory
         Dotenv dotenv = Dotenv.configure()
@@ -48,70 +51,82 @@ public class AuthServiceApplication {
     @Bean
     CommandLineRunner init(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
-            String tempEmail = System.getProperty("ADMIN_EMAIL");
-            if (tempEmail == null) tempEmail = System.getenv().getOrDefault("ADMIN_EMAIL", "admin@dealwear.vn");
-            if (tempEmail != null) tempEmail = tempEmail.trim();
-            
-            String tempPass = System.getProperty("ADMIN_PASSWORD");
-            if (tempPass == null) tempPass = System.getenv("ADMIN_PASSWORD");
-            if (tempPass != null) tempPass = tempPass.trim();
-            
-            if (tempPass == null || tempPass.isBlank()) {
-                tempPass = io.hypersistence.tsid.TSID.fast().toString().toUpperCase() + "@1";
-                log.warn("CẢNH BÁO: Không tìm thấy ADMIN_PASSWORD trong biến môi trường.");
-                log.warn("Đã tạo mật khẩu Admin ngẫu nhiên: {}", tempPass);
-                log.warn("Hãy lưu lại mật khẩu này hoặc cấu hình ADMIN_PASSWORD trong file .env!");
-            }
-            
-            final String finalAdminPass = tempPass;
-            final String finalAdminEmail = tempEmail;
-            
-            userRepository.findByEmail(finalAdminEmail).ifPresentOrElse(
-                admin -> {
-                    // Trong môi trường Production, Admin có thể tự đổi mật khẩu qua giao diện.
-                    // Do đó, nếu tài khoản đã tồn tại, KHÔNG ĐƯỢC ghi đè mật khẩu từ file .env nữa.
-                    // Chúng ta chỉ đảm bảo tài khoản này có đúng quyền ADMIN và trạng thái ACTIVE.
-                    boolean updated = false;
-                    if (!"ADMIN".equals(admin.getRole())) {
-                        admin.setRole("ADMIN");
-                        updated = true;
-                    }
-                    if (!"ACTIVE".equals(admin.getStatus())) {
-                        admin.setStatus("ACTIVE");
-                        updated = true;
-                    }
-                    
-                    // Cơ chế Force Reset (Chỉ dùng cho Local Dev hoặc lúc khẩn cấp)
-                    String forceReset = System.getProperty("FORCE_ADMIN_RESET");
-                    if (forceReset == null) forceReset = System.getenv("FORCE_ADMIN_RESET");
-                    if (forceReset != null) forceReset = forceReset.trim();
-                    
-                    if ("true".equalsIgnoreCase(forceReset)) {
-                        admin.setPassword(passwordEncoder.encode(finalAdminPass));
-                        updated = true;
-                        log.warn("CẢNH BÁO: Đã GHI ĐÈ mật khẩu Admin từ .env do cờ FORCE_ADMIN_RESET=true. Hãy tắt cờ này trên Production!");
-                    }
+            String adminEmail = resolveAdminEmail();
+            String adminPass = resolveAdminPassword();
 
-                    if (updated) {
-                        userRepository.save(admin);
-                        log.info("Đã khôi phục quyền/trạng thái cho tài khoản Admin: {}", finalAdminEmail);
-                    } else {
-                        log.info("Tài khoản Admin {} đã tồn tại và hợp lệ.", finalAdminEmail);
-                    }
-                },
-                () -> {
-                    User admin = User.builder()
-                        .email(finalAdminEmail)
-                        .password(passwordEncoder.encode(finalAdminPass))
-                        .role("ADMIN")
-                        .fullName("System Admin")
-                        .phoneNumber("0900000000")
-                        .status("ACTIVE")
-                        .build();
-                    userRepository.save(admin);
-                    log.info("Đã khởi tạo mới tài khoản Admin: {}", finalAdminEmail);
-                }
+            userRepository.findByEmail(adminEmail).ifPresentOrElse(
+                admin -> updateExistingAdmin(admin, adminPass, passwordEncoder, userRepository),
+                () -> createNewAdmin(adminEmail, adminPass, passwordEncoder, userRepository)
             );
         };
+    }
+
+    private String resolveAdminEmail() {
+        String email = System.getProperty("ADMIN_EMAIL");
+        if (email == null) {
+            email = System.getenv().getOrDefault("ADMIN_EMAIL", "admin@dealwear.vn");
+        }
+        return email != null ? email.trim() : "admin@dealwear.vn";
+    }
+
+    private String resolveAdminPassword() {
+        String pass = System.getProperty("ADMIN_PASSWORD");
+        if (pass == null) {
+            pass = System.getenv("ADMIN_PASSWORD");
+        }
+        if (pass != null && !pass.isBlank()) {
+            return pass.trim();
+        }
+        String randomPass = io.hypersistence.tsid.TSID.fast().toString().toUpperCase() + "@1";
+        log.warn("CẢNH BÁO: Không tìm thấy ADMIN_PASSWORD trong biến môi trường.");
+        log.warn("Đã tạo mật khẩu Admin ngẫu nhiên: {}", randomPass);
+        log.warn("Hãy lưu lại mật khẩu này hoặc cấu hình ADMIN_PASSWORD trong file .env!");
+        return randomPass;
+    }
+
+    private void updateExistingAdmin(User admin, String adminPass, PasswordEncoder passwordEncoder, UserRepository userRepository) {
+        boolean updated = false;
+        if (!ROLE_ADMIN.equals(admin.getRole())) {
+            admin.setRole(ROLE_ADMIN);
+            updated = true;
+        }
+        if (!STATUS_ACTIVE.equals(admin.getStatus())) {
+            admin.setStatus(STATUS_ACTIVE);
+            updated = true;
+        }
+
+        String forceReset = System.getProperty("FORCE_ADMIN_RESET");
+        if (forceReset == null) {
+            forceReset = System.getenv("FORCE_ADMIN_RESET");
+        }
+        if (forceReset != null) {
+            forceReset = forceReset.trim();
+        }
+
+        if ("true".equalsIgnoreCase(forceReset)) {
+            admin.setPassword(passwordEncoder.encode(adminPass));
+            updated = true;
+            log.warn("CẢNH BÁO: Đã GHI ĐÈ mật khẩu Admin từ .env do cờ FORCE_ADMIN_RESET=true. Hãy tắt cờ này trên Production!");
+        }
+
+        if (updated) {
+            userRepository.save(admin);
+            log.info("Đã khôi phục quyền/trạng thái cho tài khoản Admin: {}", admin.getEmail());
+        } else {
+            log.info("Tài khoản Admin {} đã tồn tại và hợp lệ.", admin.getEmail());
+        }
+    }
+
+    private void createNewAdmin(String email, String pass, PasswordEncoder passwordEncoder, UserRepository userRepository) {
+        User admin = User.builder()
+            .email(email)
+            .password(passwordEncoder.encode(pass))
+            .role(ROLE_ADMIN)
+            .fullName("System Admin")
+            .phoneNumber("0900000000")
+            .status(STATUS_ACTIVE)
+            .build();
+        userRepository.save(admin);
+        log.info("Đã khởi tạo mới tài khoản Admin: {}", email);
     }
 }
