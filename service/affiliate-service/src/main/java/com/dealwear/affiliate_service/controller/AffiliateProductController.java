@@ -114,6 +114,7 @@ public class AffiliateProductController {
     }
 
     @PostMapping("/analytics/orders/import")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Map<String, Integer>>> importOrdersReconciliation(@RequestParam("file") MultipartFile file) {
         log.info("Received file for reconciliation: {}", file.getOriginalFilename());
         if (file.isEmpty()) {
@@ -155,12 +156,14 @@ public class AffiliateProductController {
      * Admin API: Thống kê Click.
      */
     @GetMapping("/analytics/top-clicked")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<java.util.List<java.util.Map<String, Object>>> getTopClickedProducts() {
         log.info("Fetching top clicked affiliate products");
         return ApiResponse.success(affiliateProductService.getTopClickedProducts());
     }
 
     @GetMapping("/analytics/stats")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<java.util.Map<String, Object>> getDashboardStats(
             @RequestParam(required = false) Integer days,
             @RequestParam(required = false) String startDate,
@@ -169,16 +172,19 @@ public class AffiliateProductController {
     }
 
     @GetMapping("/analytics/recent-clicks")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<java.util.List<com.dealwear.affiliate_service.entity.AffiliateClickLog>> getRecentClicks() {
         return ApiResponse.success(affiliateProductService.getRecentClicks());
     }
 
     @GetMapping("/analytics/recent-orders")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<java.util.List<com.dealwear.affiliate_service.entity.AffiliateOrder>> getRecentOrders() {
         return ApiResponse.success(affiliateProductService.getRecentOrders());
     }
 
     @GetMapping("/analytics/revenue-chart")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Map<String, Object>> getRevenueChartData(
             @RequestParam(required = false) Integer days,
             @RequestParam(required = false) String startDate,

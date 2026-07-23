@@ -25,6 +25,9 @@ public class CaptchaService {
     @Value("${recaptcha.enabled:true}")
     private boolean recaptchaEnabled;
 
+    @Value("${app.security.test-bypass.enabled:false}")
+    private boolean testBypassEnabled;
+
     private static final String RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
     private final RestTemplate restTemplate;
 
@@ -46,7 +49,7 @@ public class CaptchaService {
         log.info("Verifying captcha. Secret key length: {}", recaptchaSecret != null ? recaptchaSecret.length() : "null");
 
         // Cho phép dùng mã đặc biệt để test trên Postman
-        if ("BYPASS_CAPTCHA_FOR_POSTMAN".equals(token)) {
+        if (testBypassEnabled && "BYPASS_CAPTCHA_FOR_POSTMAN".equals(token)) {
             log.info("Bypassing Captcha for testing purposes");
             return;
         }

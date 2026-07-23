@@ -39,7 +39,7 @@ public class InternalSecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/**", "/health", "/api-docs/**", "/swagger-ui/**").permitAll()
                 .requestMatchers("/v1/webhook-logs/shopee-receive").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/affiliates/products", "/v1/affiliates/products/paged").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/affiliates/products", "/v1/affiliates/products/paged", "/v1/affiliates/products/secure-go/**", "/v1/affiliates/products/*/redirect").permitAll()
                 .anyRequest().authenticated()
             )
             // Rate Limit Filter chạy trước → chặn bot trước khi vào logic xác thực

@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
@@ -27,6 +28,7 @@ public class WebhookLogController {
     private final ObjectMapper objectMapper;
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<PageResponse<ShopeeWebhookLog>> getLogs(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -48,6 +50,7 @@ public class WebhookLogController {
     }
 
     @PostMapping("/sync")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<String> manualSync(@RequestBody Map<String, String> request) {
         String orderSn = request.get("orderSn");
         if (orderSn == null || orderSn.trim().isEmpty()) {

@@ -25,6 +25,9 @@ public class OtpService {
     private static final int OTP_EXPIRATION_MINUTES = 5;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    @org.springframework.beans.factory.annotation.Value("${app.security.test-bypass.enabled:false}")
+    private boolean testBypassEnabled;
+
     public void generateAndSendOtp(String email, String subject) {
         try {
             // 1. Generate 6-digit OTP
@@ -86,6 +89,11 @@ public class OtpService {
     }
 
     public void verifyOtp(String email, String otp) {
+        if (testBypassEnabled && "BYPASS_OTP_FOR_POSTMAN".equals(otp)) {
+            log.info("Bypassing OTP verification for testing purposes for email: {}", email);
+            return;
+        }
+
         try {
             String savedOtp = redisTemplate.opsForValue().get(OTP_PREFIX + email);
             
@@ -110,6 +118,11 @@ public class OtpService {
      * OTP vẫn còn hiệu lực để verifyOtp() gọi lại trong resetPassword.
      */
     public void checkOtp(String email, String otp) {
+        if (testBypassEnabled && "BYPASS_OTP_FOR_POSTMAN".equals(otp)) {
+            log.info("Bypassing OTP check for testing purposes for email: {}", email);
+            return;
+        }
+
         try {
             String savedOtp = redisTemplate.opsForValue().get(OTP_PREFIX + email);
             if (savedOtp == null || !savedOtp.equals(otp)) {
