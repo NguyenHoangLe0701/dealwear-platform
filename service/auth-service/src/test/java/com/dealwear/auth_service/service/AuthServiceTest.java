@@ -16,6 +16,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 
 import java.util.Optional;
 
@@ -43,6 +45,8 @@ class AuthServiceTest {
     @Mock private DeviceService deviceService;
     @Mock private SessionRedisService sessionRedisService;
     @Mock private OtpService otpService;
+    @Mock private StringRedisTemplate redisTemplate;
+    @Mock private ValueOperations<String, String> valueOperations;
 
     private User testUser;
     private AuthResponse.UserDto testUserDto;
@@ -85,6 +89,7 @@ class AuthServiceTest {
 
             given(userRepository.findByEmail("hoangle@dealwear.vn")).willReturn(Optional.of(testUser));
             given(passwordEncoder.matches("StrongPass@1", "$2a$10$encodedPassword")).willReturn(true);
+            given(redisTemplate.hasKey(anyString())).willReturn(false);
             given(jwtService.generateToken(any(), anyString())).willReturn("jwt-token");
             given(refreshTokenRepository.save(any(RefreshToken.class))).willAnswer(inv -> {
                 RefreshToken rt = inv.getArgument(0);
@@ -113,6 +118,9 @@ class AuthServiceTest {
 
             given(userRepository.findByEmail("hoangle@dealwear.vn")).willReturn(Optional.of(testUser));
             given(passwordEncoder.matches("WrongPass@1", "$2a$10$encodedPassword")).willReturn(false);
+            given(redisTemplate.hasKey(anyString())).willReturn(false);
+            given(redisTemplate.opsForValue()).willReturn(valueOperations);
+            given(valueOperations.increment(anyString())).willReturn(1L);
 
             // When/Then
             assertThatThrownBy(() -> authService.login(request, "127.0.0.1", "Mozilla"))
