@@ -72,8 +72,8 @@ public class AuthServiceApplication {
                     // Do đó, nếu tài khoản đã tồn tại, KHÔNG ĐƯỢC ghi đè mật khẩu từ file .env nữa.
                     // Chúng ta chỉ đảm bảo tài khoản này có đúng quyền ADMIN và trạng thái ACTIVE.
                     boolean updated = false;
-                    if (!"ROLE_ADMIN".equals(admin.getRole())) {
-                        admin.setRole("ROLE_ADMIN");
+                    if (!"ADMIN".equals(admin.getRole())) {
+                        admin.setRole("ADMIN");
                         updated = true;
                     }
                     if (!"ACTIVE".equals(admin.getStatus())) {
@@ -103,7 +103,7 @@ public class AuthServiceApplication {
                     User admin = User.builder()
                         .email(finalAdminEmail)
                         .password(passwordEncoder.encode(finalAdminPass))
-                        .role("ROLE_ADMIN")
+                        .role("ADMIN")
                         .fullName("System Admin")
                         .phoneNumber("0900000000")
                         .status("ACTIVE")

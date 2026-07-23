@@ -5,6 +5,92 @@
   },
   "item": [
     {
+      "name": "Setup: Login as User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login User success', function () { pm.response.to.have.status(200); });",
+              "var token = pm.cookies.get('dealwear_access_token');",
+              "var jsonData = pm.response.json();",
+              "if (!token && jsonData.data) { token = jsonData.data.token; }",
+              "if (token) { pm.environment.set('token', token); }",
+              "var xsrf = pm.cookies.get('XSRF-TOKEN');",
+              "if (xsrf) { pm.environment.set('XSRF-TOKEN', xsrf); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Password123!\",\n  \"captchaToken\": \"{{CAPTCHA_BYPASS}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Setup: Login as Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login Admin success', function () { pm.response.to.have.status(200); });",
+              "var token = pm.cookies.get('dealwear_access_token');",
+              "var jsonData = pm.response.json();",
+              "if (!token && jsonData.data) { token = jsonData.data.token; }",
+              "if (token) { pm.environment.set('admin_token', token); }",
+              "var xsrf = pm.cookies.get('XSRF-TOKEN');",
+              "if (xsrf) { pm.environment.set('XSRF-TOKEN', xsrf); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@dealwear.vn\",\n  \"password\": \"{{ADMIN_PASSWORD}}\",\n  \"captchaToken\": \"{{CAPTCHA_BYPASS}}\"\n}"
+        }
+      }
+    },
+    {
       "name": "Get Affiliate Links",
       "event": [
         {
@@ -46,7 +132,9 @@
           "script": {
             "exec": [
               "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
-              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
+              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "var jsonData = pm.response.json();",
+              "if (jsonData.data && jsonData.data.id) { pm.environment.set('product_id', jsonData.data.id); }"
             ],
             "type": "text/javascript"
           }
@@ -72,7 +160,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Test Product\",\n  \"sku\": \"TEST-001\",\n  \"price\": 100000,\n  \"originalPrice\": 150000,\n  \"discount\": 33,\n  \"commission\": 10.0,\n  \"category\": \"Electronics\",\n  \"brand\": \"Samsung\",\n  \"stock\": 100,\n  \"imageUrl\": \"https://example.com/image.jpg\",\n  \"affiliateLink\": \"https://shopee.vn/test\",\n  \"status\": \"ACTIVE\"\n}",
+          "raw": "{\n  \"name\": \"Test Product\",\n  \"sku\": \"TEST-{{$timestamp}}\",\n  \"price\": 100000,\n  \"originalPrice\": 150000,\n  \"discount\": 33,\n  \"commission\": 10.0,\n  \"category\": \"Electronics\",\n  \"brand\": \"Samsung\",\n  \"stock\": 100,\n  \"imageUrl\": \"https://example.com/image.jpg\",\n  \"affiliateLink\": \"https://shopee.vn/test\",\n  \"status\": \"ACTIVE\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -337,14 +425,14 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliates/products/1/generate-secure-link",
+          "raw": "{{BASE_URL}}/affiliates/products/{{product_id}}/generate-secure-link",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
             "affiliates",
             "products",
-            "1",
+            "{{product_id}}",
             "generate-secure-link"
           ]
         }
@@ -352,6 +440,9 @@
     },
     {
       "name": "Secure Go Redirect (Happy Path)",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
       "event": [
         {
           "listen": "test",
@@ -376,7 +467,7 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliates/products/secure-go/1?exp={{secure_exp}}&sig={{secure_sig}}",
+          "raw": "{{BASE_URL}}/affiliates/products/secure-go/{{product_id}}?exp={{secure_exp}}&sig={{secure_sig}}",
           "host": [
             "{{BASE_URL}}"
           ],
@@ -384,7 +475,7 @@
             "affiliates",
             "products",
             "secure-go",
-            "1"
+            "{{product_id}}"
           ],
           "query": [
             {
@@ -425,7 +516,7 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliates/products/secure-go/1?exp=1600000000000&sig={{secure_sig}}",
+          "raw": "{{BASE_URL}}/affiliates/products/secure-go/{{product_id}}?exp=1600000000000&sig={{secure_sig}}",
           "host": [
             "{{BASE_URL}}"
           ],
@@ -433,7 +524,7 @@
             "affiliates",
             "products",
             "secure-go",
-            "1"
+            "{{product_id}}"
           ],
           "query": [
             {
@@ -474,7 +565,7 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliates/products/secure-go/1?exp={{secure_exp}}&sig=fake_signature",
+          "raw": "{{BASE_URL}}/affiliates/products/secure-go/{{product_id}}?exp={{secure_exp}}&sig=fake_signature",
           "host": [
             "{{BASE_URL}}"
           ],
@@ -482,7 +573,7 @@
             "affiliates",
             "products",
             "secure-go",
-            "1"
+            "{{product_id}}"
           ],
           "query": [
             {
@@ -523,7 +614,7 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliates/products/secure-go/1?exp={{secure_exp}}&sig={{secure_sig}}",
+          "raw": "{{BASE_URL}}/affiliates/products/secure-go/{{product_id}}?exp={{secure_exp}}&sig={{secure_sig}}",
           "host": [
             "{{BASE_URL}}"
           ],
@@ -531,7 +622,7 @@
             "affiliates",
             "products",
             "secure-go",
-            "1"
+            "{{product_id}}"
           ],
           "query": [
             {
@@ -548,6 +639,9 @@
     },
     {
       "name": "Public Redirect (Happy Path)",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
       "event": [
         {
           "listen": "test",
@@ -568,14 +662,14 @@
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/affiliates/products/1/redirect",
+          "raw": "{{BASE_URL}}/affiliates/products/{{product_id}}/redirect",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
             "affiliates",
             "products",
-            "1",
+            "{{product_id}}",
             "redirect"
           ]
         }
