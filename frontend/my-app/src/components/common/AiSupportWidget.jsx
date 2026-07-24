@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { 
   Bot, Send, X, Sparkles, MessageSquarePlus, Ticket, ShieldCheck, HelpCircle, User
 } from 'lucide-react';
-import { m, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AiSupportWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,7 +34,7 @@ export default function AiSupportWidget() {
     const textToSend = queryText || inputQuery;
     if (!textToSend.trim() || loading) return;
 
-    const userMsg = { id: Date.now().toString(), sender: 'user', text: textToSend };
+    const userMsg = { id: `user-${Date.now()}`, sender: 'user', text: textToSend };
     setMessages(prev => [...prev, userMsg]);
     if (!queryText) setInputQuery('');
     setLoading(true);
@@ -47,7 +47,7 @@ export default function AiSupportWidget() {
       });
       const data = await res.json();
       const aiMsg = {
-        id: (Date.now() + 1).toString(),
+        id: `ai-${Date.now()}`,
         sender: 'ai',
         text: data.aiAnswer || 'DealWear AI đã ghi nhận thắc mắc của bạn!'
       };
@@ -56,7 +56,7 @@ export default function AiSupportWidget() {
       setMessages(prev => [
         ...prev,
         {
-          id: (Date.now() + 1).toString(),
+          id: `ai-${Date.now()}`,
           sender: 'ai',
           text: 'Để lấy mã giảm giá Shopee, bạn chỉ cần bấm nút "Sao chép mã" tại danh sách deal. Hệ thống sẽ tự lưu mã vào Bộ nhớ tạm và chuyển hướng sang Shopee để bạn dán thanh toán nhé!'
         }
@@ -97,7 +97,7 @@ export default function AiSupportWidget() {
     <div className="fixed bottom-6 right-6 z-50">
       <AnimatePresence>
         {isOpen && (
-          <m.div
+          <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -298,12 +298,12 @@ export default function AiSupportWidget() {
                 </button>
               </form>
             )}
-          </m.div>
+          </motion.div>
         )}
       </AnimatePresence>
 
       {/* Floating Toggle Button */}
-      <m.button
+      <motion.button
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}
         type="button"
@@ -314,7 +314,7 @@ export default function AiSupportWidget() {
         <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full ring-4 ring-surface-950 flex items-center justify-center">
           <span className="w-1.5 h-1.5 bg-white rounded-full animate-ping" />
         </span>
-      </m.button>
+      </motion.button>
     </div>
   );
 }

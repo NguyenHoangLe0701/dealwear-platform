@@ -8,9 +8,6 @@ import {
   CheckCircle, ArrowRight,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useTheme } from '../../store/ThemeContext';
-import logoDarkUrl from '../../assets/logo DW-04.png';
-import logoLightUrl from '../../assets/logo DW-05.png';
 import api from '../../services/api';
 
 // Custom social icons
@@ -44,8 +41,6 @@ const SUPPORT_TOPICS = [
 const INPUT_CLS = 'w-full px-5 py-4 bg-gray-50/80 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-2xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition duration-300 shadow-sm';
 
 export default function ContactPage() {
-  const { themeMode } = useTheme();
-
   const savedSettingsStr = localStorage.getItem('dealwear_general_settings:v1');
   const gs = savedSettingsStr ? JSON.parse(savedSettingsStr) : {
     email: 'support@dealwear.vn',
