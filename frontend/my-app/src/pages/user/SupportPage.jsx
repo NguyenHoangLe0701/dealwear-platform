@@ -84,7 +84,8 @@ export default function SupportPage() {
       setSubject('');
       setMessage('');
       fetchTickets();
-    } catch {
+    } catch (error) {
+      console.error(error);
       setToastMessage('Đã ghi nhận vé hỗ trợ của bạn!');
     } finally {
       setSubmitting(false);

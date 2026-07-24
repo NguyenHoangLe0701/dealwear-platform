@@ -21,6 +21,7 @@ public class AiSupportChatbotService {
 
     private static final String GEMINI_MODEL = "gemini-flash-lite-latest";
     private static final String GEMINI_API_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s";
+    private static final String PARTS_KEY = "parts";
 
     private final WebClient webClient;
 
@@ -53,10 +54,10 @@ public class AiSupportChatbotService {
 
         Map<String, Object> requestBody = Map.of(
                 "system_instruction", Map.of(
-                        "parts", List.of(Map.of("text", systemInstruction))
+                        PARTS_KEY, List.of(Map.of("text", systemInstruction))
                 ),
                 "contents", List.of(
-                        Map.of("parts", List.of(Map.of("text", userQuestion)))
+                        Map.of(PARTS_KEY, List.of(Map.of("text", userQuestion)))
                 )
         );
 
@@ -77,8 +78,8 @@ public class AiSupportChatbotService {
                             @SuppressWarnings("unchecked")
                             Map<String, Object> content = (Map<String, Object>) candidates.get(0).get("content");
                             @SuppressWarnings("unchecked")
-                            List<Map<String, Object>> parts = (List<Map<String, Object>>) content.get("parts");
-                            return (String) parts.get(0).get("text");
+                            List<Map<String, Object>> partsList = (List<Map<String, Object>>) content.get(PARTS_KEY);
+                            return (String) partsList.get(0).get("text");
                         } catch (Exception e) {
                             return "Xin chào! DealWear hỗ trợ bạn: Để lấy mã giảm giá, bạn chỉ cần bấm nút 'Sao chép mã' và mở trang cửa hàng để thanh toán nhé!";
                         }

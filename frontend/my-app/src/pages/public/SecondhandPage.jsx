@@ -35,7 +35,7 @@ const MOCK_PRODUCTS = [
 ];
 
 export default function SecondhandPage() {
-  const { fetchProductsApi } = useProducts();
+  // const { fetchProductsApi } = useProducts();
   
   // Fake pagination for demo purposes
   const [currentPage, setCurrentPage] = useState(1);
@@ -123,7 +123,7 @@ export default function SecondhandPage() {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) existingItems = JSON.parse(stored);
-      } catch (e) {}
+      } catch (error) { console.error(error); }
       
       const priceNum = parseInt(formData.price.replace(/\D/g, '')) || 0;
       

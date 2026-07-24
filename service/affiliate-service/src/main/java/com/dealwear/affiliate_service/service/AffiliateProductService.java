@@ -226,7 +226,7 @@ public class AffiliateProductService {
         }).toList();
     }
 
-    public Map<String, Object> getDashboardStats(Integer days, String startDateStr, String endDateStr) {
+    private java.time.LocalDateTime[] resolveDateRanges(Integer days, String startDateStr, String endDateStr) {
         java.time.LocalDateTime startDate = null;
         java.time.LocalDateTime endDate = null;
         java.time.LocalDateTime prevStart = null;
@@ -235,7 +235,6 @@ public class AffiliateProductService {
         if (days != null && days > 0) {
             endDate = java.time.LocalDateTime.now(VN_ZONE);
             startDate = endDate.minusDays(days);
-            // Kỳ trước có cùng độ dài để so sánh % thay đổi
             prevEnd = startDate;
             prevStart = prevEnd.minusDays(days);
         } else if (startDateStr != null && endDateStr != null) {
@@ -249,12 +248,20 @@ public class AffiliateProductService {
                 log.warn("Invalid date format. Expected YYYY-MM-DD", e);
             }
         } else {
-            // Mặc định: 30 ngày gần nhất
             endDate = java.time.LocalDateTime.now(VN_ZONE);
             startDate = endDate.minusDays(30);
             prevEnd = startDate;
             prevStart = prevEnd.minusDays(30);
         }
+        return new java.time.LocalDateTime[]{startDate, endDate, prevStart, prevEnd};
+    }
+
+    public Map<String, Object> getDashboardStats(Integer days, String startDateStr, String endDateStr) {
+        java.time.LocalDateTime[] dates = resolveDateRanges(days, startDateStr, endDateStr);
+        java.time.LocalDateTime startDate = dates[0];
+        java.time.LocalDateTime endDate = dates[1];
+        java.time.LocalDateTime prevStart = dates[2];
+        java.time.LocalDateTime prevEnd = dates[3];
 
         // ── Kỳ hiện tại ──
         long activeProducts = productRepository.countByStatus("active");

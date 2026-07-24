@@ -75,7 +75,8 @@ const getInitialItems = () => {
     // Seed with mock data if empty
     localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_SECONDHAND_ITEMS));
     return MOCK_SECONDHAND_ITEMS;
-  } catch (e) {
+  } catch (error) {
+    console.error(error);
     return MOCK_SECONDHAND_ITEMS;
   }
 };
@@ -96,7 +97,7 @@ export default function SecondhandAdminPage() {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) setItems(JSON.parse(stored));
-      } catch (e) {}
+      } catch (error) { console.error(error); }
     };
     globalThis.addEventListener('storage', handleStorage);
     return () => globalThis.removeEventListener('storage', handleStorage);

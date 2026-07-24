@@ -21,6 +21,8 @@ import java.util.*;
 public class AdminSupportController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminSupportController.class);
+    private static final String TIMESTAMP_KEY = "timestamp";
+    private static final String MESSAGE_KEY = "message";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -47,7 +49,7 @@ public class AdminSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                "timestamp", Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now().toString(),
                 "totalTickets", tickets.size(),
                 "tickets", tickets
         ));
@@ -70,10 +72,10 @@ public class AdminSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                "timestamp", Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now().toString(),
                 "ticketId", ticketId,
                 "newStatus", status.toUpperCase(),
-                "message", "Cập nhật trạng thái vé hỗ trợ thành công."
+                MESSAGE_KEY, "Cập nhật trạng thái vé hỗ trợ thành công."
         ));
     }
 
@@ -84,7 +86,7 @@ public class AdminSupportController {
     public ResponseEntity<Map<String, Object>> replyToTicket(@PathVariable String ticketId,
                                                               @RequestHeader(value = "X-Admin-Id", defaultValue = "admin-root") String adminId,
                                                               @RequestBody Map<String, String> payload) {
-        String replyMessage = payload.getOrDefault("message", "Cảm ơn bạn đã liên hệ. DealWear đã kiểm tra và xử lý xong sự cố của bạn.");
+        String replyMessage = payload.getOrDefault(MESSAGE_KEY, "Cảm ơn bạn đã liên hệ. DealWear đã kiểm tra và xử lý xong sự cố của bạn.");
 
         String messageId = UUID.randomUUID().toString();
         try {
@@ -106,11 +108,11 @@ public class AdminSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                "timestamp", Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now().toString(),
                 "ticketId", ticketId,
                 "replyStatus", "SENT",
                 "ticketStatus", "RESOLVED",
-                "message", "Đã gửi tin nhắn phản hồi tới người dùng thành công."
+                MESSAGE_KEY, "Đã gửi tin nhắn phản hồi tới người dùng thành công."
         ));
     }
 }
