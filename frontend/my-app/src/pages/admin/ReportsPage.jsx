@@ -11,7 +11,11 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Dropdown from '../../components/ui/Dropdown';
 import Badge from '../../components/ui/Badge';
-import { statsCards as mockStatsCards } from '../../constants/dashboardData';
+import {
+  statsCards as mockStatsCards,
+  revenueChartData as mockChartData,
+  topProducts as mockTopProducts,
+} from '../../constants/dashboardData';
 import { formatCurrency, abbreviateNumber, formatNumber } from '../../utils/formatters';
 import DateRangePickerModal from '../../components/ui/DateRangePickerModal';
 
@@ -159,6 +163,22 @@ export default function ReportsPage() {
     };
   });
   const [chartData, setChartData] = useState(defaultEmptyData);
+  const [dataMode, setDataMode] = useState(() => {
+    return localStorage.getItem('dealwear_reports_mode') || 'live';
+  });
+
+  const handleModeChange = (mode) => {
+    setDataMode(mode);
+    localStorage.setItem('dealwear_reports_mode', mode);
+  };
+
+  // ── Derived display data (Demo vs Live) ──
+  const isDemo = dataMode === 'demo';
+  const displayStats = isDemo ? mockStatsCards : liveStats;
+  const displayChartData = isDemo ? mockChartData : chartData;
+  const displayTopProducts = isDemo ? mockTopProducts.map(p => ({
+    ...p, commission: Math.round(p.revenue * p.rate / 100)
+  })) : liveTopProducts;
 
   const fetchReportsData = useCallback(async () => {
     try {
@@ -178,9 +198,10 @@ export default function ReportsPage() {
       if (statsJson.code === 1000) {
         const s = statsJson.data;
         setLiveStats(prev => prev.map(card => {
-          if (card.id === 'clicks') return { ...card, value: s.totalClicks };
-          if (card.id === 'commission') return { ...card, value: s.totalCommission };
-          if (card.id === 'epc') return { ...card, value: s.epc };
+          if (card.id === 'clicks') return { ...card, value: s.totalClicks, change: Math.abs(s.clicksChange ?? 0), changeType: (s.clicksChange ?? 0) >= 0 ? 'increase' : 'decrease' };
+          if (card.id === 'commission') return { ...card, value: s.totalCommission, change: Math.abs(s.commissionChange ?? 0), changeType: (s.commissionChange ?? 0) >= 0 ? 'increase' : 'decrease' };
+          if (card.id === 'epc') return { ...card, value: s.epc, change: Math.abs(s.epcChange ?? 0), changeType: (s.epcChange ?? 0) >= 0 ? 'increase' : 'decrease' };
+          if (card.id === 'conversion') return { ...card, value: s.conversionRate ?? 0, change: Math.abs(s.conversionChange ?? 0), changeType: (s.conversionChange ?? 0) >= 0 ? 'increase' : 'decrease' };
           return card;
         }));
         setIsLive(true);
@@ -191,16 +212,23 @@ export default function ReportsPage() {
       const topJson = await topRes.json();
       if (topJson.code === 1000 && topJson.data) {
         if (topJson.data.length > 0) {
-          setLiveTopProducts(topJson.data.map((item) => ({
-            id: item.productId,
-            name: `Sản phẩm ID: ${item.productId}`,
-            category: 'Affiliate Link',
-            clicks: Number.parseInt(item.clicks, 10),
-            revenue: Number.parseInt(item.clicks, 10) * 15000,
-            commission: Number.parseInt(item.clicks, 10) * 2250,
-            epc: 15000,
-            rate: 15,
-          })));
+          setLiveTopProducts(topJson.data.map((item) => {
+            const clicks = Number.parseInt(item.clicks, 10) || 0;
+            const commissionRate = item.commission ?? 15;
+            const price = item.price ? Number.parseFloat(item.price) : 0;
+            const revenue = clicks * price;
+            const epc = clicks > 0 ? Math.round(revenue * commissionRate / 100 / clicks) : 0;
+            return {
+              id: item.productid,
+              name: item.name || `Sản phẩm #${item.productid}`,
+              category: item.category || 'Chưa phân loại',
+              clicks,
+              revenue,
+              commission: Math.round(revenue * commissionRate / 100),
+              epc,
+              rate: commissionRate,
+            };
+          }));
         } else {
           setLiveTopProducts([]);
         }
@@ -263,18 +291,44 @@ export default function ReportsPage() {
               <FileBarChart className="w-7 h-7 text-brand-500" />
               Phân Tích & Báo Cáo
             </h1>
-            {isLive ? (
+            {isDemo ? (
+              <Badge variant="brand">DEMO</Badge>
+            ) : isLive ? (
               <Badge variant="success" className="animate-pulse flex items-center gap-1">
                 <Activity className="w-3 h-3" /> LIVE DATA
               </Badge>
             ) : (
-              <Badge variant="warning">OFFLINE / MOCK</Badge>
+              <Badge variant="warning">OFFLINE</Badge>
             )}
           </div>
           <p className="text-sm text-surface-400">Dữ liệu được cập nhật trực tiếp từ Affiliate Engine</p>
         </div>
         
         <div className="flex items-center gap-3">
+          <div className="flex items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => handleModeChange('live')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 whitespace-nowrap ${
+                dataMode === 'live'
+                  ? 'bg-surface-700 text-surface-100 shadow-sm'
+                  : 'text-surface-400 hover:text-surface-300'
+              }`}
+            >
+              Thực tế
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange('demo')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 whitespace-nowrap ${
+                dataMode === 'demo'
+                  ? 'bg-brand-600/90 text-white shadow-sm'
+                  : 'text-surface-400 hover:text-surface-300'
+              }`}
+            >
+              Giả lập
+            </button>
+          </div>
           <Button 
             variant="outline" 
             icon={RefreshCcw} 
@@ -306,7 +360,7 @@ export default function ReportsPage() {
 
       {/* KPI Stats Cards with mini Sparklines */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {liveStats.map((card) => (
+        {displayStats.map((card) => (
           <Card key={card.id} padding="p-5" className="relative overflow-hidden group">
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -334,7 +388,7 @@ export default function ReportsPage() {
             {/* Simple sparkline simulation using AreaChart */}
             <div className="h-10 -mx-5 -mb-5 opacity-40 group-hover:opacity-100 transition-opacity">
               <Suspense fallback={<div className="h-full w-full bg-surface-700/20" />}>
-                <LazySparkline card={card} revenueChartData={chartData} />
+                <LazySparkline card={card} revenueChartData={displayChartData} />
               </Suspense>
             </div>
           </Card>
@@ -418,12 +472,17 @@ export default function ReportsPage() {
             </div>
             <div className="flex items-center gap-2 text-success-400 text-sm font-bold">
               <TrendingUp className="w-4 h-4" />
-              +12.5%
+              {isDemo ? '+12.5%' : (displayChartData.length >= 2 ? (() => {
+                const last = displayChartData.at(-1)?.revenue ?? 0;
+                const prev = displayChartData.at(-2)?.revenue ?? 0;
+                const pct = prev > 0 ? ((last - prev) / prev * 100).toFixed(1) : '0.0';
+                return `${Number(pct) >= 0 ? '+' : ''}${pct}%`;
+              })() : '0.0%')}
             </div>
           </div>
           <div className="h-[350px] w-full">
             <Suspense fallback={<div className="h-full w-full flex items-center justify-center text-surface-500">Đang tải biểu đồ...</div>}>
-              <LazyReportsAreaChart revenueChartData={chartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
+              <LazyReportsAreaChart revenueChartData={displayChartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
             </Suspense>
           </div>
         </Card>
@@ -438,7 +497,7 @@ export default function ReportsPage() {
           </div>
           <div className="h-[350px] w-full">
             <Suspense fallback={<div className="h-full w-full flex items-center justify-center text-surface-500">Đang tải biểu đồ...</div>}>
-              <LazyReportsBarChart revenueChartData={chartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
+              <LazyReportsBarChart revenueChartData={displayChartData} abbreviateNumber={abbreviateNumber} formatCurrency={formatCurrency} />
             </Suspense>
           </div>
         </Card>
@@ -459,7 +518,7 @@ export default function ReportsPage() {
         </div>
         
         <div className="overflow-x-auto">
-          {liveTopProducts.length === 0 ? (
+          {displayTopProducts.length === 0 ? (
             <div className="py-20 text-center">
               <Activity className="w-12 h-12 text-surface-600 mx-auto mb-3 animate-pulse" />
               <p className="text-surface-400 font-medium">Chưa có dữ liệu Click thực tế</p>
@@ -478,7 +537,7 @@ export default function ReportsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-700/40">
-                {liveTopProducts.map((p, i) => (
+                {displayTopProducts.map((p, i) => (
                   <tr key={p.id} className="hover:bg-brand-500/5 transition-colors group">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black border-2 ${getRankStyles(i)}`}>

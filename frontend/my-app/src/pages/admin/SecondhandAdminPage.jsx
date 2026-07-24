@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Search, Filter, Image as ImageIcon, Recycle,
   Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle
@@ -65,6 +65,21 @@ const MOCK_SECONDHAND_ITEMS = [
   },
 ];
 
+const STORAGE_KEY = 'dealwear_secondhand_items:v1';
+
+const getInitialItems = () => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) return JSON.parse(stored);
+    
+    // Seed with mock data if empty
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_SECONDHAND_ITEMS));
+    return MOCK_SECONDHAND_ITEMS;
+  } catch (e) {
+    return MOCK_SECONDHAND_ITEMS;
+  }
+};
+
 const getEmptyMessage = (tab) => {
   if (tab === 'PENDING') return 'chờ duyệt';
   if (tab === 'APPROVED') return 'hoạt động';
@@ -72,9 +87,20 @@ const getEmptyMessage = (tab) => {
 };
 
 export default function SecondhandAdminPage() {
-  const [items, setItems] = useState(MOCK_SECONDHAND_ITEMS);
+  const [items, setItems] = useState(getInitialItems);
   const [activeTab, setActiveTab] = useState('PENDING');
   const [search, setSearch] = useState('');
+  
+  useEffect(() => {
+    const handleStorage = () => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) setItems(JSON.parse(stored));
+      } catch (e) {}
+    };
+    globalThis.addEventListener('storage', handleStorage);
+    return () => globalThis.removeEventListener('storage', handleStorage);
+  }, []);
   
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [currentItem, setCurrentItem] = useState(null);
@@ -84,8 +110,8 @@ export default function SecondhandAdminPage() {
   const filteredItems = (() => {
     return items.filter(item => 
       item.status === activeTab &&
-      (item.name.toLowerCase().includes(search.toLowerCase()) || 
-       item.id.toLowerCase().includes(search.toLowerCase()))
+      (item.name?.toLowerCase().includes(search.toLowerCase()) || 
+       item.id?.toLowerCase().includes(search.toLowerCase()))
     );
   })();
 
@@ -102,12 +128,16 @@ export default function SecondhandAdminPage() {
       return;
     }
     
-    // Update state
-    setItems(prev => prev.map(p => {
+    // Update state and localStorage
+    const updatedItems = items.map(p => {
       if (p.id !== currentItem.id) return p;
       const newStatus = actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED';
       return { ...p, status: newStatus };
-    }));
+    });
+    
+    setItems(updatedItems);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedItems));
+    globalThis.dispatchEvent(new Event('storage'));
     
     setReviewModalOpen(false);
     alert(`Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng: ${currentItem.name}`);

@@ -204,43 +204,95 @@ public class AffiliateProductService {
     }
 
     public List<Map<String, Object>> getTopClickedProducts() {
-        return clickLogRepository.findTopClickedProducts();
+        List<Map<String, Object>> topClicked = clickLogRepository.findTopClickedProducts();
+        // Enrich với tên, danh mục, tỉ lệ hoa hồng từ bảng sản phẩm
+        return topClicked.stream().map(row -> {
+            Map<String, Object> enriched = new HashMap<>(row);
+            Object pidObj = row.get("productid");
+            if (pidObj != null) {
+                try {
+                    Long pid = Long.parseLong(pidObj.toString());
+                    productRepository.findById(pid).ifPresent(product -> {
+                        enriched.put("name", product.getName());
+                        enriched.put("category", product.getCategory() != null ? product.getCategory() : "Chưa phân loại");
+                        enriched.put("commission", product.getCommission() != null ? product.getCommission() : 0.0);
+                        enriched.put("price", product.getPrice());
+                    });
+                } catch (NumberFormatException e) {
+                    log.warn("Invalid productId in click logs: {}", pidObj);
+                }
+            }
+            return enriched;
+        }).toList();
     }
 
     public Map<String, Object> getDashboardStats(Integer days, String startDateStr, String endDateStr) {
         java.time.LocalDateTime startDate = null;
         java.time.LocalDateTime endDate = null;
+        java.time.LocalDateTime prevStart = null;
+        java.time.LocalDateTime prevEnd = null;
 
         if (days != null && days > 0) {
-            startDate = java.time.LocalDateTime.now().minusDays(days);
+            endDate = java.time.LocalDateTime.now(VN_ZONE);
+            startDate = endDate.minusDays(days);
+            // Kỳ trước có cùng độ dài để so sánh % thay đổi
+            prevEnd = startDate;
+            prevStart = prevEnd.minusDays(days);
         } else if (startDateStr != null && endDateStr != null) {
             try {
                 startDate = java.time.LocalDate.parse(startDateStr).atStartOfDay();
                 endDate = java.time.LocalDate.parse(endDateStr).atTime(23, 59, 59);
+                long periodDays = java.time.Duration.between(startDate, endDate).toDays();
+                prevEnd = startDate;
+                prevStart = prevEnd.minusDays(periodDays);
             } catch (Exception e) {
                 log.warn("Invalid date format. Expected YYYY-MM-DD", e);
             }
+        } else {
+            // Mặc định: 30 ngày gần nhất
+            endDate = java.time.LocalDateTime.now(VN_ZONE);
+            startDate = endDate.minusDays(30);
+            prevEnd = startDate;
+            prevStart = prevEnd.minusDays(30);
         }
 
+        // ── Kỳ hiện tại ──
         long activeProducts = productRepository.countByStatus("active");
         long totalClicks = clickLogRepository.count(startDate, endDate);
         long totalConversions = orderRepository.countConversionOrders(startDate, endDate);
-        
         Double commissionResult = orderRepository.getTotalCompletedCommission(startDate, endDate);
         double totalCommission = commissionResult != null ? commissionResult : 0.0;
-
         double epc = totalClicks > 0 ? totalCommission / totalClicks : 0.0;
         double conversionRate = totalClicks > 0 ? (double) totalConversions / totalClicks * 100 : 0.0;
 
-        return Map.of(
-            "totalProducts", activeProducts,
-            "totalClicks", totalClicks,
-            "totalCommission", totalCommission,
-            "epc", epc,
-            "conversionRate", Math.round(conversionRate * 100.0) / 100.0,
-            "sectorDistribution", orderRepository.getSectorDistribution(startDate, endDate),
-            "campaigns", clickLogRepository.getCampaignPerformance(startDate, endDate)
-        );
+        // ── Kỳ trước (Previous Period) để tính % thay đổi ──
+        long prevClicks = (prevStart != null) ? clickLogRepository.count(prevStart, prevEnd) : 0;
+        Double prevCommResult = (prevStart != null) ? orderRepository.getTotalCompletedCommission(prevStart, prevEnd) : null;
+        double prevCommission = prevCommResult != null ? prevCommResult : 0.0;
+        long prevConversions = (prevStart != null) ? orderRepository.countConversionOrders(prevStart, prevEnd) : 0;
+        double prevEpc = prevClicks > 0 ? prevCommission / prevClicks : 0.0;
+        double prevConvRate = prevClicks > 0 ? (double) prevConversions / prevClicks * 100 : 0.0;
+
+        // ── Tính % thay đổi so với kỳ trước ──
+        Map<String, Object> result = new HashMap<>();
+        result.put("totalProducts", activeProducts);
+        result.put("totalClicks", totalClicks);
+        result.put("totalCommission", totalCommission);
+        result.put("epc", Math.round(epc * 100.0) / 100.0);
+        result.put("conversionRate", Math.round(conversionRate * 100.0) / 100.0);
+        result.put("clicksChange", calcChange(totalClicks, prevClicks));
+        result.put("commissionChange", calcChange(totalCommission, prevCommission));
+        result.put("epcChange", calcChange(epc, prevEpc));
+        result.put("conversionChange", calcChange(conversionRate, prevConvRate));
+        result.put("sectorDistribution", orderRepository.getSectorDistribution(startDate, endDate));
+        result.put("campaigns", clickLogRepository.getCampaignPerformance(startDate, endDate));
+        return result;
+    }
+
+    /** Tính phần trăm thay đổi giữa 2 kỳ. Trả 0 nếu kỳ trước = 0. */
+    private double calcChange(double current, double previous) {
+        if (previous == 0) return current > 0 ? 100.0 : 0.0;
+        return Math.round((current - previous) / previous * 100.0 * 10.0) / 10.0;
     }
 
     public Map<String, Object> getRevenueChartData(Integer days, String startDateStr, String endDateStr) {

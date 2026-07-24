@@ -14,6 +14,7 @@ import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 import { formatCurrency, formatDateTime, formatNumber } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
+import { mockCommissions } from '../../constants/dashboardData';
 
 const statusMap = {
   'PENDING': { label: 'Chờ duyệt', variant: 'warning', icon: Clock },
@@ -29,6 +30,28 @@ export default function CommissionsPage() {
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [dataMode, setDataMode] = useState(() => {
+    return localStorage.getItem('dealwear_commissions_mode') || 'live';
+  });
+
+  const handleModeChange = (mode) => {
+    setDataMode(mode);
+    localStorage.setItem('dealwear_commissions_mode', mode);
+  };
+
+  // Mock orders for demo mode
+  const mockOrders = mockCommissions.map(c => ({
+    id: c.id,
+    orderSn: c.orderId,
+    productId: c.id * 1000 + 1,
+    orderValue: Math.round(c.amount / c.rate * 100),
+    commission: c.amount,
+    status: c.status === 'paid' ? 'COMPLETED' : c.status === 'pending' ? 'PENDING' : 'CANCELLED',
+    orderTime: `${c.date}T10:30:00`,
+  }));
+
+  const isDemo = dataMode === 'demo';
+  const displayOrders = isDemo ? mockOrders : orders;
 
   const fetchOrders = async () => {
     try {
@@ -103,16 +126,16 @@ export default function CommissionsPage() {
     setIsUploading(false);
   };
 
-  const filteredOrders = orders.filter(o => 
+  const filteredOrders = displayOrders.filter(o => 
     o.orderSn?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     o.productId?.toString().includes(searchTerm)
   );
 
-  const totalCommission = orders
+  const totalCommission = displayOrders
     .filter(o => o.status === 'COMPLETED')
     .reduce((sum, o) => sum + o.commission, 0);
 
-  const pendingCommission = orders
+  const pendingCommission = displayOrders
     .filter(o => o.status === 'PENDING')
     .reduce((sum, o) => sum + o.commission, 0);
 
@@ -174,7 +197,9 @@ export default function CommissionsPage() {
               <DollarSign className="w-7 h-7 text-success-500" />
               Đối soát Hoa hồng
             </h1>
-            {isLive ? (
+            {isDemo ? (
+              <Badge variant="brand">DEMO</Badge>
+            ) : isLive ? (
               <Badge variant="success" className="animate-pulse flex items-center gap-1">
                 <Activity className="w-3 h-3" /> LIVE
               </Badge>
@@ -186,6 +211,30 @@ export default function CommissionsPage() {
         </div>
 
         <div className="flex gap-3">
+          <div className="flex items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => handleModeChange('live')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 whitespace-nowrap ${
+                dataMode === 'live'
+                  ? 'bg-surface-700 text-surface-100 shadow-sm'
+                  : 'text-surface-400 hover:text-surface-300'
+              }`}
+            >
+              Thực tế
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange('demo')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 whitespace-nowrap ${
+                dataMode === 'demo'
+                  ? 'bg-brand-600/90 text-white shadow-sm'
+                  : 'text-surface-400 hover:text-surface-300'
+              }`}
+            >
+              Giả lập
+            </button>
+          </div>
           <Button 
             variant="outline" 
             icon={UploadCloud} 
@@ -221,7 +270,7 @@ export default function CommissionsPage() {
 
         <Card padding="p-5">
           <p className="text-xs font-bold text-brand-500 uppercase tracking-widest mb-1">Tổng đơn hàng</p>
-          <h3 className="text-2xl font-black text-surface-100">{formatNumber(orders.length)}</h3>
+          <h3 className="text-2xl font-black text-surface-100">{formatNumber(displayOrders.length)}</h3>
           <p className="text-xs text-surface-500 mt-2">Tổng số lượt chuyển đổi ghi nhận</p>
         </Card>
       </div>

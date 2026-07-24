@@ -15,7 +15,11 @@ import Dropdown from '../../components/ui/Dropdown';
 import { RevenueChart, CommissionPieChart } from '../../components/charts/DashboardCharts';
 import {
   statsCards as mockStatsCards,
-  revenueChartData
+  revenueChartData,
+  commissionDistribution as mockSectorData,
+  recentClicks as mockRecentClicks,
+  topProducts as mockTopProducts,
+  mockCampaigns as mockCampaignData,
 } from '../../constants/dashboardData';
 import {
   formatCurrency,
@@ -85,6 +89,23 @@ export default function DashboardPage() {
   const [dateRange, setDateRange] = useState({ type: 'days', value: 30 });
   const [isDateModalOpen, setIsDateModalOpen] = useState(false);
   const [maintenanceLog, setMaintenanceLog] = useState(null);
+  const [dataMode, setDataMode] = useState(() => {
+    return localStorage.getItem('dealwear_dashboard_mode') || 'live';
+  });
+
+  const handleModeChange = (mode) => {
+    setDataMode(mode);
+    localStorage.setItem('dealwear_dashboard_mode', mode);
+  };
+
+  // ── Derived display data (Demo vs Live) ──
+  const isDemo = dataMode === 'demo';
+  const displayStats = isDemo ? mockStatsCards : liveStats;
+  const displayChartData = isDemo ? revenueChartData : liveChartData;
+  const displaySectorData = isDemo ? mockSectorData : (isLive ? liveSectorDistribution : []);
+  const displayCampaigns = isDemo ? mockCampaignData : (isLive ? liveCampaigns : []);
+  const displayTopProducts = isDemo ? mockTopProducts : liveTopProducts;
+  const displayClicks = isDemo ? mockRecentClicks : liveClicks;
 
   const fetchDashboardData = useCallback(async () => {
     try {
@@ -106,9 +127,10 @@ export default function DashboardPage() {
       if (statsJson.code === 1000) {
         const s = statsJson.data;
         setLiveStats(prev => prev.map(card => {
-          if (card.id === 'clicks') return { ...card, value: s.totalClicks };
-          if (card.id === 'commission') return { ...card, value: s.totalCommission };
-          if (card.id === 'epc') return { ...card, value: s.epc };
+          if (card.id === 'clicks') return { ...card, value: s.totalClicks, change: Math.abs(s.clicksChange ?? 0), changeType: (s.clicksChange ?? 0) >= 0 ? 'increase' : 'decrease' };
+          if (card.id === 'commission') return { ...card, value: s.totalCommission, change: Math.abs(s.commissionChange ?? 0), changeType: (s.commissionChange ?? 0) >= 0 ? 'increase' : 'decrease' };
+          if (card.id === 'epc') return { ...card, value: s.epc, change: Math.abs(s.epcChange ?? 0), changeType: (s.epcChange ?? 0) >= 0 ? 'increase' : 'decrease' };
+          if (card.id === 'conversion') return { ...card, value: s.conversionRate ?? 0, change: Math.abs(s.conversionChange ?? 0), changeType: (s.conversionChange ?? 0) >= 0 ? 'increase' : 'decrease' };
           return card;
         }));
         setLiveSectorDistribution(s.sectorDistribution || []);
@@ -122,9 +144,9 @@ export default function DashboardPage() {
       if (recentJson.code === 1000 && recentJson.data) {
         setLiveClicks(recentJson.data.map(log => ({
           id: `CLK-${log.id}`,
-          user: 'Khách vãng lai',
-          product: `Product ID: ${log.productId}`,
-          source: 'organic',
+          user: log.ipAddress ? `IP: ${log.ipAddress.substring(0, 7)}***` : 'Khách vãng lai',
+          product: `Product #${log.productId}`,
+          source: log.utmSource || log.utmCampaign || 'direct',
           platform: 'Shopee',
           date: log.clickedAt,
           status: 'redirected'
@@ -136,15 +158,22 @@ export default function DashboardPage() {
       const topJson = await topRes.json();
       if (topJson.code === 1000 && topJson.data) {
         if (topJson.data.length > 0) {
-          setLiveTopProducts(topJson.data.map((item) => ({
-            id: item.productId,
-            name: `Sản phẩm ID: ${item.productId}`,
-            category: 'Affiliate Link',
-            clicks: Number.parseInt(item.clicks, 10),
-            revenue: Number.parseInt(item.clicks, 10) * 15000,
-            epc: 15000,
-            rate: 15,
-          })));
+          setLiveTopProducts(topJson.data.map((item) => {
+            const clicks = Number.parseInt(item.clicks, 10) || 0;
+            const commissionRate = item.commission ?? 15;
+            const price = item.price ? Number.parseFloat(item.price) : 0;
+            const revenue = clicks * price;
+            const epc = clicks > 0 ? Math.round(revenue * commissionRate / 100 / clicks) : 0;
+            return {
+              id: item.productid,
+              name: item.name || `Sản phẩm #${item.productid}`,
+              category: item.category || 'Chưa phân loại',
+              clicks,
+              revenue,
+              epc,
+              rate: commissionRate,
+            };
+          }));
         } else {
           setLiveTopProducts([]);
         }
@@ -191,7 +220,7 @@ export default function DashboardPage() {
 
     // 2. Tóm tắt
     csvContent += "Tong Quan\n";
-    liveStats.forEach(card => {
+    displayStats.forEach(card => {
       csvContent += `${card.label},${card.value}\n`;
     });
     csvContent += "\n";
@@ -199,7 +228,7 @@ export default function DashboardPage() {
     // 3. Chiến dịch Marketing
     csvContent += "Chien dich Marketing\n";
     csvContent += "Ma UTM / Campaign,Tuyen Kenh,Mang ve (Clicks),Chot Sale,Hoa hong do ve\n";
-    liveCampaigns.forEach(c => {
+    displayCampaigns.forEach(c => {
       csvContent += `${c.name || 'Khac'},${c.type || 'Truc tiep'},${c.clicks || 0},${c.conversions || 0},${c.commission || 0}\n`;
     });
 
@@ -257,7 +286,9 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
               Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider">PRO</Badge>
             </h1>
-            {isLive ? (
+            {isDemo ? (
+              <Badge variant="brand">DEMO</Badge>
+            ) : isLive ? (
               <Badge variant="success" className="animate-pulse flex items-center gap-1">
                 <Activity className="w-3 h-3" /> LIVE
               </Badge>
@@ -270,6 +301,30 @@ export default function DashboardPage() {
 
         {/* Global Action Toolbar */}
         <div className="flex auto-wrap items-center gap-3">
+          <div className="flex items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => handleModeChange('live')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 whitespace-nowrap ${
+                dataMode === 'live'
+                  ? 'bg-surface-700 text-surface-100 shadow-sm'
+                  : 'text-surface-400 hover:text-surface-300'
+              }`}
+            >
+              Thực tế
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange('demo')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 whitespace-nowrap ${
+                dataMode === 'demo'
+                  ? 'bg-brand-600/90 text-white shadow-sm'
+                  : 'text-surface-400 hover:text-surface-300'
+              }`}
+            >
+              Giả lập
+            </button>
+          </div>
           <Button 
             variant="outline" 
             size="sm" 
@@ -336,7 +391,7 @@ export default function DashboardPage() {
 
       {/* ──── Stat Cards ──── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {liveStats.map((card) => (
+        {displayStats.map((card) => (
           <Card key={card.id} hover className="relative overflow-hidden">
             {/* Gradient accent bar */}
             <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${card.gradient}`} />
@@ -363,7 +418,7 @@ export default function DashboardPage() {
                 {Math.abs(card.change)}%
               </div>
             </div>
-            <p className="text-xs text-surface-500 mt-3">So với tháng trước</p>
+            <p className="text-xs text-surface-500 mt-3">{isDemo ? 'Dữ liệu mô phỏng' : `So với ${getFilterLabel()} trước đó`}</p>
           </Card>
         ))}
       </div>
@@ -375,12 +430,12 @@ export default function DashboardPage() {
             <h2 className="text-lg font-semibold text-surface-100">Lưu lượng ghi nhận & Ước tính quy đổi</h2>
             <span className="text-xs text-brand-400">Dữ liệu thực tế 7 ngày qua</span>
           </div>
-          <RevenueChart data={liveChartData.length > 0 ? liveChartData : revenueChartData} />
+          <RevenueChart data={displayChartData.length > 0 ? displayChartData : revenueChartData} />
         </Card>
 
         <Card padding="p-4 lg:p-5">
           <h2 className="text-lg font-semibold text-surface-100 mb-4">Chiệm tỉ trọng loại mồi (Sector)</h2>
-          <CommissionPieChart data={isLive ? liveSectorDistribution : []} />
+          <CommissionPieChart data={displaySectorData} />
         </Card>
       </div>
 
@@ -400,7 +455,7 @@ export default function DashboardPage() {
             { key: 'conversions', label: 'Chốt Sale', render: (v) => formatNumber(v) },
             { key: 'commission', label: 'Hoa hồng đổ về', render: (v) => <span className="text-success-400 font-semibold">{formatCurrency(v)}</span> },
           ]}
-          data={isLive ? liveCampaigns : []}
+          data={displayCampaigns}
         />
       </Card>
 
@@ -409,7 +464,7 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-surface-100">Bảng xếp hạng Mồi nhử (Products by EPC)</h2>
         </div>
-        {liveTopProducts.length === 0 ? (
+        {displayTopProducts.length === 0 ? (
           <div className="py-10 text-center border border-dashed border-surface-700 rounded-xl">
              <p className="text-surface-500 text-sm">Chưa có dữ liệu xếp hạng thực tế</p>
           </div>
@@ -423,7 +478,7 @@ export default function DashboardPage() {
               { key: 'epc', label: 'Thực thu / Click (EPC)', render: (v) => <Badge variant="brand">{formatCurrency(v)}</Badge> },
               { key: 'rate', label: 'Khấu trừ %', render: (v) => <Badge variant="ghost">{v}%</Badge> },
             ]}
-            data={liveTopProducts}
+            data={displayTopProducts}
           />
         )}
       </Card>
@@ -433,12 +488,12 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-surface-100">Tracking truy cập trực tuyến (Live Logs)</h2>
         </div>
-        {liveClicks.length === 0 ? (
+        {displayClicks.length === 0 ? (
           <div className="py-10 text-center border border-dashed border-surface-700 rounded-xl">
              <p className="text-surface-500 text-sm">Chưa ghi nhận Traffic thực tế từ User</p>
           </div>
         ) : (
-          <Table columns={clickColumns} data={liveClicks} />
+          <Table columns={clickColumns} data={displayClicks} />
         )}
       </Card>
 

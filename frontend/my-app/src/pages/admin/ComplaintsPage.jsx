@@ -106,8 +106,8 @@ export default function ComplaintsPage() {
 
   const filteredComplaints = complaints.filter(c => {
     const q = searchTerm.toLowerCase();
-    const match = c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) ||
-                  c.topic.toLowerCase().includes(q) || c.message.toLowerCase().includes(q);
+    const match = c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q) ||
+                  c.topic?.toLowerCase().includes(q) || c.message?.toLowerCase().includes(q);
     if (filterStatus === 'unread') return match && !c.read;
     if (filterStatus === 'read') return match && c.read;
     return match;

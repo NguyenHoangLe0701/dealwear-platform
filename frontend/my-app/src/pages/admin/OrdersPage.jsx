@@ -20,9 +20,9 @@ export default function OrdersPage() {
   const filtered = (() => {
     return recentOrders.filter((o) => {
       const matchSearch =
-        o.id.toLowerCase().includes(search.toLowerCase()) ||
-        o.customer.toLowerCase().includes(search.toLowerCase()) ||
-        o.product.toLowerCase().includes(search.toLowerCase());
+        o.id?.toLowerCase().includes(search.toLowerCase()) ||
+        o.customer?.toLowerCase().includes(search.toLowerCase()) ||
+        o.product?.toLowerCase().includes(search.toLowerCase());
       const matchStatus = statusFilter === 'Tất cả' || o.status === statusFilter;
       return matchSearch && matchStatus;
     });

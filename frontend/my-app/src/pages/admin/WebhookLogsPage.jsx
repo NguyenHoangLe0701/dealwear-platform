@@ -62,7 +62,7 @@ export default function WebhookLogsPage() {
       } 
     },
     { 
-      key: 'status', 
+      key: 'processStatus', 
       label: 'Trạng thái xử lý', 
       render: (v, row) => (
         <div className="flex flex-col">
@@ -70,7 +70,7 @@ export default function WebhookLogsPage() {
             {v === 'SUCCESS' ? <CheckCircle className="w-4 h-4 text-success-500" /> : <AlertCircle className="w-4 h-4 text-error-500" />}
             <span className={`font-medium ${v === 'SUCCESS' ? 'text-success-500' : 'text-error-500'}`}>{v}</span>
           </div>
-          {row.error && <span className="text-xs text-error-400 mt-1">{row.error}</span>}
+          {row.errorMessage && <span className="text-xs text-error-400 mt-1">{row.errorMessage}</span>}
         </div>
       ) 
     },
@@ -81,7 +81,7 @@ export default function WebhookLogsPage() {
       className: 'text-right',
       cellClassName: 'text-right',
       render: (_, row) => (
-        row.status === 'FAILED' ? (
+        row.processStatus === 'FAILED' ? (
           <Button variant="ghost" size="sm" icon={RefreshCw} onClick={() => {
             setSyncOrderSn(row.orderSn);
             alert('Đã tải mã đơn lên ô đồng bộ');
