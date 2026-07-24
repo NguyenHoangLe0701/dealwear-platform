@@ -26,10 +26,19 @@ public class CouponExtractionService {
 
     private static final Logger log = LoggerFactory.getLogger(CouponExtractionService.class);
 
-    // Regex Patterns khai thác thuộc tính deal
-    private static final Pattern CODE_PATTERN = Pattern.compile("(?i)(?:mã|code|voucher|nhập)\\s*:?\\s*([A-Z0-9_-]{3,15})");
-    private static final Pattern DISCOUNT_PATTERN = Pattern.compile("(?i)(?:giảm|-)\\s*(\\d+%|\\d+\\s*[kKk]|\\d+\\.\\d+\\s*đ)");
-    private static final Pattern MIN_ORDER_PATTERN = Pattern.compile("(?i)(?:đơn|từ)\\s*(\\d+\\s*[kKk]|\\d+\\s*tr|\\d+)");
+    // Regex Patterns khai thác thuộc tính deal (Tối ưu hóa tránh Backtracking & Hỗ trợ chuẩn Unicode)
+    private static final Pattern CODE_PATTERN = Pattern.compile(
+            "(?:mã|code|voucher|nhập):?\\s*+([A-Z0-9_-]{3,15})",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
+    );
+    private static final Pattern DISCOUNT_PATTERN = Pattern.compile(
+            "(?:giảm|-)\\s*+(\\d+%|\\d+\\s*+[kK]|\\d+\\.\\d+\\s*+đ)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
+    );
+    private static final Pattern MIN_ORDER_PATTERN = Pattern.compile(
+            "(?:đơn|từ)\\s*+(\\d+\\s*+[kK]|\\d+\\s*+tr|\\d+)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
+    );
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
