@@ -26,12 +26,15 @@ spring:
     open-in-view: false
     properties:
       hibernate:
+        default_schema: affiliate_schema
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
   flyway:
     enabled: true
     baseline-on-migrate: true
-    validate-on-migrate: false
+    default-schema: affiliate_schema
+    schemas: affiliate_schema
+    validate-on-migrate: true
     table: flyway_schema_history_affiliate
 
   data:

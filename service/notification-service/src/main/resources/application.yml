@@ -14,14 +14,19 @@ spring:
       connection-timeout: 20000
       leak-detection-threshold: 60000
   flyway:
+    enabled: true
     baseline-on-migrate: true
-    validate-on-migrate: false
+    default-schema: notification_schema
+    schemas: notification_schema
+    table: flyway_schema_history_notification
+    validate-on-migrate: true
   jpa:
     hibernate:
       ddl-auto: none
     show-sql: false
     properties:
       hibernate:
+        default_schema: notification_schema
         dialect: org.hibernate.dialect.PostgreSQLDialect
   data:
     redis:
