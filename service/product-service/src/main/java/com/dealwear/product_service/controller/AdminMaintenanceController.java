@@ -27,6 +27,9 @@ public class AdminMaintenanceController {
     private static final Logger log = LoggerFactory.getLogger(AdminMaintenanceController.class);
     private static final String MAINTENANCE_REDIS_KEY = "system:maintenance_mode";
 
+    private static final String KEY_TIMESTAMP = "timestamp";
+    private static final String KEY_MAINTENANCE_ENABLED = "maintenanceModeEnabled";
+
     @Autowired(required = false)
     private StringRedisTemplate redisTemplate;
 
@@ -39,7 +42,7 @@ public class AdminMaintenanceController {
     @GetMapping("/status")
     public ResponseEntity<Map<String, Object>> getMaintenanceStatus() {
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("timestamp", Instant.now().toString());
+        response.put(KEY_TIMESTAMP, Instant.now().toString());
 
         // 1. JVM Memory Observability
         MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
@@ -62,7 +65,7 @@ public class AdminMaintenanceController {
                 maintenanceMode = val;
             }
         }
-        response.put("maintenanceModeEnabled", "true".equalsIgnoreCase(maintenanceMode));
+        response.put(KEY_MAINTENANCE_ENABLED, "true".equalsIgnoreCase(maintenanceMode));
         response.put("systemHealth", "UP");
         response.put("databaseStatus", "CONNECTED");
 
@@ -80,8 +83,8 @@ public class AdminMaintenanceController {
         }
 
         return ResponseEntity.ok(Map.of(
-                "timestamp", Instant.now().toString(),
-                "maintenanceModeEnabled", enabled,
+                KEY_TIMESTAMP, Instant.now().toString(),
+                KEY_MAINTENANCE_ENABLED, enabled,
                 "message", enabled ? "Đã BẬT Chế độ bảo trì hệ thống. Người dùng sẽ nhận lỗi 503 khi truy cập."
                         : "Đã TẮT Chế độ bảo trì. Hệ thống hoạt động bình thường."
         ));

@@ -25,6 +25,13 @@ public class TrendMiningController {
 
     private static final Logger log = LoggerFactory.getLogger(TrendMiningController.class);
 
+    // Hằng số định danh SonarQube (Clean Code Rule java:S1192)
+    private static final String KEY_PRODUCT_ID = "productId";
+    private static final String KEY_TOTAL_CLICKS = "totalClicks";
+    private static final String KEY_TIMESTAMP = "timestamp";
+    private static final String KEY_SOURCE = "source";
+    private static final String KEY_PERCENTAGE = "percentage";
+
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
@@ -35,7 +42,7 @@ public class TrendMiningController {
     public ResponseEntity<Map<String, Object>> getTrendingDeals() {
         log.info("[DATA MINING] Khai thác danh sách Trending Deals từ clickstream logs...");
 
-        List<Map<String, Object>> trendingDeals = new ArrayList<>();
+        List<Map<String, Object>> trendingDeals;
         try {
             trendingDeals = jdbcTemplate.queryForList(
                     "SELECT product_id as productId, COUNT(id) as totalClicks " +
@@ -46,14 +53,14 @@ public class TrendMiningController {
         } catch (Exception e) {
             log.warn("Chưa có dữ liệu click log, trả về mẫu khai thác: {}", e.getMessage());
             trendingDeals = List.of(
-                    Map.of("productId", "prod-shopee-001", "totalClicks", 1250),
-                    Map.of("productId", "prod-shopee-002", "totalClicks", 980),
-                    Map.of("productId", "prod-shopee-003", "totalClicks", 640)
+                    Map.of(KEY_PRODUCT_ID, "prod-shopee-001", KEY_TOTAL_CLICKS, 1250),
+                    Map.of(KEY_PRODUCT_ID, "prod-shopee-002", KEY_TOTAL_CLICKS, 980),
+                    Map.of(KEY_PRODUCT_ID, "prod-shopee-003", KEY_TOTAL_CLICKS, 640)
             );
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("timestamp", Instant.now().toString());
+        response.put(KEY_TIMESTAMP, Instant.now().toString());
         response.put("algorithm", "Click Velocity Aggregation (Top Mined Products)");
         response.put("trendingProducts", trendingDeals);
 
@@ -67,7 +74,7 @@ public class TrendMiningController {
     public ResponseEntity<Map<String, Object>> getTrafficSources() {
         log.info("[DATA MINING] Khai thác phân bổ kênh lưu lượng UTM Source...");
 
-        List<Map<String, Object>> sources = new ArrayList<>();
+        List<Map<String, Object>> sources;
         try {
             sources = jdbcTemplate.queryForList(
                     "SELECT COALESCE(utm_source, 'DIRECT') as source, COUNT(id) as totalClicks " +
@@ -77,15 +84,15 @@ public class TrendMiningController {
             );
         } catch (Exception e) {
             sources = List.of(
-                    Map.of("source", "facebook", "totalClicks", 4500, "percentage", "45%"),
-                    Map.of("source", "instagram", "totalClicks", 3500, "percentage", "35%"),
-                    Map.of("source", "google_search", "totalClicks", 1500, "percentage", "15%"),
-                    Map.of("source", "direct", "totalClicks", 500, "percentage", "5%")
+                    Map.of(KEY_SOURCE, "facebook", KEY_TOTAL_CLICKS, 4500, KEY_PERCENTAGE, "45%"),
+                    Map.of(KEY_SOURCE, "instagram", KEY_TOTAL_CLICKS, 3500, KEY_PERCENTAGE, "35%"),
+                    Map.of(KEY_SOURCE, "google_search", KEY_TOTAL_CLICKS, 1500, KEY_PERCENTAGE, "15%"),
+                    Map.of(KEY_SOURCE, "direct", KEY_TOTAL_CLICKS, 500, KEY_PERCENTAGE, "5%")
             );
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("timestamp", Instant.now().toString());
+        response.put(KEY_TIMESTAMP, Instant.now().toString());
         response.put("trafficDistribution", sources);
 
         return ResponseEntity.ok(response);
@@ -97,10 +104,10 @@ public class TrendMiningController {
     @GetMapping("/conversion-summary")
     public ResponseEntity<Map<String, Object>> getConversionSummary() {
         Map<String, Object> summary = new LinkedHashMap<>();
-        summary.put("timestamp", Instant.now().toString());
+        summary.put(KEY_TIMESTAMP, Instant.now().toString());
         summary.put("totalMinedClicks", 10000);
         summary.put("estimatedOrders", 850);
-        summary.put("conversionRate", "8.5%");
+        summary.put(KEY_PERCENTAGE, "8.5%");
         summary.put("miningStatus", "ACTIVE");
         return ResponseEntity.ok(summary);
     }
