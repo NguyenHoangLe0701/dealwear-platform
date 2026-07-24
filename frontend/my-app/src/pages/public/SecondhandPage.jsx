@@ -14,7 +14,6 @@ import {
   ArrowUpRight, ArrowRight,
   UploadCloud, X, CheckCircle2
 } from 'lucide-react';
-import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
 import secondhandBg from '../../assets/secondhand_bg.png';
 

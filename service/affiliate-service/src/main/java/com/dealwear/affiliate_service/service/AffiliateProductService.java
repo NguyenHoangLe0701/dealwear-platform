@@ -241,7 +241,7 @@ public class AffiliateProductService {
             try {
                 startDate = java.time.LocalDate.parse(startDateStr).atStartOfDay();
                 endDate = java.time.LocalDate.parse(endDateStr).atTime(23, 59, 59);
-                long periodDays = java.time.Duration.between(startDate, endDate).toDays();
+                long periodDays = java.time.Duration.between(startDate.atZone(VN_ZONE), endDate.atZone(VN_ZONE)).toDays();
                 prevEnd = startDate;
                 prevStart = prevEnd.minusDays(periodDays);
             } catch (Exception e) {
