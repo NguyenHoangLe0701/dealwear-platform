@@ -313,33 +313,54 @@ export default function ContactPage() {
               </div>
 
 
-              {/* FAQ Section Shortcut */}
-              <div className="bg-linear-to-br from-brand-600 via-brand-500 to-cyan-500 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-brand-500/20">
-                {/* Decorative background blurs */}
-                <div className="absolute -right-10 -top-10 w-40 h-40 bg-white/15 rounded-full blur-2xl pointer-events-none" />
-                <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-black/10 rounded-full blur-2xl pointer-events-none" />
-                
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <img loading="lazy" src={themeMode === 'dark' ? logoDarkUrl : logoLightUrl} alt="DealWear Logo" className="w-10 h-10 object-contain brightness-0 invert drop-shadow-md" />
-                    <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
-                      <MessageCircle className="w-5 h-5 text-white" />
-                    </div>
+              {/* FAQ Section Card */}
+              <div className="bg-white dark:bg-surface-800 border border-gray-200/80 dark:border-surface-700/80 rounded-3xl p-7 shadow-xl shadow-gray-900/5 hover:border-brand-500/40 transition duration-300">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 rounded-2xl bg-brand-500/10 dark:bg-brand-500/20 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
+                    <MessageCircle className="w-6 h-6" />
                   </div>
-
-                  <h3 className="font-black text-xl mb-2 tracking-tight">Câu hỏi thường gặp (FAQ)</h3>
-                  <p className="text-brand-100 text-xs mb-6 leading-relaxed">
-                    Tổng hợp toàn bộ các câu hỏi phổ biến về cách săn deal, sử dụng voucher và chính sách đổi trả.
-                  </p>
-
-                  <Link 
-                    to="/faq" 
-                    className="inline-flex items-center justify-center gap-2.5 w-full py-4 px-6 bg-white/20 hover:bg-white/30 active:bg-white/40 backdrop-blur-md text-white font-black text-sm rounded-2xl border border-white/30 transition duration-300 hover:shadow-lg group"
-                  >
-                    Xem câu hỏi thường gặp
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </Link>
+                  <div>
+                    <h3 className="font-bold text-lg text-gray-900 dark:text-white leading-tight">Câu Hỏi Thường Gặp (FAQ)</h3>
+                    <p className="text-xs text-gray-500 dark:text-surface-400 mt-0.5">Tổng hợp giải đáp thắc mắc săn deal & voucher</p>
+                  </div>
                 </div>
+
+                <p className="text-xs text-gray-600 dark:text-surface-300 leading-relaxed mb-6">
+                  Bạn cần tìm hiểu cách sao chép mã giảm giá, cách xử lý mã hết hạn hoặc chính sách giao hàng từ các đối tác?
+                </p>
+
+                <Link 
+                  to="/faq" 
+                  className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 bg-gray-100 hover:bg-gray-200 dark:bg-surface-700 dark:hover:bg-surface-600 text-gray-900 dark:text-surface-100 font-bold text-xs rounded-2xl transition duration-200 group"
+                >
+                  Xem câu hỏi thường gặp
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+
+              {/* Dedicated Support Center Card */}
+              <div className="bg-white dark:bg-surface-800 border border-gray-200/80 dark:border-surface-700/80 rounded-3xl p-7 shadow-xl shadow-gray-900/5 hover:border-indigo-500/40 transition duration-300">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                    <MessageCircle className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg text-gray-900 dark:text-white leading-tight">Trung Tâm Hỗ Trợ & CSKH 24/7</h3>
+                    <p className="text-xs text-gray-500 dark:text-surface-400 mt-0.5">AI Chatbot 24/7 & Tạo vé hỗ trợ Ticket cho Admin</p>
+                  </div>
+                </div>
+
+                <p className="text-xs text-gray-600 dark:text-surface-300 leading-relaxed mb-6">
+                  Trò chuyện tức thì với Trợ lý AI CSKH để giải đáp vấn đề hoặc gửi yêu cầu hỗ trợ trực tiếp đến đội ngũ quản trị DealWear.
+                </p>
+
+                <Link
+                  to="/support"
+                  className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-2xl shadow-lg shadow-brand-500/20 transition duration-200 group"
+                >
+                  Truy Cập Trung Tâm Hỗ Trợ
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
 
             </div>

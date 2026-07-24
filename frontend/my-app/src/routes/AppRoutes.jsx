@@ -55,6 +55,8 @@ import ShopsPage from '../pages/public/ShopsPage';
 import ShopDetailPage from '../pages/public/ShopDetailPage';
 import ErrorPage from '../pages/public/ErrorPage';
 
+import SupportPage from '../pages/user/SupportPage';
+
 const router = createBrowserRouter([
   // ──── Public routes ────
   {
@@ -74,6 +76,7 @@ const router = createBrowserRouter([
       { path: '/shopping-guide', element: <ShoppingGuidePage /> },
       { path: '/return-policy', element: <ReturnPolicyPage /> },
       { path: '/faq', element: <FAQPage /> },
+      { path: '/support', element: <SupportPage /> },
       { path: '/contact', element: <ContactPage /> },
       { path: '/secondhand', element: <SecondhandPage /> },
       { path: '/profile', element: <ProfilePage /> },

@@ -14,8 +14,7 @@ const NAV_LINKS = [
   { label: 'Sản phẩm', path: '/products' },
   { label: 'Secondhand', path: '/secondhand' },
   { label: 'Thời trang', path: '/products?category=Thời+trang' },
-  { label: 'Điện tử', path: '/products?category=Điện+tử' },
-  { label: 'Mỹ phẩm', path: '/products?category=Mỹ+phẩm' },
+  { label: 'Hỗ trợ CSKH', path: '/support' },
 ];
 
 // Ticker bar height = 30px. Navbar đặt ngay dưới ticker (top-[30px]).

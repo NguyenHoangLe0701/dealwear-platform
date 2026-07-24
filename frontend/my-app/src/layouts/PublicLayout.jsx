@@ -13,6 +13,8 @@ import MaintenanceView from '../components/public/MaintenanceView';
 import useAuth from '../hooks/useAuth';
 import api from '../services/api';
 
+import AiSupportWidget from '../components/common/AiSupportWidget';
+
 export default function PublicLayout() {
   const { user, logout } = useAuth();
   const [isMaintenance, setIsMaintenance] = useState(() => {
@@ -129,6 +131,8 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <PublicFooter />
+      {/* Floating AI CSKH Widget 24/7 */}
+      <AiSupportWidget />
     </div>
   );
 }
