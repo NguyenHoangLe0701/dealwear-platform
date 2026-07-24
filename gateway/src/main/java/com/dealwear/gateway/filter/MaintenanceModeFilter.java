@@ -1,0 +1,86 @@
+package com.dealwear.gateway.filter;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+
+/**
+ * GlobalFilter kiểm tra Chế độ Bảo trì Hệ thống (System Maintenance Mode).
+ * <p>
+ * Khi Redis key "system:maintenance_mode" = "true", ngắt toàn bộ request người dùng
+ * và trả về HTTP 503 Service Unavailable. Ngoại lệ cho các API /api/admin/** và health check.
+ * </p>
+ */
+@Component
+public class MaintenanceModeFilter implements GlobalFilter, Ordered {
+
+    private static final Logger log = LoggerFactory.getLogger(MaintenanceModeFilter.class);
+    public static final String MAINTENANCE_REDIS_KEY = "system:maintenance_mode";
+
+    @Autowired(required = false)
+    private ReactiveStringRedisTemplate redisTemplate;
+
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String path = exchange.getRequest().getURI().getPath();
+
+        // Bỏ qua các API Admin, Actuator và Health check để Admin có thể duy trì thao tác
+        if (path.startsWith("/api/admin") || path.startsWith("/actuator") || path.startsWith("/nginx-health")) {
+            return chain.filter(exchange);
+        }
+
+        if (redisTemplate == null) {
+            return chain.filter(exchange);
+        }
+
+        return redisTemplate.opsForValue().get(MAINTENANCE_REDIS_KEY)
+                .defaultIfEmpty("false")
+                .flatMap(isMaintenance -> {
+                    if ("true".equalsIgnoreCase(isMaintenance)) {
+                        log.warn("[MAINTENANCE MODE] Intercepted user request to path: {}", path);
+                        return handleMaintenanceResponse(exchange);
+                    }
+                    return chain.filter(exchange);
+                });
+    }
+
+    private Mono<Void> handleMaintenanceResponse(ServerWebExchange exchange) {
+        ServerHttpResponse response = exchange.getResponse();
+        response.setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
+        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        response.getHeaders().add("Retry-After", "900"); // Gợi ý thử lại sau 15 phút
+
+        String jsonResponse = """
+                {
+                    "timestamp": "%s",
+                    "status": 503,
+                    "error": "Service Unavailable",
+                    "message": "Hệ thống DealWear đang thực hiện bảo trì nâng cấp định kỳ. Vui lòng quay lại sau 15 phút.",
+                    "retryAfterSeconds": 900
+                }
+                """.formatted(java.time.Instant.now().toString());
+
+        byte[] bytes = jsonResponse.getBytes(StandardCharsets.UTF_8);
+        DataBuffer buffer = response.bufferFactory().wrap(bytes);
+        return response.writeWith(Mono.just(buffer));
+    }
+
+    @Override
+    public int getOrder() {
+        // Chạy đầu tiên (ORDER cao nhất) để ngắt sớm trước khi xử lý Auth/RBAC
+        return -2;
+    }
+}
