@@ -19,6 +19,7 @@ import OAuth2RedirectHandler from '../pages/auth/OAuth2RedirectHandler';
 // Admin pages
 import DashboardPage from '../pages/admin/DashboardPage';
 import ProductsPage from '../pages/admin/ProductsPage';
+import AffiliateApplicationsAdminPage from '../pages/admin/AffiliateApplicationsAdminPage';
 import OrdersPage from '../pages/admin/OrdersPage';
 import CommissionsPage from '../pages/admin/CommissionsPage';
 import UsersPage from '../pages/admin/UsersPage';
@@ -111,6 +112,7 @@ const router = createBrowserRouter([
       { path: 'orders', element: <OrdersPage /> },
       { path: 'commissions', element: <CommissionsPage /> },
       { path: 'users', element: <UsersPage /> },
+      { path: 'affiliate-applications', element: <AffiliateApplicationsAdminPage /> },
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'reports', element: <ReportsPage /> },
       { path: 'settings', element: <SettingsPage /> },

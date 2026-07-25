@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { Menu, X, Search, ChevronDown, Heart, LogOut, LayoutDashboard, User } from 'lucide-react';
+import { Menu, X, Search, ChevronDown, Heart, LogOut, LayoutDashboard, User, ShieldCheck } from 'lucide-react';
 import { AuthContext } from '../../store/AuthContext';
 import { SavedProductsContext } from '../../store/SavedProductsContext';
 import { useTheme } from '../../store/ThemeContext';
@@ -146,8 +146,20 @@ function DesktopUserMenu({ user, dropdownOpen, setDropdownOpen, dropdownRef, han
             <Heart className="w-4 h-4 opacity-70" /> Sản phẩm đã lưu
           </Link>
           {user?.role === 'ROLE_ADMIN' && (
-            <Link to="/admin/dashboard" className="flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-brand-500 hover:bg-brand-500/10 transition-colors">
-              <LayoutDashboard className="w-4 h-4" /> Quản lý Admin
+            <Link to="/admin/dashboard" className={`flex items-center gap-3 p-3 rounded-xl transition-colors text-brand-500 ${isDark ? 'hover:bg-brand-500/10' : 'hover:bg-brand-50'}`}>
+              <LayoutDashboard className="w-5 h-5" />
+              <span className="font-semibold">Quản lý Admin</span>
+            </Link>
+          )}
+          {user?.role === 'ROLE_AFFILIATE' && (
+            <Link to="/affiliate" className={`flex items-center gap-3 p-3 rounded-xl transition-colors text-brand-500 ${isDark ? 'hover:bg-brand-500/10' : 'hover:bg-brand-50'}`}>
+              <ShieldCheck className="w-5 h-5" />
+              <span className="font-semibold">Quản lý Affiliate</span>
+            </Link>
+          )}
+          {user?.role !== 'ROLE_ADMIN' && user?.role !== 'ROLE_AFFILIATE' && (
+            <Link to="/affiliate-apply" className="flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-brand-500 hover:bg-brand-500/10 transition-colors">
+              <ShieldCheck className="w-4 h-4" /> Trở thành đối tác
             </Link>
           )}
           <div className={`h-px my-1 mx-4 ${ddDivider}`} />

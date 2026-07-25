@@ -44,6 +44,7 @@ const adminMenuGroups = [
     group: 'Hệ thống Quản trị',
     items: [
       { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
+      { id: 'affiliate-applications', label: 'Duyệt Affiliate', icon: Users, path: '/admin/affiliate-applications' },
       { id: 'logs', label: 'Nhật ký & Webhooks', icon: Database, path: '/admin/webhook-logs' },
       { id: 'settings', label: 'Cài đặt hệ thống', icon: Settings, path: '/admin/settings' },
       { id: 'notifications', label: 'Thông báo Push', icon: Bell, path: '/admin/notifications' },
