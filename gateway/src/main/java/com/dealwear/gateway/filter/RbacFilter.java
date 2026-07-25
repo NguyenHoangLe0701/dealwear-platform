@@ -24,13 +24,21 @@ public class RbacFilter implements GlobalFilter, Ordered {
     private static final List<String> ADMIN_PATHS = List.of(
             "/api/admin/",
             "/api/v1/admin/",
+            "/api/products/admin/",
+            "/api/v1/products/admin/",
+            "/api/notifications/admin/",
+            "/api/v1/notifications/admin/",
+            "/api/affiliates/admin/",
+            "/api/v1/affiliates/admin/",
             "/api/users/delete",
             "/api/products/create",
             "/api/products/update",
             "/api/products/delete",
             "/api/products/admin/moderation/",
             "/api/products/admin/secondhand/",
-            "/api/v1/products/admin/secondhand/"
+            "/api/v1/products/admin/secondhand/",
+            "/api/v1/products/admin/support/",
+            "/api/products/admin/support/"
     );
 
     @Override
@@ -39,8 +47,8 @@ public class RbacFilter implements GlobalFilter, Ordered {
         String method = exchange.getRequest().getMethod().name();
         String userRole = exchange.getRequest().getHeaders().getFirst("X-User-Role");
 
-        // 1. Kiểm tra các đường dẫn Admin cố định
-        boolean isAdminPath = ADMIN_PATHS.stream().anyMatch(path::startsWith);
+        // 1. Kiểm tra các đường dẫn Admin cố định hoặc bất kỳ đường dẫn nào chứa /admin/
+        boolean isAdminPath = ADMIN_PATHS.stream().anyMatch(path::startsWith) || path.contains("/admin/");
         
         // 2. Kiểm tra các thao tác ghi trên Affiliate Product management
         // Public được xem (GET), nhưng chỉ Admin mới được Thêm/Sửa/Xóa

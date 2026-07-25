@@ -41,6 +41,13 @@ const adminMenuGroups = [
     ],
   },
   {
+    group: 'Kinh doanh & Hỗ trợ Khách hàng',
+    items: [
+      { id: 'secondhand', label: 'Chợ đồ cũ Ký gửi', icon: Store, path: '/admin/secondhand' },
+      { id: 'complaints', label: 'Hỗ trợ & Khiếu nại', icon: MessageSquare, path: '/admin/complaints' },
+    ],
+  },
+  {
     group: 'Hệ thống Quản trị',
     items: [
       { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
@@ -54,8 +61,6 @@ const adminMenuGroups = [
     group: 'Hệ thống Cũ (Legacy)',
     items: [
       { id: 'orders', label: 'Đơn hàng (Truyền thống)', icon: ShoppingCart, path: '/admin/orders' },
-      { id: 'secondhand', label: 'Chợ đồ cũ', icon: Store, path: '/admin/secondhand' },
-      { id: 'complaints', label: 'Khiếu nại', icon: MessageSquare, path: '/admin/complaints' },
     ],
   },
 ];
