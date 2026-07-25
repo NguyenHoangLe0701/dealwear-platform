@@ -46,8 +46,13 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-surface-100">Quản lý đơn hàng</h1>
-        <p className="text-sm text-surface-400 mt-1">Theo dõi tất cả đơn hàng affiliate</p>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-surface-100">Quản lý đơn hàng e-commerce</h1>
+          <span className="px-2.5 py-0.5 text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-full">Legacy System</span>
+        </div>
+        <p className="text-sm text-surface-400 mt-1">
+          Hệ thống cũ dành cho bán hàng trực tiếp. Với mô hình Pro Affiliate (Traffic Aggregator), vui lòng xem đối soát tại <a href="/admin/commissions" className="text-brand-400 hover:underline font-medium">Hoa hồng & Đối soát</a>.
+        </p>
       </div>
 
       {/* Summary cards */}
@@ -100,7 +105,7 @@ export default function OrdersPage() {
 
       {/* Table */}
       <Card padding="p-0">
-        <Table columns={columns} data={filtered} emptyMessage="Không tìm thấy đơn hàng" />
+        <Table columns={columns} data={filtered} emptyMessage="Không có đơn hàng truyền thống (Hệ thống đang chạy ở mô hình Pure Affiliate)" />
       </Card>
     </div>
   );

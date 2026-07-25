@@ -304,6 +304,7 @@ export default function ProductsPage() {
   const [pagedProducts, setPagedProducts] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
   const [isPagedLoading, setIsPagedLoading] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const [statsData, setStatsData] = useState(null);
   const [topDeals, setTopDeals] = useState([]);
@@ -343,7 +344,7 @@ export default function ProductsPage() {
     }
     fetchPagedProducts();
     return () => { active = false; };
-  }, [page, size]);
+  }, [page, size, refreshTrigger]);
 
   // ──── Draft Preservation ────
 
@@ -452,6 +453,7 @@ export default function ProductsPage() {
         if (res.success) {
           toast.success('Cập nhật thành công!');
           setModalOpen(false);
+          setRefreshTrigger(prev => prev + 1);
         } else {
           toast.error(res.message || 'Lỗi khi cập nhật sản phẩm');
         }
@@ -462,6 +464,7 @@ export default function ProductsPage() {
           setForm(EMPTY_FORM);
           clearDraft();
           setModalOpen(false);
+          setRefreshTrigger(prev => prev + 1);
         } else {
           toast.error(res.message || 'Lỗi: SKU đã tồn tại hoặc bạn không có quyền Admin');
         }
@@ -479,9 +482,15 @@ export default function ProductsPage() {
     setDeleteModalOpen(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (deletingProduct) {
-      deleteProduct(deletingProduct.id);
+      const res = await deleteProduct(deletingProduct.id);
+      if (res.success) {
+        toast.success('Đã xóa sản phẩm thành công!');
+        setRefreshTrigger(prev => prev + 1);
+      } else {
+        toast.error(res.message || 'Lỗi khi xóa sản phẩm');
+      }
     }
     setDeleteModalOpen(false);
     setDeletingProduct(null);

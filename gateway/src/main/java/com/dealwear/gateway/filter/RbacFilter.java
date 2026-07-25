@@ -28,7 +28,9 @@ public class RbacFilter implements GlobalFilter, Ordered {
             "/api/products/create",
             "/api/products/update",
             "/api/products/delete",
-            "/api/products/admin/moderation/"
+            "/api/products/admin/moderation/",
+            "/api/products/admin/secondhand/",
+            "/api/v1/products/admin/secondhand/"
     );
 
     @Override

@@ -2,7 +2,7 @@
  * SecondhandPage — Final Seamless Redesign for Professional Senior FE Standards.
  * Everything is connected, no gaps, background extends behind header.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { m } from 'framer-motion';
@@ -14,34 +14,50 @@ import {
   ArrowUpRight, ArrowRight,
   UploadCloud, X, CheckCircle2
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import secondhandBg from '../../assets/secondhand_bg.png';
+import api from '../../services/api';
+import Pagination from '../../components/ui/Pagination';
 
 const MOCK_PRODUCTS = [
-  { id: 'SH1', name: 'Túi Xách Da Đen (Used)', category: 'Túi xách', condition: 95, price: 250000, imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH2', name: 'Đồng Hồ Thời Trang', category: 'Phụ kiện', condition: 90, price: 150000, imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH3', name: 'Giày Sneaker Nữ Pastel', category: 'Giày dép', condition: 85, price: 280000, imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH4', name: 'Áo Khoác Nữ Mùa Đông', category: 'Thời trang', condition: 98, price: 320000, imageUrl: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH5', name: 'Túi Xách Cầm Tay Nữ', category: 'Túi xách', condition: 92, price: 180000, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH6', name: 'Giày Sneaker Cổ Cao', category: 'Giày dép', condition: 90, price: 350000, imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  
-  { id: 'SH7', name: 'Túi Đeo Chéo Vintage', category: 'Túi xách', condition: 95, price: 220000, imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH8', name: 'Đồng Hồ Nam Classic', category: 'Phụ kiện', condition: 90, price: 300000, imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH9', name: 'Giày Thể Thao Phối Màu', category: 'Giày dép', condition: 97, price: 250000, imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH10', name: 'Áo Dạ Nữ Dáng Dài', category: 'Thời trang', condition: 88, price: 450000, imageUrl: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH11', name: 'Túi Da Bò Công Sở', category: 'Túi xách', condition: 97, price: 290000, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&h=800&fit=crop', contactInfo: '0969581049' },
-  { id: 'SH12', name: 'Giày Nam Năng Động', category: 'Giày dép', condition: 99, price: 310000, imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=800&fit=crop', contactInfo: '0969581049' },
+  { id: 'SH-0999', name: 'Áo khoác The North Face Mountain Jacket', category: 'Thời trang', condition: 85, price: 450000, imageUrl: 'https://images.unsplash.com/photo-1551028719-0c122811a528?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0998', name: 'Đồng Hồ Cartier Tank Louis Gold 18K', category: 'Đồng hồ', condition: 95, price: 145000000, imageUrl: 'https://images.unsplash.com/photo-1508615039623-a25605d2b022?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0997', name: 'Túi Hermès Birkin 30 Togo Gold Hardware', category: 'Túi xách', condition: 99, price: 350000000, imageUrl: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0996', name: 'Túi Saint Laurent LouLou Medium Shoulder Bag', category: 'Túi xách', condition: 96, price: 28000000, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0995', name: 'Nước Hoa Le Labo Santal 33 100ml', category: 'Phụ kiện', condition: 90, price: 3200000, imageUrl: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0994', name: 'Đồng Hồ Tag Heuer Carrera Chronograph', category: 'Đồng hồ', condition: 94, price: 68000000, imageUrl: 'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0993', name: 'Túi Prada Re-Edition 2005 Nylon Mini Bag', category: 'Túi xách', condition: 97, price: 19500000, imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0992', name: 'Đồng Hồ Patek Philippe Nautilus 5711 Blue', category: 'Đồng hồ', condition: 98, price: 1850000000, imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0991', name: 'Giày Sneaker Balenciaga Defender White', category: 'Giày dép', condition: 92, price: 14500000, imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0990', name: 'Kính Mát Gucci Aviator Metal Frame', category: 'Phụ kiện', condition: 99, price: 5800000, imageUrl: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0989', name: 'Túi Dior Saddle Bag Oblique Jacquard', category: 'Túi xách', condition: 95, price: 45000000, imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0988', name: 'Áo Khoác Trench Coat Burberry Heritage', category: 'Thời trang', condition: 93, price: 24000000, imageUrl: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0987', name: 'Túi Xách Da Bò Bottega Veneta Jodie Mini', category: 'Túi xách', condition: 98, price: 38000000, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0986', name: 'Giày Sneaker Gucci Ace Embroidered Sneaker', category: 'Giày dép', condition: 90, price: 7500000, imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0985', name: 'Đồng Hồ Hublot Big Bang Bang Steel Ceramic', category: 'Đồng hồ', condition: 96, price: 210000000, imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0984', name: 'Áo Phông Loewe Anagram Embroidered T-Shirt', category: 'Thời trang', condition: 97, price: 6500000, imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0983', name: 'Túi Celine Triomphe Canvas Ava Bag', category: 'Túi xách', condition: 99, price: 32000000, imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0982', name: 'Giày Nike Dunk Low Retro White Black Panda', category: 'Giày dép', condition: 95, price: 2200000, imageUrl: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0981', name: 'Đồng Hồ Zenith Chronomaster Sport White', category: 'Đồng hồ', condition: 98, price: 185000000, imageUrl: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0980', name: 'Áo Hoodie Off-White Caravaggio Arrow', category: 'Thời trang', condition: 91, price: 8900000, imageUrl: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0979', name: 'Túi Givenchy Antigona Medium Leather Bag', category: 'Túi xách', condition: 94, price: 26000000, imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0978', name: 'Giày Alexander McQueen Oversized Sneaker', category: 'Giày dép', condition: 93, price: 6800000, imageUrl: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0977', name: 'Kính Mát Celine CL40092I Acetate Sunglasses', category: 'Phụ kiện', condition: 99, price: 7200000, imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0976', name: 'Ví Dài Louis Vuitton Zippy Wallet Monogram', category: 'Phụ kiện', condition: 95, price: 11500000, imageUrl: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
 ];
 
 export default function SecondhandPage() {
-  // const { fetchProductsApi } = useProducts();
+  const [mode, setMode] = useState(() => {
+    return localStorage.getItem('dealwear_secondhand_mode') || 'mock';
+  });
   
-  // Fake pagination for demo purposes
+  const [products, setProducts] = useState(MOCK_PRODUCTS);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
-  const totalPages = Math.ceil(MOCK_PRODUCTS.length / itemsPerPage);
+  const totalPages = Math.ceil(products.length / itemsPerPage);
   
-  const currentProducts = MOCK_PRODUCTS.slice(
+  const currentProducts = products.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -68,10 +84,57 @@ export default function SecondhandPage() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const fetchProducts = useCallback(async () => {
+    setIsLoading(true);
+    if (mode === 'mock') {
+      let approvedUserItems = [];
+      try {
+        const stored = localStorage.getItem('dealwear_secondhand_items:v2');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          approvedUserItems = parsed.filter(i => i.status === 'APPROVED');
+        }
+      } catch (error) { console.error(error); }
+      setProducts([...approvedUserItems, ...MOCK_PRODUCTS]);
+      setIsLoading(false);
+      return;
+    }
+    // Real BE mode
+    try {
+      const res = await api.get('/products/secondhand/list');
+      if (res && res.content) {
+        setProducts(res.content);
+      } else if (Array.isArray(res)) {
+        setProducts(res);
+      } else {
+        setProducts([]);
+      }
+    } catch (error) {
+      console.error('Lỗi khi tải danh sách secondhand từ Live BE:', error);
+      setProducts([]);
+    } finally {
+      setIsLoading(false);
+      setCurrentPage(1);
+    }
+  }, [mode]);
+
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1200);
-    return () => clearTimeout(timer);
-  }, []);
+    fetchProducts();
+    const handleStorageUpdate = (e) => {
+      if (!e.key || e.key === 'dealwear_secondhand_items:v2' || e.key === 'dealwear_secondhand_mode') {
+        fetchProducts();
+      }
+    };
+    const handleModeChange = (e) => {
+      if (e.detail && e.detail !== mode) setMode(e.detail);
+    };
+    globalThis.addEventListener('storage', handleStorageUpdate);
+    globalThis.addEventListener('secondhand_mode_change', handleModeChange);
+    return () => {
+      globalThis.removeEventListener('storage', handleStorageUpdate);
+      globalThis.removeEventListener('secondhand_mode_change', handleModeChange);
+    };
+  }, [fetchProducts, mode]);
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -111,48 +174,79 @@ export default function SecondhandPage() {
     }
   };
 
-  const handleSubmitAppraisal = () => {
+  const handleSubmitAppraisal = async () => {
     if (!selectedImage || !formData.name || !formData.price || !formData.phone) return;
     setIsSubmitting(true);
-    setTimeout(() => {
-      
-      // Save to localStorage so Admin can see it
-      const STORAGE_KEY = 'dealwear_secondhand_items:v1';
-      let existingItems = [];
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) existingItems = JSON.parse(stored);
-      } catch (error) { console.error(error); }
-      
-      const priceNum = parseInt(formData.price.replace(/\D/g, '')) || 0;
-      
-      const newItem = {
-        id: `SH-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: formData.name,
-        seller: { name: 'Người dùng ẩn danh', email: formData.phone + '@demo.com', trustScore: 75 },
-        category: formData.category,
-        condition: formData.condition.match(/\d+/)?.[0] || '95',
-        price: priceNum,
-        originalPrice: priceNum * 3,
-        imageUrl: base64Image || selectedImage,
-        description: `Sản phẩm ký gửi từ biểu mẫu trang chủ.\nLiên hệ SĐT: ${formData.phone}\nTình trạng chi tiết: ${formData.condition}`,
-        status: 'PENDING',
-        submittedAt: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
-      };
-      
-      existingItems.unshift(newItem);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existingItems));
-      globalThis.dispatchEvent(new Event('storage')); // Trigger update across tabs
+    
+    const priceNum = parseInt(formData.price.replace(/\D/g, '')) || 0;
+    const condNum = parseInt(formData.condition.match(/\d+/)?.[0] || '95', 10) || 95;
 
-      setIsSubmitting(false);
-      setIsSuccess(true);
+    if (mode === 'mock') {
       setTimeout(() => {
-         setSelectedImage(null);
-         setBase64Image(null);
-         setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '' });
-         setIsSuccess(false);
-      }, 3000);
-    }, 1500);
+        const STORAGE_KEY = 'dealwear_secondhand_items:v2';
+        let existingItems = [];
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored) existingItems = JSON.parse(stored);
+        } catch (error) { console.error(error); }
+        
+        const newItem = {
+          id: `SH-${Math.floor(1000 + Math.random() * 9000)}`,
+          name: formData.name,
+          seller: { name: 'Người dùng ẩn danh', email: formData.phone + '@demo.com', trustScore: 75 },
+          category: formData.category,
+          condition: condNum,
+          price: priceNum,
+          originalPrice: priceNum * 3,
+          imageUrl: base64Image || selectedImage,
+          description: `Sản phẩm ký gửi từ biểu mẫu trang chủ.\nLiên hệ SĐT: ${formData.phone}\nTình trạng chi tiết: ${formData.condition}`,
+          status: 'PENDING',
+          submittedAt: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
+        };
+        
+        existingItems.unshift(newItem);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existingItems));
+        globalThis.dispatchEvent(new Event('storage'));
+        
+        setIsSubmitting(false);
+        setIsSuccess(true);
+        setTimeout(() => {
+          setSelectedImage(null);
+          setBase64Image(null);
+          setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '' });
+          setIsSuccess(false);
+        }, 3000);
+      }, 1000);
+    } else {
+      // Real BE mode
+      try {
+        const payload = {
+          name: formData.name,
+          sellerName: 'Người dùng ký gửi',
+          sellerEmail: formData.phone + '@demo.com',
+          category: formData.category,
+          conditionPercent: condNum,
+          price: priceNum,
+          originalPrice: priceNum * 3,
+          imageUrl: base64Image || 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop',
+          description: `Sản phẩm ký gửi từ biểu mẫu trang chủ.\nLiên hệ SĐT: ${formData.phone}\nTình trạng chi tiết: ${formData.condition}`
+        };
+        await api.post('/products/secondhand/submit', payload);
+        setIsSubmitting(false);
+        setIsSuccess(true);
+        toast?.success?.('Đã gửi yêu cầu ký gửi lên Live BE thành công! Xin chờ kiểm duyệt.');
+        setTimeout(() => {
+          setSelectedImage(null);
+          setBase64Image(null);
+          setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '' });
+          setIsSuccess(false);
+        }, 3000);
+      } catch (err) {
+        console.error('Lỗi gửi ký gửi lên Live BE:', err);
+        setIsSubmitting(false);
+        toast?.error?.(err?.message || 'Gửi yêu cầu ký gửi lên Live BE thất bại.');
+      }
+    }
   };
 
   return (
@@ -289,11 +383,18 @@ export default function SecondhandPage() {
       <section id="listing" className="py-24 lg:py-32 bg-[#FDFDFD]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <header className="mb-20 text-center space-y-4">
-             <span className="text-emerald-600 font-black text-[10px] uppercase tracking-[0.4em]">The Collection</span>
-             <h2 className="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white tracking-tighter uppercase">
-               DANH MỤC <span className="italic font-medium">TUYỂN CHỌN</span>
-             </h2>
-             <div className="w-16 h-1 bg-emerald-500 mx-auto rounded-full" />
+            <div className="flex items-center justify-center gap-2">
+              <span className="text-emerald-600 font-black text-[10px] uppercase tracking-[0.4em]">The Collection</span>
+              {mode === 'mock' && (
+                <span className="px-2.5 py-0.5 bg-brand-500/10 border border-brand-500/30 text-brand-600 dark:text-brand-400 text-[9px] font-bold rounded-full uppercase flex items-center gap-1.5 shadow-xs">
+                  🧪 Demo Giả Lập (Mock)
+                </span>
+              )}
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white tracking-tighter uppercase">
+              DANH MỤC <span className="italic font-medium">TUYỂN CHỌN</span>
+            </h2>
+            <div className="w-16 h-1 bg-emerald-500 mx-auto rounded-full" />
           </header>
 
           {isLoading && (
@@ -386,50 +487,17 @@ export default function SecondhandPage() {
 
           {/* Pagination UI */}
           {!isLoading && totalPages > 1 && (
-            <div className="flex justify-center items-center gap-3 mt-20">
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrentPage(p => Math.max(1, p - 1));
-                  document.getElementById('listing').scrollIntoView({ behavior: 'smooth' });
+            <div className="mt-12 pt-6 border-t border-gray-100 dark:border-surface-800/60">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={(p) => {
+                  setCurrentPage(p);
+                  document.getElementById('listing')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                disabled={currentPage === 1}
-                className="w-12 h-12 rounded-full flex items-center justify-center border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-surface-800 transition shadow-sm"
-              >
-                <ArrowRight className="w-5 h-5 rotate-180" />
-              </button>
-              
-              <div className="flex items-center gap-2">
-                {[...Array(totalPages)].map((_, i) => (
-                  <button
-                    type="button"
-                    key={i}
-                    onClick={() => {
-                      setCurrentPage(i + 1);
-                      document.getElementById('listing').scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center text-sm font-black transition shadow-sm ${
-                      currentPage === i + 1 
-                        ? 'bg-emerald-600 text-white border-emerald-600' 
-                        : 'bg-white dark:bg-surface-900 text-gray-500 hover:bg-gray-50 dark:hover:bg-surface-800 border border-gray-200 dark:border-surface-700'
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrentPage(p => Math.min(totalPages, p + 1));
-                  document.getElementById('listing').scrollIntoView({ behavior: 'smooth' });
-                }}
-                disabled={currentPage === totalPages}
-                className="w-12 h-12 rounded-full flex items-center justify-center border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-surface-800 transition shadow-sm"
-              >
-                <ArrowRight className="w-5 h-5" />
-              </button>
+                totalItems={products.length}
+                itemsPerPage={itemsPerPage}
+              />
             </div>
           )}
         </div>

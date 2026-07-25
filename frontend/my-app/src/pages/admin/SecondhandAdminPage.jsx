@@ -1,16 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Search, Filter, Image as ImageIcon, Recycle,
   Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
 import Table from '../../components/ui/Table';
+import Pagination from '../../components/ui/Pagination';
+import Select from '../../components/ui/Select';
 import { formatCurrency } from '../../utils/formatters';
+import api from '../../services/api';
 
 const MOCK_SECONDHAND_ITEMS = [
+  // PENDING (Chờ duyệt - 12 items)
   {
     id: 'SH-1001',
     name: 'Áo Hoodie Essentials Fear of God Cũ',
@@ -19,53 +24,265 @@ const MOCK_SECONDHAND_ITEMS = [
     condition: '95',
     price: 850000,
     originalPrice: 2500000,
-    imageUrl: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80',
     description: 'Áo mình mặc được 3 lần, còn tag cổ. Cần pass lại do chật. Đảm bảo real bao check auth.',
     status: 'PENDING',
     submittedAt: '02/05/2026 10:15',
   },
   {
     id: 'SH-1002',
-    name: 'Giày Nike Air Force 1 Trắng Size 42',
+    name: 'Giày Nike Air Jordan 1 Retro High OG Size 42',
     seller: { name: 'Bùi Thị B', email: 'thib@gmail.com', trustScore: 92 },
     category: 'Giày dép',
     condition: '90',
-    price: 600000,
-    originalPrice: 2200000,
-    imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=400&q=80',
-    description: 'Giày đi hơi mòn gót nhẹ, đã vệ sinh sạch sẽ ở Extrim. Fix nhẹ cho ai lấy nhanh.',
+    price: 3500000,
+    originalPrice: 8200000,
+    imageUrl: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=600&q=80',
+    description: 'Giày đi giữ gìn, đế còn mới, đã vệ sinh sạch sẽ ở Extrim. Fix nhẹ cho ai lấy nhanh.',
     status: 'PENDING',
     submittedAt: '02/05/2026 09:30',
   },
   {
     id: 'SH-1003',
-    name: 'Túi xách Gucci Marmont Auth 100%',
-    seller: { name: 'Lê Hoàng C', email: 'hoangc@gmail.com', trustScore: 40 },
+    name: 'Túi xách Gucci Marmont GG Velvet Auth 100%',
+    seller: { name: 'Lê Hoàng C', email: 'hoangc@gmail.com', trustScore: 88 },
     category: 'Túi xách',
     condition: '99',
-    price: 1500000,
+    price: 18500000,
     originalPrice: 45000000,
-    imageUrl: 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=400&q=80',
-    description: 'Túi như mới, hàng like auth 1:1 siêu cấp.',
+    imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80',
+    description: 'Túi mua tại store Italia, đầy đủ bill box dustbag, mới dùng 2 lần đi tiệc.',
     status: 'PENDING',
     submittedAt: '02/05/2026 08:45',
   },
   {
+    id: 'SH-1004',
+    name: 'Đồng Hồ Rolex Submariner Date 40mm Ceramic',
+    seller: { name: 'Nguyễn Quốc D', email: 'quocd@gmail.com', trustScore: 96 },
+    category: 'Đồng hồ',
+    condition: '95',
+    price: 285000000,
+    originalPrice: 350000000,
+    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+    description: 'Đồng hồ mua năm 2023, fullbox thẻ bảo hành toàn cầu. Zin nguyên bản 100%.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 11:20',
+  },
+  {
+    id: 'SH-1005',
+    name: 'Túi Chanel Classic Double Flap Bag Caviar',
+    seller: { name: 'Phạm Thu H', email: 'thuh@gmail.com', trustScore: 94 },
+    category: 'Túi xách',
+    condition: '98',
+    price: 125000000,
+    originalPrice: 220000000,
+    imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
+    description: 'Da caviar bền bỉ, khóa vàng sắc nét, không một vết xước góc. Thẻ card đầy đủ.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 12:10',
+  },
+  {
+    id: 'SH-1006',
+    name: 'Kính Mát Prada Symbole Sunglasses Black',
+    seller: { name: 'Vũ Minh T', email: 'minht@gmail.com', trustScore: 90 },
+    category: 'Phụ kiện',
+    condition: '99',
+    price: 6500000,
+    originalPrice: 12500000,
+    imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80',
+    description: 'Kính đeo rất sang, gọng acetate chắc chắn. Tặng kèm hộp khăn lau chính hãng.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 13:00',
+  },
+  {
+    id: 'SH-1007',
+    name: 'Giày Adidas Yeezy Boost 350 V2 Bone Size 41',
+    seller: { name: 'Đỗ Hải Đ', email: 'haid@gmail.com', trustScore: 89 },
+    category: 'Giày dép',
+    condition: '95',
+    price: 4500000,
+    originalPrice: 7800000,
+    imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80',
+    description: 'Boost êm ái, thân giày trắng sạch đẹp không ố vàng. Auth 100%.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 14:15',
+  },
+  {
+    id: 'SH-1008',
+    name: 'Túi Louis Vuitton Monogram Speedy Bandoulière 30',
+    seller: { name: 'Lý Lan P', email: 'lanp@gmail.com', trustScore: 93 },
+    category: 'Túi xách',
+    condition: '92',
+    price: 22000000,
+    originalPrice: 48000000,
+    imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80',
+    description: 'Mẫu kinh điển, quai da ngả màu honey đều đẹp rất vintage. Kèm dây đeo chéo.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 15:30',
+  },
+  {
+    id: 'SH-1009',
+    name: 'Đồng Hồ Omega Speedmaster Professional Moonwatch',
+    seller: { name: 'Hoàng Anh V', email: 'anhv@gmail.com', trustScore: 97 },
+    category: 'Đồng hồ',
+    condition: '96',
+    price: 95000000,
+    originalPrice: 165000000,
+    imageUrl: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80',
+    description: 'Huyền thoại Moonwatch máy cơ lên dây cót tay. Ngoại hình cực đẹp, chạy chuẩn giờ.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 16:00',
+  },
+  {
+    id: 'SH-1010',
+    name: 'Áo Khoác Denim Balenciaga Logo Back Vintage',
+    seller: { name: 'Trịnh Phương N', email: 'phuongn@gmail.com', trustScore: 87 },
+    category: 'Thời trang',
+    condition: '94',
+    price: 14500000,
+    originalPrice: 32000000,
+    imageUrl: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?auto=format&fit=crop&w=600&q=80',
+    description: 'Form oversize chuẩn Balenciaga, sau lưng thêu logo cực chất. Vải denim dày dặn.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 16:45',
+  },
+  {
+    id: 'SH-1011',
+    name: 'Giày Balenciaga Triple S White Clear Sole Size 40',
+    seller: { name: 'Cao Thanh S', email: 'thanhs@gmail.com', trustScore: 91 },
+    category: 'Giày dép',
+    condition: '90',
+    price: 8500000,
+    originalPrice: 24000000,
+    imageUrl: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=600&q=80',
+    description: 'Đế trong suốt cực đẹp, giày nặng đầm chân, hack chiều cao tốt. Đã giặt spa.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 17:20',
+  },
+  {
+    id: 'SH-1012',
+    name: 'Ví Cầm Tay Bottega Veneta Intrecciato Leather',
+    seller: { name: 'Mai Ngọc L', email: 'ngocl@gmail.com', trustScore: 95 },
+    category: 'Phụ kiện',
+    condition: '99',
+    price: 9500000,
+    originalPrice: 18500000,
+    imageUrl: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
+    description: 'Da đan thủ công đặc trưng của Bottega, siêu mềm mại. Mới 99% không tì vết.',
+    status: 'PENDING',
+    submittedAt: '02/05/2026 18:00',
+  },
+
+  // APPROVED (Đang hoạt động - 5 items)
+  {
     id: 'SH-0999',
-    name: 'Áo khoác The North Face',
+    name: 'Áo khoác The North Face Mountain Jacket',
     seller: { name: 'Đặng D', email: 'dangd@gmail.com', trustScore: 98 },
     category: 'Thời trang',
     condition: '85',
     price: 450000,
     originalPrice: 1200000,
-    imageUrl: 'https://images.unsplash.com/photo-1551028719-0c122811a528?auto=format&fit=crop&w=400&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1551028719-0c122811a528?auto=format&fit=crop&w=600&q=80',
     description: 'Áo chống nước tốt, hơi sờn tay áo trái.',
     status: 'APPROVED',
     submittedAt: '01/05/2026 14:20',
   },
+  {
+    id: 'SH-0998',
+    name: 'Đồng Hồ Cartier Tank Louis Gold 18K Vintage',
+    seller: { name: 'Lê Gia H', email: 'giah@gmail.com', trustScore: 99 },
+    category: 'Đồng hồ',
+    condition: '95',
+    price: 145000000,
+    originalPrice: 240000000,
+    imageUrl: 'https://images.unsplash.com/photo-1508615039623-a25605d2b022?auto=format&fit=crop&w=600&q=80',
+    description: 'Thiết kế quý tộc vượt thời gian, mặt số La Mã nguyên bản, dây da cá sấu xịn.',
+    status: 'APPROVED',
+    submittedAt: '01/05/2026 11:10',
+  },
+  {
+    id: 'SH-0997',
+    name: 'Túi Hermès Birkin 30 Togo Gold Hardware',
+    seller: { name: 'Nguyễn Thị M', email: 'thim@gmail.com', trustScore: 100 },
+    category: 'Túi xách',
+    condition: '99',
+    price: 350000000,
+    originalPrice: 550000000,
+    imageUrl: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80',
+    description: 'Siêu phẩm Birkin 30 da Togo màu đen kinh điển khoá vàng. Fullset đầy đủ.',
+    status: 'APPROVED',
+    submittedAt: '30/04/2026 09:15',
+  },
+  {
+    id: 'SH-0996',
+    name: 'Túi Saint Laurent LouLou Medium Shoulder Bag',
+    seller: { name: 'Trần Mỹ T', email: 'myt@gmail.com', trustScore: 94 },
+    category: 'Túi xách',
+    condition: '96',
+    price: 28000000,
+    originalPrice: 58000000,
+    imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
+    description: 'Đường chần chỉ chữ V sắc nét, logo YSL kim loại sáng bóng. Sang trọng dễ phối đồ.',
+    status: 'APPROVED',
+    submittedAt: '29/04/2026 16:30',
+  },
+  {
+    id: 'SH-0995',
+    name: 'Nước Hoa Le Labo Santal 33 100ml Còn 90%',
+    seller: { name: 'Bùi Đăng K', email: 'dangk@gmail.com', trustScore: 92 },
+    category: 'Phụ kiện',
+    condition: '90',
+    price: 3200000,
+    originalPrice: 6500000,
+    imageUrl: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80',
+    description: 'Mùi hương gỗ đàn hương đỉnh cao, lưu hương trên 12 tiếng. Mua tại duty free.',
+    status: 'APPROVED',
+    submittedAt: '28/04/2026 10:00',
+  },
+
+  // REJECTED (Bị từ chối - 3 items)
+  {
+    id: 'SH-0994',
+    name: 'Áo Len Celine Triomphe Wool Sweater Size M',
+    seller: { name: 'Lê Cường P', email: 'cuongp@gmail.com', trustScore: 65 },
+    category: 'Thời trang',
+    condition: '80',
+    price: 3500000,
+    originalPrice: 18000000,
+    imageUrl: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=600&q=80',
+    description: 'Áo bị co rút nhẹ do giặt máy, mất tag phụ bên trong.',
+    status: 'REJECTED',
+    submittedAt: '27/04/2026 14:10',
+  },
+  {
+    id: 'SH-0993',
+    name: 'Giày Adidas Samba OG Classic White Black Size 39',
+    seller: { name: 'Phan Văn G', email: 'vang@gmail.com', trustScore: 70 },
+    category: 'Giày dép',
+    condition: '75',
+    price: 500000,
+    originalPrice: 2600000,
+    imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80',
+    description: 'Giày mòn nhiều đế, da phần mũi hơi bong tróc.',
+    status: 'REJECTED',
+    submittedAt: '26/04/2026 09:20',
+  },
+  {
+    id: 'SH-0992',
+    name: 'Thắt Lưng Louis Vuitton LV Initiales 40mm Reversible',
+    seller: { name: 'Vương Gia Q', email: 'giaq@gmail.com', trustScore: 50 },
+    category: 'Phụ kiện',
+    condition: '70',
+    price: 1200000,
+    originalPrice: 14500000,
+    imageUrl: 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80',
+    description: 'Khóa kim loại xước xát nhiều, lỗ thắt lưng bị dãn rộng.',
+    status: 'REJECTED',
+    submittedAt: '25/04/2026 15:45',
+  }
 ];
 
-const STORAGE_KEY = 'dealwear_secondhand_items:v1';
+const STORAGE_KEY = 'dealwear_secondhand_items:v2';
 
 const getInitialItems = () => {
   try {
@@ -88,20 +305,98 @@ const getEmptyMessage = (tab) => {
 };
 
 export default function SecondhandAdminPage() {
+  const [mode, setMode] = useState(() => {
+    return localStorage.getItem('dealwear_secondhand_mode') || 'mock';
+  });
   const [items, setItems] = useState(getInitialItems);
   const [activeTab, setActiveTab] = useState('PENDING');
   const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [stats, setStats] = useState({ pending: 0, approved: 0, rejected: 0 });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [filterCategory, setFilterCategory] = useState('ALL');
+  const [filterCondition, setFilterCondition] = useState('ALL');
+  const [sortBy, setSortBy] = useState('newest');
+  const itemsPerPage = 6;
   
   useEffect(() => {
-    const handleStorage = () => {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) setItems(JSON.parse(stored));
-      } catch (error) { console.error(error); }
+    setCurrentPage(1);
+  }, [activeTab, search, mode, filterCategory, filterCondition, sortBy]);
+  
+  const handleToggleMode = (newMode) => {
+    setMode(newMode);
+    localStorage.setItem('dealwear_secondhand_mode', newMode);
+    globalThis.dispatchEvent(new CustomEvent('secondhand_mode_change', { detail: newMode }));
+    toast.success(`Đã chuyển sang chế độ: ${newMode === 'real' ? '⚡ Thực Tế (Live BE)' : '🧪 Giả Lập (Mock)'}`);
+  };
+
+  const fetchItems = useCallback(async () => {
+    if (mode === 'mock') {
+      const mockData = getInitialItems();
+      setItems(mockData);
+      setStats({
+        pending: mockData.filter(i => i.status === 'PENDING').length,
+        approved: mockData.filter(i => i.status === 'APPROVED').length,
+        rejected: mockData.filter(i => i.status === 'REJECTED').length,
+      });
+      return;
+    }
+    // Real BE mode
+    setLoading(true);
+    try {
+      const [resItems, resStats] = await Promise.all([
+        api.get('/products/admin/secondhand/items', { params: { status: activeTab } }),
+        api.get('/products/admin/secondhand/stats').catch(() => null)
+      ]);
+      if (resItems && resItems.content) {
+        setItems(resItems.content);
+      } else if (Array.isArray(resItems)) {
+        setItems(resItems);
+      } else {
+        setItems([]);
+      }
+      if (resStats && typeof resStats === 'object') {
+        setStats({
+          pending: resStats.pending || 0,
+          approved: resStats.approved || 0,
+          rejected: resStats.rejected || 0,
+        });
+      }
+    } catch (error) {
+      console.error('Lỗi khi tải dữ liệu từ Backend Thực Tế:', error);
+      toast.error('Không thể kết nối API Backend Thực tế. Đang hiển thị danh sách rỗng.');
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [mode, activeTab]);
+
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
+  
+  useEffect(() => {
+    const handleModeChange = (e) => {
+      if (e.detail && e.detail !== mode) setMode(e.detail);
     };
+    const handleStorage = (e) => {
+      if (e.key === 'dealwear_secondhand_mode' && e.newValue) {
+        setMode(e.newValue);
+      } else if (mode === 'mock') {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored) setItems(JSON.parse(stored));
+        } catch (error) { console.error(error); }
+      }
+    };
+    globalThis.addEventListener('secondhand_mode_change', handleModeChange);
     globalThis.addEventListener('storage', handleStorage);
-    return () => globalThis.removeEventListener('storage', handleStorage);
-  }, []);
+    return () => {
+      globalThis.removeEventListener('secondhand_mode_change', handleModeChange);
+      globalThis.removeEventListener('storage', handleStorage);
+    };
+  }, [mode]);
   
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [currentItem, setCurrentItem] = useState(null);
@@ -109,12 +404,36 @@ export default function SecondhandAdminPage() {
   const [actionType, setActionType] = useState('NONE'); // NONE, APPROVE, REJECT
 
   const filteredItems = (() => {
-    return items.filter(item => 
-      item.status === activeTab &&
-      (item.name?.toLowerCase().includes(search.toLowerCase()) || 
-       item.id?.toLowerCase().includes(search.toLowerCase()))
-    );
+    let result = items.filter(item => {
+      const matchTab = mode === 'mock' ? item.status === activeTab : true;
+      const matchSearch = item.name?.toLowerCase().includes(search.toLowerCase()) || 
+                          item.id?.toLowerCase().includes(search.toLowerCase());
+      const matchCategory = filterCategory === 'ALL' || item.category === filterCategory;
+      const matchCondition = filterCondition === 'ALL' || (
+        filterCondition === '98' ? parseInt(item.condition || 0) >= 98 :
+        filterCondition === '95' ? parseInt(item.condition || 0) >= 95 :
+        filterCondition === '90' ? parseInt(item.condition || 0) >= 90 : true
+      );
+      return matchTab && matchSearch && matchCategory && matchCondition;
+    });
+
+    if (sortBy === 'price_asc') {
+      result.sort((a, b) => (a.price || 0) - (b.price || 0));
+    } else if (sortBy === 'price_desc') {
+      result.sort((a, b) => (b.price || 0) - (a.price || 0));
+    } else if (sortBy === 'trust_desc') {
+      result.sort((a, b) => (b.seller?.trustScore || 0) - (a.seller?.trustScore || 0));
+    }
+    return result;
   })();
+
+  const activeFilterCount = (filterCategory !== 'ALL' ? 1 : 0) + (filterCondition !== 'ALL' ? 1 : 0) + (sortBy !== 'newest' ? 1 : 0);
+
+  const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
+  const paginatedItems = filteredItems.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   const handleReview = (item) => {
     setCurrentItem(item);
@@ -123,25 +442,41 @@ export default function SecondhandAdminPage() {
     setReviewModalOpen(true);
   };
 
-  const submitAction = () => {
+  const submitAction = async () => {
     if (actionType === 'REJECT' && !rejectReason.trim()) {
-      alert('Vui lòng nhập lý do từ chối để thông báo cho người dùng.');
+      toast.error('Vui lòng nhập lý do từ chối để thông báo cho người dùng.');
       return;
     }
     
-    // Update state and localStorage
-    const updatedItems = items.map(p => {
-      if (p.id !== currentItem.id) return p;
-      const newStatus = actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED';
-      return { ...p, status: newStatus };
-    });
-    
-    setItems(updatedItems);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedItems));
-    globalThis.dispatchEvent(new Event('storage'));
-    
-    setReviewModalOpen(false);
-    alert(`Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng: ${currentItem.name}`);
+    if (mode === 'mock') {
+      const updatedItems = items.map(p => {
+        if (p.id !== currentItem.id) return p;
+        const newStatus = actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+        return { ...p, status: newStatus };
+      });
+      
+      setItems(updatedItems);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedItems));
+      globalThis.dispatchEvent(new Event('storage'));
+      
+      setReviewModalOpen(false);
+      toast.success(`[Mock] Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng: ${currentItem.name}`);
+    } else {
+      // Real BE mode
+      try {
+        if (actionType === 'APPROVE') {
+          await api.post(`/products/admin/secondhand/${currentItem.id}/approve`);
+        } else {
+          await api.post(`/products/admin/secondhand/${currentItem.id}/reject`, { reason: rejectReason });
+        }
+        toast.success(`[Live BE] Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng thành công!`);
+        setReviewModalOpen(false);
+        fetchItems();
+      } catch (err) {
+        console.error('Lỗi thao tác trên Backend Thực Tế:', err);
+        toast.error(err?.message || 'Thao tác thất bại trên Backend Thực tế');
+      }
+    }
   };
 
   const columns = [
@@ -214,14 +549,39 @@ export default function SecondhandAdminPage() {
             Kiểm duyệt các mặt hàng Secondhand do người dùng ký gửi trước khi hiển thị lên nền tảng.
           </p>
         </div>
+        <div className="flex items-center gap-2 bg-surface-800/80 p-1.5 rounded-xl border border-surface-700 shrink-0">
+          <span className="text-xs font-semibold text-surface-400 pl-2">Chế độ:</span>
+          <button
+            type="button"
+            onClick={() => handleToggleMode('mock')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+              mode === 'mock'
+                ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
+                : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
+            }`}
+          >
+            <span>🧪 Giả Lập (Mock)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleToggleMode('real')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+              mode === 'real'
+                ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
+                : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
+            }`}
+          >
+            <span>⚡ Thực Tế (Live BE)</span>
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
       <div className="flex items-center gap-4 border-b border-surface-700/50">
         {[
-          { id: 'PENDING', label: 'Chờ duyệt', icon: Clock, count: items.filter(i => i.status === 'PENDING').length, color: 'text-warning-500' },
-          { id: 'APPROVED', label: 'Đang hoạt động', icon: CheckCircle2, count: items.filter(i => i.status === 'APPROVED').length, color: 'text-success-500' },
-          { id: 'REJECTED', label: 'Đã từ chối', icon: XCircle, count: items.filter(i => i.status === 'REJECTED').length, color: 'text-error-500' }
+          { id: 'PENDING', label: 'Chờ duyệt', icon: Clock, count: mode === 'mock' ? items.filter(i => i.status === 'PENDING').length : stats.pending, color: 'text-warning-500' },
+          { id: 'APPROVED', label: 'Đang hoạt động', icon: CheckCircle2, count: mode === 'mock' ? items.filter(i => i.status === 'APPROVED').length : stats.approved, color: 'text-success-500' },
+          { id: 'REJECTED', label: 'Đã từ chối', icon: XCircle, count: mode === 'mock' ? items.filter(i => i.status === 'REJECTED').length : stats.rejected, color: 'text-error-500' }
         ].map(tab => (
           <button type="button"
             key={tab.id}
@@ -257,14 +617,105 @@ export default function SecondhandAdminPage() {
               className="w-full pl-9 pr-4 py-2 text-sm rounded-lg bg-surface-900 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:border-brand-500" 
             />
           </div>
-          <Button variant="ghost" icon={Filter}>Bộ lọc</Button>
+          <Button 
+            variant="ghost" 
+            icon={Filter} 
+            onClick={() => setShowFilterPanel(!showFilterPanel)}
+            className={`relative transition-all ${activeFilterCount > 0 ? 'text-brand-400 bg-brand-500/10 border border-brand-500/30' : ''}`}
+          >
+            <span>Bộ lọc</span>
+            {activeFilterCount > 0 && (
+              <span className="ml-1 px-1.5 py-0.5 bg-brand-500 text-white rounded-full text-[10px] font-black">
+                {activeFilterCount}
+              </span>
+            )}
+          </Button>
         </div>
+        
+        {showFilterPanel && (
+          <div className="m-4 p-5 bg-surface-900/95 border border-surface-700/60 rounded-2xl shadow-xl grid grid-cols-1 md:grid-cols-4 gap-4 animate-fade-in text-xs">
+            {/* Category Filter */}
+            <Select
+              id="admin-filter-category"
+              label="Danh mục:"
+              value={filterCategory}
+              onChange={(val) => setFilterCategory(val)}
+              options={[
+                { value: 'ALL', label: 'Tất cả danh mục' },
+                { value: 'Đồng hồ', label: 'Đồng hồ' },
+                { value: 'Túi xách', label: 'Túi xách' },
+                { value: 'Giày dép', label: 'Giày dép' },
+                { value: 'Thời trang', label: 'Thời trang' },
+                { value: 'Phụ kiện', label: 'Phụ kiện' },
+              ]}
+            />
+
+            {/* Condition Filter */}
+            <Select
+              id="admin-filter-condition"
+              label="Độ mới (Condition):"
+              value={filterCondition}
+              onChange={(val) => setFilterCondition(val)}
+              options={[
+                { value: 'ALL', label: 'Tất cả tình trạng' },
+                { value: '98', label: '≥ 98% (Like New / Siêu lướt)' },
+                { value: '95', label: '≥ 95% (Rất đẹp)' },
+                { value: '90', label: '≥ 90% (Tốt / Khá)' },
+              ]}
+            />
+
+            {/* Sort By */}
+            <Select
+              id="admin-filter-sort"
+              label="Sắp xếp theo:"
+              value={sortBy}
+              onChange={(val) => setSortBy(val)}
+              options={[
+                { value: 'newest', label: 'Mới nhất (Mặc định)' },
+                { value: 'price_asc', label: 'Giá: Thấp đến Cao' },
+                { value: 'price_desc', label: 'Giá: Cao đến Thấp' },
+                { value: 'trust_desc', label: 'Độ uy tín người bán cao nhất' },
+              ]}
+            />
+
+            {/* Reset Actions */}
+            <div className="flex items-end justify-start md:justify-end">
+              {activeFilterCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterCategory('ALL');
+                    setFilterCondition('ALL');
+                    setSortBy('newest');
+                  }}
+                  className="w-full md:w-auto px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                >
+                  <span>Xóa bộ lọc ({activeFilterCount})</span>
+                </button>
+              ) : (
+                <div className="text-surface-500 text-[11px] italic py-2.5">
+                  Chọn điều kiện để lọc danh sách
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         
         <Table 
           columns={columns} 
-          data={filteredItems} 
-          emptyMessage={`Không có tin đăng nào ở trạng thái ${getEmptyMessage(activeTab)}.`}
+          data={paginatedItems} 
+          emptyMessage={loading ? "Đang tải dữ liệu..." : `Không có tin đăng nào ở trạng thái ${getEmptyMessage(activeTab)}.`}
         />
+        <div className="px-6 py-2 border-t border-surface-700/40 bg-surface-800/20">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => setCurrentPage(page)}
+            totalItems={filteredItems.length}
+            itemsPerPage={itemsPerPage}
+            isDark={true}
+          />
+        </div>
       </Card>
 
       {/* MODAL KIỂM DUYỆT */}
