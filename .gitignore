@@ -17,6 +17,7 @@ node_modules/
 # ======================
 # Build / Dist
 # ======================
+*.class
 target/
 dist/
 dist-ssr/
