@@ -71,8 +71,9 @@ export default function UsersPage() {
       
       const mappedUsers = data.map(u => {
         let mappedRole = 'affiliate';
-        if (u.role === 'ROLE_ADMIN') mappedRole = 'admin';
-        else if (u.role === 'ROLE_MANAGER') mappedRole = 'manager';
+        const rawRole = u.role ? u.role.toUpperCase() : '';
+        if (rawRole === 'ROLE_ADMIN' || rawRole === 'ADMIN') mappedRole = 'admin';
+        else if (rawRole === 'ROLE_MANAGER' || rawRole === 'MANAGER') mappedRole = 'manager';
 
         return {
           id: u.id,
@@ -562,14 +563,18 @@ export default function UsersPage() {
             <label htmlFor="user-role" className="text-sm font-medium text-surface-300 mb-1.5 block">Vai trò</label>
             <select 
               id="user-role" 
-              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500" 
+              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 disabled:opacity-50 disabled:cursor-not-allowed" 
               value={newUser.role} 
               onChange={(e) => setNewUser({...newUser, role: e.target.value})}
+              disabled={newUser.email === 'admin@dealwear.vn' || newUser.email === currentUser?.email}
             >
               <option value="affiliate">Affiliate</option>
               <option value="manager">Manager</option>
               <option value="admin">Admin</option>
             </select>
+            {(newUser.email === 'admin@dealwear.vn' || newUser.email === currentUser?.email) && (
+              <p className="text-xs text-warning-400 mt-1">Không thể thay đổi vai trò của tài khoản quản trị hệ thống hoặc chính bạn.</p>
+            )}
           </div>
         </div>
       </Modal>
