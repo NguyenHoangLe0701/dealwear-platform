@@ -205,7 +205,7 @@ function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete 
         )}
         
         <div className="absolute top-2 right-2">
-          <button type="button" className="w-8 h-8 rounded-lg bg-surface-950/60 backdrop-blur-md flex items-center justify-center text-surface-400 hover:text-white transition-colors">
+          <button type="button" aria-label="Tùy chọn thêm" className="w-8 h-8 rounded-lg bg-surface-950/60 backdrop-blur-md flex items-center justify-center text-surface-400 hover:text-white transition-colors">
             <MoreVertical className="w-4 h-4" />
           </button>
         </div>
@@ -236,7 +236,7 @@ function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete 
             <>
               <Button size="sm" variant="brand" icon={CheckCircle2} className="flex-1 shadow-lg shadow-brand-500/20" onClick={(e) => { e.stopPropagation(); onApprove(prod); }}>Duyệt</Button>
               <Button size="sm" variant="outline" icon={Edit} className="bg-surface-800 border-surface-700" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Sửa</Button>
-              <button type="button" onClick={(e) => { e.stopPropagation(); onReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
+              <button type="button" aria-label="Từ chối sản phẩm" onClick={(e) => { e.stopPropagation(); onReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
                 <XCircle className="w-4 h-4" />
               </button>
             </>
@@ -343,6 +343,7 @@ function EditProductModal({
                     <button 
                       key={img} 
                       type="button"
+                      aria-label={`Chọn ảnh ${img}`}
                       className={`aspect-square rounded-lg overflow-hidden border cursor-pointer transition ${editFormData.imageUrl === img ? 'border-brand-500 scale-105 shadow-lg shadow-brand-500/20' : 'border-surface-700 bg-surface-800 hover:border-surface-500'}`} 
                       onClick={() => setEditFormData({...editFormData, imageUrl: img})}
                     >
@@ -803,8 +804,8 @@ export default function ShopConsolePage() {
                 Crawler Command Center
               </h2>
               <div className="flex items-center gap-2 p-1 bg-surface-800/50 rounded-lg border border-surface-700/50">
-                <button type="button" onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition ${viewMode === 'grid' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><LayoutGrid className="w-4 h-4" /></button>
-                <button type="button" onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition ${viewMode === 'list' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><List className="w-4 h-4" /></button>
+                <button type="button" aria-label="Xem dạng lưới" onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition ${viewMode === 'grid' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><LayoutGrid className="w-4 h-4" /></button>
+                <button type="button" aria-label="Xem dạng danh sách" onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition ${viewMode === 'list' ? 'bg-brand-600 text-white shadow-lg' : 'text-surface-500 hover:text-surface-300'}`}><List className="w-4 h-4" /></button>
               </div>
             </div>
 
@@ -895,6 +896,7 @@ export default function ShopConsolePage() {
               <input 
                 type="text" 
                 value={search}
+                aria-label="Tìm kiếm sản phẩm"
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Tìm sản phẩm..." 
                 className="w-full bg-surface-900/60 border border-surface-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
@@ -902,6 +904,7 @@ export default function ShopConsolePage() {
             </div>
 
             <select
+              aria-label="Sắp xếp sản phẩm"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="bg-surface-900/60 border border-surface-700/50 rounded-xl px-3 py-2.5 text-xs font-semibold text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition cursor-pointer"

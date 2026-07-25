@@ -263,7 +263,7 @@ export default function CampaignsPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm chiến dịch..."
+            <input type="text" value={search} aria-label="Tìm chiến dịch" onChange={(e) => setSearch(e.target.value)} placeholder="Tìm chiến dịch..."
               className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition" />
           </div>
           <div className="flex items-center gap-2">
@@ -535,7 +535,7 @@ function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, 
               className="w-full"
               trigger={
                 <div className="w-full flex items-center justify-between rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 hover:border-surface-600 transition">
-                  <span>{form.status === 'active' ? 'Đang chạy' : form.status === 'paused' ? 'Tạm dừng' : 'Đã lên lịch'}</span>
+                  <span>{statusLabels[form.status] || 'Đã lên lịch'}</span>
                   <ChevronDown className="w-4 h-4 text-surface-500" />
                 </div>
               }
@@ -557,8 +557,8 @@ function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, 
           </div>
           <Input id="camp-start" label="Ngày bắt đầu *" type="date" value={form.startDate} onChange={(e) => setField('startDate', e.target.value)} />
           <Input id="camp-end" label="Ngày kết thúc" type="date" value={form.endDate} onChange={(e) => setField('endDate', e.target.value)} />
-          <Input id="camp-budget" label="Ngân sách (₫)" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={form.budget} onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('budget', e.target.value) }} placeholder="0 = Organic" />
-          <Input id="camp-target" label="Mục tiêu chuyển đổi" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={form.targetConversions} onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('targetConversions', e.target.value) }} placeholder="500" />
+          <Input id="camp-budget" label="Ngân sách (₫)" type="number" min="0" onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }} value={form.budget} onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('budget', e.target.value) }} placeholder="0 = Organic" />
+          <Input id="camp-target" label="Mục tiêu chuyển đổi" type="number" min="0" onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }} value={form.targetConversions} onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('targetConversions', e.target.value) }} placeholder="500" />
         </div>
         <div>
           <label htmlFor="camp-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả chiến dịch</label>

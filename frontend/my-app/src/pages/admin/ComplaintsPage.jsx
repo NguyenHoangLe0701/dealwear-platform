@@ -165,7 +165,7 @@ export default function ComplaintsPage() {
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
-          <input type="text" placeholder="Tìm kiếm tin nhắn..." value={searchTerm}
+          <input type="text" placeholder="Tìm kiếm tin nhắn..." aria-label="Tìm kiếm tin nhắn" value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-surface-700/50 border border-surface-600/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-100 placeholder-surface-500 focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition"
           />
@@ -243,11 +243,11 @@ export default function ComplaintsPage() {
                 <div className="mt-3 p-4 bg-surface-800 rounded-xl border border-brand-500/30">
                   <div className="flex justify-between items-center mb-2">
                     <div className="text-xs font-semibold text-brand-400">Soạn phản hồi gửi tới {c.email}</div>
-                    <button type="button" onClick={() => setReplyingTo(null)} className="text-surface-400 hover:text-surface-200">
+                    <button type="button" aria-label="Đóng form phản hồi" onClick={() => setReplyingTo(null)} className="text-surface-400 hover:text-surface-200">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <textarea rows={4} placeholder="Nhập nội dung phản hồi..." value={replyMessage}
+                  <textarea rows={4} placeholder="Nhập nội dung phản hồi..." aria-label="Nội dung phản hồi" value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
                     className="w-full bg-surface-900 border border-surface-700 rounded-lg p-3 text-sm text-surface-100 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 resize-none mb-3"
                   />

@@ -565,6 +565,7 @@ export default function ProductsPage() {
             <input
               type="text"
               value={search}
+              aria-label="Tìm kiếm sản phẩm"
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo tên hoặc SKU..."
               className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
@@ -775,7 +776,7 @@ function ProductAddEditModal({
               label="Giá bán (₫) *"
               type="number"
               min="0"
-              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
+              onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }}
               value={form.price}
               onChange={e => { const val = Number(e.target.value); if (val >= 0) setField('price', e.target.value); }}
               placeholder="1500000"
@@ -785,7 +786,7 @@ function ProductAddEditModal({
               label="Giá gốc (₫)"
               type="number"
               min="0"
-              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
+              onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }}
               value={form.originalPrice}
               onChange={e => { const val = Number(e.target.value); if (val >= 0) setField('originalPrice', e.target.value); }}
               placeholder="2000000"
@@ -795,7 +796,7 @@ function ProductAddEditModal({
               label="% Hoa hồng"
               type="number"
               min="0"
-              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
+              onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }}
               value={form.commission}
               onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('commission', e.target.value); }}
               placeholder="15"
@@ -809,7 +810,7 @@ function ProductAddEditModal({
               label="Tồn kho"
               type="number"
               min="0"
-              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
+              onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }}
               value={form.stock}
               onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('stock', e.target.value); }}
               placeholder="100"
@@ -820,7 +821,7 @@ function ProductAddEditModal({
                 label="% Giảm giá"
                 type="number"
                 min="0"
-                onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
+                onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }}
                 value={form.discount}
                 onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('discount', e.target.value); }}
                 placeholder="33"

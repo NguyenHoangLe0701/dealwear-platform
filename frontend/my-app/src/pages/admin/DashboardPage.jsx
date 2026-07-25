@@ -72,6 +72,61 @@ const clickColumns = [
   },
 ];
 
+const buildQueryParams = (dateRange) => {
+  if (dateRange?.type === 'days' && dateRange.value > 0) {
+    return `?days=${dateRange.value}`;
+  }
+  if (dateRange?.type === 'custom') {
+    return `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
+  }
+  return '';
+};
+
+const updateStatCard = (card, s) => {
+  const map = {
+    clicks: { val: s.totalClicks, change: s.clicksChange },
+    commission: { val: s.totalCommission, change: s.commissionChange },
+    epc: { val: s.epc, change: s.epcChange },
+    conversion: { val: s.conversionRate ?? 0, change: s.conversionChange },
+  };
+  const item = map[card.id];
+  if (!item) return card;
+  const changeVal = item.change ?? 0;
+  return {
+    ...card,
+    value: item.val,
+    change: Math.abs(changeVal),
+    changeType: changeVal >= 0 ? 'increase' : 'decrease',
+  };
+};
+
+const parseRecentClick = (log) => ({
+  id: `CLK-${log.id}`,
+  user: log.ipAddress ? `IP: ${log.ipAddress.substring(0, 7)}***` : 'Khách vãng lai',
+  product: `Product #${log.productId}`,
+  source: log.utmSource || log.utmCampaign || 'direct',
+  platform: 'Shopee',
+  date: log.clickedAt,
+  status: 'redirected',
+});
+
+const parseTopProduct = (item) => {
+  const clicks = Number.parseInt(item.clicks, 10) || 0;
+  const commissionRate = item.commission ?? 15;
+  const price = item.price ? Number.parseFloat(item.price) : 0;
+  const revenue = clicks * price;
+  const epc = clicks > 0 ? Math.round((revenue * commissionRate) / 100 / clicks) : 0;
+  return {
+    id: item.productid,
+    name: item.name || `Sản phẩm #${item.productid}`,
+    category: item.category || 'Chưa phân loại',
+    clicks,
+    revenue,
+    epc,
+    rate: commissionRate,
+  };
+};
+
 const handleExportPDF = () => {
   globalThis.print();
 };
@@ -98,12 +153,18 @@ export default function DashboardPage() {
     localStorage.setItem('dealwear_dashboard_mode', mode);
   };
 
-  // ── Derived display data (Demo vs Live) ──
   const isDemo = dataMode === 'demo';
   const displayStats = isDemo ? mockStatsCards : liveStats;
   const displayChartData = isDemo ? revenueChartData : liveChartData;
-  const displaySectorData = isDemo ? mockSectorData : (isLive ? liveSectorDistribution : []);
-  const displayCampaigns = isDemo ? mockCampaignData : (isLive ? liveCampaigns : []);
+  let displaySectorData = [];
+  let displayCampaigns = [];
+  if (isDemo) {
+    displaySectorData = mockSectorData;
+    displayCampaigns = mockCampaignData;
+  } else if (isLive) {
+    displaySectorData = liveSectorDistribution;
+    displayCampaigns = liveCampaigns;
+  }
   const displayTopProducts = isDemo ? mockTopProducts : liveTopProducts;
   const displayClicks = isDemo ? mockRecentClicks : liveClicks;
 
@@ -111,28 +172,15 @@ export default function DashboardPage() {
     try {
       setLoading(true);
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
-      
-      // Build query params
-      let queryParams = '';
-      if (dateRange.type === 'days' && dateRange.value > 0) {
-        queryParams = `?days=${dateRange.value}`;
-      } else if (dateRange.type === 'custom') {
-        queryParams = `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
-      }
+      const queryParams = buildQueryParams(dateRange);
 
       // 1. Fetch Stats
-      const statsUrl = `${API_URL}/affiliates/products/analytics/stats${queryParams}`;
-      const statsRes = await fetch(statsUrl);
+      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats${queryParams}`);
+      if (!statsRes.ok) throw new Error(`HTTP error! status: ${statsRes.status}`);
       const statsJson = await statsRes.json();
       if (statsJson.code === 1000) {
         const s = statsJson.data;
-        setLiveStats(prev => prev.map(card => {
-          if (card.id === 'clicks') return { ...card, value: s.totalClicks, change: Math.abs(s.clicksChange ?? 0), changeType: (s.clicksChange ?? 0) >= 0 ? 'increase' : 'decrease' };
-          if (card.id === 'commission') return { ...card, value: s.totalCommission, change: Math.abs(s.commissionChange ?? 0), changeType: (s.commissionChange ?? 0) >= 0 ? 'increase' : 'decrease' };
-          if (card.id === 'epc') return { ...card, value: s.epc, change: Math.abs(s.epcChange ?? 0), changeType: (s.epcChange ?? 0) >= 0 ? 'increase' : 'decrease' };
-          if (card.id === 'conversion') return { ...card, value: s.conversionRate ?? 0, change: Math.abs(s.conversionChange ?? 0), changeType: (s.conversionChange ?? 0) >= 0 ? 'increase' : 'decrease' };
-          return card;
-        }));
+        setLiveStats(prev => prev.map(card => updateStatCard(card, s)));
         setLiveSectorDistribution(s.sectorDistribution || []);
         setLiveCampaigns(s.campaigns || []);
         setIsLive(true);
@@ -140,70 +188,35 @@ export default function DashboardPage() {
 
       // 2. Fetch Recent Clicks
       const recentRes = await fetch(`${API_URL}/affiliates/products/analytics/recent-clicks`);
+      if (!recentRes.ok) throw new Error(`HTTP error! status: ${recentRes.status}`);
       const recentJson = await recentRes.json();
-      if (recentJson.code === 1000 && recentJson.data) {
-        setLiveClicks(recentJson.data.map(log => ({
-          id: `CLK-${log.id}`,
-          user: log.ipAddress ? `IP: ${log.ipAddress.substring(0, 7)}***` : 'Khách vãng lai',
-          product: `Product #${log.productId}`,
-          source: log.utmSource || log.utmCampaign || 'direct',
-          platform: 'Shopee',
-          date: log.clickedAt,
-          status: 'redirected'
-        })));
+      if (recentJson.code === 1000 && Array.isArray(recentJson.data)) {
+        setLiveClicks(recentJson.data.map(parseRecentClick));
       }
 
       // 3. Fetch Top Products
       const topRes = await fetch(`${API_URL}/affiliates/products/analytics/top-clicked`);
+      if (!topRes.ok) throw new Error(`HTTP error! status: ${topRes.status}`);
       const topJson = await topRes.json();
-      if (topJson.code === 1000 && topJson.data) {
-        if (topJson.data.length > 0) {
-          setLiveTopProducts(topJson.data.map((item) => {
-            const clicks = Number.parseInt(item.clicks, 10) || 0;
-            const commissionRate = item.commission ?? 15;
-            const price = item.price ? Number.parseFloat(item.price) : 0;
-            const revenue = clicks * price;
-            const epc = clicks > 0 ? Math.round(revenue * commissionRate / 100 / clicks) : 0;
-            return {
-              id: item.productid,
-              name: item.name || `Sản phẩm #${item.productid}`,
-              category: item.category || 'Chưa phân loại',
-              clicks,
-              revenue,
-              epc,
-              rate: commissionRate,
-            };
-          }));
-        } else {
-          setLiveTopProducts([]);
-        }
+      if (topJson.code === 1000 && Array.isArray(topJson.data)) {
+        setLiveTopProducts(topJson.data.map(parseTopProduct));
       }
 
       // 4. Fetch Chart Data
-      const chartUrl = `${API_URL}/affiliates/products/analytics/revenue-chart${queryParams}`;
-      const chartRes = await fetch(chartUrl);
+      const chartRes = await fetch(`${API_URL}/affiliates/products/analytics/revenue-chart${queryParams}`);
+      if (!chartRes.ok) throw new Error(`HTTP error! status: ${chartRes.status}`);
       const chartJson = await chartRes.json();
       if (chartJson.code === 1000 && chartJson.data) {
-        const revData = chartJson.data.revenue || [];
-        const clkData = chartJson.data.clicks || [];
-        
-        // Merge arrays by date
         const dateMap = new Map();
-        
-        revData.forEach(item => {
+        (chartJson.data.revenue || []).forEach(item => {
           dateMap.set(item.date, { date: item.date, commission: item.revenue, clicks: 0 });
         });
-        
-        clkData.forEach(item => {
-          if (dateMap.has(item.date)) {
-            dateMap.get(item.date).clicks = item.clicks;
-          } else {
-            dateMap.set(item.date, { date: item.date, commission: 0, clicks: item.clicks });
-          }
+        (chartJson.data.clicks || []).forEach(item => {
+          const existing = dateMap.get(item.date);
+          if (existing) existing.clicks = item.clicks;
+          else dateMap.set(item.date, { date: item.date, commission: 0, clicks: item.clicks });
         });
-        
-        const merged = Array.from(dateMap.values()).sort((a, b) => a.date.localeCompare(b.date));
-        setLiveChartData(merged);
+        setLiveChartData(Array.from(dateMap.values()).sort((a, b) => a.date.localeCompare(b.date)));
       }
       setLoading(false);
     } catch (err) {
@@ -286,15 +299,15 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
               Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider">PRO</Badge>
             </h1>
-            {isDemo ? (
-              <Badge variant="brand">DEMO</Badge>
-            ) : isLive ? (
-              <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                <Activity className="w-3 h-3" /> LIVE
-              </Badge>
-            ) : (
-              <Badge variant="warning">OFFLINE</Badge>
-            )}
+            {(() => {
+              if (isDemo) return <Badge variant="brand">DEMO</Badge>;
+              if (isLive) return (
+                <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                  <Activity className="w-3 h-3" /> LIVE
+                </Badge>
+              );
+              return <Badge variant="warning">OFFLINE</Badge>;
+            })()}
           </div>
           <p className="text-sm text-surface-400">Phân tích dòng chảy Traffic & đo lường hiệu quả Affiliate Link.</p>
         </div>

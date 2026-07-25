@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Search, Filter, Image as ImageIcon, Recycle,
   Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle
@@ -304,6 +304,404 @@ const getEmptyMessage = (tab) => {
   return 'bị từ chối';
 };
 
+const computeSecondhandStats = (mockData) => ({
+  pending: mockData.filter(i => i.status === 'PENDING').length,
+  approved: mockData.filter(i => i.status === 'APPROVED').length,
+  rejected: mockData.filter(i => i.status === 'REJECTED').length,
+});
+
+const matchCondition = (itemCondition, filterCondition) => {
+  if (filterCondition === 'ALL') return true;
+  const condVal = Number.parseInt(itemCondition || 0, 10);
+  const minRequired = Number.parseInt(filterCondition, 10);
+  return condVal >= minRequired;
+};
+
+const matchSecondhandItem = (item, mode, activeTab, searchLower, filterCategory, filterCondition) => {
+  if (mode === 'mock' && item.status !== activeTab) return false;
+  if (filterCategory !== 'ALL' && item.category !== filterCategory) return false;
+  if (!matchCondition(item.condition, filterCondition)) return false;
+  if (!searchLower) return true;
+  
+  const nameMatch = item.name?.toLowerCase().includes(searchLower);
+  const idMatch = item.id?.toLowerCase().includes(searchLower);
+  return Boolean(nameMatch || idMatch);
+};
+
+const sortSecondhandItems = (items, sortBy) => {
+  if (sortBy === 'price_asc') return [...items].sort((a, b) => (a.price || 0) - (b.price || 0));
+  if (sortBy === 'price_desc') return [...items].sort((a, b) => (b.price || 0) - (a.price || 0));
+  if (sortBy === 'trust_desc') return [...items].sort((a, b) => (b.seller?.trustScore || 0) - (a.seller?.trustScore || 0));
+  return items;
+};
+
+const filterAndSortSecondhandItems = (items, mode, activeTab, search, filterCategory, filterCondition, sortBy) => {
+  const searchLower = search.toLowerCase();
+  const filtered = items.filter(item => matchSecondhandItem(item, mode, activeTab, searchLower, filterCategory, filterCondition));
+  return sortSecondhandItems(filtered, sortBy);
+};
+
+const fetchSecondhandApiItems = async (activeTab) => {
+  const [resItems, resStats] = await Promise.all([
+    api.get('/products/admin/secondhand/items', { params: { status: activeTab } }),
+    api.get('/products/admin/secondhand/stats').catch(() => null)
+  ]);
+
+  const itemsList = resItems?.content || (Array.isArray(resItems) ? resItems : []);
+  const statsObj = typeof resStats === 'object' && resStats ? {
+    pending: resStats.pending || 0,
+    approved: resStats.approved || 0,
+    rejected: resStats.rejected || 0,
+  } : null;
+
+  return { itemsList, statsObj };
+};
+
+const executeMockAction = (items, currentItem, actionType) => {
+  const newStatus = actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+  const updatedItems = items.map((p) => (p.id === currentItem.id ? { ...p, status: newStatus } : p));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedItems));
+  globalThis.dispatchEvent(new Event('storage'));
+  return updatedItems;
+};
+
+const executeRealBEAction = async (currentItem, actionType, rejectReason) => {
+  if (actionType === 'APPROVE') {
+    await api.post(`/products/admin/secondhand/${currentItem.id}/approve`);
+  } else {
+    await api.post(`/products/admin/secondhand/${currentItem.id}/reject`, { reason: rejectReason });
+  }
+};
+
+const getSecondhandColumns = (handleReview) => [
+  {
+    key: 'product',
+    label: 'Tin Đăng (Sản phẩm)',
+    render: (_, row) => (
+      <div className="flex items-center gap-3">
+        <div className="w-12 h-12 rounded-lg bg-surface-800 border border-surface-700/50 overflow-hidden shrink-0">
+          {row.imageUrl ? (
+            <img loading="lazy" src={row.imageUrl} alt={row.name} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <ImageIcon className="w-5 h-5 text-surface-600" />
+            </div>
+          )}
+        </div>
+        <div>
+          <p className="font-semibold text-surface-100 max-w-[250px] truncate">{row.name}</p>
+          <p className="text-xs text-surface-500 mt-1">{row.id} • {row.category}</p>
+        </div>
+      </div>
+    )
+  },
+  {
+    key: 'seller',
+    label: 'Người Đăng (Seller)',
+    render: (_, row) => (
+      <div>
+        <p className="text-sm font-medium text-surface-200">{row.seller.name}</p>
+        <div className="flex items-center gap-1.5 mt-1">
+          <ShieldCheck className={`w-3.5 h-3.5 ${row.seller.trustScore > 80 ? 'text-success-400' : 'text-warning-400'}`} />
+          <span className="text-xs text-surface-500">Uy tín: {row.seller.trustScore}/100</span>
+        </div>
+      </div>
+    )
+  },
+  {
+    key: 'pricing',
+    label: 'Giá & Độ mới',
+    render: (_, row) => (
+      <div>
+        <p className="font-bold text-emerald-400">{formatCurrency(row.price)}</p>
+        <Badge variant="warning" className="mt-1">{row.condition}% New</Badge>
+      </div>
+    )
+  },
+  { key: 'submittedAt', label: 'Thời gian gửi' },
+  {
+    key: 'actions',
+    label: '',
+    className: 'text-right',
+    render: (_, row) => (
+      <Button size="sm" variant={row.status === 'PENDING' ? 'primary' : 'ghost'} icon={Eye} onClick={() => handleReview(row)}>
+        {row.status === 'PENDING' ? 'Kiểm duyệt' : 'Xem chi tiết'}
+      </Button>
+    )
+  }
+];
+
+const SecondhandHeader = ({ mode, onToggleMode }) => (
+  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div>
+      <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
+        <Recycle className="w-6 h-6 text-brand-500" />
+        Hàng Đợi Kiểm Duyệt
+      </h1>
+      <p className="text-sm text-surface-400 mt-1">
+        Kiểm duyệt các mặt hàng Secondhand do người dùng ký gửi trước khi hiển thị lên nền tảng.
+      </p>
+    </div>
+    <div className="flex items-center gap-2 bg-surface-800/80 p-1.5 rounded-xl border border-surface-700 shrink-0">
+      <span className="text-xs font-semibold text-surface-400 pl-2">Chế độ:</span>
+      <button
+        type="button"
+        onClick={() => onToggleMode('mock')}
+        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+          mode === 'mock'
+            ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
+            : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
+        }`}
+      >
+        <span>🧪 Giả Lập (Mock)</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onToggleMode('real')}
+        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+          mode === 'real'
+            ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
+            : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
+        }`}
+      >
+        <span>⚡ Thực Tế (Live BE)</span>
+      </button>
+    </div>
+  </div>
+);
+
+const SecondhandTabs = ({ activeTab, onSelectTab, mode, items, stats }) => {
+  const tabs = [
+    { id: 'PENDING', label: 'Chờ duyệt', icon: Clock, count: mode === 'mock' ? items.filter(i => i.status === 'PENDING').length : stats.pending, color: 'text-warning-500' },
+    { id: 'APPROVED', label: 'Đang hoạt động', icon: CheckCircle2, count: mode === 'mock' ? items.filter(i => i.status === 'APPROVED').length : stats.approved, color: 'text-success-500' },
+    { id: 'REJECTED', label: 'Đã từ chối', icon: XCircle, count: mode === 'mock' ? items.filter(i => i.status === 'REJECTED').length : stats.rejected, color: 'text-error-500' }
+  ];
+
+  return (
+    <div className="flex items-center gap-4 border-b border-surface-700/50">
+      {tabs.map(tab => {
+        const isActive = activeTab === tab.id;
+        return (
+          <button
+            type="button"
+            key={tab.id}
+            onClick={() => onSelectTab(tab.id)}
+            className={`
+              flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition
+              ${isActive ? 'border-brand-500 text-surface-100' : 'border-transparent text-surface-400 hover:text-surface-200 hover:border-surface-600'}
+            `}
+          >
+            <tab.icon className={`w-4 h-4 ${isActive ? tab.color : ''}`} />
+            {tab.label}
+            <span className={`px-2 py-0.5 rounded-full text-xs ${isActive ? 'bg-surface-700 text-white' : 'bg-surface-800 text-surface-500'}`}>
+              {tab.count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+const SecondhandFilterPanel = ({
+  filterCategory,
+  setFilterCategory,
+  filterCondition,
+  setFilterCondition,
+  sortBy,
+  setSortBy,
+  activeFilterCount
+}) => (
+  <div className="m-4 p-5 bg-surface-900/95 border border-surface-700/60 rounded-2xl shadow-xl grid grid-cols-1 md:grid-cols-4 gap-4 animate-fade-in text-xs">
+    <Select
+      id="admin-filter-category"
+      label="Danh mục:"
+      value={filterCategory}
+      onChange={(val) => setFilterCategory(val)}
+      options={[
+        { value: 'ALL', label: 'Tất cả danh mục' },
+        { value: 'Đồng hồ', label: 'Đồng hồ' },
+        { value: 'Túi xách', label: 'Túi xách' },
+        { value: 'Giày dép', label: 'Giày dép' },
+        { value: 'Thời trang', label: 'Thời trang' },
+        { value: 'Phụ kiện', label: 'Phụ kiện' },
+      ]}
+    />
+    <Select
+      id="admin-filter-condition"
+      label="Độ mới (Condition):"
+      value={filterCondition}
+      onChange={(val) => setFilterCondition(val)}
+      options={[
+        { value: 'ALL', label: 'Tất cả tình trạng' },
+        { value: '98', label: '≥ 98% (Like New / Siêu lướt)' },
+        { value: '95', label: '≥ 95% (Rất đẹp)' },
+        { value: '90', label: '≥ 90% (Tốt / Khá)' },
+      ]}
+    />
+    <Select
+      id="admin-filter-sort"
+      label="Sắp xếp theo:"
+      value={sortBy}
+      onChange={(val) => setSortBy(val)}
+      options={[
+        { value: 'newest', label: 'Mới nhất (Mặc định)' },
+        { value: 'price_asc', label: 'Giá: Thấp đến Cao' },
+        { value: 'price_desc', label: 'Giá: Cao đến Thấp' },
+        { value: 'trust_desc', label: 'Độ uy tín người bán cao nhất' },
+      ]}
+    />
+    <div className="flex items-end justify-start md:justify-end">
+      {activeFilterCount > 0 ? (
+        <button
+          type="button"
+          onClick={() => {
+            setFilterCategory('ALL');
+            setFilterCondition('ALL');
+            setSortBy('newest');
+          }}
+          className="w-full md:w-auto px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+        >
+          <span>Xóa bộ lọc ({activeFilterCount})</span>
+        </button>
+      ) : (
+        <div className="text-surface-500 text-[11px] italic py-2.5">
+          Chọn điều kiện để lọc danh sách
+        </div>
+      )}
+    </div>
+  </div>
+);
+
+const SecondhandReviewModal = ({
+  currentItem,
+  reviewModalOpen,
+  setReviewModalOpen,
+  actionType,
+  setActionType,
+  rejectReason,
+  setRejectReason,
+  onSubmitAction
+}) => {
+  if (!currentItem) return null;
+
+  return (
+    <Modal
+      isOpen={reviewModalOpen}
+      onClose={() => setReviewModalOpen(false)}
+      title="Chi tiết Tin Đăng Secondhand"
+      size="4xl"
+      footer={
+        <div className="flex items-center justify-between w-full">
+          <p className="text-[12px] text-surface-500 flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 text-warning-400" />
+            Vui lòng kiểm tra kỹ hình ảnh và mô tả để tránh hàng giả, lừa đảo.
+          </p>
+          
+          {currentItem.status === 'PENDING' && (
+            <div className="flex gap-3">
+              {actionType === 'NONE' ? (
+                <>
+                  <Button variant="danger" icon={X} onClick={() => setActionType('REJECT')}>Từ chối</Button>
+                  <Button variant="primary" icon={Check} className="bg-success-600 hover:bg-success-700 text-white" onClick={() => setActionType('APPROVE')}>Duyệt ngay</Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="ghost" onClick={() => { setActionType('NONE'); setRejectReason(''); }}>Quay lại</Button>
+                  <Button 
+                    variant={actionType === 'REJECT' ? 'danger' : 'primary'}
+                    className={actionType === 'APPROVE' ? 'bg-success-600 hover:bg-success-700 text-white' : ''}
+                    onClick={onSubmitAction}
+                  >
+                    Xác nhận {actionType === 'APPROVE' ? 'Duyệt' : 'Từ chối'}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      }
+    >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="space-y-4">
+          <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface-900 border border-surface-700">
+            <img loading="lazy" src={currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
+          </div>
+          <div className="flex gap-2">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="w-16 h-16 rounded-lg bg-surface-800 border border-surface-700 flex items-center justify-center opacity-50 cursor-not-allowed">
+                <ImageIcon className="w-4 h-4 text-surface-500" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div>
+            <div className="flex justify-between items-start gap-4">
+              <h2 className="text-xl font-bold text-surface-100">{currentItem.name}</h2>
+              <Badge variant="warning" className="shrink-0">{currentItem.condition}% New</Badge>
+            </div>
+            <div className="flex items-center gap-4 mt-2">
+              <p className="text-2xl font-bold text-emerald-400">{formatCurrency(currentItem.price)}</p>
+              <p className="text-sm text-surface-500 line-through">Gốc: {formatCurrency(currentItem.originalPrice)}</p>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-surface-800/50 border border-surface-700 space-y-3">
+            <div className="flex justify-between">
+              <span className="text-sm text-surface-400">Danh mục:</span>
+              <span className="text-sm font-medium text-surface-200">{currentItem.category}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-surface-400">Người đăng:</span>
+              <span className="text-sm font-medium text-surface-200">{currentItem.seller.name} ({currentItem.seller.email})</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-surface-400">Độ uy tín (Trust Score):</span>
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className={`w-4 h-4 ${currentItem.seller.trustScore > 80 ? 'text-success-400' : 'text-warning-400'}`} />
+                <span className="text-sm font-bold text-surface-200">{currentItem.seller.trustScore}/100</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-surface-300">Mô tả từ người bán:</h3>
+            <div className="p-4 rounded-xl bg-surface-900 border border-surface-700">
+              <p className="text-sm text-surface-300 leading-relaxed whitespace-pre-wrap">
+                {currentItem.description}
+              </p>
+            </div>
+          </div>
+
+          {actionType === 'REJECT' && (
+            <div className="p-4 rounded-xl border border-error-500/30 bg-error-500/5 space-y-3 animate-fade-in">
+              <label htmlFor="reject-reason" className="text-sm font-bold text-error-400">Lý do từ chối (Gửi cho người bán)</label>
+              <textarea 
+                id="reject-reason"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="VD: Hình ảnh không rõ nét, nghi ngờ hàng giả, giá quá cao..."
+                className="w-full h-24 p-3 rounded-lg bg-surface-900 border border-error-500/50 text-sm text-surface-200 placeholder:text-surface-600 focus:outline-none focus:ring-1 focus:ring-error-500"
+              />
+            </div>
+          )}
+
+          {currentItem.price < currentItem.originalPrice * 0.1 && (
+            <div className="p-3 rounded-lg border border-warning-500/30 bg-warning-500/10 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-warning-500 shrink-0 mt-0.5" />
+              <p className="text-xs text-warning-200 leading-relaxed">
+                <strong className="text-warning-400">Cảnh báo rủi ro:</strong> Giá bán ra ({formatCurrency(currentItem.price)}) thấp hơn 90% so với giá gốc. Vui lòng kiểm tra kỹ tính chính hãng của sản phẩm.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
 export default function SecondhandAdminPage() {
   const [mode, setMode] = useState(() => {
     return localStorage.getItem('dealwear_secondhand_mode') || 'mock';
@@ -335,34 +733,14 @@ export default function SecondhandAdminPage() {
     if (mode === 'mock') {
       const mockData = getInitialItems();
       setItems(mockData);
-      setStats({
-        pending: mockData.filter(i => i.status === 'PENDING').length,
-        approved: mockData.filter(i => i.status === 'APPROVED').length,
-        rejected: mockData.filter(i => i.status === 'REJECTED').length,
-      });
+      setStats(computeSecondhandStats(mockData));
       return;
     }
-    // Real BE mode
     setLoading(true);
     try {
-      const [resItems, resStats] = await Promise.all([
-        api.get('/products/admin/secondhand/items', { params: { status: activeTab } }),
-        api.get('/products/admin/secondhand/stats').catch(() => null)
-      ]);
-      if (resItems && resItems.content) {
-        setItems(resItems.content);
-      } else if (Array.isArray(resItems)) {
-        setItems(resItems);
-      } else {
-        setItems([]);
-      }
-      if (resStats && typeof resStats === 'object') {
-        setStats({
-          pending: resStats.pending || 0,
-          approved: resStats.approved || 0,
-          rejected: resStats.rejected || 0,
-        });
-      }
+      const { itemsList, statsObj } = await fetchSecondhandApiItems(activeTab);
+      setItems(itemsList);
+      if (statsObj) setStats(statsObj);
     } catch (error) {
       console.error('Lỗi khi tải dữ liệu từ Backend Thực Tế:', error);
       toast.error('Không thể kết nối API Backend Thực tế. Đang hiển thị danh sách rỗng.');
@@ -377,25 +755,13 @@ export default function SecondhandAdminPage() {
   }, [fetchItems]);
   
   useEffect(() => {
-    const handleModeChange = (e) => {
-      if (e.detail && e.detail !== mode) setMode(e.detail);
-    };
     const handleStorage = (e) => {
-      if (e.key === 'dealwear_secondhand_mode' && e.newValue) {
+      if (e.key === 'dealwear_secondhand_mode' && e.newValue && e.newValue !== mode) {
         setMode(e.newValue);
-      } else if (mode === 'mock') {
-        try {
-          const stored = localStorage.getItem(STORAGE_KEY);
-          if (stored) setItems(JSON.parse(stored));
-        } catch (error) { console.error(error); }
       }
     };
-    globalThis.addEventListener('secondhand_mode_change', handleModeChange);
     globalThis.addEventListener('storage', handleStorage);
-    return () => {
-      globalThis.removeEventListener('secondhand_mode_change', handleModeChange);
-      globalThis.removeEventListener('storage', handleStorage);
-    };
+    return () => globalThis.removeEventListener('storage', handleStorage);
   }, [mode]);
   
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -403,31 +769,12 @@ export default function SecondhandAdminPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [actionType, setActionType] = useState('NONE'); // NONE, APPROVE, REJECT
 
-  const filteredItems = (() => {
-    let result = items.filter(item => {
-      const matchTab = mode === 'mock' ? item.status === activeTab : true;
-      const matchSearch = item.name?.toLowerCase().includes(search.toLowerCase()) || 
-                          item.id?.toLowerCase().includes(search.toLowerCase());
-      const matchCategory = filterCategory === 'ALL' || item.category === filterCategory;
-      const matchCondition = filterCondition === 'ALL' || (
-        filterCondition === '98' ? parseInt(item.condition || 0) >= 98 :
-        filterCondition === '95' ? parseInt(item.condition || 0) >= 95 :
-        filterCondition === '90' ? parseInt(item.condition || 0) >= 90 : true
-      );
-      return matchTab && matchSearch && matchCategory && matchCondition;
-    });
+  const filteredItems = useMemo(
+    () => filterAndSortSecondhandItems(items, mode, activeTab, search, filterCategory, filterCondition, sortBy),
+    [items, mode, activeTab, search, filterCategory, filterCondition, sortBy]
+  );
 
-    if (sortBy === 'price_asc') {
-      result.sort((a, b) => (a.price || 0) - (b.price || 0));
-    } else if (sortBy === 'price_desc') {
-      result.sort((a, b) => (b.price || 0) - (a.price || 0));
-    } else if (sortBy === 'trust_desc') {
-      result.sort((a, b) => (b.seller?.trustScore || 0) - (a.seller?.trustScore || 0));
-    }
-    return result;
-  })();
-
-  const activeFilterCount = (filterCategory !== 'ALL' ? 1 : 0) + (filterCondition !== 'ALL' ? 1 : 0) + (sortBy !== 'newest' ? 1 : 0);
+  const activeFilterCount = (filterCategory === 'ALL' ? 0 : 1) + (filterCondition === 'ALL' ? 0 : 1) + (sortBy === 'newest' ? 0 : 1);
 
   const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
   const paginatedItems = filteredItems.slice(
@@ -435,12 +782,12 @@ export default function SecondhandAdminPage() {
     currentPage * itemsPerPage
   );
 
-  const handleReview = (item) => {
+  const handleReview = useCallback((item) => {
     setCurrentItem(item);
     setActionType('NONE');
     setRejectReason('');
     setReviewModalOpen(true);
-  };
+  }, []);
 
   const submitAction = async () => {
     if (actionType === 'REJECT' && !rejectReason.trim()) {
@@ -449,161 +796,36 @@ export default function SecondhandAdminPage() {
     }
     
     if (mode === 'mock') {
-      const updatedItems = items.map(p => {
-        if (p.id !== currentItem.id) return p;
-        const newStatus = actionType === 'APPROVE' ? 'APPROVED' : 'REJECTED';
-        return { ...p, status: newStatus };
-      });
-      
-      setItems(updatedItems);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedItems));
-      globalThis.dispatchEvent(new Event('storage'));
-      
+      setItems(executeMockAction(items, currentItem, actionType));
       setReviewModalOpen(false);
       toast.success(`[Mock] Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng: ${currentItem.name}`);
-    } else {
-      // Real BE mode
-      try {
-        if (actionType === 'APPROVE') {
-          await api.post(`/products/admin/secondhand/${currentItem.id}/approve`);
-        } else {
-          await api.post(`/products/admin/secondhand/${currentItem.id}/reject`, { reason: rejectReason });
-        }
-        toast.success(`[Live BE] Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng thành công!`);
-        setReviewModalOpen(false);
-        fetchItems();
-      } catch (err) {
-        console.error('Lỗi thao tác trên Backend Thực Tế:', err);
-        toast.error(err?.message || 'Thao tác thất bại trên Backend Thực tế');
-      }
+      return;
+    }
+
+    try {
+      await executeRealBEAction(currentItem, actionType, rejectReason);
+      toast.success(`[Live BE] Đã ${actionType === 'APPROVE' ? 'duyệt' : 'từ chối'} tin đăng thành công!`);
+      setReviewModalOpen(false);
+      fetchItems();
+    } catch (err) {
+      console.error('Lỗi thao tác trên Backend Thực Tế:', err);
+      toast.error(err?.message || 'Thao tác thất bại trên Backend Thực tế');
     }
   };
 
-  const columns = [
-    {
-      key: 'product',
-      label: 'Tin Đăng (Sản phẩm)',
-      render: (_, row) => (
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-lg bg-surface-800 border border-surface-700/50 overflow-hidden shrink-0">
-            {row.imageUrl ? (
-              <img loading="lazy" src={row.imageUrl} alt={row.name} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <ImageIcon className="w-5 h-5 text-surface-600" />
-              </div>
-            )}
-          </div>
-          <div>
-            <p className="font-semibold text-surface-100 max-w-[250px] truncate">{row.name}</p>
-            <p className="text-xs text-surface-500 mt-1">{row.id} • {row.category}</p>
-          </div>
-        </div>
-      )
-    },
-    {
-      key: 'seller',
-      label: 'Người Đăng (Seller)',
-      render: (_, row) => (
-        <div>
-          <p className="text-sm font-medium text-surface-200">{row.seller.name}</p>
-          <div className="flex items-center gap-1.5 mt-1">
-            <ShieldCheck className={`w-3.5 h-3.5 ${row.seller.trustScore > 80 ? 'text-success-400' : 'text-warning-400'}`} />
-            <span className="text-xs text-surface-500">Uy tín: {row.seller.trustScore}/100</span>
-          </div>
-        </div>
-      )
-    },
-    {
-      key: 'pricing',
-      label: 'Giá & Độ mới',
-      render: (_, row) => (
-        <div>
-          <p className="font-bold text-emerald-400">{formatCurrency(row.price)}</p>
-          <Badge variant="warning" className="mt-1">{row.condition}% New</Badge>
-        </div>
-      )
-    },
-    { key: 'submittedAt', label: 'Thời gian gửi' },
-    {
-      key: 'actions',
-      label: '',
-      className: 'text-right',
-      render: (_, row) => (
-        <Button size="sm" variant={row.status === 'PENDING' ? 'primary' : 'ghost'} icon={Eye} onClick={() => handleReview(row)}>
-          {row.status === 'PENDING' ? 'Kiểm duyệt' : 'Xem chi tiết'}
-        </Button>
-      )
-    }
-  ];
+  const columns = useMemo(() => getSecondhandColumns(handleReview), [handleReview]);
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
-            <Recycle className="w-6 h-6 text-brand-500" />
-            Hàng Đợi Kiểm Duyệt
-          </h1>
-          <p className="text-sm text-surface-400 mt-1">
-            Kiểm duyệt các mặt hàng Secondhand do người dùng ký gửi trước khi hiển thị lên nền tảng.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 bg-surface-800/80 p-1.5 rounded-xl border border-surface-700 shrink-0">
-          <span className="text-xs font-semibold text-surface-400 pl-2">Chế độ:</span>
-          <button
-            type="button"
-            onClick={() => handleToggleMode('mock')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              mode === 'mock'
-                ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
-                : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
-            }`}
-          >
-            <span>🧪 Giả Lập (Mock)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleToggleMode('real')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              mode === 'real'
-                ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
-                : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
-            }`}
-          >
-            <span>⚡ Thực Tế (Live BE)</span>
-          </button>
-        </div>
-      </div>
+      <SecondhandHeader mode={mode} onToggleMode={handleToggleMode} />
 
-      {/* Tabs */}
-      <div className="flex items-center gap-4 border-b border-surface-700/50">
-        {[
-          { id: 'PENDING', label: 'Chờ duyệt', icon: Clock, count: mode === 'mock' ? items.filter(i => i.status === 'PENDING').length : stats.pending, color: 'text-warning-500' },
-          { id: 'APPROVED', label: 'Đang hoạt động', icon: CheckCircle2, count: mode === 'mock' ? items.filter(i => i.status === 'APPROVED').length : stats.approved, color: 'text-success-500' },
-          { id: 'REJECTED', label: 'Đã từ chối', icon: XCircle, count: mode === 'mock' ? items.filter(i => i.status === 'REJECTED').length : stats.rejected, color: 'text-error-500' }
-        ].map(tab => (
-          <button type="button"
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`
-              flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition
-              ${activeTab === tab.id 
-                ? `border-brand-500 text-surface-100` 
-                : `border-transparent text-surface-400 hover:text-surface-200 hover:border-surface-600`}
-            `}
-          >
-            <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? tab.color : ''}`} />
-            {tab.label}
-            <span className={`
-              px-2 py-0.5 rounded-full text-xs
-              ${activeTab === tab.id ? 'bg-surface-700 text-white' : 'bg-surface-800 text-surface-500'}
-            `}>
-              {tab.count}
-            </span>
-          </button>
-        ))}
-      </div>
+      <SecondhandTabs
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        mode={mode}
+        items={items}
+        stats={stats}
+      />
 
       <Card padding="p-0" className="overflow-hidden border-surface-700/40">
         <div className="p-4 flex items-center justify-between border-b border-surface-700/40 bg-surface-800/30">
@@ -612,6 +834,7 @@ export default function SecondhandAdminPage() {
             <input 
               type="text" 
               placeholder="Tìm theo tên hoặc mã đăng..." 
+              aria-label="Tìm kiếm đăng ký secondhand"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-sm rounded-lg bg-surface-900 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:border-brand-500" 
@@ -633,72 +856,15 @@ export default function SecondhandAdminPage() {
         </div>
         
         {showFilterPanel && (
-          <div className="m-4 p-5 bg-surface-900/95 border border-surface-700/60 rounded-2xl shadow-xl grid grid-cols-1 md:grid-cols-4 gap-4 animate-fade-in text-xs">
-            {/* Category Filter */}
-            <Select
-              id="admin-filter-category"
-              label="Danh mục:"
-              value={filterCategory}
-              onChange={(val) => setFilterCategory(val)}
-              options={[
-                { value: 'ALL', label: 'Tất cả danh mục' },
-                { value: 'Đồng hồ', label: 'Đồng hồ' },
-                { value: 'Túi xách', label: 'Túi xách' },
-                { value: 'Giày dép', label: 'Giày dép' },
-                { value: 'Thời trang', label: 'Thời trang' },
-                { value: 'Phụ kiện', label: 'Phụ kiện' },
-              ]}
-            />
-
-            {/* Condition Filter */}
-            <Select
-              id="admin-filter-condition"
-              label="Độ mới (Condition):"
-              value={filterCondition}
-              onChange={(val) => setFilterCondition(val)}
-              options={[
-                { value: 'ALL', label: 'Tất cả tình trạng' },
-                { value: '98', label: '≥ 98% (Like New / Siêu lướt)' },
-                { value: '95', label: '≥ 95% (Rất đẹp)' },
-                { value: '90', label: '≥ 90% (Tốt / Khá)' },
-              ]}
-            />
-
-            {/* Sort By */}
-            <Select
-              id="admin-filter-sort"
-              label="Sắp xếp theo:"
-              value={sortBy}
-              onChange={(val) => setSortBy(val)}
-              options={[
-                { value: 'newest', label: 'Mới nhất (Mặc định)' },
-                { value: 'price_asc', label: 'Giá: Thấp đến Cao' },
-                { value: 'price_desc', label: 'Giá: Cao đến Thấp' },
-                { value: 'trust_desc', label: 'Độ uy tín người bán cao nhất' },
-              ]}
-            />
-
-            {/* Reset Actions */}
-            <div className="flex items-end justify-start md:justify-end">
-              {activeFilterCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilterCategory('ALL');
-                    setFilterCondition('ALL');
-                    setSortBy('newest');
-                  }}
-                  className="w-full md:w-auto px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
-                >
-                  <span>Xóa bộ lọc ({activeFilterCount})</span>
-                </button>
-              ) : (
-                <div className="text-surface-500 text-[11px] italic py-2.5">
-                  Chọn điều kiện để lọc danh sách
-                </div>
-              )}
-            </div>
-          </div>
+          <SecondhandFilterPanel
+            filterCategory={filterCategory}
+            setFilterCategory={setFilterCategory}
+            filterCondition={filterCondition}
+            setFilterCondition={setFilterCondition}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            activeFilterCount={activeFilterCount}
+          />
         )}
         
         <Table 
@@ -717,123 +883,16 @@ export default function SecondhandAdminPage() {
           />
         </div>
       </Card>
-
-      {/* MODAL KIỂM DUYỆT */}
-      {currentItem && (
-        <Modal
-          isOpen={reviewModalOpen}
-          onClose={() => setReviewModalOpen(false)}
-          title="Chi tiết Tin Đăng Secondhand"
-          size="4xl"
-          footer={
-            <div className="flex items-center justify-between w-full">
-              <p className="text-[12px] text-surface-500 flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-warning-400" />
-                Vui lòng kiểm tra kỹ hình ảnh và mô tả để tránh hàng giả, lừa đảo.
-              </p>
-              
-              {currentItem.status === 'PENDING' && (
-                <div className="flex gap-3">
-                  {actionType === 'NONE' ? (
-                    <>
-                      <Button variant="danger" icon={X} onClick={() => setActionType('REJECT')}>Từ chối</Button>
-                      <Button variant="primary" icon={Check} className="bg-success-600 hover:bg-success-700 text-white" onClick={() => setActionType('APPROVE')}>Duyệt ngay</Button>
-                    </>
-                  ) : (
-                    <>
-                      <Button variant="ghost" onClick={() => { setActionType('NONE'); setRejectReason(''); }}>Quay lại</Button>
-                      <Button 
-                        variant={actionType === 'REJECT' ? 'danger' : 'primary'}
-                        className={actionType === 'APPROVE' ? 'bg-success-600 hover:bg-success-700 text-white' : ''}
-                        onClick={submitAction}
-                      >
-                        Xác nhận {actionType === 'APPROVE' ? 'Duyệt' : 'Từ chối'}
-                      </Button>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          }
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface-900 border border-surface-700">
-                <img loading="lazy" src={currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
-              </div>
-              <div className="flex gap-2">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="w-16 h-16 rounded-lg bg-surface-800 border border-surface-700 flex items-center justify-center opacity-50 cursor-not-allowed">
-                    <ImageIcon className="w-4 h-4 text-surface-500" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <div className="flex justify-between items-start gap-4">
-                  <h2 className="text-xl font-bold text-surface-100">{currentItem.name}</h2>
-                  <Badge variant="warning" className="shrink-0">{currentItem.condition}% New</Badge>
-                </div>
-                <div className="flex items-center gap-4 mt-2">
-                  <p className="text-2xl font-bold text-emerald-400">{formatCurrency(currentItem.price)}</p>
-                  <p className="text-sm text-surface-500 line-through">Gốc: {formatCurrency(currentItem.originalPrice)}</p>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-surface-800/50 border border-surface-700 space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-sm text-surface-400">Danh mục:</span>
-                  <span className="text-sm font-medium text-surface-200">{currentItem.category}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-surface-400">Người đăng:</span>
-                  <span className="text-sm font-medium text-surface-200">{currentItem.seller.name} ({currentItem.seller.email})</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-surface-400">Độ uy tín (Trust Score):</span>
-                  <div className="flex items-center gap-1.5">
-                    <ShieldCheck className={`w-4 h-4 ${currentItem.seller.trustScore > 80 ? 'text-success-400' : 'text-warning-400'}`} />
-                    <span className="text-sm font-bold text-surface-200">{currentItem.seller.trustScore}/100</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-surface-300">Mô tả từ người bán:</h3>
-                <div className="p-4 rounded-xl bg-surface-900 border border-surface-700">
-                  <p className="text-sm text-surface-300 leading-relaxed whitespace-pre-wrap">
-                    {currentItem.description}
-                  </p>
-                </div>
-              </div>
-
-              {actionType === 'REJECT' && (
-                <div className="p-4 rounded-xl border border-error-500/30 bg-error-500/5 space-y-3 animate-fade-in">
-                  <label htmlFor="reject-reason" className="text-sm font-bold text-error-400">Lý do từ chối (Gửi cho người bán)</label>
-                  <textarea 
-                    id="reject-reason"
-                    value={rejectReason}
-                    onChange={(e) => setRejectReason(e.target.value)}
-                    placeholder="VD: Hình ảnh không rõ nét, nghi ngờ hàng giả, giá quá cao..."
-                    className="w-full h-24 p-3 rounded-lg bg-surface-900 border border-error-500/50 text-sm text-surface-200 placeholder:text-surface-600 focus:outline-none focus:ring-1 focus:ring-error-500"
-                  />
-                </div>
-              )}
-
-              {currentItem.price < currentItem.originalPrice * 0.1 && (
-                <div className="p-3 rounded-lg border border-warning-500/30 bg-warning-500/10 flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-warning-500 shrink-0 mt-0.5" />
-                  <p className="text-xs text-warning-200 leading-relaxed">
-                    <strong className="text-warning-400">Cảnh báo rủi ro:</strong> Giá bán ra ({formatCurrency(currentItem.price)}) thấp hơn 90% so với giá gốc. Vui lòng kiểm tra kỹ tính chính hãng của sản phẩm.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </Modal>
-      )}
+      <SecondhandReviewModal
+        currentItem={currentItem}
+        reviewModalOpen={reviewModalOpen}
+        setReviewModalOpen={setReviewModalOpen}
+        actionType={actionType}
+        setActionType={setActionType}
+        rejectReason={rejectReason}
+        setRejectReason={setRejectReason}
+        onSubmitAction={submitAction}
+      />
     </div>
   );
 }

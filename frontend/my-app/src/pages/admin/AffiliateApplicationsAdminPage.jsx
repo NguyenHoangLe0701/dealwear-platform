@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Eye, CheckCircle, XCircle, Clock, ExternalLink, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, ExternalLink, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import Button from '../../components/ui/Button';
@@ -99,7 +99,7 @@ const AffiliateApplicationsAdminPage = () => {
   }, [statusFilter, page]);
 
   const handleApprove = async (id) => {
-    if (!window.confirm('Bạn có chắc chắn muốn duyệt đơn này?')) return;
+    if (!globalThis.confirm('Bạn có chắc chắn muốn duyệt đơn này?')) return;
     const res = await apiApproveApplication(id);
     if (res.success) {
       toast.success('Đã duyệt đơn đăng ký');
@@ -110,7 +110,7 @@ const AffiliateApplicationsAdminPage = () => {
   };
 
   const handleReject = async (id) => {
-    if (!window.confirm('Bạn có chắc chắn muốn từ chối đơn này?')) return;
+    if (!globalThis.confirm('Bạn có chắc chắn muốn từ chối đơn này?')) return;
     const res = await apiRejectApplication(id);
     if (res.success) {
       toast.success('Đã từ chối đơn đăng ký');
@@ -164,13 +164,14 @@ const AffiliateApplicationsAdminPage = () => {
           <div className="flex items-center gap-3">
             <span className="text-sm font-semibold text-gray-600 dark:text-surface-300">Lọc theo:</span>
             <div className="relative" ref={filterRef}>
-              <div
+              <button
+                type="button"
                 onClick={() => setIsFilterOpen(!isFilterOpen)}
                 className="flex items-center justify-between min-w-[160px] pl-4 pr-3 py-2 bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-700 hover:border-gray-300 dark:hover:border-surface-500 rounded-lg text-sm font-semibold text-gray-700 dark:text-surface-200 transition-all cursor-pointer shadow-sm select-none"
               >
                 <span>{statusLabels[statusFilter]}</span>
                 <ChevronDown className="w-4 h-4 text-gray-400" />
-              </div>
+              </button>
 
               {isFilterOpen && (
                 <div className="absolute z-50 left-0 top-full mt-1.5 min-w-[160px] w-full bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl shadow-xl py-1 animate-fade-in">
@@ -198,19 +199,26 @@ const AffiliateApplicationsAdminPage = () => {
         </div>
 
         {/* Table Content */}
-        {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[400px]">
-            <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-gray-500 font-medium">Đang tải dữ liệu...</p>
-          </div>
-        ) : applications.length === 0 ? (
-          <div className="min-h-[400px] flex items-center justify-center">
-            <EmptyState 
-              title="Không tìm thấy đơn đăng ký nào" 
-              description={statusFilter ? `Không có đơn đăng ký nào ở trạng thái này.` : 'Hiện tại chưa có đơn đăng ký Affiliate nào trong hệ thống.'}
-            />
-          </div>
-        ) : (
+        {(() => {
+          if (loading) {
+            return (
+              <div className="flex flex-col items-center justify-center min-h-[400px]">
+                <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p className="text-gray-500 font-medium">Đang tải dữ liệu...</p>
+              </div>
+            );
+          }
+          if (applications.length === 0) {
+            return (
+              <div className="min-h-[400px] flex items-center justify-center">
+                <EmptyState 
+                  title="Không tìm thấy đơn đăng ký nào" 
+                  description={statusFilter ? 'Không có đơn đăng ký nào ở trạng thái này.' : 'Hiện tại chưa có đơn đăng ký Affiliate nào trong hệ thống.'}
+                />
+              </div>
+            );
+          }
+          return (
           <div className="overflow-x-auto min-h-[400px]">
             <table className="w-full text-left text-sm text-gray-600 dark:text-surface-300">
               <thead className="text-xs uppercase bg-gray-50 dark:bg-surface-900 text-gray-700 dark:text-surface-200 border-b border-gray-200 dark:border-surface-700">
@@ -283,7 +291,8 @@ const AffiliateApplicationsAdminPage = () => {
               </tbody>
             </table>
           </div>
-        )}
+        );
+      })()}
 
         {/* Pagination */}
         {!loading && totalPages > 1 && (
@@ -294,6 +303,7 @@ const AffiliateApplicationsAdminPage = () => {
             
             <div className="flex items-center gap-1 bg-white dark:bg-surface-900 p-1 border border-gray-200 dark:border-surface-700 rounded-xl shadow-sm">
               <button 
+                aria-label="Trang trước"
                 disabled={page === 0}
                 onClick={() => { setLoading(true); setPage(p => Math.max(0, p - 1)); }}
                 className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed dark:text-surface-400 dark:hover:bg-surface-700 transition-colors"
@@ -318,6 +328,7 @@ const AffiliateApplicationsAdminPage = () => {
               </div>
 
               <button 
+                aria-label="Trang sau"
                 disabled={page >= totalPages - 1}
                 onClick={() => { setLoading(true); setPage(p => Math.min(totalPages - 1, p + 1)); }}
                 className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed dark:text-surface-400 dark:hover:bg-surface-700 transition-colors"

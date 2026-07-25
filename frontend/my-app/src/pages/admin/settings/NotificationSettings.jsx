@@ -12,12 +12,13 @@ import Badge from '../../../components/ui/Badge';
 import api from '../../../services/api';
 
 /* ── Toggle Switch ───────────────────────────────────────── */
-function ToggleSwitch({ checked, onChange, id }) {
+function ToggleSwitch({ checked, onChange, id, label }) {
   return (
     <button type="button"
       id={id}
       role="switch"
       aria-checked={checked}
+      aria-label={label}
       onClick={onChange}
       className={`
         relative w-11 h-6 rounded-full transition duration-300 cursor-pointer shrink-0
@@ -40,6 +41,7 @@ ToggleSwitch.propTypes = {
   checked: PropTypes.bool.isRequired,
   onChange: PropTypes.func.isRequired,
   id: PropTypes.string,
+  label: PropTypes.string,
 };
 
 /* ── Notification Row ────────────────────────────────────── */
@@ -106,7 +108,7 @@ export default function NotificationSettings() {
     const fetchUserCount = async () => {
       try {
         const res = await api.get('/users', { params: { page: 0, size: 1 } });
-        if (res.data && res.data.totalElements !== undefined) {
+        if (res.data?.totalElements !== undefined) {
           setUserCount(res.data.totalElements);
         }
       } catch (err) {

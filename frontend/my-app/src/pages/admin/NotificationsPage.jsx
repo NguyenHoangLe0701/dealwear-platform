@@ -232,6 +232,7 @@ export default function NotificationsPage() {
           <input
             type="text"
             placeholder="Tìm kiếm thông báo..."
+            aria-label="Tìm kiếm thông báo"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-surface-700/50 border border-surface-600/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-100 placeholder-surface-500 focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition"

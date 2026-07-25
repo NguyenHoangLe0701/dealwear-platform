@@ -214,8 +214,8 @@ export default function CommissionSettings() {
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') confirmEdit(item.id);
                             if (e.key === 'Escape') cancelEdit();
+                            if (!/\d/.test(e.key) && e.key.length === 1 && !e.ctrlKey && !e.metaKey) e.preventDefault();
                           }}
-                          onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
                           className="w-16 text-center rounded-lg border border-brand-500/50 bg-surface-800 text-surface-100 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                           aria-label="Tỷ lệ hoa hồng"
                           min="0"
@@ -223,12 +223,14 @@ export default function CommissionSettings() {
                         />
                         <span className="text-surface-400 text-sm">%</span>
                         <button type="button"
+                          aria-label="Xác nhận chỉnh sửa"
                           onClick={() => confirmEdit(item.id)}
                           className="p-1 rounded-md bg-brand-500/20 text-brand-400 hover:bg-brand-500/30 transition-colors cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
                         <button type="button"
+                          aria-label="Hủy chỉnh sửa"
                           onClick={cancelEdit}
                           className="p-1 rounded-md bg-surface-700 text-surface-400 hover:bg-surface-600 transition-colors cursor-pointer"
                         >
@@ -316,8 +318,8 @@ export default function CommissionSettings() {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') confirmTierEdit(tier.id);
                       if (e.key === 'Escape') cancelTierEdit();
+                      if (!/\d/.test(e.key) && e.key.length === 1 && !e.ctrlKey && !e.metaKey) e.preventDefault();
                     }}
-                    onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
                     className="w-14 text-center rounded-lg border border-brand-500/50 bg-surface-800 text-surface-100 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                     aria-label="Tỷ lệ bonus"
                     min="0"
@@ -325,12 +327,14 @@ export default function CommissionSettings() {
                   />
                   <span className="text-surface-400 text-sm">%</span>
                   <button type="button"
+                    aria-label="Xác nhận chỉnh sửa tầng"
                     onClick={() => confirmTierEdit(tier.id)}
                     className="p-1 rounded-md bg-brand-500/20 text-brand-400 hover:bg-brand-500/30 transition-colors cursor-pointer"
                   >
                     <Check className="w-3 h-3" />
                   </button>
                   <button type="button"
+                    aria-label="Hủy chỉnh sửa tầng"
                     onClick={cancelTierEdit}
                     className="p-1 rounded-md bg-surface-700 text-surface-400 hover:bg-surface-600 transition-colors cursor-pointer"
                   >

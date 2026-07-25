@@ -84,6 +84,7 @@ function CategoryRow({ cat, level = 0, onEdit, onDelete }) {
             {hasChildren ? (
               <button
                 type="button"
+                aria-label={expanded ? 'Thu gọn danh mục con' : 'Mở rộng danh mục con'}
                 onClick={() => setExpanded(v => !v)}
                 className="text-surface-400 hover:text-brand-400 transition-colors"
               >
@@ -163,19 +164,41 @@ export default function CategoryManagementPage() {
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
+    let flat;
     try {
-      const flat = await getCategories();
-      setCategories(Array.isArray(flat) ? flat : []);
-      // Build cây từ flat list ở phía client
-      setTree(buildTree(Array.isArray(flat) ? flat : []));
-      setLoading(false);
+      flat = await getCategories();
     } catch {
       toast.error('Không thể tải danh mục');
       setLoading(false);
+      return;
     }
+    setCategories(Array.isArray(flat) ? flat : []);
+    setTree(buildTree(Array.isArray(flat) ? flat : []));
+    setLoading(false);
   }, []);
 
-  useEffect(() => { loadCategories(); }, [loadCategories]);
+  useEffect(() => {
+    let ignore = false;
+    async function init() {
+      let flat;
+      try {
+        flat = await getCategories();
+      } catch {
+        if (!ignore) {
+          toast.error('Không thể tải danh mục');
+          setLoading(false);
+        }
+        return;
+      }
+      if (!ignore) {
+        setCategories(Array.isArray(flat) ? flat : []);
+        setTree(buildTree(Array.isArray(flat) ? flat : []));
+        setLoading(false);
+      }
+    }
+    init();
+    return () => { ignore = true; };
+  }, []);
 
   const handleNameChange = (e) => {
     const name = e.target.value;
@@ -206,9 +229,9 @@ export default function CategoryManagementPage() {
       setForm(EMPTY_FORM);
       setEditingId(null);
       await loadCategories();
+      setSaving(false);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Có lỗi xảy ra');
-    } finally {
       setSaving(false);
     }
   };

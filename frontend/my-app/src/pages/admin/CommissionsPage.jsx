@@ -16,6 +16,12 @@ import { formatCurrency, formatDateTime, formatNumber } from '../../utils/format
 import { toast } from 'react-hot-toast';
 import { mockCommissions } from '../../constants/dashboardData';
 
+const mapCommissionStatus = (status) => {
+  if (status === 'paid') return 'COMPLETED';
+  if (status === 'pending') return 'PENDING';
+  return 'CANCELLED';
+};
+
 const statusMap = {
   'PENDING': { label: 'Chờ duyệt', variant: 'warning', icon: Clock },
   'COMPLETED': { label: 'Thành công', variant: 'success', icon: CheckCircle },
@@ -46,7 +52,7 @@ export default function CommissionsPage() {
     productId: c.id * 1000 + 1,
     orderValue: Math.round(c.amount / c.rate * 100),
     commission: c.amount,
-    status: c.status === 'paid' ? 'COMPLETED' : c.status === 'pending' ? 'PENDING' : 'CANCELLED',
+    status: mapCommissionStatus(c.status),
     orderTime: `${c.date}T10:30:00`,
   }));
 
@@ -58,6 +64,7 @@ export default function CommissionsPage() {
       setLoading(true);
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
       const res = await fetch(`${API_URL}/affiliates/products/analytics/orders`);
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const json = await res.json();
       
       if (json.code === 1000) {
@@ -181,7 +188,7 @@ export default function CommissionsPage() {
       key: 'actions',
       label: '',
       render: () => (
-        <button type="button" className="p-1 hover:bg-surface-700 rounded-md transition-colors text-surface-400 hover:text-white">
+        <button type="button" aria-label="Xem chi tiết" className="p-1 hover:bg-surface-700 rounded-md transition-colors text-surface-400 hover:text-white">
           <ExternalLink className="w-4 h-4" />
         </button>
       )
@@ -197,15 +204,15 @@ export default function CommissionsPage() {
               <DollarSign className="w-7 h-7 text-success-500" />
               Đối soát Hoa hồng
             </h1>
-            {isDemo ? (
-              <Badge variant="brand">DEMO</Badge>
-            ) : isLive ? (
-              <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                <Activity className="w-3 h-3" /> LIVE
-              </Badge>
-            ) : (
-              <Badge variant="warning">OFFLINE</Badge>
-            )}
+            {(() => {
+              if (isDemo) return <Badge variant="brand">DEMO</Badge>;
+              if (isLive) return (
+                <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                  <Activity className="w-3 h-3" /> LIVE
+                </Badge>
+              );
+              return <Badge variant="warning">OFFLINE</Badge>;
+            })()}
           </div>
           <p className="text-sm text-surface-400">Theo dõi trạng thái đơn hàng và doanh thu từ Shopee Affiliate</p>
         </div>
@@ -353,6 +360,7 @@ export default function CommissionsPage() {
               <input 
                 type="file" 
                 accept=".csv"
+                aria-label="Chọn file CSV để tải lên"
                 onChange={handleFileChange}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                 disabled={isUploading}

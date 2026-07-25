@@ -240,6 +240,7 @@ export default function UsersPage() {
       label: (
         <input 
           type="checkbox" 
+          aria-label="Chọn tất cả người dùng"
           className="rounded border-surface-700 bg-surface-800 text-brand-500 focus:ring-brand-500/50"
           checked={usersData.length > 0 && selectedIds.length === usersData.length}
           onChange={toggleSelectAll}
@@ -248,6 +249,7 @@ export default function UsersPage() {
       render: (_, row) => (
         <input 
           type="checkbox" 
+          aria-label="Chọn người dùng này"
           className={`rounded border-surface-700 bg-surface-800 text-brand-500 focus:ring-brand-500/50 ${String(row.id) === String(currentUser?.id) ? 'opacity-20 cursor-not-allowed' : ''}`}
           checked={selectedIds.includes(row.id)}
           disabled={String(row.id) === String(currentUser?.id)}
@@ -427,6 +429,7 @@ export default function UsersPage() {
             <input 
               type="text" 
               value={search} 
+              aria-label="Tìm kiếm người dùng"
               onChange={(e) => setSearch(e.target.value)} 
               placeholder="Tìm kiếm nhanh trong danh sách..." 
               className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition" 
@@ -434,6 +437,7 @@ export default function UsersPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <select 
+              aria-label="Lọc theo vai trò"
               value={roleFilter} 
               onChange={(e) => { setRoleFilter(e.target.value); setPage(0); }}
               className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50"
@@ -444,6 +448,7 @@ export default function UsersPage() {
               <option value="ROLE_AFFILIATE">Affiliate</option>
             </select>
             <select 
+              aria-label="Lọc theo trạng thái"
               value={statusFilter} 
               onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
               className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50"

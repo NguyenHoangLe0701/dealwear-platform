@@ -176,7 +176,7 @@ export default function PartnerShopsPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500" />
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm shop..." className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition" />
+            <input type="text" aria-label="Tìm shop" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm shop..." className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition" />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             {shopCategories.map(cat => (
@@ -280,9 +280,9 @@ export default function PartnerShopsPage() {
                               <td className="px-3 py-2.5 text-center"><Badge status={isApproved ? 'active' : 'inactive'}>{isApproved ? 'Bán' : 'Ẩn'}</Badge></td>
                               <td className="px-3 py-2.5">
                                 <div className="flex items-center justify-end gap-1">
-                                  <button type="button" onClick={() => openEditProduct(shop.id, prod)} className="p-1.5 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
-                                  <button type="button" onClick={() => updateShopProduct(shop.id, prod.id, {status: isApproved ? 'REJECTED' : 'APPROVED'})} className="p-1.5 rounded-lg text-surface-400 hover:text-warning-400 hover:bg-surface-700 transition-colors">{isApproved ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button>
-                                  <button type="button" onClick={() => openDelete('product', prod, shop.id)} className="p-1.5 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                                  <button type="button" aria-label="Sửa sản phẩm" onClick={() => openEditProduct(shop.id, prod)} className="p-1.5 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
+                                  <button type="button" aria-label={isApproved ? 'Ẩn sản phẩm' : 'Hiện sản phẩm'} onClick={() => updateShopProduct(shop.id, prod.id, {status: isApproved ? 'REJECTED' : 'APPROVED'})} className="p-1.5 rounded-lg text-surface-400 hover:text-warning-400 hover:bg-surface-700 transition-colors">{isApproved ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button>
+                                  <button type="button" aria-label="Xóa sản phẩm" onClick={() => openDelete('product', prod, shop.id)} className="p-1.5 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                                 </div>
                               </td>
                             </tr>
