@@ -5,6 +5,33 @@ import {
 } from 'lucide-react';
 import AiSupportWidget from '../../components/common/AiSupportWidget';
 
+const submitTicketApi = async ({ subject, category, priority, message }) => {
+  try {
+    await fetch('/api/support/tickets', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-User-Id': 'user-123'
+      },
+      body: JSON.stringify({ subject, category, priority, message })
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+
+const apiFetchTickets = async () => {
+  try {
+    const res = await fetch('/api/support/tickets', { headers: { 'X-User-Id': 'user-123' } });
+    const data = await res.json();
+    return data?.tickets || [];
+  } catch {
+    return [];
+  }
+};
+
 export default function SupportPage() {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,19 +77,20 @@ export default function SupportPage() {
 
   const fetchTickets = () => {
     setLoading(true);
-    fetch('/api/support/tickets', {
-      headers: { 'X-User-Id': 'user-123' }
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.tickets) setTickets(data.tickets);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    apiFetchTickets().then(tickets => {
+      setTickets(tickets);
+      setLoading(false);
+    });
   };
 
   useEffect(() => {
-    fetchTickets();
+    let active = true;
+    apiFetchTickets().then(tickets => {
+      if (!active) return;
+      setTickets(tickets);
+      setLoading(false);
+    });
+    return () => { active = false; };
   }, []);
 
   const handleCreateTicket = async (e) => {
@@ -70,27 +98,18 @@ export default function SupportPage() {
     if (!subject.trim() || !message.trim()) return;
 
     setSubmitting(true);
-    try {
-      await fetch('/api/support/tickets', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-Id': 'user-123'
-        },
-        body: JSON.stringify({ subject, category, priority, message })
-      });
+    const success = await submitTicketApi({ subject, category, priority, message });
+    if (success) {
       setToastMessage('Đã gửi vé hỗ trợ thành công! Đội ngũ Admin sẽ phản hồi sớm nhất.');
       setShowCreateModal(false);
       setSubject('');
       setMessage('');
       fetchTickets();
-    } catch (error) {
-      console.error(error);
+    } else {
       setToastMessage('Đã ghi nhận vé hỗ trợ của bạn!');
-    } finally {
-      setSubmitting(false);
-      setTimeout(() => setToastMessage(null), 5000);
     }
+    setSubmitting(false);
+    setTimeout(() => setToastMessage(null), 5000);
   };
 
   const filteredTickets = tickets.filter(t => 

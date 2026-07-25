@@ -65,13 +65,6 @@ const generateSku = (name) => {
     .replace(/-{2,}/g, '-') + '-' + randomStr;
 };
 
-// Helper để hiển thị giá có dấu chấm cho người dùng dễ nhìn khi gõ
-const formatInputDisplay = (val) => {
-  if (!val) return '';
-  const num = Number(String(val).replace(/\D/g, ''));
-  return Number.isNaN(num) ? '' : num.toLocaleString('vi-VN');
-};
-
 const getStockColor = (stock) => {
   if (stock === 0) return 'text-danger-400';
   if (stock < 20) return 'text-warning-400';
@@ -622,7 +615,6 @@ export default function ProductsPage() {
         saveButtonLabel={saveButtonLabel}
         statusOptions={statusOptions}
         categoryOptions={categoryOptions}
-        formatInputDisplay={formatInputDisplay}
         formatCurrency={formatCurrency}
       />
 
@@ -651,7 +643,6 @@ function ProductAddEditModal({
   saveButtonLabel,
   statusOptions,
   categoryOptions,
-  formatInputDisplay,
   formatCurrency,
 }) {
   return (
@@ -885,7 +876,6 @@ ProductAddEditModal.propTypes = {
   saveButtonLabel: PropTypes.string.isRequired,
   statusOptions: PropTypes.array.isRequired,
   categoryOptions: PropTypes.array.isRequired,
-  formatInputDisplay: PropTypes.func.isRequired,
   formatCurrency: PropTypes.func.isRequired,
 };
 

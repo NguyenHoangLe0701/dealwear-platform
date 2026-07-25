@@ -6,6 +6,51 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 
+const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+
+const fetchAiAssistantAnswer = async (question) => {
+  try {
+    const res = await fetch('/api/support/ai-assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question })
+    });
+    const data = await res.json();
+    return {
+      success: true,
+      text: data.aiAnswer || 'DealWear AI đã ghi nhận thắc mắc của bạn!'
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      success: false,
+      text: 'Để lấy mã giảm giá Shopee, bạn chỉ cần bấm nút "Sao chép mã" tại danh sách deal. Hệ thống sẽ tự lưu mã vào Bộ nhớ tạm và chuyển hướng sang Shopee để bạn dán thanh toán nhé!'
+    };
+  }
+};
+
+const submitSupportTicketApi = async ({ subject, category, message }) => {
+  try {
+    await fetch('/api/support/tickets', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-User-Id': 'user-123'
+      },
+      body: JSON.stringify({
+        subject,
+        category,
+        priority: 'MEDIUM',
+        message
+      })
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+
 export default function AiSupportWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'ticket'
@@ -36,65 +81,34 @@ export default function AiSupportWidget() {
     const textToSend = queryText || inputQuery;
     if (!textToSend.trim() || loading) return;
 
-    const userMsg = { id: `user-${Date.now()}`, sender: 'user', text: textToSend };
+    const userMsg = { id: generateMsgId('user'), sender: 'user', text: textToSend };
     setMessages(prev => [...prev, userMsg]);
     if (!queryText) setInputQuery('');
     setLoading(true);
 
-    try {
-      const res = await fetch('/api/support/ai-assistant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: textToSend })
-      });
-      const data = await res.json();
-      const aiMsg = {
-        id: `ai-${Date.now()}`,
-        sender: 'ai',
-        text: data.aiAnswer || 'DealWear AI đã ghi nhận thắc mắc của bạn!'
-      };
-      setMessages(prev => [...prev, aiMsg]);
-    } catch (error) {
-      console.error(error);
-      setMessages(prev => [
-        ...prev,
-        {
-          id: `ai-${Date.now()}`,
-          sender: 'ai',
-          text: 'Để lấy mã giảm giá Shopee, bạn chỉ cần bấm nút "Sao chép mã" tại danh sách deal. Hệ thống sẽ tự lưu mã vào Bộ nhớ tạm và chuyển hướng sang Shopee để bạn dán thanh toán nhé!'
-        }
-      ]);
-    } finally {
-      setLoading(false);
-    }
+    const res = await fetchAiAssistantAnswer(textToSend);
+    const aiMsg = {
+      id: generateMsgId('ai'),
+      sender: 'ai',
+      text: res.text
+    };
+    setMessages(prev => [...prev, aiMsg]);
+    setLoading(false);
   };
 
   const handleCreateTicket = async (e) => {
     e.preventDefault();
     if (!ticketSubject.trim() || !ticketMessage.trim()) return;
 
-    try {
-      await fetch('/api/support/tickets', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-User-Id': 'user-123'
-        },
-        body: JSON.stringify({
-          subject: ticketSubject,
-          category: ticketCategory,
-          priority: 'MEDIUM',
-          message: ticketMessage
-        })
-      });
-      setTicketSuccess(true);
-      setTicketSubject('');
-      setTicketMessage('');
-      setTimeout(() => setTicketSuccess(false), 5000);
-    } catch (error) {
-      console.error(error);
-      setTicketSuccess(true);
-    }
+    await submitSupportTicketApi({
+      subject: ticketSubject,
+      category: ticketCategory,
+      message: ticketMessage
+    });
+    setTicketSuccess(true);
+    setTicketSubject('');
+    setTicketMessage('');
+    setTimeout(() => setTicketSuccess(false), 5000);
   };
 
   return (

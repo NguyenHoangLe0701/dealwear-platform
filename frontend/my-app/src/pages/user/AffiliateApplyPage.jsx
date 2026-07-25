@@ -6,6 +6,29 @@ import Input from '../../components/ui/Input';
 import { toast } from 'react-hot-toast';
 import { ShieldCheck, CheckCircle2, XCircle, Clock } from 'lucide-react';
 
+const getMyApplicationApi = async () => {
+  try {
+    const response = await api.get('/affiliates/applications/me');
+    return response.data?.data || null;
+  } catch (err) {
+    console.error('Failed to fetch application:', err);
+    return null;
+  }
+};
+
+const submitApplicationApi = async (socialLinks, description) => {
+  try {
+    const response = await api.post('/affiliates/applications', {
+      socialLinks,
+      description
+    });
+    return { success: true, data: response.data?.data };
+  } catch (err) {
+    const msg = err.response?.data?.message || err.response?.data?.error || 'Có lỗi xảy ra';
+    return { success: false, error: msg };
+  }
+};
+
 const AffiliateApplyPage = () => {
   const [socialLinks, setSocialLinks] = useState('');
   const [description, setDescription] = useState('');
@@ -15,20 +38,18 @@ const AffiliateApplyPage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchMyApplication();
-  }, []);
-
-  const fetchMyApplication = async () => {
-    try {
-      const response = await api.get('/affiliates/applications/me');
-      if (response.data.data) {
-        setApplication(response.data.data);
+    let active = true;
+    getMyApplicationApi().then((data) => {
+      if (!active) return;
+      if (data) {
+        setApplication(data);
       }
-    } catch (err) {
-      console.error('Failed to fetch application:', err);
-    }
-    setFetching(false);
-  };
+      setFetching(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,16 +58,12 @@ const AffiliateApplyPage = () => {
       return;
     }
     setLoading(true);
-    try {
-      const response = await api.post('/affiliates/applications', {
-        socialLinks,
-        description
-      });
-      setApplication(response.data.data);
+    const res = await submitApplicationApi(socialLinks, description);
+    if (res.success) {
+      setApplication(res.data);
       toast.success('Đã gửi đơn đăng ký thành công!');
-    } catch (err) {
-      const msg = err.response?.data?.message || err.response?.data?.error || 'Có lỗi xảy ra';
-      toast.error(msg);
+    } else {
+      toast.error(res.error);
     }
     setLoading(false);
   };

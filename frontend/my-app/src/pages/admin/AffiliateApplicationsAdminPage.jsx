@@ -14,6 +14,39 @@ const statusLabels = {
   'REJECTED': 'Từ chối'
 };
 
+const apiGetApplications = async (statusFilter, page) => {
+  try {
+    const response = await api.get('/affiliates/applications', {
+      params: {
+        status: statusFilter,
+        page,
+        size: 10
+      }
+    });
+    return { success: true, data: response.data };
+  } catch {
+    return { success: false };
+  }
+};
+
+const apiApproveApplication = async (id) => {
+  try {
+    await api.put(`/affiliates/applications/${id}/approve`);
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: err.response?.data?.message || 'Có lỗi xảy ra' };
+  }
+};
+
+const apiRejectApplication = async (id) => {
+  try {
+    await api.put(`/affiliates/applications/${id}/reject`);
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: err.response?.data?.message || 'Có lỗi xảy ra' };
+  }
+};
+
 const AffiliateApplicationsAdminPage = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,48 +67,56 @@ const AffiliateApplicationsAdminPage = () => {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const fetchApplications = async () => {
+  const reloadApplications = async () => {
     setLoading(true);
-    try {
-      const response = await api.get('/affiliates/applications', {
-        params: {
-          status: statusFilter,
-          page,
-          size: 10
-        }
-      });
-      setApplications(response.data.data);
-      setTotalPages(response.data.pagination.totalPages);
-      setTotalElements(response.data.pagination.totalElements);
-    } catch (err) {
+    const res = await apiGetApplications(statusFilter, page);
+    if (res.success) {
+      setApplications(res.data.data);
+      setTotalPages(res.data.pagination.totalPages);
+      setTotalElements(res.data.pagination.totalElements);
+    } else {
       toast.error('Lỗi khi tải danh sách đơn đăng ký');
     }
     setLoading(false);
   };
 
   useEffect(() => {
-    fetchApplications();
+    let active = true;
+    const loadData = async () => {
+      const res = await apiGetApplications(statusFilter, page);
+      if (!active) return;
+      if (res.success) {
+        setApplications(res.data.data);
+        setTotalPages(res.data.pagination.totalPages);
+        setTotalElements(res.data.pagination.totalElements);
+      } else {
+        toast.error('Lỗi khi tải danh sách đơn đăng ký');
+      }
+      setLoading(false);
+    };
+    loadData();
+    return () => { active = false; };
   }, [statusFilter, page]);
 
   const handleApprove = async (id) => {
     if (!window.confirm('Bạn có chắc chắn muốn duyệt đơn này?')) return;
-    try {
-      await api.put(`/affiliates/applications/${id}/approve`);
+    const res = await apiApproveApplication(id);
+    if (res.success) {
       toast.success('Đã duyệt đơn đăng ký');
-      fetchApplications();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Có lỗi xảy ra');
+      reloadApplications();
+    } else {
+      toast.error(res.message);
     }
   };
 
   const handleReject = async (id) => {
     if (!window.confirm('Bạn có chắc chắn muốn từ chối đơn này?')) return;
-    try {
-      await api.put(`/affiliates/applications/${id}/reject`);
+    const res = await apiRejectApplication(id);
+    if (res.success) {
       toast.success('Đã từ chối đơn đăng ký');
-      fetchApplications();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Có lỗi xảy ra');
+      reloadApplications();
+    } else {
+      toast.error(res.message);
     }
   };
 
@@ -138,6 +179,7 @@ const AffiliateApplicationsAdminPage = () => {
                       key={val}
                       type="button"
                       onClick={() => {
+                        setLoading(true);
                         setStatusFilter(val);
                         setPage(0);
                         setIsFilterOpen(false);
@@ -253,7 +295,7 @@ const AffiliateApplicationsAdminPage = () => {
             <div className="flex items-center gap-1 bg-white dark:bg-surface-900 p-1 border border-gray-200 dark:border-surface-700 rounded-xl shadow-sm">
               <button 
                 disabled={page === 0}
-                onClick={() => setPage(p => Math.max(0, p - 1))}
+                onClick={() => { setLoading(true); setPage(p => Math.max(0, p - 1)); }}
                 className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed dark:text-surface-400 dark:hover:bg-surface-700 transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -263,7 +305,7 @@ const AffiliateApplicationsAdminPage = () => {
                 {generatePageNumbers().map((pageNum) => (
                   <button
                     key={pageNum}
-                    onClick={() => setPage(pageNum)}
+                    onClick={() => { setLoading(true); setPage(pageNum); }}
                     className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-bold transition-all duration-200 ${
                       page === pageNum 
                         ? 'bg-brand-500 text-white shadow-md shadow-brand-500/20' 
@@ -277,7 +319,7 @@ const AffiliateApplicationsAdminPage = () => {
 
               <button 
                 disabled={page >= totalPages - 1}
-                onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+                onClick={() => { setLoading(true); setPage(p => Math.min(totalPages - 1, p + 1)); }}
                 className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed dark:text-surface-400 dark:hover:bg-surface-700 transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />

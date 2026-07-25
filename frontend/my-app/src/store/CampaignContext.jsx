@@ -5,64 +5,118 @@ import { toast } from 'react-hot-toast';
 
 const CampaignContext = createContext(null);
 
+const apiFetchCampaigns = async () => {
+  try {
+    const response = await api.get('/campaigns');
+    return { success: true, data: response.data || [] };
+  } catch (error) {
+    console.error("Failed to fetch campaigns", error);
+    return { success: false };
+  }
+};
+
+const apiAddCampaign = async (campaign) => {
+  try {
+    const response = await api.post('/campaigns', campaign);
+    return { success: true, data: response.data };
+  } catch (error) {
+    return { success: false, message: error.response?.data?.message || "Lỗi tạo chiến dịch" };
+  }
+};
+
+const apiUpdateCampaign = async (id, updates) => {
+  try {
+    const response = await api.put(`/campaigns/${id}`, updates);
+    return { success: true, data: response.data };
+  } catch (error) {
+    return { success: false, message: error.response?.data?.message || "Lỗi cập nhật chiến dịch" };
+  }
+};
+
+const apiDeleteCampaign = async (id) => {
+  try {
+    await api.delete(`/campaigns/${id}`);
+    return { success: true };
+  } catch {
+    return { success: false, message: "Lỗi xóa chiến dịch" };
+  }
+};
+
+const apiToggleCampaignStatus = async (id) => {
+  try {
+    const response = await api.patch(`/campaigns/${id}/status`);
+    return { success: true, data: response.data };
+  } catch {
+    return { success: false, message: "Lỗi cập nhật trạng thái" };
+  }
+};
+
 export function CampaignProvider({ children }) {
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchCampaigns = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await api.get('/campaigns');
-      setCampaigns(response.data || []);
-    } catch (error) {
-      console.error("Failed to fetch campaigns", error);
+    setLoading(true);
+    const res = await apiFetchCampaigns();
+    if (res.success) {
+      setCampaigns(res.data);
+    } else {
       toast.error("Không thể tải danh sách chiến dịch");
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    fetchCampaigns();
-  }, [fetchCampaigns]);
+    let active = true;
+    apiFetchCampaigns().then((res) => {
+      if (!active) return;
+      if (res.success) {
+        setCampaigns(res.data);
+      } else {
+        toast.error("Không thể tải danh sách chiến dịch");
+      }
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
 
   const addCampaign = useCallback(async (campaign) => {
-    try {
-      const response = await api.post('/campaigns', campaign);
-      setCampaigns((prev) => [...prev, response.data]);
+    const res = await apiAddCampaign(campaign);
+    if (res.success) {
+      setCampaigns((prev) => [...prev, res.data]);
       toast.success("Tạo chiến dịch thành công!");
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Lỗi tạo chiến dịch");
+    } else {
+      toast.error(res.message);
     }
   }, []);
 
   const updateCampaign = useCallback(async (id, updates) => {
-    try {
-      const response = await api.put(`/campaigns/${id}`, updates);
-      setCampaigns((prev) => prev.map((c) => (c.id === id ? response.data : c)));
+    const res = await apiUpdateCampaign(id, updates);
+    if (res.success) {
+      setCampaigns((prev) => prev.map((c) => (c.id === id ? res.data : c)));
       toast.success("Cập nhật chiến dịch thành công!");
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Lỗi cập nhật chiến dịch");
+    } else {
+      toast.error(res.message);
     }
   }, []);
 
   const deleteCampaign = useCallback(async (id) => {
-    try {
-      await api.delete(`/campaigns/${id}`);
+    const res = await apiDeleteCampaign(id);
+    if (res.success) {
       setCampaigns((prev) => prev.filter((c) => c.id !== id));
       toast.success("Đã xóa chiến dịch!");
-    } catch (error) {
-      toast.error("Lỗi xóa chiến dịch");
+    } else {
+      toast.error(res.message);
     }
   }, []);
 
   const toggleCampaignStatus = useCallback(async (id) => {
-    try {
-      const response = await api.patch(`/campaigns/${id}/status`);
-      setCampaigns((prev) => prev.map((c) => (c.id === id ? response.data : c)));
+    const res = await apiToggleCampaignStatus(id);
+    if (res.success) {
+      setCampaigns((prev) => prev.map((c) => (c.id === id ? res.data : c)));
       toast.success("Đã cập nhật trạng thái!");
-    } catch (error) {
-      toast.error("Lỗi cập nhật trạng thái");
+    } else {
+      toast.error(res.message);
     }
   }, []);
 
@@ -100,6 +154,7 @@ CampaignProvider.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCampaigns() {
   const ctx = useContext(CampaignContext);
   if (!ctx) throw new Error('useCampaigns must be used within CampaignProvider');
