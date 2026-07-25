@@ -1,0 +1,174 @@
+{
+  "name": "AI Commerce Workflows (PRO CRAWLER EDITION)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "instagram-crawler-webhook",
+        "options": {}
+      },
+      "name": "1. Nhận Data từ Crawler",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.body.data.length > 0}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "2. IF: Có sản phẩm mới không?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "3. Tách mảng (Split In Batches)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "notesInFlow": true,
+      "notes": "Chống nghẽn API Gemini"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "name": "4. Wait (Delay)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [700, 300],
+      "notes": "Tránh bị Limit Rate"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8080/api/v1/ai/analyze-product",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "caption",
+              "value": "={{$json.caption}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "5. Gọi AI Xử Lý JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8080/api/v1/products/partner-shops/{{ $('1. Nhận Data từ Crawler').item.json.body.shopId }}/sync-ai",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "aiData",
+              "value": "={{$json}}"
+            },
+            {
+              "name": "imageUrls",
+              "value": "={{ $('1. Nhận Data từ Crawler').item.json.body.data[0].images }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "6. Lưu Database",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=✅ Đã phân tích và lưu: {{$json.body.title}}"
+      },
+      "name": "7. Báo Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [1300, 300]
+    },
+    {
+      "parameters": {},
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [100, 600]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🚨 LỖI CRAWLER / AI:\nWorkflow: {{$workflow.name}}\nLỗi: {{$json.error.message}}"
+      },
+      "name": "Báo Lỗi Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [300, 600]
+    }
+  ],
+  "connections": {
+    "1. Nhận Data từ Crawler": {
+      "main": [
+        [{"node": "2. IF: Có sản phẩm mới không?", "type": "main", "index": 0}]
+      ]
+    },
+    "2. IF: Có sản phẩm mới không?": {
+      "main": [
+        [{"node": "3. Tách mảng (Split In Batches)", "type": "main", "index": 0}]
+      ]
+    },
+    "3. Tách mảng (Split In Batches)": {
+      "main": [
+        [{"node": "4. Wait (Delay)", "type": "main", "index": 0}]
+      ]
+    },
+    "4. Wait (Delay)": {
+      "main": [
+        [{"node": "5. Gọi AI Xử Lý JSON", "type": "main", "index": 0}]
+      ]
+    },
+    "5. Gọi AI Xử Lý JSON": {
+      "main": [
+        [{"node": "6. Lưu Database", "type": "main", "index": 0}]
+      ]
+    },
+    "6. Lưu Database": {
+      "main": [
+        [{"node": "7. Báo Telegram", "type": "main", "index": 0}]
+      ]
+    },
+    "7. Báo Telegram": {
+      "main": [
+        [{"node": "3. Tách mảng (Split In Batches)", "type": "main", "index": 0}]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [{"node": "Báo Lỗi Telegram", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "errorWorkflow": "Error Trigger"
+  }
+}
