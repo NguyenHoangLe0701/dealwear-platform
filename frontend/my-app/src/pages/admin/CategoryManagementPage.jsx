@@ -168,9 +168,9 @@ export default function CategoryManagementPage() {
       setCategories(Array.isArray(flat) ? flat : []);
       // Build cây từ flat list ở phía client
       setTree(buildTree(Array.isArray(flat) ? flat : []));
+      setLoading(false);
     } catch {
       toast.error('Không thể tải danh mục');
-    } finally {
       setLoading(false);
     }
   }, []);
