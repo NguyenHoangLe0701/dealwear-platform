@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> {
 
-    @Query(value = "SELECT * FROM shop_products WHERE shop_id = :shopId AND " +
+    @Query(value = "SELECT * FROM product_schema.shop_products WHERE shop_id = :shopId AND " +
            "(:keyword IS NULL OR name ILIKE '%' || CAST(:keyword AS text) || '%' OR description ILIKE '%' || CAST(:keyword AS text) || '%') AND " +
            "(:category IS NULL OR category = CAST(:category AS text)) AND " +
            "(:status IS NULL OR status = CAST(:status AS text)) " +
@@ -32,4 +32,23 @@ public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> 
      * Moderation: đếm sản phẩm theo status (cho Dashboard widget).
      */
     long countByStatus(String status);
+
+    /**
+     * Public: tìm sản phẩm đã APPROVED, có filter keyword + categorySlug.
+     * Sản phẩm featured lên đầu, sau đó sắp theo displayOrder rồi mới đến createdAt.
+     */
+    @Query(value = """
+        SELECT DISTINCT sp.*
+        FROM product_schema.shop_products sp
+        LEFT JOIN product_schema.shop_product_categories spc ON spc.product_id = sp.id
+        LEFT JOIN product_schema.product_categories pc ON pc.id = spc.category_id
+        WHERE sp.status = 'APPROVED'
+        AND (:keyword IS NULL OR sp.name ILIKE '%' || :keyword || '%')
+        AND (:categorySlug IS NULL OR pc.slug = :categorySlug)
+        ORDER BY sp.featured DESC, sp.display_order ASC, sp.created_at DESC
+    """, nativeQuery = true)
+    Page<ShopProduct> searchPublicProducts(
+            @Param("keyword") String keyword,
+            @Param("categorySlug") String categorySlug,
+            Pageable pageable);
 }

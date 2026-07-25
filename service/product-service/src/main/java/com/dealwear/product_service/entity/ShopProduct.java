@@ -8,12 +8,15 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "shop_products", indexes = {
     @Index(name = "idx_shop_product_shop_status", columnList = "shop_id, status"),
     @Index(name = "idx_shop_product_category", columnList = "category"),
-    @Index(name = "idx_shop_product_status", columnList = "status")
+    @Index(name = "idx_shop_product_status", columnList = "status"),
+    @Index(name = "idx_shop_product_featured", columnList = "featured")
 })
 @Getter
 @Setter
@@ -59,6 +62,24 @@ public class ShopProduct {
 
     @Column(nullable = false)
     private String status;
+
+    /** Danh mục sản phẩm (nhiều-nhiều, WooCommerce-style) */
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "shop_product_categories",
+        joinColumns = @JoinColumn(name = "product_id"),
+        inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    @Builder.Default
+    private Set<ProductCategory> categories = new HashSet<>();
+
+    /** Sản phẩm nổi bật — hiển thị đầu kệ */
+    @Column(nullable = false)
+    private boolean featured = false;
+
+    /** Thứ tự hiển thị trên kệ (admin điều chỉnh) */
+    @Column(name = "display_order", nullable = false)
+    private int displayOrder = 0;
 
     /** Lý do từ chối (chỉ có khi status = REJECTED) */
     @Column(name = "reject_reason", columnDefinition = "TEXT")

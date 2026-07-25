@@ -60,6 +60,11 @@ public class PartnerShop {
     @Column(nullable = false)
     private String status;
 
+    @Column(name = "display_limit", nullable = false)
+    @Builder.Default
+    private Integer displayLimit = 8;
+
+
     @OneToMany(mappedBy = "shop", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<ShopProduct> products = new ArrayList<>();
