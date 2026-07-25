@@ -63,4 +63,7 @@ public class PartnerShopRequest {
     private boolean featured;
 
     private String status;
+
+    private Integer displayLimit;
 }
+

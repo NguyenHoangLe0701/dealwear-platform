@@ -37,7 +37,9 @@ public class PartnerShopResponse implements Serializable {
     private boolean featured;
     private String status;
     private int productCount;
+    private Integer displayLimit;
     private List<ShopProductResponse> products;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
+

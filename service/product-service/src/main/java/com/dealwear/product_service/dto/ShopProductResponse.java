@@ -23,16 +23,21 @@ public class ShopProductResponse implements Serializable {
     
     @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
     private Long shopId;
+    private String shopName;
+    private String shopSlug;
     private String name;
     private String description;
     private String imageUrl;
     private List<String> gallery;
     private BigDecimal shopPrice;
     private BigDecimal dealwearPrice;
-    private String category;
+    private String category;           // backward compat (string cũ)
+    private List<CategoryResponse> categories; // danh mục WooCommerce-style mới
     private List<String> sizes;
     private List<String> colors;
     private String status;
+    private boolean featured;
+    private int displayOrder;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
