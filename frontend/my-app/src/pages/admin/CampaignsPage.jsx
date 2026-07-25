@@ -7,10 +7,11 @@ import PropTypes from 'prop-types';
 import {
   Plus, Search, Edit2, Trash2, Target, TrendingUp, MousePointerClick,
   Filter, Eye, Power, PowerOff, AlertTriangle, Megaphone,
-  Link2, Package, DollarSign, Mail, Send, Copy, Check
+  Link2, Package, DollarSign, Mail, Send, Copy, Check, ChevronDown
 } from 'lucide-react';
 import api from '../../services/api';
 import Card from '../../components/ui/Card';
+import Dropdown from '../../components/ui/Dropdown';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
@@ -503,22 +504,61 @@ function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, 
           <Input id="camp-name" label="Tên chiến dịch *" value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="VD: tiktok_review_summer" className="sm:col-span-2" />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="camp-platform" className="text-sm font-medium text-surface-300">Nền tảng</label>
-            <select id="camp-platform" value={form.platform} onChange={(e) => setField('platform', e.target.value)}
-              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-50 transition">
-              {platformOptions.map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
+            <Dropdown
+              align="left"
+              className="w-full"
+              trigger={
+                <div className="w-full flex items-center justify-between rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 hover:border-surface-600 transition">
+                  <span>{form.platform || 'Chọn nền tảng'}</span>
+                  <ChevronDown className="w-4 h-4 text-surface-500" />
+                </div>
+              }
+            >
+              {(close) => (
+                <div className="py-1">
+                  {platformOptions.map((p) => (
+                    <Dropdown.Item
+                      key={p}
+                      onClick={() => { setField('platform', p); close(); }}
+                    >
+                      <div className={`flex-1 ${form.platform === p ? 'text-brand-400 font-medium' : ''}`}>{p}</div>
+                    </Dropdown.Item>
+                  ))}
+                </div>
+              )}
+            </Dropdown>
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="camp-status" className="text-sm font-medium text-surface-300">Trạng thái</label>
-            <select id="camp-status" value={form.status} onChange={(e) => setField('status', e.target.value)}
-              className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-50 transition">
-              <option value="active">Đang chạy</option><option value="paused">Tạm dừng</option><option value="scheduled">Đã lên lịch</option>
-            </select>
+            <Dropdown
+              align="left"
+              className="w-full"
+              trigger={
+                <div className="w-full flex items-center justify-between rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 hover:border-surface-600 transition">
+                  <span>{form.status === 'active' ? 'Đang chạy' : form.status === 'paused' ? 'Tạm dừng' : 'Đã lên lịch'}</span>
+                  <ChevronDown className="w-4 h-4 text-surface-500" />
+                </div>
+              }
+            >
+              {(close) => (
+                <div className="py-1">
+                  <Dropdown.Item onClick={() => { setField('status', 'active'); close(); }}>
+                    <div className={`flex-1 ${form.status === 'active' ? 'text-brand-400 font-medium' : ''}`}>Đang chạy</div>
+                  </Dropdown.Item>
+                  <Dropdown.Item onClick={() => { setField('status', 'paused'); close(); }}>
+                    <div className={`flex-1 ${form.status === 'paused' ? 'text-brand-400 font-medium' : ''}`}>Tạm dừng</div>
+                  </Dropdown.Item>
+                  <Dropdown.Item onClick={() => { setField('status', 'scheduled'); close(); }}>
+                    <div className={`flex-1 ${form.status === 'scheduled' ? 'text-brand-400 font-medium' : ''}`}>Đã lên lịch</div>
+                  </Dropdown.Item>
+                </div>
+              )}
+            </Dropdown>
           </div>
           <Input id="camp-start" label="Ngày bắt đầu *" type="date" value={form.startDate} onChange={(e) => setField('startDate', e.target.value)} />
           <Input id="camp-end" label="Ngày kết thúc" type="date" value={form.endDate} onChange={(e) => setField('endDate', e.target.value)} />
-          <Input id="camp-budget" label="Ngân sách (₫)" type="number" value={form.budget} onChange={(e) => setField('budget', e.target.value)} placeholder="0 = Organic" />
-          <Input id="camp-target" label="Mục tiêu chuyển đổi" type="number" value={form.targetConversions} onChange={(e) => setField('targetConversions', e.target.value)} placeholder="500" />
+          <Input id="camp-budget" label="Ngân sách (₫)" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={form.budget} onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('budget', e.target.value) }} placeholder="0 = Organic" />
+          <Input id="camp-target" label="Mục tiêu chuyển đổi" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={form.targetConversions} onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('targetConversions', e.target.value) }} placeholder="500" />
         </div>
         <div>
           <label htmlFor="camp-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả chiến dịch</label>

@@ -5,7 +5,6 @@ import {
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 
-let msgCounter = 0;
 
 export default function AiSupportWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +36,7 @@ export default function AiSupportWidget() {
     const textToSend = queryText || inputQuery;
     if (!textToSend.trim() || loading) return;
 
-    const userMsg = { id: `user-${++msgCounter}`, sender: 'user', text: textToSend };
+    const userMsg = { id: `user-${Date.now()}`, sender: 'user', text: textToSend };
     setMessages(prev => [...prev, userMsg]);
     if (!queryText) setInputQuery('');
     setLoading(true);
@@ -50,7 +49,7 @@ export default function AiSupportWidget() {
       });
       const data = await res.json();
       const aiMsg = {
-        id: `ai-${++msgCounter}`,
+        id: `ai-${Date.now()}`,
         sender: 'ai',
         text: data.aiAnswer || 'DealWear AI đã ghi nhận thắc mắc của bạn!'
       };
@@ -60,7 +59,7 @@ export default function AiSupportWidget() {
       setMessages(prev => [
         ...prev,
         {
-          id: `ai-${++msgCounter}`,
+          id: `ai-${Date.now()}`,
           sender: 'ai',
           text: 'Để lấy mã giảm giá Shopee, bạn chỉ cần bấm nút "Sao chép mã" tại danh sách deal. Hệ thống sẽ tự lưu mã vào Bộ nhớ tạm và chuyển hướng sang Shopee để bạn dán thanh toán nhé!'
         }

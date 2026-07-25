@@ -773,25 +773,31 @@ function ProductAddEditModal({
             <Input
               id="prod-price"
               label="Giá bán (₫) *"
-              type="text"
-              value={formatInputDisplay(form.price)}
-              onChange={(e) => setField('price', e.target.value)}
-              placeholder="450.000"
+              type="number"
+              min="0"
+              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
+              value={form.price}
+              onChange={e => { const val = Number(e.target.value); if (val >= 0) setField('price', e.target.value); }}
+              placeholder="1500000"
             />
             <Input
-              id="prod-original-price"
+              id="prod-orig-price"
               label="Giá gốc (₫)"
-              type="text"
-              value={formatInputDisplay(form.originalPrice)}
-              onChange={(e) => setField('originalPrice', e.target.value)}
-              placeholder="650.000"
+              type="number"
+              min="0"
+              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
+              value={form.originalPrice}
+              onChange={e => { const val = Number(e.target.value); if (val >= 0) setField('originalPrice', e.target.value); }}
+              placeholder="2000000"
             />
             <Input
               id="prod-commission"
               label="% Hoa hồng"
               type="number"
+              min="0"
+              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
               value={form.commission}
-              onChange={(e) => setField('commission', e.target.value)}
+              onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('commission', e.target.value); }}
               placeholder="15"
             />
           </div>
@@ -802,8 +808,10 @@ function ProductAddEditModal({
               id="prod-stock"
               label="Tồn kho"
               type="number"
+              min="0"
+              onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
               value={form.stock}
-              onChange={(e) => setField('stock', e.target.value)}
+              onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('stock', e.target.value); }}
               placeholder="100"
             />
             <div className="sm:col-span-2">
@@ -811,8 +819,10 @@ function ProductAddEditModal({
                 id="prod-discount"
                 label="% Giảm giá"
                 type="number"
+                min="0"
+                onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
                 value={form.discount}
-                onChange={(e) => setField('discount', e.target.value)}
+                onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setField('discount', e.target.value); }}
                 placeholder="33"
                 className="!bg-success-500/5 !border-success-500/20 text-success-400 font-bold"
               />

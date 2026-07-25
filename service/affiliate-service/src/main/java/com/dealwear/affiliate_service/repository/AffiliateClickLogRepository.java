@@ -43,6 +43,18 @@ public interface AffiliateClickLogRepository extends JpaRepository<AffiliateClic
                    "ORDER BY clicks DESC", nativeQuery = true)
     List<Map<String, Object>> getCampaignPerformance(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
 
+    @Query(value = "SELECT " +
+                   "  c.utm_campaign as campaignId, " +
+                   "  COUNT(c.id) as clicks, " +
+                   "  COUNT(o.id) as conversions, " +
+                   "  COALESCE(SUM(o.order_value), 0) as revenue, " +
+                   "  COALESCE(SUM(o.commission), 0) as commission " +
+                   "FROM affiliate_click_logs c " +
+                   "LEFT JOIN affiliate_orders o ON c.id = o.click_id AND (o.status = 'COMPLETED' OR o.status = 'PAID') " +
+                   "WHERE c.utm_campaign IN :campaignIds " +
+                   "GROUP BY c.utm_campaign", nativeQuery = true)
+    List<Map<String, Object>> getStatsByCampaignIds(@Param("campaignIds") List<String> campaignIds);
+
     java.util.Optional<AffiliateClickLog> findByTrackingId(String trackingId);
 
     @Modifying

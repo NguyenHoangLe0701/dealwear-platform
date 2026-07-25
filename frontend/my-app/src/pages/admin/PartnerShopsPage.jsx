@@ -314,9 +314,9 @@ export default function PartnerShopsPage() {
           <div><label htmlFor="shop-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="shop-desc" value={shopForm.description} onChange={e => setShopField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition resize-none placeholder:text-surface-500" placeholder="Mô tả cửa hàng..." /></div>
           
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Input id="shop-commission" label="% Markup (hoa hồng)" type="number" value={shopForm.commissionRate} onChange={e => setShopField('commissionRate', e.target.value)} placeholder="15" />
+            <Input id="shop-commission" label="% Markup (hoa hồng)" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={shopForm.commissionRate} onChange={e => { const val = Number(e.target.value); if (val >= 0) setShopField('commissionRate', e.target.value) }} placeholder="15" />
             <Input id="shop-code" label="Mã giảm giá" value={shopForm.discountCode} onChange={e => setShopField('discountCode', e.target.value)} placeholder="DEALWEAR10" />
-            <Input id="shop-discount" label="% Giảm cho khách" type="number" value={shopForm.discountPercent} onChange={e => setShopField('discountPercent', e.target.value)} placeholder="5" />
+            <Input id="shop-discount" label="% Giảm cho khách" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={shopForm.discountPercent} onChange={e => { const val = Number(e.target.value); if (val >= 0) setShopField('discountPercent', e.target.value) }} placeholder="5" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="shop-phone" label="Điện thoại" value={shopForm.contactPhone} onChange={e => setShopField('contactPhone', e.target.value)} placeholder="0969..." />
@@ -339,8 +339,8 @@ export default function PartnerShopsPage() {
         <div className="space-y-4">
           <Input id="prod-name" label="Tên sản phẩm *" value={prodForm.name} onChange={e => setProdField('name', e.target.value)} placeholder="Nike Air Max 90" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input id="prod-shop-price" label="Giá gốc tại Shop (₫) *" type="number" value={prodForm.shopPrice} onChange={e => setProdField('shopPrice', e.target.value)} placeholder="3200000" />
-            <Input id="prod-dw-price" label="Giá trên DealWear (₫)" type="number" value={prodForm.dealwearPrice} onChange={e => setProdField('dealwearPrice', e.target.value)} placeholder="Tự tính từ markup" />
+            <Input id="prod-shop-price" label="Giá gốc tại Shop (₫) *" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={prodForm.shopPrice} onChange={e => { const val = Number(e.target.value); if (val >= 0) setProdField('shopPrice', e.target.value) }} placeholder="3200000" />
+            <Input id="prod-dw-price" label="Giá trên DealWear (₫)" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={prodForm.dealwearPrice} onChange={e => { const val = Number(e.target.value); if (val >= 0) setProdField('dealwearPrice', e.target.value) }} placeholder="Tự tính từ markup" />
           </div>
           {prodForm.shopPrice && prodForm.dealwearPrice && Number(prodForm.dealwearPrice) > Number(prodForm.shopPrice) && (
             <div className="p-3 bg-brand-500/10 border border-brand-500/20 rounded-xl text-xs space-y-1">

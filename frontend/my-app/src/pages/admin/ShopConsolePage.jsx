@@ -476,14 +476,18 @@ export default function ShopConsolePage() {
                   <Input 
                     label="Giá thu của Shop" 
                     type="number"
+                    min="0"
+                    onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
                     value={editFormData.shopPrice}
-                    onChange={(e) => setEditFormData({...editFormData, shopPrice: e.target.value})}
+                    onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditFormData({...editFormData, shopPrice: e.target.value}); }}
                   />
                   <Input 
                     label="Giá bán trên DealWear" 
                     type="number"
+                    min="0"
+                    onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
                     value={editFormData.dealwearPrice}
-                    onChange={(e) => setEditFormData({...editFormData, dealwearPrice: e.target.value})}
+                    onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditFormData({...editFormData, dealwearPrice: e.target.value}); }}
                     className="border-brand-500/30 focus:border-brand-500"
                   />
                 </div>

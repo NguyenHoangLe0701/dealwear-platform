@@ -210,11 +210,12 @@ export default function CommissionSettings() {
                           ref={(el) => { if (el && document.activeElement !== el) el.focus(); }}
                           type="number"
                           value={editValue}
-                          onChange={(e) => setEditValue(e.target.value)}
+                          onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditValue(e.target.value); }}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') confirmEdit(item.id);
                             if (e.key === 'Escape') cancelEdit();
                           }}
+                          onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
                           className="w-16 text-center rounded-lg border border-brand-500/50 bg-surface-800 text-surface-100 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                           aria-label="Tỷ lệ hoa hồng"
                           min="0"
@@ -311,11 +312,12 @@ export default function CommissionSettings() {
                     ref={(el) => { if (el && document.activeElement !== el) el.focus(); }}
                     type="number"
                     value={editValue}
-                    onChange={(e) => setEditValue(e.target.value)}
+                    onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditValue(e.target.value); }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') confirmTierEdit(tier.id);
                       if (e.key === 'Escape') cancelTierEdit();
                     }}
+                    onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
                     className="w-14 text-center rounded-lg border border-brand-500/50 bg-surface-800 text-surface-100 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                     aria-label="Tỷ lệ bonus"
                     min="0"
