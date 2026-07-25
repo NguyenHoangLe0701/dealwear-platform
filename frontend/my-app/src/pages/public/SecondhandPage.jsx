@@ -102,7 +102,7 @@ export default function SecondhandPage() {
     // Real BE mode
     try {
       const res = await api.get('/products/secondhand/list');
-      if (res && res.content) {
+      if (res?.content) {
         setProducts(res.content);
       } else if (Array.isArray(res)) {
         setProducts(res);
@@ -178,8 +178,9 @@ export default function SecondhandPage() {
     if (!selectedImage || !formData.name || !formData.price || !formData.phone) return;
     setIsSubmitting(true);
     
-    const priceNum = parseInt(formData.price.replace(/\D/g, '')) || 0;
-    const condNum = parseInt(formData.condition.match(/\d+/)?.[0] || '95', 10) || 95;
+    const priceNum = Number.parseInt(formData.price.replace(/\D/g, ''), 10) || 0;
+    const condMatch = /\d+/.exec(formData.condition);
+    const condNum = Number.parseInt(condMatch?.[0] || '95', 10) || 95;
 
     if (mode === 'mock') {
       setTimeout(() => {
@@ -585,6 +586,7 @@ export default function SecondhandPage() {
                 <input 
                   type="file" 
                   accept="image/*"
+                  aria-label="Tải ảnh sản phẩm 2hand"
                   onChange={handleFileChange}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -598,6 +600,7 @@ export default function SecondhandPage() {
                   <div className="absolute inset-0 z-20 bg-white dark:bg-surface-900 flex flex-col">
                     <img loading="lazy" src={selectedImage} alt="Preview" className="w-full h-full object-contain p-2" />
                     <button type="button" 
+                      aria-label="Bỏ chọn ảnh"
                       onClick={() => setSelectedImage(null)}
                       className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform text-gray-500 hover:text-danger-500 z-30"
                       disabled={isSubmitting || isSuccess}
@@ -625,43 +628,43 @@ export default function SecondhandPage() {
 
               {/* Right: Form */}
               <div className="flex flex-col justify-center space-y-5">
-                 <div>
-                   <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Tên sản phẩm <span className="text-danger-500">*</span></label>
-                   <input type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="VD: Túi Gucci Marmont size 22" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
-                 </div>
-                 
-                 <div className="grid grid-cols-2 gap-4">
-                   <div>
-                     <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Danh mục <span className="text-danger-500">*</span></label>
-                     <select name="category" value={formData.category} onChange={handleInputChange} className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition appearance-none">
-                       <option>Túi xách</option>
-                       <option>Đồng hồ</option>
-                       <option>Giày dép</option>
-                       <option>Thời trang</option>
-                       <option>Phụ kiện khác</option>
-                     </select>
-                   </div>
-                   <div>
-                     <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Độ mới <span className="text-danger-500">*</span></label>
-                     <select name="condition" value={formData.condition} onChange={handleInputChange} className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition appearance-none">
-                       <option>Mới 100% (New Tag)</option>
-                       <option>99% (Like New)</option>
-                       <option>95% (Rất mới)</option>
-                       <option>90% (Khá mới)</option>
-                       <option>Dưới 90%</option>
-                     </select>
-                   </div>
-                 </div>
+                  <div>
+                    <label htmlFor="sh-name" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Tên sản phẩm <span className="text-danger-500">*</span></label>
+                    <input id="sh-name" type="text" name="name" value={formData.name} onChange={handleInputChange} aria-label="Tên sản phẩm" placeholder="VD: Túi Gucci Marmont size 22" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="sh-category" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Danh mục <span className="text-danger-500">*</span></label>
+                      <select id="sh-category" name="category" value={formData.category} onChange={handleInputChange} aria-label="Danh mục" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition appearance-none">
+                        <option>Túi xách</option>
+                        <option>Đồng hồ</option>
+                        <option>Giày dép</option>
+                        <option>Thời trang</option>
+                        <option>Phụ kiện khác</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="sh-condition" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Độ mới <span className="text-danger-500">*</span></label>
+                      <select id="sh-condition" name="condition" value={formData.condition} onChange={handleInputChange} aria-label="Độ mới" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition appearance-none">
+                        <option>Mới 100% (New Tag)</option>
+                        <option>99% (Like New)</option>
+                        <option>95% (Rất mới)</option>
+                        <option>90% (Khá mới)</option>
+                        <option>Dưới 90%</option>
+                      </select>
+                    </div>
+                  </div>
 
-                 <div>
-                   <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Mức giá mong muốn (VNĐ)</label>
-                   <input type="text" name="price" value={formData.price} onChange={handleInputChange} placeholder="VD: 2.500.000" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
-                 </div>
-                 
-                 <div>
-                   <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Số điện thoại liên hệ <span className="text-danger-500">*</span></label>
-                   <input type="text" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="Nhập số điện thoại của bạn" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
-                 </div>
+                  <div>
+                    <label htmlFor="sh-price" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Mức giá mong muốn (VNĐ)</label>
+                    <input id="sh-price" type="text" name="price" value={formData.price} onChange={handleInputChange} aria-label="Mức giá mong muốn (VNĐ)" placeholder="VD: 2.500.000" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
+                  </div>
+                  
+                  <div>
+                    <label htmlFor="sh-phone" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Số điện thoại liên hệ <span className="text-danger-500">*</span></label>
+                    <input id="sh-phone" type="text" name="phone" value={formData.phone} onChange={handleInputChange} aria-label="Số điện thoại liên hệ" placeholder="Nhập số điện thoại của bạn" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
+                  </div>
 
                  <button type="button" 
                    onClick={handleSubmitAppraisal}

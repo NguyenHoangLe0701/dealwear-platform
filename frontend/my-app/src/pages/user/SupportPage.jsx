@@ -186,7 +186,7 @@ export default function SupportPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-white flex items-center gap-2">
-                    AI CSKH Assistant 24/7
+                    <span>AI CSKH Assistant 24/7</span>
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   </h3>
                   <p className="text-[11px] text-gray-400">Trợ lý trí tuệ nhân tạo Gemini AI</p>
@@ -213,6 +213,7 @@ export default function SupportPage() {
           <input
             type="text"
             value={searchQuery}
+            aria-label="Nhập từ khóa tìm kiếm hỗ trợ"
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Nhập từ khóa cần tìm kiếm (VD: Shopee, Voucher, Link lỗi...)"
             className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-surface-900 text-gray-900 dark:text-surface-100 placeholder:text-gray-400 dark:placeholder:text-surface-500 text-sm rounded-2xl border border-gray-200 dark:border-surface-800 focus:outline-none focus:border-brand-500 shadow-md transition"
@@ -257,63 +258,71 @@ export default function SupportPage() {
             </div>
           </div>
 
-          {loading ? (
-            <div className="py-12 text-center text-gray-500 dark:text-surface-500 text-sm flex items-center justify-center gap-2">
-              <RefreshCw className="w-4 h-4 animate-spin text-brand-500" />
-              Đang tải danh sách vé hỗ trợ...
-            </div>
-          ) : filteredTickets.length === 0 ? (
-            <div className="p-8 bg-white dark:bg-surface-900/60 border border-gray-200/80 dark:border-surface-800 rounded-3xl text-center space-y-3 shadow-sm">
-              <Layers className="w-10 h-10 text-gray-400 dark:text-surface-600 mx-auto" />
-              <h3 className="font-bold text-sm text-gray-800 dark:text-surface-200">Chưa có vé hỗ trợ nào</h3>
-              <p className="text-xs text-gray-500 dark:text-surface-400 max-w-sm mx-auto">
-                Nếu bạn gặp sự cố mã giảm giá hoặc cần góp ý cho hệ thống, hãy bấm "Tạo Vé Hỗ Trợ Mới".
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(true)}
-                className="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl shadow-md transition"
-              >
-                Tạo Vé Hỗ Trợ Ngay
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredTickets.map((t) => (
-                <div
-                  key={t.id}
-                  className="p-5 bg-white dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800 hover:border-brand-500/40 rounded-2xl transition space-y-3 shadow-sm hover:shadow-md group relative"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold rounded-lg uppercase tracking-wider border border-brand-500/20">
-                      {t.category}
-                    </span>
-                    <span
-                      className={`px-2.5 py-1 text-[10px] font-bold rounded-lg flex items-center gap-1 ${
-                        t.status === 'RESOLVED'
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                      }`}
-                    >
-                      {t.status === 'RESOLVED' ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                      {t.status}
-                    </span>
-                  </div>
-
-                  <h3 className="font-bold text-sm text-gray-900 dark:text-surface-100 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-300 transition-colors">
-                    {t.subject}
-                  </h3>
-
-                  <div className="pt-2 border-t border-gray-100 dark:border-surface-800/80 flex items-center justify-between text-[11px] text-gray-500 dark:text-surface-400">
-                    <span>ID: #{t.id.substring(0, 8)}</span>
-                    <span className="text-brand-600 dark:text-brand-400 font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      Chi tiết <ArrowRight className="w-3 h-3" />
-                    </span>
-                  </div>
+          {(() => {
+            if (loading) {
+              return (
+                <div className="py-12 text-center text-gray-500 dark:text-surface-500 text-sm flex items-center justify-center gap-2">
+                  <RefreshCw className="w-4 h-4 animate-spin text-brand-500" />
+                  Đang tải danh sách vé hỗ trợ...
                 </div>
-              ))}
-            </div>
-          )}
+              );
+            }
+            if (filteredTickets.length === 0) {
+              return (
+                <div className="p-8 bg-white dark:bg-surface-900/60 border border-gray-200/80 dark:border-surface-800 rounded-3xl text-center space-y-3 shadow-sm">
+                  <Layers className="w-10 h-10 text-gray-400 dark:text-surface-600 mx-auto" />
+                  <h3 className="font-bold text-sm text-gray-800 dark:text-surface-200">Chưa có vé hỗ trợ nào</h3>
+                  <p className="text-xs text-gray-500 dark:text-surface-400 max-w-sm mx-auto">
+                    Nếu bạn gặp sự cố mã giảm giá hoặc cần góp ý cho hệ thống, hãy bấm "Tạo Vé Hỗ Trợ Mới".
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(true)}
+                    className="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl shadow-md transition"
+                  >
+                    Tạo Vé Hỗ Trợ Ngay
+                  </button>
+                </div>
+              );
+            }
+            return (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredTickets.map((t) => (
+                  <div
+                    key={t.id}
+                    className="p-5 bg-white dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800 hover:border-brand-500/40 rounded-2xl transition space-y-3 shadow-sm hover:shadow-md group relative"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-1 bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold rounded-lg uppercase tracking-wider border border-brand-500/20">
+                        {t.category}
+                      </span>
+                      <span
+                        className={`px-2.5 py-1 text-[10px] font-bold rounded-lg flex items-center gap-1 ${
+                          t.status === 'RESOLVED'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                            : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                        }`}
+                      >
+                        {t.status === 'RESOLVED' ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                        {t.status}
+                      </span>
+                    </div>
+
+                    <h3 className="font-bold text-sm text-gray-900 dark:text-surface-100 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-300 transition-colors">
+                      {t.subject}
+                    </h3>
+
+                    <div className="pt-2 border-t border-gray-100 dark:border-surface-800/80 flex items-center justify-between text-[11px] text-gray-500 dark:text-surface-400">
+                      <span>ID: #{t.id.substring(0, 8)}</span>
+                      <span className="text-brand-600 dark:text-brand-400 font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                        Chi tiết <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
 
         {/* ── SECTION 2: CÂU HỎI THƯỜNG GẶP (FAQ ACCORDIONS) ── */}
@@ -373,6 +382,7 @@ export default function SupportPage() {
               </h3>
               <button
                 type="button"
+                aria-label="Đóng form tạo vé hỗ trợ"
                 onClick={() => setShowCreateModal(false)}
                 className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-800 transition"
               >
@@ -382,10 +392,12 @@ export default function SupportPage() {
 
             <form onSubmit={handleCreateTicket} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Chủ đề hỗ trợ *</label>
+                <label htmlFor="ticket-subject" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Chủ đề hỗ trợ *</label>
                 <input
+                  id="ticket-subject"
                   type="text"
                   required
+                  aria-label="Chủ đề hỗ trợ"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="VD: Mã giảm giá Shopee 50k bị lỗi hết hạn"
@@ -395,9 +407,11 @@ export default function SupportPage() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Danh mục *</label>
+                  <label htmlFor="ticket-category" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Danh mục *</label>
                   <select
+                    id="ticket-category"
                     value={category}
+                    aria-label="Danh mục hỗ trợ"
                     onChange={(e) => setCategory(e.target.value)}
                     className="w-full bg-gray-50 dark:bg-surface-800 text-gray-900 dark:text-surface-100 text-xs px-3 py-3 rounded-xl border border-gray-200 dark:border-surface-700 focus:border-brand-500 focus:outline-none"
                   >
@@ -409,9 +423,11 @@ export default function SupportPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Mức ưu tiên</label>
+                  <label htmlFor="ticket-priority" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Mức ưu tiên</label>
                   <select
+                    id="ticket-priority"
                     value={priority}
+                    aria-label="Mức ưu tiên"
                     onChange={(e) => setPriority(e.target.value)}
                     className="w-full bg-gray-50 dark:bg-surface-800 text-gray-900 dark:text-surface-100 text-xs px-3 py-3 rounded-xl border border-gray-200 dark:border-surface-700 focus:border-brand-500 focus:outline-none"
                   >
@@ -424,10 +440,12 @@ export default function SupportPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Nội dung chi tiết *</label>
+                <label htmlFor="ticket-message" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Nội dung chi tiết *</label>
                 <textarea
+                  id="ticket-message"
                   required
                   rows={4}
+                  aria-label="Nội dung chi tiết"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Mô tả cụ thể sự cố hoặc đề xuất của bạn..."

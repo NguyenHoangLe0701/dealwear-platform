@@ -396,6 +396,7 @@ export default function PublicProductsPage() {
             {/* Sort */}
             <div className="relative shrink-0 hidden sm:block">
               <select
+                aria-label="Sắp xếp sản phẩm"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
                 className="appearance-none pl-4 pr-8 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] text-[#1A1209] dark:text-white bg-transparent border border-[#C8BFB4] dark:border-surface-700 rounded-full cursor-pointer focus:outline-none hover:border-[#1A1209] dark:hover:border-white transition-colors"
@@ -430,6 +431,7 @@ export default function PublicProductsPage() {
               />
               {search && (
                 <button type="button"
+                  aria-label="Xóa nội dung tìm kiếm"
                   onClick={() => setSearch('')}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-600 transition-colors"
                 >

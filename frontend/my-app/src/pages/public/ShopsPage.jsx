@@ -307,7 +307,7 @@ function ShopFilters({ search, setSearch, activeCategory, setActiveCategory, isD
           </div>
           <div className="relative hidden sm:block">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: textMuted }} />
-            <input type="text" placeholder="Tìm cửa hàng..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 pr-4 py-2.5 text-[11px] font-semibold rounded-full transition w-56 outline-none" style={{ background: isDark ? '#1c1c1e' : '#fff', border: `1px solid ${borderColor}`, color: textPrimary }} />
+            <input type="text" aria-label="Tìm cửa hàng" placeholder="Tìm cửa hàng..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 pr-4 py-2.5 text-[11px] font-semibold rounded-full transition w-56 outline-none" style={{ background: isDark ? '#1c1c1e' : '#fff', border: `1px solid ${borderColor}`, color: textPrimary }} />
           </div>
         </div>
         <div className="flex items-center gap-1.5 pb-0 overflow-x-auto scrollbar-none">

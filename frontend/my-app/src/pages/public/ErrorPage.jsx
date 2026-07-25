@@ -42,7 +42,7 @@ export default function ErrorPage() {
             </Link>
             
             <button type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => globalThis.location.reload()}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-black uppercase tracking-[0.15em] rounded-2xl border border-white/10 transition active:scale-95"
             >
               <RefreshCcw className="w-4 h-4" />

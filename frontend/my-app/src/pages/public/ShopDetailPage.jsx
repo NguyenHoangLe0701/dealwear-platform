@@ -641,6 +641,7 @@ export default function ShopDetailPage() {
               <input
                 type="text"
                 value={search}
+                aria-label="Tìm kiếm sản phẩm theo tên"
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Tìm kiếm sản phẩm theo tên..."
                 className="w-full pl-11 pr-4 py-3 text-sm rounded-xl bg-white dark:bg-surface-900 border border-gray-200 dark:border-surface-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition shadow-sm"
@@ -675,6 +676,7 @@ export default function ShopDetailPage() {
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-surface-400 font-medium">Sắp xếp:</span>
               <select
+                aria-label="Sắp xếp sản phẩm"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-800 dark:text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 cursor-pointer shadow-xs"
