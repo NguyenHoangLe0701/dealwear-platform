@@ -31,7 +31,7 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/**", "/health", "/api-docs/**", "/swagger-ui/**").permitAll()
                 .requestMatchers("/v1/products/admin/**", "/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/products/**", "/v1/search/**").permitAll()
-                .requestMatchers("/v1/products/partner-shops/crawl-webhook").permitAll()
+                .requestMatchers("/v1/products/partner-shops/**").permitAll()
                 .requestMatchers("/v1/ai/**").authenticated()
                 .anyRequest().authenticated()
             )

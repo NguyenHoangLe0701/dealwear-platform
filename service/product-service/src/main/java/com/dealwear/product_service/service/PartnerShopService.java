@@ -253,6 +253,11 @@ public class PartnerShopService {
     }
 
     @Transactional
+    @Caching(evict = {
+        @CacheEvict(value = RedisConfig.CACHE_HOT_PRODUCTS, allEntries = true),
+        @CacheEvict(value = RedisConfig.CACHE_PRODUCTS, allEntries = true),
+        @CacheEvict(value = RedisConfig.CACHE_PRODUCT, allEntries = true)
+    })
     public ShopProductResponse updateShopProduct(Long shopId, Long productId, ShopProductRequest request) {
         ShopProduct product = shopProductRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException(PRODUCT_NOT_FOUND_MSG + productId));
@@ -335,25 +340,40 @@ public class PartnerShopService {
     }
 
     private void updateProductFromRequest(ShopProduct product, ShopProductRequest request) {
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setImageUrl(request.getImageUrl());
-        product.setShopPrice(request.getShopPrice());
-        product.setDealwearPrice(request.getDealwearPrice());
-        product.setCategory(request.getCategory());
+        if (request.getName() != null && !request.getName().isBlank()) {
+            product.setName(request.getName());
+        }
+        if (request.getDescription() != null) {
+            product.setDescription(request.getDescription());
+        }
+        if (request.getImageUrl() != null) {
+            product.setImageUrl(request.getImageUrl());
+        }
+        if (request.getShopPrice() != null) {
+            product.setShopPrice(request.getShopPrice());
+        }
+        if (request.getDealwearPrice() != null) {
+            product.setDealwearPrice(request.getDealwearPrice());
+        }
+        if (request.getCategory() != null) {
+            product.setCategory(request.getCategory());
+        }
         if (request.getCreatedAt() != null) {
             product.setCreatedAt(request.getCreatedAt());
         }
         
         try {
-            product.setSizes(request.getSizes() != null ? objectMapper.writeValueAsString(request.getSizes()) : "[]");
-            product.setColors(request.getColors() != null ? objectMapper.writeValueAsString(request.getColors()) : "[]");
-            product.setGallery(request.getGallery() != null ? objectMapper.writeValueAsString(request.getGallery()) : "[]");
+            if (request.getSizes() != null) {
+                product.setSizes(objectMapper.writeValueAsString(request.getSizes()));
+            }
+            if (request.getColors() != null) {
+                product.setColors(objectMapper.writeValueAsString(request.getColors()));
+            }
+            if (request.getGallery() != null) {
+                product.setGallery(objectMapper.writeValueAsString(request.getGallery()));
+            }
         } catch (JsonProcessingException e) {
             log.error("Error serializing sizes/colors/gallery", e);
-            product.setSizes("[]");
-            product.setColors("[]");
-            product.setGallery("[]");
         }
     }
 
