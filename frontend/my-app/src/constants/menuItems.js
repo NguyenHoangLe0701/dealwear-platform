@@ -18,6 +18,7 @@ import {
   Bell,
   Store,
   Database,
+  Tag,
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -35,6 +36,7 @@ const adminMenuGroups = [
     items: [
       { id: 'partner-shops', label: 'Cửa hàng đối tác', icon: ShoppingBag, path: '/admin/partner-shops' },
       { id: 'products', label: 'Quản lý Sản phẩm', icon: Box, path: '/admin/products' },
+      { id: 'categories', label: 'Quản lý Danh mục', icon: Tag, path: '/admin/categories' },
       { id: 'crawler-jobs', label: 'Tiến trình Crawler', icon: RefreshCw, path: '/admin/crawler-jobs' },
       { id: 'ai-processing', label: 'Xử lý dữ liệu AI', icon: Database, path: '/admin/ai-processing' },
       { id: 'workflow-status', label: 'Trạng thái công việc', icon: LinkIcon, path: '/admin/workflow-status' },

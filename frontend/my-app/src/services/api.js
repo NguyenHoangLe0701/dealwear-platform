@@ -52,6 +52,15 @@ const handleTokenRefresh = async (originalRequest) => {
   }
 };
 
+// Request interceptor — attach CSRF token for cross-origin environments
+api.interceptors.request.use((config) => {
+  const match = /(?:^| )XSRF-TOKEN=([^;]+)/.exec(document.cookie);
+  if (match) {
+    config.headers['X-XSRF-TOKEN'] = match[2];
+  }
+  return config;
+});
+
 // Response interceptor — handle 401 globally, attempt token refresh via Cookie
 api.interceptors.response.use(
   (response) => response,

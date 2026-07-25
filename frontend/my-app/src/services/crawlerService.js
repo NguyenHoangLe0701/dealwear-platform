@@ -8,8 +8,12 @@ export const crawlerService = {
    * @param {string} webhookUrl - URL n8n để nhận thông báo khi xong
    */
   startCrawl: async (target, shopId = null, limit = 500) => {
-    // Webhook trỏ về product-service lấy domain động
-    const webhookUrl = `${globalThis.location.origin}/api/v1/products/partner-shops/crawl-webhook`;
+    let baseUrl = api.defaults.baseURL;
+    if (baseUrl.startsWith('/')) {
+      baseUrl = `${globalThis.location.origin}${baseUrl}`;
+    }
+    const webhookUrl = `${baseUrl}/products/partner-shops/crawl-webhook`;
+
     
     // Gọi qua Gateway thay vì gọi trực tiếp
     const { data } = await api.post('/crawler/crawl', {
