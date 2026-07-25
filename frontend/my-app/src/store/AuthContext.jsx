@@ -147,7 +147,7 @@ export function AuthProvider({ children }) {
       try {
         await api.post('/users/ping');
       } catch (err) {
-        console.error('Ping failed:', err);
+        console.warn('User ping status check:', err?.message || err);
       }
     };
     ping();

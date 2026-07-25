@@ -29,48 +29,58 @@ export default function HomePage() {
     { name: 'Mỹ phẩm', count: '200+' }
   ];
 
-  const [products, setProducts] = useState([]);
+  const [shopeeProducts, setShopeeProducts] = useState([]);
+  const [partnerProducts, setPartnerProducts] = useState([]);
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
-  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
+  const [isLoadingShopee, setIsLoadingShopee] = useState(true);
+  const [isLoadingPartner, setIsLoadingPartner] = useState(true);
 
   useEffect(() => {
     let ignore = false;
+
+    const parseProducts = (result, isPartner) => {
+      if (result.status !== 'fulfilled' || !result.value?.data) return [];
+      const raw = result.value.data;
+      const content = raw.content || raw.data?.content || (Array.isArray(raw) ? raw : []);
+      return content.slice(0, 8).map(p => ({
+        ...p,
+        price: Number(isPartner ? (p.dealwearPrice || p.price || 0) : (p.price || p.dealwearPrice || 0)),
+        originalPrice: Number(isPartner ? (p.shopPrice || p.originalPrice || 0) : (p.originalPrice || p.shopPrice || 0)),
+        imageUrl: p.imageUrl || p.image || '',
+      }));
+    };
+
+    const parseCategories = (result) => {
+      if (result.status !== 'fulfilled' || !result.value?.success || !Array.isArray(result.value?.data)) {
+        return null;
+      }
+      const apiCats = result.value.data;
+      if (apiCats.length === 0) return null;
+      const rootCats = apiCats.filter(c => !c.parentId && !c.parent);
+      return rootCats.length >= 5 ? rootCats.slice(0, 5) : apiCats.slice(0, 5);
+    };
     
     const loadData = async () => {
-      setIsLoadingProducts(true);
+      setIsLoadingShopee(true);
+      setIsLoadingPartner(true);
 
-      const [productsResult, categoriesResult] = await Promise.allSettled([
+      const [shopeeRes, partnerRes, categoriesResult] = await Promise.allSettled([
+        api.get('/products/public', { params: { page: 0, size: 8 } }),
         api.get('/products/partner-shops/public/products', { params: { page: 0, size: 8 } }),
         getCategoriesApi()
       ]);
       
-      if (!ignore) {
-        if (productsResult.status === 'fulfilled' && productsResult.value?.data) {
-          const respData = productsResult.value.data;
-          const content = respData.content || respData.data?.content || [];
-          
-          const mapped = content.map(p => ({
-            ...p,
-            price: Number(p.dealwearPrice || p.price || 0),
-            originalPrice: Number(p.shopPrice || p.originalPrice || 0),
-            imageUrl: p.imageUrl || '',
-          }));
-          
-          setProducts(mapped);
-        }
+      if (ignore) return;
 
-        if (categoriesResult.status === 'fulfilled' && categoriesResult.value?.success && categoriesResult.value?.data?.length > 0) {
-          const apiCats = categoriesResult.value.data;
-          // Filter to only 5 main root categories (parentId is null)
-          const rootCats = apiCats.filter(c => !c.parentId && !c.parent);
-          if (rootCats.length >= 5) {
-            setCategories(rootCats.slice(0, 5));
-          } else if (apiCats.length > 0) {
-            setCategories(apiCats.slice(0, 5));
-          }
-        }
+      setShopeeProducts(parseProducts(shopeeRes, false));
+      setIsLoadingShopee(false);
 
-        setIsLoadingProducts(false);
+      setPartnerProducts(parseProducts(partnerRes, true));
+      setIsLoadingPartner(false);
+
+      const rootCats = parseCategories(categoriesResult);
+      if (rootCats) {
+        setCategories(rootCats);
       }
     };
 
@@ -81,9 +91,8 @@ export default function HomePage() {
     };
   }, [getCategoriesApi]);
 
-
-  const renderProductGrid = () => {
-    if (isLoadingProducts) {
+  const renderProductGrid = (productList, isLoading) => {
+    if (isLoading) {
       return (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
           {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
@@ -92,10 +101,10 @@ export default function HomePage() {
         </div>
       );
     }
-    if (products.length > 0) {
+    if (productList.length > 0) {
       return (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
-          {products.map((product, i) => (
+          {productList.map((product, i) => (
             <ProductCard key={product.id} product={product} index={i} />
           ))}
         </div>
@@ -114,10 +123,9 @@ export default function HomePage() {
       {/* Active Campaign Promos */}
       <PromoBanner />
 
-      {/* Featured Products */}
+      {/* Featured Shopee / Platform Hot Deals */}
       <section className="py-10 lg:py-16 bg-white dark:bg-surface-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <div className="flex items-center gap-3 mb-3">
@@ -127,19 +135,43 @@ export default function HomePage() {
               <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white">
                 Sản phẩm nổi bật
               </h2>
-              <p className="text-gray-500 dark:text-surface-400 mt-2">Deals tốt nhất được chọn lọc cho bạn</p>
+              <p className="text-gray-500 dark:text-surface-400 mt-2">Deals tốt nhất từ các sàn thương mại điện tử</p>
             </div>
             <Link
               to="/products"
               className="inline-flex items-center gap-2 text-brand-600 font-semibold text-sm hover:text-brand-700 transition-colors group"
             >
-              Xem tất cả
+              Xem tất cả Deals
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
+          {renderProductGrid(shopeeProducts, isLoadingShopee)}
+        </div>
+      </section>
 
-          {/* Product Grid */}
-          {renderProductGrid()}
+      {/* New Partner Shop Products (Max 8 items) */}
+      <section className="py-10 lg:py-16 bg-gray-50/70 dark:bg-surface-850 border-t border-gray-100 dark:border-surface-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <div className="flex items-center gap-3 mb-3">
+                <span className="h-px w-6 bg-emerald-500" />
+                <span className="text-emerald-600 dark:text-emerald-400 text-xs font-bold tracking-[0.25em] uppercase">Partner Collection</span>
+              </div>
+              <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white">
+                Sản phẩm mới từ Đối tác
+              </h2>
+              <p className="text-gray-500 dark:text-surface-400 mt-2">Cập nhật mới nhất từ các Cửa hàng đối tác chính thức</p>
+            </div>
+            <Link
+              to="/shops"
+              className="inline-flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-sm hover:text-emerald-700 transition-colors group"
+            >
+              Khám phá tất cả Shop
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+          {renderProductGrid(partnerProducts, isLoadingPartner)}
         </div>
       </section>
 

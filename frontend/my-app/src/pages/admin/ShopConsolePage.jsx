@@ -645,7 +645,11 @@ export default function ShopConsolePage() {
       }
       await updateShopProduct(shop.id, prod.id, payload);
       if (selectedCategories.length > 0) {
-        await assignProductCategories(prod.id, selectedCategories.map(Number));
+        try {
+          await assignProductCategories(prod.id, selectedCategories.map(Number));
+        } catch (catErr) {
+          console.warn('Assign categories error:', catErr);
+        }
       }
       toast.success('Đã duyệt và đưa sản phẩm lên kệ!');
       setApproveTarget(null);

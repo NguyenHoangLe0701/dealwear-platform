@@ -109,168 +109,169 @@ function ProductCard({ product, shop }) {
   }
 
   return (
-    <article
-      className="group relative bg-white dark:bg-surface-800 rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-black/20 border border-gray-100 dark:border-surface-700/50"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {/* Image */}
-      <div className="relative overflow-hidden bg-[#F0EDE8] dark:bg-surface-700" style={{ aspectRatio: '3/4' }}>
-        {imgErr ? (
-          <div className="w-full h-full flex items-center justify-center">
-            <ShoppingBag className="w-12 h-12 text-gray-300 dark:text-surface-500" />
-          </div>
-        ) : (
-          <>
-            <img
-              src={primaryImage}
-              alt={product.name}
-              loading="lazy"
-              onError={() => setImgErr(true)}
-              className={`w-full h-full object-cover transition-all duration-700 ease-out ${primaryImgClass}`}
-            />
-            {secondaryImage && (
+    <Link to={`/jdm-prints/${product.id}`} className="block group h-full">
+      <article
+        className="group relative bg-white dark:bg-surface-800 rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-black/20 border border-gray-100 dark:border-surface-700/50 flex flex-col h-full"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        {/* Image */}
+        <div className="relative overflow-hidden bg-[#F0EDE8] dark:bg-surface-700 shrink-0" style={{ aspectRatio: '1/1' }}>
+          {imgErr ? (
+            <div className="w-full h-full flex items-center justify-center">
+              <ShoppingBag className="w-10 h-10 text-gray-300 dark:text-surface-500" />
+            </div>
+          ) : (
+            <>
               <img
-                src={secondaryImage}
-                alt={`${product.name} góc 2`}
+                src={primaryImage}
+                alt={product.name}
                 loading="lazy"
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
-                  hovered ? 'scale-108 opacity-100' : 'scale-100 opacity-0'
-                }`}
+                onError={() => setImgErr(true)}
+                className={`w-full h-full object-cover transition-all duration-700 ease-out ${primaryImgClass}`}
               />
-            )}
-          </>
-        )}
+              {secondaryImage && (
+                <img
+                  src={secondaryImage}
+                  alt={`${product.name} góc 2`}
+                  loading="lazy"
+                  className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+                    hovered ? 'scale-108 opacity-100' : 'scale-100 opacity-0'
+                  }`}
+                />
+              )}
+            </>
+          )}
 
-        {/* Dark overlay on hover */}
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent transition-opacity duration-300"
-          style={{ opacity: hovered ? 1 : 0 }}
-        />
+          {/* Dark overlay on hover */}
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent transition-opacity duration-300"
+            style={{ opacity: hovered ? 1 : 0 }}
+          />
 
-        {/* Discount badge */}
-        {savingsPercent > 0 && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 bg-rose-500 text-white text-[9px] font-black tracking-wider rounded-full shadow-lg">
-            -{savingsPercent}%
-          </span>
-        )}
+          {/* Discount badge */}
+          {savingsPercent > 0 && (
+            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-rose-500 text-white text-[9px] font-black tracking-wider rounded-full shadow-lg">
+              -{savingsPercent}%
+            </span>
+          )}
 
-        {/* Category badge — only if it's a meaningful value */}
-        {displayCategory && (
-          <span className="absolute top-3 right-3 px-2 py-1 bg-black/60 backdrop-blur-sm text-white/90 text-[8px] font-bold uppercase tracking-wider rounded-lg">
-            {displayCategory}
-          </span>
-        )}
+          {/* Category badge — only if it's a meaningful value */}
+          {displayCategory && (
+            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-black/60 backdrop-blur-sm text-white/90 text-[8px] font-bold uppercase tracking-wider rounded-lg">
+              {displayCategory}
+            </span>
+          )}
 
-        {/* Hover CTA bar */}
-        <div
-          className="absolute bottom-0 left-0 right-0 transition-all duration-300"
-          style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'translateY(0)' : 'translateY(12px)' }}
-        >
-          <div className="flex">
-            {shop.contactZalo && (
-              <a
-                href={shop.contactZalo}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={e => e.stopPropagation()}
-                className="flex-1 flex items-center justify-center gap-1.5 py-3 bg-[#0068FF]/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.1em] hover:bg-[#0068FF] transition-colors"
-              >
-                <MessageSquare className="w-3 h-3" />Zalo
-              </a>
-            )}
-            {shop.contactMessenger && (
-              <a
-                href={shop.contactMessenger}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={e => e.stopPropagation()}
-                className="flex-1 flex items-center justify-center gap-1.5 py-3 bg-purple-600/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.1em] hover:bg-purple-700 transition-colors"
-              >
-                <MessageSquare className="w-3 h-3" />Messenger
-              </a>
-            )}
+          {/* Hover CTA bar */}
+          <div
+            className="absolute bottom-0 left-0 right-0 transition-all duration-300"
+            style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'translateY(0)' : 'translateY(12px)' }}
+          >
+            <div className="flex">
+              {shop.contactZalo && (
+                <a
+                  href={shop.contactZalo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={e => e.stopPropagation()}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-[#0068FF]/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.1em] hover:bg-[#0068FF] transition-colors"
+                >
+                  <MessageSquare className="w-3 h-3" />Zalo
+                </a>
+              )}
+              {shop.contactMessenger && (
+                <a
+                  href={shop.contactMessenger}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={e => e.stopPropagation()}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-purple-600/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.1em] hover:bg-purple-700 transition-colors"
+                >
+                  <MessageSquare className="w-3 h-3" />Messenger
+                </a>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Info */}
-      <div className="p-4">
-        <h3 className="text-[11px] font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-tight line-clamp-2 mb-3 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-          {product.name}
-        </h3>
+        {/* Info container - Compact & Equalized */}
+        <div className="p-3.5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 className="text-[11px] font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-tight line-clamp-2 mb-2 min-h-[2rem] flex items-center group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+              {product.name}
+            </h3>
 
-        <div className="space-y-2">
-          <div className="flex items-end gap-2">
-            {originalPrice > 0 ? (
-              <>
-                <span className="text-base font-black text-gray-900 dark:text-white">
-                  {formatCurrency(discountedPrice > 0 ? discountedPrice : originalPrice)}
-                </span>
-                {discountedPrice < originalPrice && discountedPrice > 0 && (
-                  <span className="text-[10px] text-gray-400 line-through pb-0.5">
-                    {formatCurrency(originalPrice)}
+            <div className="space-y-1">
+              <div className="flex items-end gap-2">
+                {originalPrice > 0 ? (
+                  <>
+                    <span className="text-sm font-black text-gray-900 dark:text-white">
+                      {formatCurrency(discountedPrice > 0 ? discountedPrice : originalPrice)}
+                    </span>
+                    {discountedPrice < originalPrice && discountedPrice > 0 && (
+                      <span className="text-[9.5px] text-gray-400 line-through pb-0.5">
+                        {formatCurrency(originalPrice)}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-[10px] font-bold text-gray-400 dark:text-surface-400 italic">Liên hệ giá</span>
+                )}
+              </div>
+
+              {shop.discountCode && (
+                <button
+                  type="button"
+                  onClick={copyCode}
+                  className="flex items-center gap-1 px-2 py-1 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-md text-[8.5px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors w-fit"
+                >
+                  {copied ? (
+                    <>
+                      <CheckCheck className="w-2.5 h-2.5 text-emerald-500" />
+                      <span>Đã copy!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Tag className="w-2.5 h-2.5" />
+                      <span>Mã: <strong className="font-extrabold">{shop.discountCode}</strong> (-{shop.discountPercent}%)</span>
+                      <Copy className="w-2 h-2 opacity-60 ml-0.5" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom tags aligned evenly */}
+          <div className="mt-2.5 pt-2 border-t border-gray-100 dark:border-surface-700/40 flex items-center justify-between min-h-[22px]">
+            {sizes.length > 0 ? (
+              <div className="flex items-center gap-1 flex-wrap">
+                {sizes.slice(0, 5).map(s => (
+                  <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded-md">
+                    {s}
+                  </span>
+                ))}
+                {sizes.length > 5 && (
+                  <span className="px-1.5 py-0.5 text-[8px] font-bold text-gray-400 dark:text-surface-500">
+                    +{sizes.length - 5}
                   </span>
                 )}
-              </>
+              </div>
             ) : (
-              <span className="text-[11px] font-bold text-gray-400 dark:text-surface-400 italic">Liên hệ giá</span>
+              <span />
+            )}
+
+            {product.seo_tags && (
+              <div className="flex items-center gap-1 text-[8.5px] text-brand-600 dark:text-brand-400 font-semibold bg-brand-50 dark:bg-brand-500/10 px-1.5 py-0.5 rounded-md">
+                <Sparkles className="w-2.5 h-2.5" />
+                <span>AI</span>
+              </div>
             )}
           </div>
-
-          {shop.discountCode && (
-            <button
-              type="button"
-              onClick={copyCode}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-lg text-[9px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors w-fit"
-            >
-              {copied ? (
-                <>
-                  <CheckCheck className="w-3 h-3 text-emerald-500" />
-                  <span>Đã sao chép mã!</span>
-                </>
-              ) : (
-                <>
-                  <Tag className="w-3 h-3" />
-                  <span>Mã: <strong className="font-extrabold">{shop.discountCode}</strong> (-{shop.discountPercent}%)</span>
-                  <Copy className="w-2.5 h-2.5 opacity-60 ml-0.5" />
-                </>
-              )}
-            </button>
-          )}
-
-          {product.createdAt && (
-            <p className="text-[9px] text-gray-400 dark:text-surface-500 font-mono pt-1">
-              🕒 Đăng ngày: {new Date(product.createdAt).toLocaleDateString('vi-VN')}
-            </p>
-          )}
         </div>
-
-        {/* Size tags */}
-        {sizes.length > 0 && (
-          <div className="flex items-center gap-1 mt-3 flex-wrap">
-            {sizes.slice(0, 5).map(s => (
-              <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded-md">
-                {s}
-              </span>
-            ))}
-            {sizes.length > 5 && (
-              <span className="px-1.5 py-0.5 text-[8px] font-bold text-gray-400 dark:text-surface-500">
-                +{sizes.length - 5}
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* AI badge */}
-        {product.seo_tags && (
-          <div className="mt-3 flex items-center gap-1.5 text-[9px] text-brand-600 dark:text-brand-400 font-semibold bg-brand-50 dark:bg-brand-500/10 px-2 py-1 rounded-lg w-fit">
-            <Sparkles className="w-3 h-3" />
-            <span>AI Suggested</span>
-          </div>
-        )}
-      </div>
-    </article>
+      </article>
+    </Link>
   );
 }
 

@@ -106,23 +106,23 @@ export default function PublicProductsPage() {
       try {
         const params = { page, size: 24 };
         if (debouncedSearch) params.keyword = debouncedSearch;
-        if (categorySlug)    params.categorySlug = categorySlug;
+        if (categorySlug)    params.category = categorySlug;
         if (sort === 'newest')     params.sort = 'createdAt,desc';
-        else if (sort === 'price-asc')  params.sort = 'dealwearPrice,asc';
-        else if (sort === 'price-desc') params.sort = 'dealwearPrice,desc';
+        else if (sort === 'price-asc')  params.sort = 'price,asc';
+        else if (sort === 'price-desc') params.sort = 'price,desc';
 
-        const response = await api.get('/products/partner-shops/public/products', { params });
+        const response = await api.get('/products/public', { params });
         if (active && response.data) {
           const respData = response.data;
-          // Hỗ trợ cả hai dạng response
-          const content = respData.content || respData.data?.content || [];
+          // Support both Spring Page and raw array responses
+          const content = respData.content || respData.data?.content || (Array.isArray(respData) ? respData : []);
 
-          // Map fields: dealwearPrice → price, shopPrice → originalPrice
+          // Map fields for general platform/Shopee products
           const mapped = content.map(p => ({
             ...p,
-            price: Number(p.dealwearPrice || p.price || 0),
-            originalPrice: Number(p.shopPrice || p.originalPrice || 0),
-            imageUrl: p.imageUrl || '',
+            price: Number(p.price || p.dealwearPrice || 0),
+            originalPrice: Number(p.originalPrice || p.shopPrice || 0),
+            imageUrl: p.imageUrl || p.image || '',
           }));
 
           // Sort cục bộ nếu cần

@@ -101,9 +101,9 @@ function ProductCard({ product, shop }) {
   })();
 
   return (
-    <Link to={`/jdm-prints/${product.id}`} className="block group">
-      <article className="bg-white dark:bg-surface-900 overflow-hidden transition duration-500 hover:shadow-xl border border-gray-100 dark:border-surface-800/60 rounded-xl" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
-        <div className="relative overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '3/4' }}>
+    <Link to={`/jdm-prints/${product.id}`} className="block group h-full">
+      <article className="bg-white dark:bg-surface-900 overflow-hidden transition duration-500 hover:shadow-xl border border-gray-100 dark:border-surface-800/60 rounded-xl flex flex-col h-full" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+        <div className="relative overflow-hidden bg-[#F0EDE8] shrink-0" style={{ aspectRatio: '1/1' }}>
           {imgErr ? (
             <div className="w-full h-full flex items-center justify-center text-4xl font-black text-gray-200">{product.name?.[0] || 'P'}</div>
           ) : (
@@ -137,26 +137,30 @@ function ProductCard({ product, shop }) {
             </div>
           </div>
         </div>
-        <div className="p-4">
-          <p className="text-[8px] font-black uppercase tracking-[0.15em] text-gray-400 mb-1">{product.category}</p>
-          <h3 className="text-[11px] font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-tight line-clamp-2 mb-2 group-hover:text-brand-500 transition-colors">{product.name}</h3>
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-black text-gray-900 dark:text-white">{formatCurrency(discountedPrice)}</span>
-              {discountedPrice < product.dealwearPrice && <span className="text-[10px] text-gray-400 line-through">{formatCurrency(product.dealwearPrice)}</span>}
+        <div className="p-3.5 flex-1 flex flex-col justify-between">
+          <div>
+            <p className="text-[8px] font-black uppercase tracking-[0.15em] text-gray-400 mb-1">{product.category}</p>
+            <h3 className="text-[11px] font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-tight line-clamp-2 mb-2 min-h-[2rem] flex items-center group-hover:text-brand-500 transition-colors">{product.name}</h3>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-black text-gray-900 dark:text-white">{formatCurrency(discountedPrice)}</span>
+                {discountedPrice < product.dealwearPrice && <span className="text-[9.5px] text-gray-400 line-through">{formatCurrency(product.dealwearPrice)}</span>}
+              </div>
+              {shop.discountCode && (
+                <button type="button" onClick={copyCode} className="flex items-center gap-1 px-2 py-1 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30 rounded-md text-[8.5px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 transition-colors w-fit">
+                  {copied ? <><CheckCheck className="w-2.5 h-2.5" />Đã copy!</> : <><Tag className="w-2.5 h-2.5" />Mã: {shop.discountCode}<Copy className="w-2 h-2 ml-1 text-emerald-400" /></>}
+                </button>
+              )}
             </div>
-            {shop.discountCode && (
-              <button type="button" onClick={copyCode} className="flex items-center gap-1.5 px-2 py-1 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30 rounded-md text-[9px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 transition-colors w-fit">
-                {copied ? <><CheckCheck className="w-3 h-3" />Đã copy!</> : <><Tag className="w-3 h-3" />Mã: {shop.discountCode}<Copy className="w-2.5 h-2.5 ml-1 text-emerald-400" /></>}
-              </button>
-            )}
           </div>
-          {parsedSizes.length > 0 && (
-            <div className="flex items-center gap-1 mt-2 flex-wrap">
+          {parsedSizes.length > 0 ? (
+            <div className="flex items-center gap-1 mt-2.5 pt-2 border-t border-gray-100 dark:border-surface-800/60 flex-wrap min-h-[22px]">
               {parsedSizes.map(s => (
                 <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded">{s}</span>
               ))}
             </div>
+          ) : (
+            <div className="min-h-[22px]" />
           )}
         </div>
       </article>
