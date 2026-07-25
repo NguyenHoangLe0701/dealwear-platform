@@ -90,6 +90,16 @@ function ProductCard({ product, shop }) {
     primaryImgClass = secondaryImage ? 'scale-105 opacity-0' : 'scale-108 opacity-100';
   }
 
+  const parsedSizes = (() => {
+    if (!product.sizes) return [];
+    try {
+      const parsed = typeof product.sizes === 'string' ? JSON.parse(product.sizes) : product.sizes;
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  })();
+
   return (
     <Link to={`/jdm-prints/${product.id}`} className="block group">
       <article className="bg-white dark:bg-surface-900 overflow-hidden transition duration-500 hover:shadow-xl border border-gray-100 dark:border-surface-800/60 rounded-xl" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
@@ -141,22 +151,13 @@ function ProductCard({ product, shop }) {
               </button>
             )}
           </div>
-          {(() => {
-            if (!product.sizes) return null;
-            try {
-              const sizesList = typeof product.sizes === 'string' ? JSON.parse(product.sizes) : product.sizes;
-              if (Array.isArray(sizesList) && sizesList.length > 0) {
-                return (
-                  <div className="flex items-center gap-1 mt-2 flex-wrap">
-                    {sizesList.map(s => <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded">{s}</span>)}
-                  </div>
-                );
-              }
-            } catch {
-              return null;
-            }
-            return null;
-          })()}
+          {parsedSizes.length > 0 && (
+            <div className="flex items-center gap-1 mt-2 flex-wrap">
+              {parsedSizes.map(s => (
+                <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded">{s}</span>
+              ))}
+            </div>
+          )}
         </div>
       </article>
     </Link>
