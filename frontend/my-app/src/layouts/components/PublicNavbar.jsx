@@ -205,6 +205,7 @@ function MobileMenu({ mobileOpen, searchQuery, setSearchQuery, handleSearch, isA
           <input
             type="text"
             value={searchQuery}
+            aria-label="Tìm kiếm sản phẩm"
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm..."
             className={`w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border outline-none ${
@@ -389,6 +390,7 @@ export default function PublicNavbar() {
                 <input
                   type="text"
                   value={searchQuery}
+                  aria-label="Tìm kiếm deal hot, sản phẩm, thương hiệu"
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm kiếm deal hot, sản phẩm, thương hiệu..."
                   className={`w-full pl-11 pr-2 py-2 text-sm rounded-xl border outline-none transition-colors duration-200 ${styles.searchWrap}`}
@@ -440,7 +442,7 @@ export default function PublicNavbar() {
               )}
 
               {/* Mobile toggle */}
-              <button type="button" onClick={() => setMobileOpen(!mobileOpen)} className={`lg:hidden p-2.5 rounded-xl transition-colors ${styles.iconBtn}`}>
+              <button type="button" aria-label={mobileOpen ? 'Dóng menu' : 'Mở menu'} onClick={() => setMobileOpen(!mobileOpen)} className={`lg:hidden p-2.5 rounded-xl transition-colors ${styles.iconBtn}`}>
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>

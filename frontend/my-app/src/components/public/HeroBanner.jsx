@@ -286,6 +286,7 @@ export default function HeroBanner() {
             {cats.map((c, i) => (
               <button type="button"
                 key={c.label}
+                aria-label={`Chuyển đến slide ${c.label}`}
                 onClick={() => setSlideState({ prevActive: active, active: i })}
                 className="transition duration-300 rounded-full"
                 style={{

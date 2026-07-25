@@ -139,7 +139,7 @@ export default function CommandPalette({ isOpen, onClose }) {
               aria-label="Tìm kiếm mọi thứ"
               className="flex-1 bg-transparent border-none text-surface-100 placeholder:text-surface-500 focus:ring-0 text-lg"
             />
-            <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-surface-500 hover:text-surface-200 transition-colors">
+            <button type="button" aria-label="Đóng bảng tìm kiếm" onClick={onClose} className="p-1.5 rounded-lg text-surface-500 hover:text-surface-200 transition-colors">
               <X className="w-5 h-5" />
             </button>
           </div>

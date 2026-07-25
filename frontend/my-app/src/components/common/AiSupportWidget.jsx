@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { 
   Bot, Send, X, Sparkles, MessageSquarePlus, Ticket, ShieldCheck, HelpCircle, User
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
@@ -12,6 +13,7 @@ const fetchAiAssistantAnswer = async (question) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question })
     });
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const data = await res.json();
     return {
       success: true,
@@ -128,7 +130,7 @@ export default function AiSupportWidget() {
                 </div>
                 <div>
                   <h3 className="font-black text-sm leading-tight flex items-center gap-1.5">
-                    DealWear AI Support
+                    DealWear AI Support{' '}
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   </h3>
                   <p className="text-[11px] text-white/80">Trợ lý CSKH 24/7 & Hỗ trợ Ticket</p>
@@ -137,6 +139,7 @@ export default function AiSupportWidget() {
 
               <button
                 type="button"
+                aria-label="Đóng hộp chat"
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 rounded-xl hover:bg-white/20 transition-colors text-white/90 relative z-10"
               >
@@ -229,16 +232,20 @@ export default function AiSupportWidget() {
 
                 {/* Input Chat */}
                 <div className="p-3 border-t border-surface-800/80 bg-surface-900/90 flex items-center gap-2">
+                <label htmlFor="ai-chat-input" className="sr-only">Nhắn tin cho AI</label>
                   <input
+                    id="ai-chat-input"
                     type="text"
                     value={inputQuery}
                     onChange={(e) => setInputQuery(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
                     placeholder="Hỏi AI về mã giảm giá hoặc sản phẩm..."
+                    aria-label="Nhắn tin cho AI"
                     className="flex-1 bg-surface-800 text-surface-100 placeholder-surface-500 text-xs px-3.5 py-2.5 rounded-xl border border-surface-700 focus:outline-none focus:border-brand-500 transition"
                   />
                   <button
                     type="button"
+                    aria-label="Gửi tin nhắn"
                     onClick={() => handleSendChat()}
                     disabled={loading || !inputQuery.trim()}
                     className="p-2.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 disabled:opacity-50 text-white rounded-xl transition shadow-lg"
@@ -266,8 +273,9 @@ export default function AiSupportWidget() {
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-bold text-surface-300 mb-1">Chủ đề hỗ trợ *</label>
+                    <label htmlFor="ticket-subject" className="block text-[11px] font-bold text-surface-300 mb-1">Chủ đề hỗ trợ *</label>
                     <input
+                      id="ticket-subject"
                       type="text"
                       required
                       value={ticketSubject}
@@ -278,8 +286,9 @@ export default function AiSupportWidget() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-surface-300 mb-1">Danh mục *</label>
+                    <label htmlFor="ticket-category" className="block text-[11px] font-bold text-surface-300 mb-1">Danh mục *</label>
                     <select
+                      id="ticket-category"
                       value={ticketCategory}
                       onChange={(e) => setTicketCategory(e.target.value)}
                       className="w-full bg-surface-900 text-surface-100 text-xs px-3.5 py-2.5 rounded-xl border border-surface-800 focus:border-brand-500 focus:outline-none"
@@ -292,8 +301,9 @@ export default function AiSupportWidget() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-surface-300 mb-1">Nội dung chi tiết *</label>
+                    <label htmlFor="ticket-message" className="block text-[11px] font-bold text-surface-300 mb-1">Nội dung chi tiết *</label>
                     <textarea
+                      id="ticket-message"
                       required
                       rows={4}
                       value={ticketMessage}

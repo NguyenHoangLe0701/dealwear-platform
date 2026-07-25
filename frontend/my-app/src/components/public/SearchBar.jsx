@@ -32,6 +32,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Tìm kiếm 
       />
       {value && (
         <button type="button"
+          aria-label="Xóa nội dung tìm kiếm"
           onClick={() => {
             onChange('');
             inputRef.current?.focus();

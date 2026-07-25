@@ -73,6 +73,7 @@ export default function Modal({
             {title}
           </h3>
           <button type="button"
+            aria-label="Đóng hộp thoại"
             onClick={onClose}
             className="p-2 rounded-xl text-surface-400 hover:text-surface-100 hover:bg-surface-700/50 transition duration-200"
           >

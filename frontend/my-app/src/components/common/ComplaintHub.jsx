@@ -135,6 +135,7 @@ export default function ComplaintHub() {
                     <div className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity">
                        <button 
                         type="button"
+                        aria-label="Xóa khiếu nại"
                         onClick={(e) => { e.stopPropagation(); deleteComplaint(c.id); }}
                         className="p-1.5 rounded-lg bg-surface-800 text-surface-500 hover:text-danger-400 transition-colors"
                        >

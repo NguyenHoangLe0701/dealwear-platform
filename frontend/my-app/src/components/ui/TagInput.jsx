@@ -49,6 +49,7 @@ export default function TagInput({
             {tag}
             <button 
               type="button" 
+              aria-label={`Xóa tag ${tag}`}
               onClick={(e) => { e.stopPropagation(); removeTag(tags.indexOf(tag)); }}
               className="text-surface-400 hover:text-white transition-colors"
             >

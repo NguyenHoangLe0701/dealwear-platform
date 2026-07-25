@@ -29,6 +29,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         </NavLink>
         {/* Mobile close button */}
         <button type="button"
+          aria-label="Đóng menu"
           onClick={() => setMobileOpen(false)}
           className="lg:hidden p-1.5 rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-700 transition-colors"
         >
@@ -109,6 +110,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
 
         {/* Desktop floating collapse button */}
         <button type="button"
+          aria-label={collapsed ? 'Mở sidebar' : 'Thu gọn sidebar'}
           onClick={() => setCollapsed((c) => !c)}
           className={`
             hidden lg:flex items-center justify-center
