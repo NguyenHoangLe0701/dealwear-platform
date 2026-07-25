@@ -17,7 +17,7 @@ import java.util.*;
  * </p>
  */
 @RestController
-@RequestMapping("/admin/support")
+@RequestMapping("/v1/notifications/admin/support")
 public class AdminSupportController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminSupportController.class);

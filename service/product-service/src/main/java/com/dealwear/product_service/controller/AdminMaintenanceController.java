@@ -21,7 +21,7 @@ import java.util.Map;
  * </p>
  */
 @RestController
-@RequestMapping("/admin/maintenance")
+@RequestMapping("/v1/products/admin/maintenance")
 public class AdminMaintenanceController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminMaintenanceController.class);

@@ -14,7 +14,7 @@ import java.util.Map;
  * </p>
  */
 @RestController
-@RequestMapping("/products/mining")
+@RequestMapping("/v1/products/mining")
 public class CouponMiningController {
 
     @Autowired

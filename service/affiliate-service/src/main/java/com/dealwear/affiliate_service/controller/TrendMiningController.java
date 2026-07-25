@@ -20,7 +20,7 @@ import java.util.*;
  * </p>
  */
 @RestController
-@RequestMapping("/affiliate/analytics")
+@RequestMapping("/v1/affiliates/analytics")
 public class TrendMiningController {
 
     private static final Logger log = LoggerFactory.getLogger(TrendMiningController.class);
