@@ -12,13 +12,20 @@ export const AuthContext = createContext(null);
 
 const AUTH_KEY = 'dealwear_user';
 
+/** Normalize user object — ensure role has ROLE_ prefix for frontend guards */
+function normalizeUser(u) {
+  if (!u) return u;
+  const role = u.role || '';
+  return { ...u, role: role.startsWith('ROLE_') ? role : `ROLE_${role}` };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     localStorage.removeItem('dealwear_user:v1');
     const savedUser = localStorage.getItem(AUTH_KEY);
     if (savedUser) {
       try {
-        return JSON.parse(savedUser);
+        return normalizeUser(JSON.parse(savedUser));
       } catch {
         localStorage.removeItem(AUTH_KEY);
         return null;
@@ -42,7 +49,7 @@ export function AuthProvider({ children }) {
         };
       }
 
-      const u = res.data.data.user;
+      const u = normalizeUser(res.data.data.user);
       
       setUser(u);
       localStorage.setItem(AUTH_KEY, JSON.stringify(u));
@@ -59,7 +66,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const res = await authService.register(userData);
-      const u = res.data.data.user;
+      const u = normalizeUser(res.data.data.user);
       
       setUser(u);
       localStorage.setItem(AUTH_KEY, JSON.stringify(u));
@@ -88,13 +95,14 @@ export function AuthProvider({ children }) {
   }, []);
   
   const handleOAuth2LoginAction = useCallback((u) => {
-    setUser(u);
+    const normalized = normalizeUser(u);
+    setUser(normalized);
     localStorage.setItem(AUTH_KEY, JSON.stringify(u));
   }, []);
 
   const updateProfileAction = useCallback(async (profileData) => {
     const res = await authService.updateProfile(profileData);
-    const updatedUser = res.data.data;
+    const updatedUser = normalizeUser(res.data.data);
     setUser(updatedUser);
     localStorage.setItem(AUTH_KEY, JSON.stringify(updatedUser));
     return updatedUser;
@@ -119,7 +127,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const res = await authService.verifyMfa(data);
-      const u = res.data.data.user;
+      const u = normalizeUser(res.data.data.user);
       
       setUser(u);
       localStorage.setItem(AUTH_KEY, JSON.stringify(u));
