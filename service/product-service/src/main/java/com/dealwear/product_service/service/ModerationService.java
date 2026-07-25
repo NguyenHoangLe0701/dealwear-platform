@@ -69,7 +69,9 @@ public class ModerationService {
         shopProductRepository.save(product);
 
         // Xóa cache Redis để trang public hiển thị đúng ngay sau khi duyệt
-        partnerShopService.evictProductCaches(product.getShop().getId());
+        if (partnerShopService != null && product.getShop() != null) {
+            partnerShopService.evictProductCaches(product.getShop().getId());
+        }
 
         log.info("[MODERATION] Product {} approved by admin {}. Status: {} → APPROVED",
                 productId, adminId, previousStatus);
@@ -93,7 +95,9 @@ public class ModerationService {
         shopProductRepository.save(product);
 
         // Xóa cache Redis để trang public ẩn sản phẩm bị từ chối ngay lập tức
-        partnerShopService.evictProductCaches(product.getShop().getId());
+        if (partnerShopService != null && product.getShop() != null) {
+            partnerShopService.evictProductCaches(product.getShop().getId());
+        }
 
         log.info("[MODERATION] Product {} rejected by admin {}. Reason: {}",
                 productId, adminId, reason);
