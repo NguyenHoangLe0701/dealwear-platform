@@ -15,40 +15,62 @@ import HomeTestimonials from '../../components/public/HomeTestimonials';
 import HomeFAQ from '../../components/public/HomeFAQ';
 import { useProducts } from '../../store/ProductContext';
 import { AuthContext } from '../../store/AuthContext';
+import api from '../../services/api';
 
 export default function HomePage() {
-  const { fetchProductsApi, getCategoriesApi } = useProducts();
+  const { getCategoriesApi } = useProducts();
   const { isAuthenticated } = useContext(AuthContext);
 
+  const DEFAULT_CATEGORIES = [
+    { name: 'Thời trang', count: '500+' },
+    { name: 'Túi xách', count: '120+' },
+    { name: 'Phụ kiện', count: '80+' },
+    { name: 'Giày dép', count: '150+' },
+    { name: 'Mỹ phẩm', count: '200+' }
+  ];
+
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
 
   useEffect(() => {
     let ignore = false;
     
     const loadData = async () => {
-      try {
-        setIsLoadingProducts(true);
-        const [productsRes, categoriesRes] = await Promise.all([
-          fetchProductsApi({ page: 0, size: 8, status: 'active' }),
-          getCategoriesApi()
-        ]);
-        
-        if (!ignore) {
-          if (productsRes.success) {
-            setProducts(productsRes.data.content || []);
-          }
-          if (categoriesRes.success) {
-            setCategories(categoriesRes.data || []);
-          }
-          setIsLoadingProducts(false);
+      setIsLoadingProducts(true);
+
+      const [productsResult, categoriesResult] = await Promise.allSettled([
+        api.get('/products/partner-shops/public/products', { params: { page: 0, size: 8 } }),
+        getCategoriesApi()
+      ]);
+      
+      if (!ignore) {
+        if (productsResult.status === 'fulfilled' && productsResult.value?.data) {
+          const respData = productsResult.value.data;
+          const content = respData.content || respData.data?.content || [];
+          
+          const mapped = content.map(p => ({
+            ...p,
+            price: Number(p.dealwearPrice || p.price || 0),
+            originalPrice: Number(p.shopPrice || p.originalPrice || 0),
+            imageUrl: p.imageUrl || '',
+          }));
+          
+          setProducts(mapped);
         }
-      } catch (error) {
-        console.error("Failed to load homepage data", error);
-        if (!ignore) {
-          setIsLoadingProducts(false);
+
+        if (categoriesResult.status === 'fulfilled' && categoriesResult.value?.success && categoriesResult.value?.data?.length > 0) {
+          const apiCats = categoriesResult.value.data;
+          // Filter to only 5 main root categories (parentId is null)
+          const rootCats = apiCats.filter(c => !c.parentId && !c.parent);
+          if (rootCats.length >= 5) {
+            setCategories(rootCats.slice(0, 5));
+          } else if (apiCats.length > 0) {
+            setCategories(apiCats.slice(0, 5));
+          }
         }
+
+        setIsLoadingProducts(false);
       }
     };
 
@@ -57,7 +79,8 @@ export default function HomePage() {
     return () => {
       ignore = true;
     };
-  }, [fetchProductsApi, getCategoriesApi]);
+  }, [getCategoriesApi]);
+
 
   const renderProductGrid = () => {
     if (isLoadingProducts) {
@@ -137,9 +160,13 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6">
             {categories.map((cat) => (
-              <CategoryCard key={cat.name} name={cat.name} count={cat.count} />
+              <CategoryCard 
+                key={cat.name || cat.id} 
+                name={cat.name} 
+                count={cat.count || (cat.productCount ? `${cat.productCount}+` : '100+')} 
+              />
             ))}
           </div>
         </div>

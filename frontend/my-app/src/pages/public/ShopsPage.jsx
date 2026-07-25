@@ -5,7 +5,23 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { Search, ExternalLink } from 'lucide-react';
+import { Search, ExternalLink, MessageSquare, Tag, Copy, CheckCheck, ArrowRight, Store } from 'lucide-react';
+
+function getSecondaryProductImage(product, primaryImage) {
+  if (!product.gallery) return null;
+  try {
+    const galleryArr = typeof product.gallery === 'string'
+      ? JSON.parse(product.gallery)
+      : product.gallery;
+    if (Array.isArray(galleryArr) && galleryArr.length > 0) {
+      return galleryArr.find(img => img && img !== primaryImage) || galleryArr[1] || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 import JdmProductCard from '../../components/public/JdmProductCard';
 import { shopCategories } from '../../constants/partnerShops';
 import AristideGallery from '../../components/public/AristideGallery';
@@ -13,6 +29,8 @@ import ShopsHero from '../../components/public/ShopsHero';
 import PageIntro from '../../components/public/PageIntro';
 import { useTheme } from '../../store/ThemeContext';
 import { partnerShopService } from '../../services/partnerShopService';
+import { formatCurrency } from '../../utils/formatters';
+
 
 /* ── Trending Prints Section ── */
 function TrendingPrints({ isDark, textPrimary, products = [], featuredShopName = '@dealwear_partners' }) {
@@ -50,100 +68,168 @@ TrendingPrints.propTypes = {
   featuredShopName: PropTypes.string,
 };
 
-/* ── Shop Card (Redesigned) ── */
-function ShopCard({ shop, isDark }) {
-  const [imgError, setImgError] = useState(false);
+/* ── Product Card ── */
+function ProductCard({ product, shop }) {
   const [hovered, setHovered] = useState(false);
-  
-  const theme = isDark ? {
-    cardBg: '#111',
-    cardBorder: '1px solid #222',
-    titleColor: '#fff',
-    catColor: '#888',
-    imageContainerBg: '#1a1a1c',
-    borderRadius: '1.5rem'
-  } : {
-    cardBg: '#fff',
-    cardBorder: '1px solid #f0f0f0',
-    titleColor: '#111',
-    catColor: '#9ca3af',
-    imageContainerBg: '#f8f8f8', // Meyers Manx style
-    borderRadius: '1.5rem'
+  const [imgErr, setImgErr] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const discountedPrice = Math.round(product.dealwearPrice * (1 - (shop.discountPercent || 0) / 100));
+  const savingsPercent = Math.round(((product.dealwearPrice - discountedPrice) / product.dealwearPrice) * 100);
+
+  const primaryImage = product.imageUrl || product.image || 'https://placehold.co/400x600?text=No+Image';
+  const secondaryImage = getSecondaryProductImage(product, primaryImage);
+
+  const copyCode = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    navigator.clipboard.writeText(shop.discountCode);
+    setCopied(true); setTimeout(() => setCopied(false), 2000);
   };
 
+  let primaryImgClass = 'scale-100 opacity-100';
+  if (hovered) {
+    primaryImgClass = secondaryImage ? 'scale-105 opacity-0' : 'scale-108 opacity-100';
+  }
+
   return (
-    <Link
-      to={`/shops/${shop.slug}`}
-      className="group block transition duration-500"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      <div 
-        className="relative overflow-hidden mb-4 p-4 transition duration-500"
-        style={{ 
-          background: theme.imageContainerBg, 
-          borderRadius: theme.borderRadius,
-          transform: hovered ? 'translateY(-10px)' : 'none',
-          boxShadow: hovered ? '0 30px 60px rgba(0,0,0,0.15)' : 'none'
-        }}
-      >
-        <div className="overflow-hidden rounded-2xl" style={{ aspectRatio: '1/1' }}>
-          {imgError ? (
-            <div className="w-full h-full flex items-center justify-center text-4xl font-black" style={{ background: '#eee', color: '#ccc' }}>
-              {shop.name[0]}
-            </div>
+    <Link to={`/jdm-prints/${product.id}`} className="block group">
+      <article className="bg-white dark:bg-surface-900 overflow-hidden transition duration-500 hover:shadow-xl border border-gray-100 dark:border-surface-800/60 rounded-xl" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+        <div className="relative overflow-hidden bg-[#F0EDE8]" style={{ aspectRatio: '3/4' }}>
+          {imgErr ? (
+            <div className="w-full h-full flex items-center justify-center text-4xl font-black text-gray-200">{product.name?.[0] || 'P'}</div>
           ) : (
-            <img loading="lazy" 
-              src={shop.coverImage || shop.logo} 
-              alt={shop.name} 
-              className="w-full h-full object-cover transition-transform duration-700" 
-              style={{ transform: hovered ? 'scale(1.1)' : 'scale(1)' }}
-              onError={() => setImgError(true)} 
-            />
+            <>
+              <img 
+                src={primaryImage} 
+                alt={product.name} 
+                loading="lazy" 
+                onError={() => setImgErr(true)} 
+                className={`w-full h-full object-cover transition-all duration-700 ease-out ${primaryImgClass}`} 
+              />
+              {secondaryImage && (
+                <img 
+                  src={secondaryImage} 
+                  alt={`${product.name} góc 2`} 
+                  loading="lazy" 
+                  className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+                    hovered ? 'scale-108 opacity-100' : 'scale-100 opacity-0'
+                  }`} 
+                />
+              )}
+            </>
+          )}
+          <div className="absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent transition-opacity" style={{ opacity: hovered ? 1 : 0 }} />
+          {savingsPercent > 0 && <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-rose-500 text-white text-[9px] font-black tracking-wider rounded-full">-{savingsPercent}%</span>}
+          {/* Contact CTA */}
+          <div className="absolute bottom-0 left-0 right-0 transition duration-300" style={{ opacity: hovered ? 1 : 0, transform: hovered ? 'translateY(0)' : 'translateY(8px)' }}>
+            <div className="flex">
+              {shop.contactZalo && <a href={shop.contactZalo} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-blue-600/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.15em] hover:bg-blue-700 transition-colors" onClick={e => e.stopPropagation()}><MessageSquare className="w-3 h-3" />Zalo</a>}
+              {shop.contactMessenger && <a href={shop.contactMessenger} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-purple-600/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.15em] hover:bg-purple-700 transition-colors" onClick={e => e.stopPropagation()}><MessageSquare className="w-3 h-3" />Messenger</a>}
+            </div>
+          </div>
+        </div>
+        <div className="p-4">
+          <p className="text-[8px] font-black uppercase tracking-[0.15em] text-gray-400 mb-1">{product.category}</p>
+          <h3 className="text-[11px] font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-tight line-clamp-2 mb-2 group-hover:text-brand-500 transition-colors">{product.name}</h3>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-black text-gray-900 dark:text-white">{formatCurrency(discountedPrice)}</span>
+              {discountedPrice < product.dealwearPrice && <span className="text-[10px] text-gray-400 line-through">{formatCurrency(product.dealwearPrice)}</span>}
+            </div>
+            {shop.discountCode && (
+              <button type="button" onClick={copyCode} className="flex items-center gap-1.5 px-2 py-1 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30 rounded-md text-[9px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 transition-colors w-fit">
+                {copied ? <><CheckCheck className="w-3 h-3" />Đã copy!</> : <><Tag className="w-3 h-3" />Mã: {shop.discountCode}<Copy className="w-2.5 h-2.5 ml-1 text-emerald-400" /></>}
+              </button>
+            )}
+          </div>
+          {product.sizes && typeof product.sizes === 'string' && product.sizes.length > 0 && (
+            <div className="flex items-center gap-1 mt-2 flex-wrap">
+              {JSON.parse(product.sizes).map(s => <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded">{s}</span>)}
+            </div>
           )}
         </div>
-        
-        {shop.featured && (
-          <span className="absolute top-8 left-8 px-3 py-1 text-white text-[8px] font-black uppercase tracking-[0.2em] rounded-full" style={{ background: '#000' }}>
-            Featured
-          </span>
-        )}
-      </div>
-
-      <div className="px-2">
-        <p className="text-[9px] font-black uppercase tracking-[0.3em] mb-1" style={{ color: theme.catColor }}>
-          {shop.category}
-        </p>
-        <h3 className="text-xl font-black uppercase tracking-tighter leading-none mb-1" style={{ color: theme.titleColor }}>
-          {shop.name}
-        </h3>
-        <p className="text-[11px] opacity-50 line-clamp-1 italic" style={{ color: theme.titleColor }}>
-          {shop.description}
-        </p>
-      </div>
+      </article>
     </Link>
   );
 }
 
-ShopCard.propTypes = {
-  shop: PropTypes.shape({
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    name: PropTypes.string.isRequired,
-    slug: PropTypes.string.isRequired,
-    logo: PropTypes.string,
-    coverImage: PropTypes.string,
-    category: PropTypes.string,
-    description: PropTypes.string,
-    featured: PropTypes.bool,
-    discountCode: PropTypes.string,
-    discountPercent: PropTypes.number,
-    productCount: PropTypes.number,
-  }).isRequired,
-  isDark: PropTypes.bool.isRequired,
+ProductCard.propTypes = {
+  product: PropTypes.object.isRequired,
+  shop: PropTypes.object.isRequired,
+};
+
+/* ── Shop Row ── */
+function ShopRow({ shop }) {
+  const [logoErr, setLogoErr] = useState(false);
+
+  // Filter approved products and limit to displayLimit (default 8)
+  const approvedProducts = (shop.products || [])
+    .filter(p => p.status === 'APPROVED')
+    .slice(0, shop.displayLimit || 8);
+
+  return (
+    <div className="mb-20 pb-12 border-b border-gray-100 dark:border-surface-800/60 last:border-b-0 last:pb-0">
+      {/* Header Info */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-xl overflow-hidden bg-gray-100 dark:bg-surface-800 flex items-center justify-center shrink-0 border border-gray-200/50 dark:border-surface-700/50">
+            {logoErr || (!shop.logo && !shop.coverImage) ? (
+              <Store className="w-6 h-6 text-gray-400" />
+            ) : (
+              <img 
+                loading="lazy" 
+                src={shop.logo || shop.coverImage} 
+                alt={shop.name} 
+                className="w-full h-full object-cover" 
+                onError={() => setLogoErr(true)} 
+              />
+            )}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-gray-900 dark:text-white leading-none">
+                {shop.name}
+              </h3>
+              {shop.featured && (
+                <span className="px-2 py-0.5 bg-brand-500 text-white text-[8px] font-black uppercase tracking-wider rounded">
+                  Featured
+                </span>
+              )}
+            </div>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-500 mt-1.5">{shop.category}</p>
+          </div>
+        </div>
+
+        <Link 
+          to={`/shops/${shop.slug}`} 
+          className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-gray-900 dark:text-white hover:text-brand-500 dark:hover:text-brand-400 transition-colors border border-gray-200 dark:border-surface-700 hover:border-brand-500 dark:hover:border-brand-500 rounded-full px-5 py-2.5 w-fit"
+        >
+          Xem tất cả <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
+
+      {/* Product Grid */}
+      {approvedProducts.length > 0 ? (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {approvedProducts.map(product => (
+            <ProductCard key={product.id} product={product} shop={shop} />
+          ))}
+        </div>
+      ) : (
+        <div className="py-8 text-center bg-gray-50/50 dark:bg-surface-800/20 rounded-2xl border border-dashed border-gray-200 dark:border-surface-800">
+          <p className="text-xs text-gray-400 italic">Cửa hàng chưa có sản phẩm nào được hiển thị công khai.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+ShopRow.propTypes = {
+  shop: PropTypes.object.isRequired,
 };
 
 /* ── Shop Grid (Redesigned) ── */
-function ShopGrid({ shops = [], loading, hasMore, loadMore, totalElements, textMuted, isDark, textPrimary }) {
+function ShopGrid({ shops = [], loading, hasMore, loadMore, totalElements, textMuted, textPrimary }) {
   if ((!shops || shops.length === 0) && !loading) {
     return (
       <div className="py-24 text-center">
@@ -170,9 +256,9 @@ function ShopGrid({ shops = [], loading, hasMore, loadMore, totalElements, textM
         </div>
       </div>
       
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
+      <div className="space-y-20">
         {shops?.map((shop) => (
-          <ShopCard key={shop.id} shop={shop} isDark={isDark} />
+          <ShopRow key={shop.id} shop={shop} />
         ))}
       </div>
       
@@ -188,19 +274,12 @@ function ShopGrid({ shops = [], loading, hasMore, loadMore, totalElements, textM
 }
 
 ShopGrid.propTypes = {
-  shops: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-      name: PropTypes.string.isRequired,
-      slug: PropTypes.string.isRequired,
-    })
-  ).isRequired,
+  shops: PropTypes.array.isRequired,
   loading: PropTypes.bool.isRequired,
   hasMore: PropTypes.bool.isRequired,
   loadMore: PropTypes.func.isRequired,
   totalElements: PropTypes.number.isRequired,
   textMuted: PropTypes.string.isRequired,
-  isDark: PropTypes.bool.isRequired,
   textPrimary: PropTypes.string.isRequired,
 };
 
@@ -342,9 +421,10 @@ export default function ShopsPage() {
     <div className="min-h-dvh" style={{ background: bg }}>
       {introVisible && <PageIntro onComplete={() => setIntroVisible(false)} />}
 
-      <div className="w-full flex flex-col pt-[80px]" style={{ background: '#0a0a0c' }}>
+      <div className="w-full flex flex-col pt-[50px]" style={{ background: '#0a0a0c' }}>
         <ShopsHero />
       </div>
+
 
       <div className="w-full h-[70vh] flex flex-col" style={{ background: '#0a0a0c' }}>
         <AristideGallery />

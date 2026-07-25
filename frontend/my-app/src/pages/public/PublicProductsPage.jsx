@@ -6,8 +6,8 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { SlidersHorizontal, Search, ChevronDown, Package, X, Loader2 } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
 import AllbirdsSplitHero from '../../components/public/AllbirdsSplitHero';
-import { useProducts } from '../../store/ProductContext';
 import api from '../../services/api';
+import { getCategoryTree } from '../../services/categoryService';
 
 // Custom hook for debounce
 function useDebounce(value, delay) {
@@ -78,94 +78,92 @@ const FALLBACK = {
 
 export default function PublicProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { getCategoriesApi } = useProducts();
 
-  const [search, setSearch]         = useState('');
-  const debouncedSearch             = useDebounce(search, 500);
-  const [category, setCategory]     = useState(searchParams.get('category') || 'Tất cả');
-  const [sort, setSort]             = useState('popular');
-  const [filterOpen, setFilterOpen] = useState(false);
+  const [search, setSearch]             = useState('');
+  const debouncedSearch                 = useDebounce(search, 500);
+  const [categorySlug, setCategorySlug] = useState(searchParams.get('category') || '');
+  const [sort, setSort]                 = useState('popular');
+  const [filterOpen, setFilterOpen]     = useState(false);
 
   // Server-side state
-  const [serverProducts, setServerProducts] = useState([]);
+  const [serverProducts, setServerProducts]   = useState([]);
   const [isLoadingServer, setIsLoadingServer] = useState(false);
-  const [categories, setCategories] = useState([]);
+  const [categoryTree, setCategoryTree]       = useState([]);  // cây danh mục
+  const [page, setPage]                       = useState(0);
 
-  // Sync URL → state
-  const currentUrlCat = searchParams.get('category') || 'Tất cả';
-  if (category !== currentUrlCat && !search) {
-    setCategory(currentUrlCat);
-  }
+  // Tải cây danh mục
+  useEffect(() => {
+    getCategoryTree()
+      .then(tree => setCategoryTree(Array.isArray(tree) ? tree : []))
+      .catch(() => {});
+  }, []);
 
-  // Fetch categories
+  // Fetch sản phẩm từ API mới
   useEffect(() => {
     let active = true;
-    getCategoriesApi().then(res => {
-      if (active && res.success) {
-        setCategories(res.data);
-      }
-    });
-    return () => { active = false; };
-  }, [getCategoriesApi]);
-
-  // Fetch server-side search
-  useEffect(() => {
-    let active = true;
-    const fetchServerProducts = async () => {
+    const fetchProducts = async () => {
       setIsLoadingServer(true);
       try {
-        const params = {
-          page: 0,
-          size: 40,
-        };
-        if (debouncedSearch) {
-          params.keyword = debouncedSearch;
-        }
-        if (category && category !== 'Tất cả') {
-          // Pass category name as status or keyword? Wait, our backend AffiliateProductRepository searchProducts handles:
-          // keyword, categoryId, status.
-          params.categoryId = category;
-        }
-        
-        const response = await api.get('/affiliates/products/paged', { params });
-        if (active && response.data?.code === 1000) {
-          let fetchedProducts = response.data.data.content;
-          
-          // Apply local sorting since backend doesn't support generic sorting via simple params yet
-          if (sort) {
-            switch (sort) {
-              case 'price-asc': fetchedProducts.sort((a, b) => a.price - b.price); break;
-              case 'price-desc': fetchedProducts.sort((a, b) => b.price - a.price); break;
-              case 'newest': fetchedProducts.sort((a, b) => b.id - a.id); break;
-              case 'popular': fetchedProducts.sort((a, b) => (b.stock || 0) - (a.stock || 0)); break;
-            }
+        const params = { page, size: 24 };
+        if (debouncedSearch) params.keyword = debouncedSearch;
+        if (categorySlug)    params.categorySlug = categorySlug;
+        if (sort === 'newest')     params.sort = 'createdAt,desc';
+        else if (sort === 'price-asc')  params.sort = 'dealwearPrice,asc';
+        else if (sort === 'price-desc') params.sort = 'dealwearPrice,desc';
+
+        const response = await api.get('/products/partner-shops/public/products', { params });
+        if (active && response.data) {
+          const respData = response.data;
+          // Hỗ trợ cả hai dạng response
+          const content = respData.content || respData.data?.content || [];
+
+          // Map fields: dealwearPrice → price, shopPrice → originalPrice
+          const mapped = content.map(p => ({
+            ...p,
+            price: Number(p.dealwearPrice || p.price || 0),
+            originalPrice: Number(p.shopPrice || p.originalPrice || 0),
+            imageUrl: p.imageUrl || '',
+          }));
+
+          // Sort cục bộ nếu cần
+          if (sort === 'popular') {
+            mapped.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
           }
-          setServerProducts(fetchedProducts);
+
+          setServerProducts(mapped);
         }
       } catch (err) {
-        console.error('Failed to fetch paged products', err);
+        console.error('Failed to fetch public products', err);
       }
       if (active) setIsLoadingServer(false);
     };
-
-    fetchServerProducts();
+    fetchProducts();
     return () => { active = false; };
-  }, [debouncedSearch, category, sort]);
+  }, [debouncedSearch, categorySlug, sort, page]);
 
-  const displayedProducts = serverProducts;
-
-  const handleCategoryChange = (cat) => {
-    setCategory(cat);
-    if (cat === 'Tất cả') searchParams.delete('category');
-    else searchParams.set('category', cat);
+  const handleCategoryChange = (slug) => {
+    setCategorySlug(slug);
+    setPage(0);
+    if (slug) searchParams.set('category', slug);
+    else searchParams.delete('category');
     setSearchParams(searchParams, { replace: true });
     setFilterOpen(false);
   };
 
-  const allCategories = ['Tất cả', ...categories.map((c) => c.name)];
-  const activeFilters = (category === 'Tất cả' ? 0 : 1) + (search ? 1 : 0);
-  const theme         = CATEGORY_THEMES[category] || FALLBACK;
-  const hasCatHero    = category !== 'Tất cả';
+  // Tìm category hiện tại trong cây (flat)
+  const flattenTree = (nodes) => {
+    let result = [];
+    nodes.forEach(n => {
+      result.push(n);
+      if (n.children) result = result.concat(flattenTree(n.children));
+    });
+    return result;
+  };
+  const allCategoryFlat = flattenTree(categoryTree);
+  const currentCategory = allCategoryFlat.find(c => c.slug === categorySlug);
+  const activeFilters   = (categorySlug ? 1 : 0) + (search ? 1 : 0);
+  const theme           = CATEGORY_THEMES[currentCategory?.name] || FALLBACK;
+  const hasCatHero      = !!categorySlug;
 
   return (
     <div className="min-h-dvh bg-[#F5F1EC] dark:bg-surface-900">
@@ -213,7 +211,7 @@ export default function PublicProductsPage() {
           >
             <img loading="lazy"
               src={theme.image}
-              alt={category}
+              alt={currentCategory?.name || 'Sản phẩm'}
               className="w-full h-full object-cover"
               style={{ filter: 'brightness(0.6) saturate(1.25)' }}
             />
@@ -243,7 +241,7 @@ export default function PublicProductsPage() {
                 textShadow: '0 0 120px rgba(0,0,0,0.4)',
               }}
             >
-              {category}
+              {currentCategory?.name || 'Sản phẩm'}
             </h1>
           </div>
 
@@ -269,7 +267,7 @@ export default function PublicProductsPage() {
                 className="text-3xl font-black tabular-nums"
                 style={{ color: theme.accent }}
               >
-                {String(displayedProducts.length).padStart(2, '0')}
+                {String(serverProducts.length).padStart(2, '0')}
               </span>
               <span className="text-[9px] font-black uppercase tracking-[0.3em] text-white/30">
                 sản phẩm
@@ -333,10 +331,10 @@ export default function PublicProductsPage() {
             <Link to="/" className="hover:text-gray-700 dark:hover:text-white transition-colors">Trang chủ</Link>
             <span className="text-[#C0B4A4] dark:text-surface-600">/</span>
             <span className="text-[#6B5E4E] dark:text-surface-300">Sản phẩm</span>
-            {category !== 'Tất cả' && (
+            {currentCategory && (
               <>
                 <span className="text-[#C0B4A4] dark:text-surface-600">/</span>
-                <span className="text-[#3D2E20] dark:text-white">{category}</span>
+                <span className="text-[#3D2E20] dark:text-white">{currentCategory.name}</span>
               </>
             )}
           </div>
@@ -361,23 +359,36 @@ export default function PublicProductsPage() {
             >
               <SlidersHorizontal className="w-4 h-4" />
               <span className="text-[11px] font-black uppercase tracking-[0.14em] whitespace-nowrap">
-                Lọc ({displayedProducts.length} sản phẩm)
+                Lọc ({serverProducts.length} sản phẩm)
               </span>
             </button>
 
-            {/* Category pills */}
+            {/* Category pills — dùng slug */}
             <div className="flex-1 flex items-center gap-2 overflow-x-auto scrollbar-hide min-w-0 px-2">
-              {allCategories.map((cat) => (
+              {/* Pill Tất cả */}
+              <button type="button"
+                onClick={() => handleCategoryChange('')}
+                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
+                  categorySlug
+                    ? 'bg-transparent text-[#6B5E4E] dark:text-surface-300 border-[#C8BFB4] dark:border-surface-700 hover:border-[#1A1209] dark:hover:border-white hover:text-[#1A1209] dark:hover:text-white'
+                    : 'bg-[#1A1209] dark:bg-white text-white dark:text-surface-900 border-[#1A1209] dark:border-white'
+                }`}
+              >
+                Tất cả
+              </button>
+
+              {/* Root categories */}
+              {categoryTree.map((cat) => (
                 <button type="button"
-                  key={cat}
-                  onClick={() => handleCategoryChange(cat)}
-                  className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap rounded-full border transition duration-200 shrink-0 ${
-                    category === cat
+                  key={cat.id}
+                  onClick={() => handleCategoryChange(cat.slug)}
+                  className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
+                    categorySlug === cat.slug
                       ? 'bg-[#1A1209] dark:bg-white text-white dark:text-surface-900 border-[#1A1209] dark:border-white'
                       : 'bg-transparent text-[#6B5E4E] dark:text-surface-300 border-[#C8BFB4] dark:border-surface-700 hover:border-[#1A1209] dark:hover:border-white hover:text-[#1A1209] dark:hover:text-white'
                   }`}
                 >
-                  {cat}
+                  {cat.name}
                 </button>
               ))}
             </div>
@@ -428,7 +439,7 @@ export default function PublicProductsPage() {
             </div>
             {activeFilters > 0 && (
               <button type="button"
-                onClick={() => { setSearch(''); handleCategoryChange('Tất cả'); }}
+              onClick={() => { setSearch(''); handleCategoryChange(''); }}
                 className="text-[10px] font-black uppercase tracking-[0.12em] text-gray-400 hover:text-gray-900 dark:hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap"
               >
                 Xóa tất cả
@@ -449,7 +460,7 @@ export default function PublicProductsPage() {
               </div>
             );
           }
-          if (displayedProducts.length === 0) {
+          if (serverProducts.length === 0) {
             return (
               <div className="flex flex-col items-center justify-center py-36 text-center">
                 <div className="w-20 h-20 rounded-full bg-[#F0EDE8] dark:bg-surface-800 flex items-center justify-center mb-6">
@@ -462,7 +473,7 @@ export default function PublicProductsPage() {
                   Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
                 </p>
                 <button type="button"
-                  onClick={() => { setSearch(''); handleCategoryChange('Tất cả'); }}
+                  onClick={() => { setSearch(''); handleCategoryChange(''); }}
                   className="px-8 py-3 bg-gray-900 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-700 transition-colors"
                 >
                   Xóa bộ lọc
@@ -472,7 +483,7 @@ export default function PublicProductsPage() {
           }
           return (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-16">
-              {displayedProducts.map((product, i) => (
+              {serverProducts.map((product, i) => (
                 <ProductCard key={product.id} product={product} index={i} />
               ))}
             </div>
