@@ -1,6 +1,7 @@
 package com.dealwear.product_service.controller;
 
 import com.dealwear.product_service.dto.ModerationResponse;
+import com.dealwear.product_service.dto.ProductCategoryAssignRequest;
 import com.dealwear.product_service.dto.RejectRequest;
 import com.dealwear.product_service.dto.ShopProductResponse;
 import com.dealwear.product_service.service.ModerationService;
@@ -84,6 +85,41 @@ public class AdminModerationController {
     public ResponseEntity<Map<String, Long>> getModerationStats() {
         long pending = moderationService.countPendingProducts();
         return ResponseEntity.ok(Map.of("pendingCount", pending));
+    }
+
+    private static final String MESSAGE_KEY = "message";
+
+    /**
+     * PATCH /admin/moderation/{id}/categories — Gán danh mục cho sản phẩm.
+     * Thay thế toàn bộ danh mục hiện tại bằng danh sách mới.
+     */
+    @PatchMapping("/{id}/categories")
+    public ResponseEntity<Map<String, String>> assignCategories(
+            @PathVariable Long id,
+            @RequestBody ProductCategoryAssignRequest request) {
+        log.info("[ADMIN] PATCH /moderation/{}/categories — ids: {}", id, request.getCategoryIds());
+        moderationService.assignCategories(id, request.getCategoryIds());
+        return ResponseEntity.ok(Map.of(MESSAGE_KEY, "Cập nhật danh mục thành công"));
+    }
+
+    /**
+     * POST /admin/moderation/{id}/feature — Pin sản phẩm nổi bật lên đầu kệ.
+     */
+    @PostMapping("/{id}/feature")
+    public ResponseEntity<Map<String, String>> featureProduct(@PathVariable Long id) {
+        log.info("[ADMIN] POST /moderation/{}/feature", id);
+        moderationService.setFeatured(id, true);
+        return ResponseEntity.ok(Map.of(MESSAGE_KEY, "Đã pin sản phẩm nổi bật"));
+    }
+
+    /**
+     * POST /admin/moderation/{id}/unfeature — Bỏ pin nổi bật.
+     */
+    @PostMapping("/{id}/unfeature")
+    public ResponseEntity<Map<String, String>> unfeatureProduct(@PathVariable Long id) {
+        log.info("[ADMIN] POST /moderation/{}/unfeature", id);
+        moderationService.setFeatured(id, false);
+        return ResponseEntity.ok(Map.of(MESSAGE_KEY, "Đã bỏ pin nổi bật"));
     }
 
     // --- Private mapper (ShopProduct entity → ShopProductResponse DTO) ---

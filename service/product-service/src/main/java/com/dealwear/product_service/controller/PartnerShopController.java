@@ -2,6 +2,7 @@ package com.dealwear.product_service.controller;
 
 import com.dealwear.product_service.dto.PartnerShopRequest;
 import com.dealwear.product_service.dto.PartnerShopResponse;
+import com.dealwear.product_service.dto.AiProductSyncRequest;
 import com.dealwear.product_service.dto.ShopProductRequest;
 import com.dealwear.product_service.dto.ShopProductResponse;
 import com.dealwear.product_service.dto.PagedResponse;
@@ -36,6 +37,19 @@ public class PartnerShopController {
             @PageableDefault(size = 12) Pageable pageable) {
         log.info("GET /partner-shops - keyword: {}, category: {}, status: {}", keyword, category, status);
         return ResponseEntity.ok(partnerShopService.searchShops(keyword, category, status, pageable));
+    }
+
+    /**
+     * GET /partner-shops/public/products — Sản phẩm đã APPROVED, công khai cho người dùng.
+     * Không cần xác thực. Hỗ trợ filter keyword + categorySlug + sort.
+     */
+    @GetMapping("/public/products")
+    public ResponseEntity<PagedResponse<ShopProductResponse>> searchPublicProducts(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String categorySlug,
+            @PageableDefault(size = 24) Pageable pageable) {
+        log.info("GET /partner-shops/public/products - keyword: {}, categorySlug: {}", keyword, categorySlug);
+        return ResponseEntity.ok(partnerShopService.searchPublicProducts(keyword, categorySlug, pageable));
     }
 
     @GetMapping("/slug/{slug}")
@@ -85,6 +99,17 @@ public class PartnerShopController {
             @PathVariable Long shopId,
             @Valid @RequestBody ShopProductRequest request) {
         return new ResponseEntity<>(partnerShopService.addShopProduct(shopId, request), HttpStatus.CREATED);
+    }
+
+    /**
+     * API chuyên dụng để n8n gọi vào sau khi AI (Gemini) xử lý xong.
+     */
+    @PostMapping("/{shopId}/sync-ai")
+    public ResponseEntity<ShopProductResponse> syncAiProduct(
+            @PathVariable Long shopId,
+            @RequestBody AiProductSyncRequest request) {
+        log.info("Received AI Sync webhook from n8n for shop: {}", shopId);
+        return new ResponseEntity<>(partnerShopService.syncAiProduct(shopId, request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{shopId}/products/{productId}")
