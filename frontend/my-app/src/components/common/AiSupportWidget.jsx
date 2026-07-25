@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { 
   Bot, Send, X, Sparkles, MessageSquarePlus, Ticket, ShieldCheck, HelpCircle, User
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 
 const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
