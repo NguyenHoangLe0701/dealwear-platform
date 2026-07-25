@@ -15,8 +15,23 @@ export interface BrowserOptions {
 
 export class BrowserService {
   private browser: Browser | null = null;
+  private currentProxyIndex = 0;
+
+  private getNextProxy() {
+    const proxyListStr = process.env.PROXY_LIST;
+    if (!proxyListStr) return undefined;
+    const proxies = proxyListStr.split(',').map(p => p.trim()).filter(Boolean);
+    if (proxies.length === 0) return undefined;
+    
+    // Rotate proxy round-robin
+    const proxyUrl = proxies[this.currentProxyIndex % proxies.length];
+    this.currentProxyIndex++;
+    return { server: proxyUrl };
+  }
 
   async init(options: BrowserOptions = {}) {
+    const selectedProxy = options.proxy || this.getNextProxy();
+
     this.browser = await stealthChromium.launch({
       headless: options.headless ?? true,
       args: [
@@ -26,7 +41,7 @@ export class BrowserService {
         '--disable-web-security',
         '--disable-features=IsolateOrigins,site-per-process',
       ],
-      proxy: options.proxy,
+      proxy: selectedProxy,
     });
   }
 

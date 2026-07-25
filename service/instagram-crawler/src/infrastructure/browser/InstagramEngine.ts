@@ -61,32 +61,42 @@ export class InstagramEngine {
     // Thu thập thêm từ DOM ngay lúc đầu để không sót bài nào đang hiện
     await this.extractFromDOM();
 
-    let lastScrollHeight = 0;
+    let prevSize = this.postMap.size;
     let retries = 0;
 
-    const scrollLoop = async (currentRetries: number, prevScrollHeight: number): Promise<void> => {
+    const scrollLoop = async (currentRetries: number): Promise<void> => {
       if (this.postMap.size >= limit || currentRetries >= 5) return;
 
       this.logger.info(`Collected ${this.postMap.size}/${limit} posts...`);
-      // NOSONAR: Math.random() is used for human-like scroll jitter, not security purposes
-      const scrollAmount = (globalThis as Window & typeof globalThis).innerHeight * (1 + Math.random()); // NOSONAR
-      await this.page.evaluate((amount: number) => globalThis.scrollBy(0, amount), scrollAmount);
+      
+      await this.page.evaluate(() => {
+        // Find all post links in the DOM and scroll to the last one
+        const posts = Array.from(document.querySelectorAll('a[href^="/p/"]'));
+        const lastPost = posts.at(-1);
+        if (lastPost) {
+          lastPost.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        } else {
+          // Fallback if no posts are found
+          globalThis.scrollBy(0, globalThis.innerHeight * 1.5);
+        }
+      });
+
       // NOSONAR: Math.random() is used for human-like timing delay, not security purposes
-      const delay = 3000 + Math.random() * 3000; // NOSONAR
+      const delay = 3000 + Math.random() * 2000; // NOSONAR
       await this.page.waitForTimeout(delay);
       
       // Sau mỗi lần scroll, thử bóc thêm từ DOM nếu listener sót
       await this.extractFromDOM();
 
-      const currentScrollHeight = await this.page.evaluate(() => document.body.scrollHeight);
-      if (currentScrollHeight === prevScrollHeight) {
-        await scrollLoop(currentRetries + 1, prevScrollHeight);
+      if (this.postMap.size <= prevSize) {
+        await scrollLoop(currentRetries + 1);
       } else {
-        await scrollLoop(0, currentScrollHeight);
+        prevSize = this.postMap.size;
+        await scrollLoop(0);
       }
     };
 
-    await scrollLoop(retries, lastScrollHeight);
+    await scrollLoop(retries);
 
     return Array.from(this.postMap.values()).slice(0, limit);
   }
@@ -212,7 +222,16 @@ export class InstagramEngine {
   }
 
   async login(username: string, password: string, targetUsername?: string): Promise<any[]> {
-    const cookiePath = path.join((globalThis as any).process.cwd(), 'session.json');
+    // Tự động xoay vòng file session cookie (session*.json)
+    const cwd = (globalThis as any).process.cwd();
+    const files = fs.readdirSync(cwd);
+    const sessionFiles = files.filter(f => f.startsWith('session') && f.endsWith('.json'));
+    const sessionFile = sessionFiles.length > 0 
+      ? sessionFiles[Math.floor(Math.random() * sessionFiles.length)] 
+      : 'session.json';
+      
+    const cookiePath = path.join(cwd, sessionFile);
+    this.logger.info(`Using session file: ${sessionFile}`);
 
     // 1. Kiểm tra nếu đã có session cũ
     if (fs.existsSync(cookiePath)) {

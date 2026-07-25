@@ -78,7 +78,8 @@ async function processImage(
 // Helper: process all posts from a crawl job and return result payloads
 // ---------------------------------------------------------------------------
 async function processPosts(posts: any[], jobData: any) {
-  return await Promise.all(posts.map(async (rawPost) => {
+  const results = [];
+  for (const rawPost of posts) {
     const caption: string = rawPost.caption_text ?? '';
     const hasExternalUrl = caption.includes('http://') || caption.includes('https://');
 
@@ -108,25 +109,29 @@ async function processPosts(posts: any[], jobData: any) {
       : [rawPost.display_url];
 
     const validImages = rawImages.flatMap((url, idx) => url ? [{ url, idx }] : []);
-    const permanentGallery = await Promise.all(
-      validImages.map(item => processImage(
+    const permanentGallery = [];
+    for (const item of validImages) {
+      const s3Url = await processImage(
         savedPost.id,
         rawPost.shortcode,
         item.url,
         item.idx,
         !!rawPost.carousel_media,
-      ))
-    );
+      );
+      permanentGallery.push(s3Url);
+    }
 
-    return {
+    results.push({
       id: savedPost.id,
       shortcode: savedPost.shortcode,
       suggestFirecrawl: hasExternalUrl,
       images: permanentGallery,
       payloadForProductService: buildProductPayload(rawPost, caption, permanentGallery),
-    };
-  }));
+    });
+  }
+  return results;
 }
+
 
 // ---------------------------------------------------------------------------
 // Worker entrypoint

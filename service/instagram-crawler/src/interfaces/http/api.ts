@@ -29,6 +29,14 @@ app.use(cors({
 }));
 app.use(express.json());
 
+const adminAuthMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const role = req.header('X-User-Role');
+  if (role !== 'ROLE_ADMIN') {
+    return res.status(403).json({ error: 'Forbidden: Admin access required' });
+  }
+  next();
+};
+
 // Phục vụ ảnh từ thư mục uploads cục bộ
 app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')));
 
@@ -43,7 +51,7 @@ app.get('/info', (req, res) => res.json({
 }));
 
 // Main Crawl Endpoint
-app.post('/crawl', async (req, res) => {
+app.post('/crawl', adminAuthMiddleware, async (req, res) => {
   const { target, type, limit, shopId } = req.body;
 
   if (!target) {
