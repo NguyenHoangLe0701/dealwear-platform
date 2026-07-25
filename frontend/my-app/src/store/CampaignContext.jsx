@@ -8,10 +8,14 @@ const CampaignContext = createContext(null);
 const apiFetchCampaigns = async () => {
   try {
     const response = await api.get('/campaigns');
-    return { success: true, data: response.data || [] };
+    let list = response.data;
+    if (list && Array.isArray(list.content)) list = list.content;
+    if (list && Array.isArray(list.data)) list = list.data;
+    if (!Array.isArray(list)) list = [];
+    return { success: true, data: list };
   } catch (error) {
     console.error("Failed to fetch campaigns", error);
-    return { success: false };
+    return { success: false, data: [] };
   }
 };
 
@@ -59,7 +63,7 @@ export function CampaignProvider({ children }) {
     setLoading(true);
     const res = await apiFetchCampaigns();
     if (res.success) {
-      setCampaigns(res.data);
+      setCampaigns(Array.isArray(res.data) ? res.data : []);
     } else {
       toast.error("Không thể tải danh sách chiến dịch");
     }
@@ -71,7 +75,7 @@ export function CampaignProvider({ children }) {
     apiFetchCampaigns().then((res) => {
       if (!active) return;
       if (res.success) {
-        setCampaigns(res.data);
+        setCampaigns(Array.isArray(res.data) ? res.data : []);
       } else {
         toast.error("Không thể tải danh sách chiến dịch");
       }
@@ -83,7 +87,7 @@ export function CampaignProvider({ children }) {
   const addCampaign = useCallback(async (campaign) => {
     const res = await apiAddCampaign(campaign);
     if (res.success) {
-      setCampaigns((prev) => [...prev, res.data]);
+      setCampaigns((prev) => [...(Array.isArray(prev) ? prev : []), res.data]);
       toast.success("Tạo chiến dịch thành công!");
     } else {
       toast.error(res.message);
@@ -93,7 +97,7 @@ export function CampaignProvider({ children }) {
   const updateCampaign = useCallback(async (id, updates) => {
     const res = await apiUpdateCampaign(id, updates);
     if (res.success) {
-      setCampaigns((prev) => prev.map((c) => (c.id === id ? res.data : c)));
+      setCampaigns((prev) => (Array.isArray(prev) ? prev : []).map((c) => (c.id === id ? res.data : c)));
       toast.success("Cập nhật chiến dịch thành công!");
     } else {
       toast.error(res.message);
@@ -103,7 +107,7 @@ export function CampaignProvider({ children }) {
   const deleteCampaign = useCallback(async (id) => {
     const res = await apiDeleteCampaign(id);
     if (res.success) {
-      setCampaigns((prev) => prev.filter((c) => c.id !== id));
+      setCampaigns((prev) => (Array.isArray(prev) ? prev : []).filter((c) => c.id !== id));
       toast.success("Đã xóa chiến dịch!");
     } else {
       toast.error(res.message);
@@ -113,7 +117,7 @@ export function CampaignProvider({ children }) {
   const toggleCampaignStatus = useCallback(async (id) => {
     const res = await apiToggleCampaignStatus(id);
     if (res.success) {
-      setCampaigns((prev) => prev.map((c) => (c.id === id ? res.data : c)));
+      setCampaigns((prev) => (Array.isArray(prev) ? prev : []).map((c) => (c.id === id ? res.data : c)));
       toast.success("Đã cập nhật trạng thái!");
     } else {
       toast.error(res.message);
@@ -121,15 +125,16 @@ export function CampaignProvider({ children }) {
   }, []);
 
   const stats = useMemo(() => {
-    const active = campaigns.filter((c) => c.status === 'active').length;
-    const totalClicks = campaigns.reduce((s, c) => s + (Number(c.clicks) || 0), 0);
-    const totalConversions = campaigns.reduce((s, c) => s + (Number(c.conversions) || 0), 0);
-    const totalRevenue = campaigns.reduce((s, c) => s + (Number(c.revenue) || 0), 0);
-    const totalBudget = campaigns.reduce((s, c) => s + (Number(c.budget) || 0), 0);
-    const totalSpent = campaigns.reduce((s, c) => s + (Number(c.spent) || 0), 0);
-    const totalCommission = campaigns.reduce((s, c) => s + (Number(c.commission) || 0), 0);
+    const list = Array.isArray(campaigns) ? campaigns : [];
+    const active = list.filter((c) => c?.status === 'active').length;
+    const totalClicks = list.reduce((s, c) => s + (Number(c?.clicks) || 0), 0);
+    const totalConversions = list.reduce((s, c) => s + (Number(c?.conversions) || 0), 0);
+    const totalRevenue = list.reduce((s, c) => s + (Number(c?.revenue) || 0), 0);
+    const totalBudget = list.reduce((s, c) => s + (Number(c?.budget) || 0), 0);
+    const totalSpent = list.reduce((s, c) => s + (Number(c?.spent) || 0), 0);
+    const totalCommission = list.reduce((s, c) => s + (Number(c?.commission) || 0), 0);
     const avgConversionRate = totalClicks > 0 ? ((totalConversions / totalClicks) * 100).toFixed(1) : '0';
-    return { active, total: campaigns.length, totalClicks, totalConversions, totalRevenue, totalBudget, totalSpent, totalCommission, avgConversionRate };
+    return { active, total: list.length, totalClicks, totalConversions, totalRevenue, totalBudget, totalSpent, totalCommission, avgConversionRate };
   }, [campaigns]);
 
   const value = useMemo(() => ({

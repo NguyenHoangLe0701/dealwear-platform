@@ -148,7 +148,7 @@ export function ShopProvider({ children }) {
   const getAllShopProducts = useCallback(() => {
     return activeShops.flatMap((s) =>
       (s.products || []).flatMap((p) =>
-        (p.status === 'ACTIVE' || p.status === 'active')
+        (p.status === 'ACTIVE' || p.status === 'active' || p.status === 'APPROVED' || p.status === 'approved')
           ? [{
               ...p,
               shopId: s.id,
@@ -174,7 +174,8 @@ export function ShopProvider({ children }) {
   const stats = useMemo(() => {
     const totalProducts = shops.reduce((sum, s) => sum + (s.products?.length || 0), 0);
     const activeProductCount = shops.reduce((sum, s) =>
-      sum + (s.products || []).filter((p) => p.status === 'ACTIVE' || p.status === 'active').length, 0);
+      sum + (s.products || []).filter((p) => p.status === 'ACTIVE' || p.status === 'active' || p.status === 'APPROVED' || p.status === 'approved').length, 0);
+
     return {
       totalShops: shops.length,
       activeShops: activeShops.length,

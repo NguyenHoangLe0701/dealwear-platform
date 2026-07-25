@@ -36,13 +36,24 @@ export function ProductProvider({ children }) {
   }, []);
 
   const getCategoriesApi = useCallback(async () => {
-     return { success: true, data: [
+    try {
+      const response = await api.get('/products/categories');
+      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+        return { success: true, data: response.data };
+      }
+    } catch (err) {
+      console.warn('Categories API fetch warning, fallback to defaults:', err);
+    }
+    return {
+      success: true,
+      data: [
         { name: 'Thời trang', count: '500+' },
-        { name: 'Túi xách', count: '120+' },
-        { name: 'Phụ kiện', count: '80+' },
-        { name: 'Giày dép', count: '150+' },
-        { name: 'Mỹ phẩm', count: '200+' }
-     ]};
+        { name: 'Điện tử', count: '300+' },
+        { name: 'Mỹ phẩm', count: '200+' },
+        { name: 'Phụ kiện', count: '180+' },
+        { name: 'Túi xách', count: '120+' }
+      ]
+    };
   }, []);
 
   // ──── CRUD Operations via API ────
