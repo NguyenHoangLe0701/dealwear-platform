@@ -141,11 +141,22 @@ function ProductCard({ product, shop }) {
               </button>
             )}
           </div>
-          {product.sizes && typeof product.sizes === 'string' && product.sizes.length > 0 && (
-            <div className="flex items-center gap-1 mt-2 flex-wrap">
-              {JSON.parse(product.sizes).map(s => <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded">{s}</span>)}
-            </div>
-          )}
+          {(() => {
+            if (!product.sizes) return null;
+            try {
+              const sizesList = typeof product.sizes === 'string' ? JSON.parse(product.sizes) : product.sizes;
+              if (Array.isArray(sizesList) && sizesList.length > 0) {
+                return (
+                  <div className="flex items-center gap-1 mt-2 flex-wrap">
+                    {sizesList.map(s => <span key={s} className="px-1.5 py-0.5 text-[8px] font-bold text-gray-500 dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded">{s}</span>)}
+                  </div>
+                );
+              }
+            } catch {
+              return null;
+            }
+            return null;
+          })()}
         </div>
       </article>
     </Link>
