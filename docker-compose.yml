@@ -162,6 +162,8 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
+      SPRING_DATA_REDIS_HOST: redis-cache
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
@@ -180,6 +182,8 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
+      SPRING_DATA_REDIS_HOST: redis-cache
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
     deploy:
       resources:
