@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import PropTypes from 'prop-types';
 import { 
   ArrowLeft, 
   Search, 
@@ -16,17 +17,541 @@ import {
   Edit,
   Trash2,
   Camera,
-  Package
+  Package,
+  Tag
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
 import Input from '../../components/ui/Input';
+import TagInput from '../../components/ui/TagInput';
 import { useShops } from '../../store/ShopContext';
 import { crawlerService } from '../../services/crawlerService';
 import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
+import { getCategoryTree, assignProductCategories } from '../../services/categoryService';
+
+/** Component checkbox danh mục phân cấp */
+function CategoryCheckboxTree({ categories, selected, onChange, level = 0 }) {
+  return (
+    <div style={{ paddingLeft: level * 18 }}>
+      {categories.map(cat => {
+        const isSelected = selected.includes(String(cat.id)) || selected.includes(cat.id);
+        const strId = String(cat.id);
+        return (
+          <div key={cat.id}>
+            <label className="flex items-center gap-2.5 py-1.5 cursor-pointer group">
+              <input
+                type="checkbox"
+                checked={isSelected}
+                onChange={() => {
+                  const newSel = isSelected
+                    ? selected.filter(id => id !== strId && id !== cat.id)
+                    : [...selected, strId];
+                  onChange(newSel);
+                }}
+                className="sr-only"
+              />
+              <div
+                className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                  isSelected
+                    ? 'bg-brand-500 border-brand-500'
+                    : 'border-surface-500 group-hover:border-brand-400'
+                }`}
+              >
+                {isSelected && (
+                  <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </div>
+              <span className={`text-sm ${
+                isSelected ? 'text-white font-medium' : 'text-surface-300 group-hover:text-white'
+              }`}>
+                {cat.name}
+              </span>
+              {cat.productCount !== undefined && (
+                <span className="text-[10px] text-surface-500">({cat.productCount})</span>
+              )}
+            </label>
+            {cat.children && cat.children.length > 0 && (
+              <CategoryCheckboxTree
+                categories={cat.children}
+                selected={selected}
+                onChange={onChange}
+                level={level + 1}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+CategoryCheckboxTree.propTypes = {
+  categories: PropTypes.array.isRequired,
+  selected: PropTypes.array.isRequired,
+  onChange: PropTypes.func.isRequired,
+  level: PropTypes.number,
+};
+
+function parseArrayToString(val) {
+  if (Array.isArray(val)) return val.join(', ');
+  if (typeof val === 'string') {
+    try { return JSON.parse(val || '[]').join(', '); } 
+    catch { return val; }
+  }
+  return '';
+}
+
+function parseArrayValue(val, fallback) {
+  if (val === undefined) {
+    if (typeof fallback === 'string') {
+      try { return JSON.parse(fallback || '[]'); } catch { return []; }
+    }
+    return fallback || [];
+  }
+  if (typeof val === 'string') {
+    return val.split(',').map(s => s.trim()).filter(Boolean);
+  }
+  return Array.isArray(val) ? val : [];
+}
+
+function preventNonNumericInput(e) {
+  if (!/\d/.test(e.key)) {
+    e.preventDefault();
+  }
+}
+
+function countShopProductsByStatus(products, tabId) {
+  if (!Array.isArray(products)) return 0;
+  return products.filter(p => {
+    const status = (p.status || '').toLowerCase();
+    let mappedStatus = status;
+    if (status === 'approved') mappedStatus = 'active';
+    if (status === 'ai_synced') mappedStatus = 'pending';
+    return mappedStatus === tabId;
+  }).length;
+}
+
+function formatDateTimeLocal(createdAt) {
+  if (!createdAt) return '';
+  try {
+    const d = new Date(createdAt);
+    if (!Number.isNaN(d.getTime())) {
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function getFilteredAndSortedProducts(shop, activeTab, search, sortBy) {
+  if (!shop) return [];
+  const list = shop.products.filter(p => {
+    const status = (p.status || '').toLowerCase();
+    let mappedStatus = status;
+    if (status === 'approved') mappedStatus = 'active';
+    if (status === 'ai_synced') mappedStatus = 'pending';
+    const matchStatus = mappedStatus === activeTab.toLowerCase();
+    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || 
+                        p.description?.toLowerCase().includes(search.toLowerCase());
+    return matchStatus && matchSearch;
+  });
+
+  return list.sort((a, b) => {
+    const getTimestamp = (item) => {
+      if (item.createdAt) {
+        const t = new Date(item.createdAt).getTime();
+        if (!Number.isNaN(t)) return t;
+      }
+      return item.id ? Number(String(item.id).slice(0, 13)) : 0;
+    };
+
+    if (sortBy === 'newest') {
+      return getTimestamp(b) - getTimestamp(a);
+    }
+    if (sortBy === 'oldest') {
+      return getTimestamp(a) - getTimestamp(b);
+    }
+    if (sortBy === 'price-desc') {
+      return (b.dealwearPrice || 0) - (a.dealwearPrice || 0);
+    }
+    if (sortBy === 'price-asc') {
+      return (a.dealwearPrice || 0) - (b.dealwearPrice || 0);
+    }
+    return 0;
+  });
+}
+
+function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete }) {
+  const status = (prod.status || '').toLowerCase();
+  const isPending = status === 'pending' || status === 'ai_synced';
+  const isActive = status === 'active' || status === 'approved';
+  const isRejected = status === 'rejected';
+
+  return (
+    <Card className="group overflow-hidden border-surface-700/50 bg-surface-900/40 hover:border-brand-500/50 transition duration-500 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-500/5">
+      <div className="aspect-[4/5] relative overflow-hidden bg-surface-800">
+        {prod.imageUrl ? (
+          <img loading="lazy" src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <Camera className="w-10 h-10 text-surface-700" />
+          </div>
+        )}
+        
+        <div className="absolute top-2 right-2">
+          <button type="button" className="w-8 h-8 rounded-lg bg-surface-950/60 backdrop-blur-md flex items-center justify-center text-surface-400 hover:text-white transition-colors">
+            <MoreVertical className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="p-4 flex-1 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[10px] uppercase tracking-widest text-surface-500 font-bold">{prod.category}</p>
+          <span className="text-[10px] text-surface-400 font-mono">#{prod.id.toString().slice(-4)}</span>
+        </div>
+        <h4 className="font-semibold text-surface-200 line-clamp-1 group-hover:text-brand-400 transition-colors">{prod.name}</h4>
+        <p className="text-xs text-surface-500 line-clamp-2 min-h-[32px]">{prod.description || 'Không có mô tả.'}</p>
+        
+        <div className="pt-2 mt-auto border-t border-surface-800/50 flex items-center justify-between mb-3">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-surface-500 line-through">{formatCurrency(prod.shopPrice)}</span>
+            <span className="text-sm font-bold text-white">{formatCurrency(prod.dealwearPrice)}</span>
+          </div>
+          <div className="text-right">
+            <span className="text-[10px] text-surface-500 block">Lợi nhuận</span>
+            <span className="text-xs font-bold text-success-400">+{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</span>
+          </div>
+        </div>
+        
+        {/* Action Buttons */}
+        <div className="flex gap-2">
+          {isPending && (
+            <>
+              <Button size="sm" variant="brand" icon={CheckCircle2} className="flex-1 shadow-lg shadow-brand-500/20" onClick={(e) => { e.stopPropagation(); onApprove(prod); }}>Duyệt</Button>
+              <Button size="sm" variant="outline" icon={Edit} className="bg-surface-800 border-surface-700" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Sửa</Button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); onReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
+                <XCircle className="w-4 h-4" />
+              </button>
+            </>
+          )}
+          {isActive && (
+            <Button size="sm" variant="outline" icon={XCircle} fullWidth onClick={(e) => { e.stopPropagation(); onReject(prod); }}>Hạ kệ</Button>
+          )}
+          {isRejected && (
+            <>
+              <Button size="sm" variant="brand" className="flex-1" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Duyệt lại</Button>
+              <Button size="sm" variant="outline" className="border-danger-500/30 text-danger-400 hover:bg-danger-500/10 px-3" onClick={(e) => { e.stopPropagation(); onDelete(prod); }}>
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+ProductCardGridItem.propTypes = {
+  prod: PropTypes.object.isRequired,
+  onApprove: PropTypes.func.isRequired,
+  onEditClick: PropTypes.func.isRequired,
+  onReject: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+};
+
+function ProductListItem({ prod, onApprove, onEditClick, onReject, onDelete }) {
+  const status = (prod.status || '').toLowerCase();
+  const isPending = status === 'pending';
+  const isRejected = status === 'rejected';
+
+  return (
+    <div className="p-3 bg-surface-900/40 border border-surface-700/50 rounded-xl hover:bg-surface-800/40 transition-colors flex items-center gap-4">
+      <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-800 shrink-0">
+        <img loading="lazy" src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <h4 className="text-sm font-medium text-surface-200 truncate">{prod.name}</h4>
+        <p className="text-xs text-surface-500 truncate">{prod.description}</p>
+      </div>
+      <div className="text-right px-4 hidden sm:block">
+        <p className="text-xs font-bold text-white">{formatCurrency(prod.dealwearPrice)}</p>
+        <p className="text-[10px] text-success-400">Profit: +{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</p>
+      </div>
+      <div className="flex items-center gap-1">
+        {isPending && (
+          <button type="button" onClick={() => onApprove(prod)} className="p-2 rounded-lg text-surface-400 hover:text-success-400 hover:bg-success-500/10" title="Duyệt nhanh"><CheckCircle2 className="w-4 h-4" /></button>
+        )}
+        <button type="button" onClick={() => onEditClick(prod)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-brand-500/10" title="Chỉnh sửa"><Edit className="w-4 h-4" /></button>
+        {isRejected ? (
+          <button type="button" onClick={() => onDelete(prod)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Xóa vĩnh viễn khỏi Database"><Trash2 className="w-4 h-4" /></button>
+        ) : (
+          <button type="button" onClick={() => onReject(prod)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Từ chối / Hạ kệ (chuyển sang Từ chối)"><XCircle className="w-4 h-4" /></button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ProductListItem.propTypes = {
+  prod: PropTypes.object.isRequired,
+  onApprove: PropTypes.func.isRequired,
+  onEditClick: PropTypes.func.isRequired,
+  onReject: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+};
+
+function EditProductModal({
+  editingProduct,
+  editFormData,
+  setEditFormData,
+  onClose,
+  onApprove
+}) {
+  if (!editingProduct) return null;
+
+  return (
+    <Modal
+      isOpen={!!editingProduct}
+      onClose={onClose}
+      title="Kiểm duyệt & Chỉnh sửa sản phẩm"
+      size="lg"
+    >
+      <div className="space-y-4 pt-2">
+        <div className="flex flex-col md:flex-row gap-6">
+          {/* Image Preview Section */}
+          <div className="md:w-1/3 space-y-4">
+            <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface-800 border border-surface-700/50 relative group">
+              <img loading="lazy" src={editFormData.imageUrl} alt="" className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <p className="text-[10px] text-white font-bold uppercase tracking-widest">Ảnh đại diện</p>
+              </div>
+            </div>
+
+            {/* Gallery Preview */}
+            {editFormData.gallery && editFormData.gallery.length > 0 && (
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-surface-500 mb-2">Ảnh phụ ({editFormData.gallery.length})</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {editFormData.gallery.map((img) => (
+                    <button 
+                      key={img} 
+                      type="button"
+                      className={`aspect-square rounded-lg overflow-hidden border cursor-pointer transition ${editFormData.imageUrl === img ? 'border-brand-500 scale-105 shadow-lg shadow-brand-500/20' : 'border-surface-700 bg-surface-800 hover:border-surface-500'}`} 
+                      onClick={() => setEditFormData({...editFormData, imageUrl: img})}
+                    >
+                      <img loading="lazy" src={img} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="md:w-2/3 space-y-4">
+            <Input 
+              label="Tên sản phẩm" 
+              value={editFormData.name}
+              onChange={(e) => setEditFormData({...editFormData, name: e.target.value})}
+            />
+            
+            <div className="grid grid-cols-2 gap-4">
+              <Input 
+                label="Giá gốc tại Shop (đ)" 
+                type="number"
+                min="0"
+                onKeyPress={preventNonNumericInput}
+                value={editFormData.shopPrice}
+                onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditFormData({...editFormData, shopPrice: e.target.value}); }}
+              />
+              <Input 
+                label="Giá bán trên DealWear" 
+                type="number"
+                min="0"
+                onKeyPress={preventNonNumericInput}
+                value={editFormData.dealwearPrice}
+                onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditFormData({...editFormData, dealwearPrice: e.target.value}); }}
+                className="border-brand-500/30 focus:border-brand-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <TagInput 
+                label="Kích cỡ" 
+                value={editFormData.sizes || ''}
+                placeholder="Nhập & nhấn phẩy..."
+                onChange={(val) => setEditFormData({...editFormData, sizes: val})}
+              />
+              <TagInput 
+                label="Màu sắc" 
+                value={editFormData.colors || ''}
+                placeholder="Nhập & nhấn phẩy..."
+                onChange={(val) => setEditFormData({...editFormData, colors: val})}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input 
+                label="Thời gian đăng lên Shop (Sắp xếp Mới/Cũ)" 
+                type="datetime-local"
+                value={editFormData.createdAt || ''}
+                onChange={(e) => setEditFormData({...editFormData, createdAt: e.target.value})}
+              />
+              <div className="flex flex-col justify-center bg-surface-900/80 border border-surface-700/50 rounded-xl px-4 py-2">
+                <span className="text-[10px] uppercase font-bold text-surface-500 tracking-wider">Thời gian ghi nhận</span>
+                <span className="text-xs text-brand-400 font-mono font-bold">
+                  {editingProduct?.createdAt ? new Date(editingProduct.createdAt).toLocaleString('vi-VN') : 'Mới khởi tạo'}
+                </span>
+              </div>
+            </div>
+            
+            <div className="bg-success-500/10 border border-success-500/20 rounded-xl p-3 flex items-center justify-between mt-2">
+              <span className="text-sm font-medium text-success-400/80 flex items-center gap-1.5">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Lợi nhuận dự kiến
+              </span>
+              <span className="text-xl font-bold text-success-400">
+                +{formatCurrency(Math.max(0, editFormData.dealwearPrice - editFormData.shopPrice))}
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="product-description" className="block text-sm font-medium text-surface-300">Mô tả (Caption từ Instagram)</label>
+              <textarea 
+                id="product-description"
+                rows={6}
+                value={editFormData.description}
+                onChange={(e) => setEditFormData({...editFormData, description: e.target.value})}
+                className="w-full rounded-xl bg-surface-900 border border-surface-700 p-3 text-surface-100 placeholder:text-surface-600 focus:outline-none focus:ring-2 focus:ring-brand-500/50 text-xs resize-none leading-relaxed"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-3 justify-end pt-4 border-t border-surface-800">
+          <Button variant="ghost" onClick={onClose}>Hủy bỏ</Button>
+          <Button variant="brand" icon={CheckCircle2} onClick={() => onApprove(editingProduct, editFormData)}>
+            Lưu & Xuất bản lên kệ
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+EditProductModal.propTypes = {
+  editingProduct: PropTypes.object,
+  editFormData: PropTypes.object.isRequired,
+  setEditFormData: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onApprove: PropTypes.func.isRequired,
+};
+
+function ApproveCategoryModal({
+  approveTarget,
+  categoryTree,
+  selectedCategories,
+  setSelectedCategories,
+  isApprovingSaving,
+  onClose,
+  onConfirm
+}) {
+  if (!approveTarget) return null;
+
+  return (
+    <Modal
+      isOpen={!!approveTarget}
+      onClose={onClose}
+      title={`Duyệt sản phẩm: "${approveTarget?.prod?.name}"`}
+      size="md"
+    >
+      <div className="space-y-5">
+        {/* Preview sản phẩm */}
+        <div className="flex gap-3 p-3 bg-surface-800/50 rounded-xl">
+          {approveTarget?.prod?.imageUrl && (
+            <img
+              src={approveTarget.prod.imageUrl}
+              alt={approveTarget.prod.name}
+              className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+            />
+          )}
+          <div className="flex-1 min-w-0">
+            <p className="text-white font-semibold text-sm line-clamp-2">{approveTarget?.prod?.name}</p>
+            <p className="text-surface-400 text-xs mt-0.5">
+              {approveTarget?.prod?.shopPrice && `Giá shop: ${Number(approveTarget.prod.shopPrice).toLocaleString('vi-VN')}đ`}
+            </p>
+          </div>
+        </div>
+
+        {/* Checkbox danh mục */}
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <Tag className="w-4 h-4 text-brand-400" />
+            <span className="text-sm font-semibold text-white">Chọn danh mục sản phẩm</span>
+            {selectedCategories.length > 0 && (
+              <span className="text-xs bg-brand-500/20 text-brand-300 px-2 py-0.5 rounded-full">
+                {selectedCategories.length} đã chọn
+              </span>
+            )}
+          </div>
+
+          {categoryTree.length === 0 ? (
+            <p className="text-surface-400 text-xs text-center py-4">
+              Chưa có danh mục — vào <strong>Quản lý Danh mục</strong> để tạo
+            </p>
+          ) : (
+            <div className="max-h-64 overflow-y-auto border border-surface-700/50 rounded-xl p-3 bg-surface-800/30 space-y-0.5">
+              <CategoryCheckboxTree
+                categories={categoryTree}
+                selected={selectedCategories}
+                onChange={setSelectedCategories}
+              />
+            </div>
+          )}
+          <p className="text-[10px] text-surface-500 mt-1.5">
+            Có thể chọn nhiều danh mục. Bỏ qua nếu chưa muốn phân loại.
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-3 pt-2 border-t border-surface-700/30">
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            className="flex-1"
+          >
+            Hủy
+          </Button>
+          <Button
+            variant="brand"
+            icon={isApprovingSaving ? Loader2 : CheckCircle2}
+            onClick={onConfirm}
+            disabled={isApprovingSaving}
+            className={`flex-1 ${isApprovingSaving ? 'animate-pulse' : ''}`}
+          >
+            {isApprovingSaving ? 'Đang duyệt...' : 'Xác nhận duyệt'}
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+ApproveCategoryModal.propTypes = {
+  approveTarget: PropTypes.object,
+  categoryTree: PropTypes.array.isRequired,
+  selectedCategories: PropTypes.array.isRequired,
+  setSelectedCategories: PropTypes.func.isRequired,
+  isApprovingSaving: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onConfirm: PropTypes.func.isRequired,
+};
 
 export default function ShopConsolePage() {
   const { id } = useParams();
@@ -40,8 +565,22 @@ export default function ShopConsolePage() {
 
   const [editingProduct, setEditingProduct] = useState(null);
   const [editFormData, setEditFormData] = useState({});
+  const [sortBy, setSortBy] = useState('newest'); // 'newest' | 'oldest' | 'price-desc' | 'price-asc'
+
+  // Category approval modal
+  const [approveTarget, setApproveTarget] = useState(null);  // sản phẩm đang chờ approve
+  const [categoryTree, setCategoryTree] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [isApprovingSaving, setIsApprovingSaving] = useState(false);
 
   const shop = shops.find(s => s.id.toString() === id);
+
+  // Tải cây danh mục
+  useEffect(() => {
+    getCategoryTree()
+      .then(tree => setCategoryTree(Array.isArray(tree) ? tree : []))
+      .catch(() => {});
+  }, []);
 
   // Sync data on load
   useEffect(() => {
@@ -50,15 +589,7 @@ export default function ShopConsolePage() {
     }
   }, [shop, loading, refreshShops]);
 
-  const filteredProducts = (() => {
-    if (!shop) return [];
-    return shop.products.filter(p => {
-      const matchStatus = p.status.toLowerCase() === activeTab.toLowerCase();
-      const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || 
-                          p.description?.toLowerCase().includes(search.toLowerCase());
-      return matchStatus && matchSearch;
-    });
-  })();
+  const filteredProducts = getFilteredAndSortedProducts(shop, activeTab, search, sortBy);
 
   const handleStartCrawl = async () => {
     if (!shop) return;
@@ -73,36 +604,57 @@ export default function ShopConsolePage() {
       console.error('Crawl Error:', err);
       toast.error('Không thể kết nối tới Crawler Service', { id: 'crawl' });
     }
-      setIsCrawling(false);
+    setIsCrawling(false);
   };
 
-  const handleApprove = async (prod, updatedData = {}) => {
+  const handleApprove = (prod, updatedData = {}) => {
+    setApproveTarget({ prod, updatedData });
+    const existingCats = prod.categories?.map(c => String(c.id)) || [];
+    setSelectedCategories(existingCats);
+  };
+
+  const handleApproveConfirm = async () => {
+    if (!approveTarget) return;
+    const { prod, updatedData } = approveTarget;
+    setIsApprovingSaving(true);
     try {
+      const sizes = parseArrayValue(updatedData.sizes, prod.sizes);
+      const colors = parseArrayValue(updatedData.colors, prod.colors);
+
       const payload = {
         name: prod.name,
         description: prod.description,
         imageUrl: prod.imageUrl,
         gallery: prod.gallery || [],
-        shopPrice: prod.shopPrice,
-        dealwearPrice: prod.dealwearPrice,
         category: prod.category,
-        sizes: typeof prod.sizes === 'string' ? JSON.parse(prod.sizes || '[]') : (prod.sizes || []),
-        colors: typeof prod.colors === 'string' ? JSON.parse(prod.colors || '[]') : (prod.colors || []),
         ...updatedData,
-        status: 'ACTIVE'
+        sizes,
+        colors,
+        shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
+        dealwearPrice: Number.parseFloat(updatedData.dealwearPrice ?? prod.dealwearPrice) || 0,
+        status: 'APPROVED',
       };
 
-      toast.promise(
-        updateShopProduct(shop.id, prod.id, payload),
-        {
-          loading: 'Đang phê duyệt...',
-          success: 'Đã đưa sản phẩm lên kệ!',
-          error: 'Có lỗi xảy ra'
+      if (updatedData.createdAt) {
+        try {
+          payload.createdAt = new Date(updatedData.createdAt).toISOString();
+        } catch (e) {
+          console.warn('Invalid date format:', e);
         }
-      );
+      }
+      await updateShopProduct(shop.id, prod.id, payload);
+      if (selectedCategories.length > 0) {
+        await assignProductCategories(prod.id, selectedCategories.map(Number));
+      }
+      toast.success('Đã duyệt và đưa sản phẩm lên kệ!');
+      setApproveTarget(null);
+      setSelectedCategories([]);
       setEditingProduct(null);
     } catch (err) {
       console.error('Approve Error:', err);
+      toast.error('Có lỗi xảy ra khi duyệt');
+    } finally {
+      setIsApprovingSaving(false);
     }
   };
 
@@ -113,8 +665,8 @@ export default function ShopConsolePage() {
         description: prod.description,
         imageUrl: prod.imageUrl,
         gallery: prod.gallery || [],
-        shopPrice: prod.shopPrice,
-        dealwearPrice: prod.dealwearPrice,
+        shopPrice: Number.parseFloat(prod.shopPrice) || 0,
+        dealwearPrice: Number.parseFloat(prod.dealwearPrice) || 0,
         category: prod.category,
         sizes: typeof prod.sizes === 'string' ? JSON.parse(prod.sizes || '[]') : (prod.sizes || []),
         colors: typeof prod.colors === 'string' ? JSON.parse(prod.colors || '[]') : (prod.colors || []),
@@ -134,6 +686,23 @@ export default function ShopConsolePage() {
     }
   };
 
+  const handleDelete = async (prod) => {
+    if (globalThis.confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn sản phẩm "${prod.name}" không?\nThao tác này không thể hoàn tác.`)) {
+      try {
+        toast.promise(
+          deleteShopProduct(shop.id, prod.id),
+          {
+            loading: 'Đang xóa...',
+            success: 'Đã xóa sản phẩm vĩnh viễn',
+            error: 'Có lỗi xảy ra khi xóa'
+          }
+        );
+      } catch (err) {
+        console.error('Delete Error:', err);
+      }
+    }
+  };
+
   const handleEditClick = (prod) => {
     setEditingProduct(prod);
     setEditFormData({
@@ -143,7 +712,10 @@ export default function ShopConsolePage() {
       dealwearPrice: prod.dealwearPrice || 0,
       category: prod.category || 'INSTAGRAM_CRAWLED',
       imageUrl: prod.imageUrl,
-      gallery: prod.gallery || []
+      gallery: prod.gallery || [],
+      sizes: parseArrayToString(prod.sizes),
+      colors: parseArrayToString(prod.colors),
+      createdAt: formatDateTimeLocal(prod.createdAt)
     });
   };
 
@@ -311,21 +883,34 @@ export default function ShopConsolePage() {
                 <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? tab.color : ''}`} />
                 {tab.label}
                 <span className={`ml-1 text-[10px] px-1.5 py-0.5 rounded-full ${activeTab === tab.id ? 'bg-surface-700' : 'bg-surface-800'}`}>
-                  {shop.products.filter(p => p.status.toLowerCase() === tab.id).length}
+                  {countShopProductsByStatus(shop.products, tab.id)}
                 </span>
               </button>
             ))}
           </div>
 
-          <div className="relative w-full sm:w-64 group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500 group-focus-within:text-brand-500 transition-colors" />
-            <input 
-              type="text" 
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Tìm sản phẩm..." 
-              className="w-full bg-surface-900/60 border border-surface-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
-            />
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64 group">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500 group-focus-within:text-brand-500 transition-colors" />
+              <input 
+                type="text" 
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Tìm sản phẩm..." 
+                className="w-full bg-surface-900/60 border border-surface-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
+              />
+            </div>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="bg-surface-900/60 border border-surface-700/50 rounded-xl px-3 py-2.5 text-xs font-semibold text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition cursor-pointer"
+            >
+              <option value="newest">🕒 Mới nhất (Mới đăng trước)</option>
+              <option value="oldest">⏳ Cũ nhất (Đăng từ trước)</option>
+              <option value="price-desc">💲 Giá: Cao ➔ Thấp</option>
+              <option value="price-asc">💲 Giá: Thấp ➔ Cao</option>
+            </select>
           </div>
         </div>
 
@@ -342,185 +927,48 @@ export default function ShopConsolePage() {
           <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" : "space-y-3"}>
             {filteredProducts.map(prod => (
               viewMode === 'grid' ? (
-                <Card key={prod.id} className="group overflow-hidden border-surface-700/50 bg-surface-900/40 hover:border-brand-500/50 transition duration-500 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-500/5">
-                  <div className="aspect-[4/5] relative overflow-hidden bg-surface-800">
-                    {prod.imageUrl ? (
-                      <img loading="lazy" src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Camera className="w-10 h-10 text-surface-700" />
-                      </div>
-                    )}
-                    
-                    {/* Removed hover overlay buttons */}
-                    
-                    <div className="absolute top-2 right-2">
-                      <button type="button" className="w-8 h-8 rounded-lg bg-surface-950/60 backdrop-blur-md flex items-center justify-center text-surface-400 hover:text-white transition-colors">
-                        <MoreVertical className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="p-4 flex-1 flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[10px] uppercase tracking-widest text-surface-500 font-bold">{prod.category}</p>
-                      <span className="text-[10px] text-surface-400 font-mono">#{prod.id.toString().slice(-4)}</span>
-                    </div>
-                    <h4 className="font-semibold text-surface-200 line-clamp-1 group-hover:text-brand-400 transition-colors">{prod.name}</h4>
-                    <p className="text-xs text-surface-500 line-clamp-2 min-h-[32px]">{prod.description || 'Không có mô tả.'}</p>
-                    
-                    <div className="pt-2 mt-auto border-t border-surface-800/50 flex items-center justify-between mb-3">
-                      <div className="flex flex-col">
-                        <span className="text-[10px] text-surface-500 line-through">{formatCurrency(prod.shopPrice)}</span>
-                        <span className="text-sm font-bold text-white">{formatCurrency(prod.dealwearPrice)}</span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] text-surface-500 block">Lợi nhuận</span>
-                        <span className="text-xs font-bold text-success-400">+{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</span>
-                      </div>
-                    </div>
-                    
-                    {/* Action Buttons (Always Visible) */}
-                    <div className="flex gap-2">
-                      {prod.status?.toLowerCase() === 'pending' && (
-                        <>
-                          <Button size="sm" variant="brand" icon={CheckCircle2} className="flex-1 shadow-lg shadow-brand-500/20" onClick={(e) => { e.stopPropagation(); handleApprove(prod); }}>Duyệt</Button>
-                          <Button size="sm" variant="outline" icon={Edit} className="bg-surface-800 border-surface-700" onClick={(e) => { e.stopPropagation(); handleEditClick(prod); }}>Sửa</Button>
-                          <button type="button" onClick={(e) => { e.stopPropagation(); handleReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
-                            <XCircle className="w-4 h-4" />
-                          </button>
-                        </>
-                      )}
-                      {prod.status?.toLowerCase() === 'active' && (
-                        <Button size="sm" variant="outline" icon={XCircle} fullWidth onClick={(e) => { e.stopPropagation(); handleReject(prod); }}>Hạ kệ</Button>
-                      )}
-                      {prod.status?.toLowerCase() === 'rejected' && (
-                        <Button size="sm" variant="brand" fullWidth onClick={(e) => { e.stopPropagation(); handleEditClick(prod); }}>Duyệt lại</Button>
-                      )}
-                    </div>
-                  </div>
-                </Card>
+                <ProductCardGridItem
+                  key={prod.id}
+                  prod={prod}
+                  onApprove={handleApprove}
+                  onEditClick={handleEditClick}
+                  onReject={handleReject}
+                  onDelete={handleDelete}
+                />
               ) : (
-                <div key={prod.id} className="p-3 bg-surface-900/40 border border-surface-700/50 rounded-xl hover:bg-surface-800/40 transition-colors flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-800 shrink-0">
-                    <img loading="lazy" src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-medium text-surface-200 truncate">{prod.name}</h4>
-                    <p className="text-xs text-surface-500 truncate">{prod.description}</p>
-                  </div>
-                  <div className="text-right px-4 hidden sm:block">
-                    <p className="text-xs font-bold text-white">{formatCurrency(prod.dealwearPrice)}</p>
-                    <p className="text-[10px] text-success-400">Profit: +{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</p>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {prod.status?.toLowerCase() === 'pending' && (
-                      <button type="button" onClick={() => handleApprove(prod)} className="p-2 rounded-lg text-surface-400 hover:text-success-400 hover:bg-success-500/10" title="Duyệt nhanh"><CheckCircle2 className="w-4 h-4" /></button>
-                    )}
-                    <button type="button" onClick={() => handleEditClick(prod)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-brand-500/10" title="Chỉnh sửa"><Edit className="w-4 h-4" /></button>
-                    <button type="button" onClick={() => deleteShopProduct(shop.id, prod.id)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Xóa"><Trash2 className="w-4 h-4" /></button>
-                  </div>
-                </div>
+                <ProductListItem
+                  key={prod.id}
+                  prod={prod}
+                  onApprove={handleApprove}
+                  onEditClick={handleEditClick}
+                  onReject={handleReject}
+                  onDelete={handleDelete}
+                />
               )
             ))}
           </div>
         )}
       </div>
+
       {/* Edit Modal */}
-      {editingProduct && (
-        <Modal
-          isOpen={!!editingProduct}
-          onClose={() => setEditingProduct(null)}
-          title="Kiểm duyệt & Chỉnh sửa sản phẩm"
-          size="lg"
-        >
-          <div className="space-y-4 pt-2">
-            <div className="flex flex-col md:flex-row gap-6">
-              {/* Image Preview Section */}
-              <div className="md:w-1/3 space-y-4">
-                <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface-800 border border-surface-700/50 relative group">
-                  <img loading="lazy" src={editFormData.imageUrl} alt="" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <p className="text-[10px] text-white font-bold uppercase tracking-widest">Ảnh đại diện</p>
-                  </div>
-                </div>
+      <EditProductModal
+        editingProduct={editingProduct}
+        editFormData={editFormData}
+        setEditFormData={setEditFormData}
+        onClose={() => setEditingProduct(null)}
+        onApprove={handleApprove}
+      />
 
-                {/* Gallery Preview */}
-                {editFormData.gallery && editFormData.gallery.length > 0 && (
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-surface-500 mb-2">Ảnh phụ ({editFormData.gallery.length})</p>
-                    <div className="grid grid-cols-4 gap-2">
-                      {editFormData.gallery.map((img) => (
-                        <button 
-                          key={img} 
-                          type="button"
-                          className={`aspect-square rounded-lg overflow-hidden border cursor-pointer transition ${editFormData.imageUrl === img ? 'border-brand-500 scale-105 shadow-lg shadow-brand-500/20' : 'border-surface-700 bg-surface-800 hover:border-surface-500'}`} 
-                          onClick={() => setEditFormData({...editFormData, imageUrl: img})}
-                        >
-                          <img loading="lazy" src={img} alt="" className="w-full h-full object-cover" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="md:w-2/3 space-y-4">
-                <Input 
-                  label="Tên sản phẩm" 
-                  value={editFormData.name}
-                  onChange={(e) => setEditFormData({...editFormData, name: e.target.value})}
-                />
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <Input 
-                    label="Giá thu của Shop" 
-                    type="number"
-                    min="0"
-                    onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
-                    value={editFormData.shopPrice}
-                    onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditFormData({...editFormData, shopPrice: e.target.value}); }}
-                  />
-                  <Input 
-                    label="Giá bán trên DealWear" 
-                    type="number"
-                    min="0"
-                    onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }}
-                    value={editFormData.dealwearPrice}
-                    onChange={(e) => { const val = Number(e.target.value); if (val >= 0) setEditFormData({...editFormData, dealwearPrice: e.target.value}); }}
-                    className="border-brand-500/30 focus:border-brand-500"
-                  />
-                </div>
-                
-                <div className="pt-2">
-                  <p className="text-sm text-surface-400 mb-1">Lợi nhuận dự kiến:</p>
-                  <p className="text-xl font-bold text-success-400">
-                    {formatCurrency(Math.max(0, editFormData.dealwearPrice - editFormData.shopPrice))}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor="product-description" className="block text-sm font-medium text-surface-300">Mô tả (Caption từ Instagram)</label>
-                  <textarea 
-                    id="product-description"
-                    rows={6}
-                    value={editFormData.description}
-                    onChange={(e) => setEditFormData({...editFormData, description: e.target.value})}
-                    className="w-full rounded-xl bg-surface-900 border border-surface-700 p-3 text-surface-100 placeholder:text-surface-600 focus:outline-none focus:ring-2 focus:ring-brand-500/50 text-xs resize-none leading-relaxed"
-                  ></textarea>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-3 justify-end pt-4 border-t border-surface-800">
-              <Button variant="ghost" onClick={() => setEditingProduct(null)}>Hủy bỏ</Button>
-              <Button variant="brand" icon={CheckCircle2} onClick={() => handleApprove(editingProduct, editFormData)}>
-                Lưu & Xuất bản lên kệ
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      )}
+      {/* Modal gán danh mục khi Approve */}
+      <ApproveCategoryModal
+        approveTarget={approveTarget}
+        categoryTree={categoryTree}
+        selectedCategories={selectedCategories}
+        setSelectedCategories={setSelectedCategories}
+        isApprovingSaving={isApprovingSaving}
+        onClose={() => { setApproveTarget(null); setSelectedCategories([]); }}
+        onConfirm={handleApproveConfirm}
+      />
     </div>
   );
 }

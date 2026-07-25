@@ -16,8 +16,9 @@ import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import { shopCategories, productCategories } from '../../constants/partnerShops';
 
-const EMPTY_SHOP = { name:'', description:'', logo:'', coverImage:'', category:'Thời trang', contactPhone:'', contactZalo:'', contactMessenger:'', website:'', address:'', commissionRate:15, discountCode:'', discountPercent:5, featured:false, status:'active' };
+const EMPTY_SHOP = { name:'', description:'', logo:'', coverImage:'', category:'Thời trang', contactPhone:'', contactZalo:'', contactMessenger:'', website:'', address:'', commissionRate:15, discountCode:'', discountPercent:5, featured:false, status:'active', displayLimit:8 };
 const EMPTY_PRODUCT = { name:'', shopPrice:'', dealwearPrice:'', imageUrl:'', description:'', category:'', sizes:'', colors:'', status:'active' };
+
 
 const getDiscountedPrice = (shop, prod) => Math.round(prod.dealwearPrice * (1 - (shop.discountPercent||0)/100));
 const getProfit = (shop, prod) => prod.dealwearPrice - prod.shopPrice;
@@ -89,9 +90,9 @@ export default function PartnerShopsPage() {
 
   // Shop handlers
   const openAddShop = () => { setEditingShop(null); setShopForm(EMPTY_SHOP); setShopModal(true); };
-  const openEditShop = (s) => { setEditingShop(s); setShopForm({...EMPTY_SHOP, ...s, commissionRate: s.commissionRate||15, discountPercent: s.discountPercent||5}); setShopModal(true); };
+  const openEditShop = (s) => { setEditingShop(s); setShopForm({...EMPTY_SHOP, ...s, commissionRate: s.commissionRate||15, discountPercent: s.discountPercent||5, displayLimit: s.displayLimit||8}); setShopModal(true); };
   const saveShop = async () => {
-    const data = {...shopForm, commissionRate: Number(shopForm.commissionRate), discountPercent: Number(shopForm.discountPercent)};
+    const data = {...shopForm, commissionRate: Number(shopForm.commissionRate), discountPercent: Number(shopForm.discountPercent), displayLimit: Number(shopForm.displayLimit)};
     try {
       if (editingShop) await updateShop(editingShop.id, data);
       else await addShop(data);
@@ -101,6 +102,7 @@ export default function PartnerShopsPage() {
       // Detailed error handled in context
     }
   };
+
 
   // Product handlers
   const openAddProduct = (shopId) => { setActiveShopId(shopId); setEditingProduct(null); setProdForm(EMPTY_PRODUCT); setProductModal(true); };
@@ -260,6 +262,7 @@ export default function PartnerShopsPage() {
                         {shop.products.map(prod => {
                           const discounted = getDiscountedPrice(shop, prod);
                           const profit = getProfit(shop, prod);
+                          const isApproved = prod.status?.toLowerCase() === 'approved' || prod.status?.toLowerCase() === 'active';
                           return (
                             <tr key={prod.id} className="hover:bg-surface-800/30 transition-colors">
                               <td className="px-3 py-2.5">
@@ -274,11 +277,11 @@ export default function PartnerShopsPage() {
                               <td className="px-3 py-2.5 text-right font-semibold text-surface-200">{formatCurrency(prod.dealwearPrice)}</td>
                               <td className="px-3 py-2.5 text-right text-success-400 font-medium">{formatCurrency(discounted)}</td>
                               <td className="px-3 py-2.5 text-right"><span className={`font-semibold ${profit > 0 ? 'text-brand-400' : 'text-danger-400'}`}>+{formatCurrency(profit)}</span></td>
-                              <td className="px-3 py-2.5 text-center"><Badge status={prod.status}>{prod.status === 'active' ? 'Bán' : 'Ẩn'}</Badge></td>
+                              <td className="px-3 py-2.5 text-center"><Badge status={isApproved ? 'active' : 'inactive'}>{isApproved ? 'Bán' : 'Ẩn'}</Badge></td>
                               <td className="px-3 py-2.5">
                                 <div className="flex items-center justify-end gap-1">
                                   <button type="button" onClick={() => openEditProduct(shop.id, prod)} className="p-1.5 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-surface-700 transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
-                                  <button type="button" onClick={() => updateShopProduct(shop.id, prod.id, {status: prod.status === 'active' ? 'inactive' : 'active'})} className="p-1.5 rounded-lg text-surface-400 hover:text-warning-400 hover:bg-surface-700 transition-colors">{prod.status === 'active' ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button>
+                                  <button type="button" onClick={() => updateShopProduct(shop.id, prod.id, {status: isApproved ? 'REJECTED' : 'APPROVED'})} className="p-1.5 rounded-lg text-surface-400 hover:text-warning-400 hover:bg-surface-700 transition-colors">{isApproved ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button>
                                   <button type="button" onClick={() => openDelete('product', prod, shop.id)} className="p-1.5 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-surface-700 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                                 </div>
                               </td>
@@ -313,11 +316,13 @@ export default function PartnerShopsPage() {
           </div>
           <div><label htmlFor="shop-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="shop-desc" value={shopForm.description} onChange={e => setShopField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition resize-none placeholder:text-surface-500" placeholder="Mô tả cửa hàng..." /></div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Input id="shop-commission" label="% Markup (hoa hồng)" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={shopForm.commissionRate} onChange={e => { const val = Number(e.target.value); if (val >= 0) setShopField('commissionRate', e.target.value) }} placeholder="15" />
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <Input id="shop-commission" label="% Markup (hoa hồng)" type="number" min="0" onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }} value={shopForm.commissionRate} onChange={e => { const val = Number(e.target.value); if (val >= 0) setShopField('commissionRate', e.target.value) }} placeholder="15" />
             <Input id="shop-code" label="Mã giảm giá" value={shopForm.discountCode} onChange={e => setShopField('discountCode', e.target.value)} placeholder="DEALWEAR10" />
-            <Input id="shop-discount" label="% Giảm cho khách" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={shopForm.discountPercent} onChange={e => { const val = Number(e.target.value); if (val >= 0) setShopField('discountPercent', e.target.value) }} placeholder="5" />
+            <Input id="shop-discount" label="% Giảm cho khách" type="number" min="0" onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }} value={shopForm.discountPercent} onChange={e => { const val = Number(e.target.value); if (val >= 0) setShopField('discountPercent', e.target.value) }} placeholder="5" />
+            <Input id="shop-display-limit" label="Số SP hiển thị" type="number" value={shopForm.displayLimit} onChange={e => setShopField('displayLimit', e.target.value)} placeholder="8" />
           </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="shop-phone" label="Điện thoại" value={shopForm.contactPhone} onChange={e => setShopField('contactPhone', e.target.value)} placeholder="0969..." />
             <Input id="shop-web" label="Website" value={shopForm.website} onChange={e => setShopField('website', e.target.value)} placeholder="https://..." />
@@ -339,8 +344,8 @@ export default function PartnerShopsPage() {
         <div className="space-y-4">
           <Input id="prod-name" label="Tên sản phẩm *" value={prodForm.name} onChange={e => setProdField('name', e.target.value)} placeholder="Nike Air Max 90" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input id="prod-shop-price" label="Giá gốc tại Shop (₫) *" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={prodForm.shopPrice} onChange={e => { const val = Number(e.target.value); if (val >= 0) setProdField('shopPrice', e.target.value) }} placeholder="3200000" />
-            <Input id="prod-dw-price" label="Giá trên DealWear (₫)" type="number" min="0" onKeyPress={(e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); }} value={prodForm.dealwearPrice} onChange={e => { const val = Number(e.target.value); if (val >= 0) setProdField('dealwearPrice', e.target.value) }} placeholder="Tự tính từ markup" />
+            <Input id="prod-shop-price" label="Giá gốc tại Shop (₫) *" type="number" min="0" onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }} value={prodForm.shopPrice} onChange={e => { const val = Number(e.target.value); if (val >= 0) setProdField('shopPrice', e.target.value) }} placeholder="3200000" />
+            <Input id="prod-dw-price" label="Giá trên DealWear (₫)" type="number" min="0" onKeyPress={(e) => { if (!/\d/.test(e.key)) e.preventDefault(); }} value={prodForm.dealwearPrice} onChange={e => { const val = Number(e.target.value); if (val >= 0) setProdField('dealwearPrice', e.target.value) }} placeholder="Tự tính từ markup" />
           </div>
           {prodForm.shopPrice && prodForm.dealwearPrice && Number(prodForm.dealwearPrice) > Number(prodForm.shopPrice) && (
             <div className="p-3 bg-brand-500/10 border border-brand-500/20 rounded-xl text-xs space-y-1">
