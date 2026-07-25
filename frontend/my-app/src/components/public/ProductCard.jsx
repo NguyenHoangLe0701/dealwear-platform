@@ -1,7 +1,7 @@
 import { useState, useContext } from 'react';
 import PropTypes from 'prop-types';
 import { useNavigate, Link } from 'react-router-dom';
-import { Heart, ImageOff, ShoppingBag, Trash2 } from 'lucide-react';
+import { Heart, ImageOff, ShoppingBag, Trash2, Star } from 'lucide-react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { formatCurrency } from '../../utils/formatters';
 import { useSavedProducts } from '../../store/SavedProductsContext';
@@ -79,6 +79,25 @@ QuickShopButton.propTypes = {
   onClick: PropTypes.func.isRequired,
 };
 
+function getSecondaryImage(gallery, imageUrl) {
+  if (!gallery) return null;
+  try {
+    const galleryArr = typeof gallery === 'string' ? JSON.parse(gallery) : gallery;
+    if (Array.isArray(galleryArr) && galleryArr.length > 0) {
+      return galleryArr.find(img => img && img !== imageUrl) || galleryArr[1] || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function getWishlistTitle(isSavedPage, saved) {
+  if (isSavedPage) return 'Xóa khỏi danh sách';
+  if (saved) return 'Bỏ yêu thích';
+  return 'Yêu thích';
+}
+
 export default function ProductCard({ product, index = 0, isSavedPage = false, onRemoveClick }) {
   const navigate = useNavigate();
   const [imgError, setImgError] = useState(false);
@@ -101,7 +120,14 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
     }
   };
 
-  const { id, name, price, originalPrice, category, imageUrl } = product;
+  const { id, name, price, originalPrice, category, imageUrl, featured, categories, gallery } = product;
+
+  const secondaryImage = getSecondaryImage(gallery, imageUrl);
+
+  // Tên danh mục hiển thị: dùng categories[] mới nếu có, fallback về category string cũ
+  const displayCategory = (categories && categories.length > 0)
+    ? categories.map(c => c.name).join(', ')
+    : category;
 
   const discount = calculateDiscount(product, originalPrice);
 
@@ -125,18 +151,20 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
     }
   };
 
-  let wishlistTitle = 'Yêu thích';
-  if (isSavedPage) {
-    wishlistTitle = 'Xóa khỏi danh sách';
-  } else if (saved) {
-    wishlistTitle = 'Bỏ yêu thích';
-  }
+  const wishlistTitle = getWishlistTitle(isSavedPage, saved);
 
   const isTouch = globalThis.window !== undefined && 'ontouchstart' in globalThis;
   const isExpired = isExpiredProduct(product);
 
   const qsOpacity = (hovered || isTouch) && !isExpired ? 1 : 0;
   const qsTransform = (hovered || isTouch) && !isExpired ? 'translateY(0)' : 'translateY(8px)';
+
+  let primaryImgClass = 'scale-100 opacity-100';
+  if (isExpired) {
+    primaryImgClass = 'grayscale opacity-60';
+  } else if (hovered) {
+    primaryImgClass = secondaryImage ? 'scale-105 opacity-0' : 'scale-108 opacity-100';
+  }
 
   return (
     <div // NOSONAR
@@ -160,14 +188,25 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
             <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
           </div>
         ) : (
-          <img
-            src={imageUrl}
-            alt={name}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className={`w-full h-full object-cover transition-transform duration-700 ease-out ${isExpired ? 'grayscale opacity-60' : ''}`}
-            style={{ transform: hovered && !isExpired ? 'scale(1.06)' : 'scale(1)' }}
-          />
+          <>
+            <img
+              src={imageUrl}
+              alt={name}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className={`w-full h-full object-cover transition-all duration-700 ease-out ${primaryImgClass}`}
+            />
+            {secondaryImage && !isExpired && (
+              <img
+                src={secondaryImage}
+                alt={`${name} góc 2`}
+                loading="lazy"
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+                  hovered ? 'scale-108 opacity-100' : 'scale-100 opacity-0'
+                }`}
+              />
+            )}
+          </>
         )}
 
         <div
@@ -186,6 +225,12 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
         )}
 
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+          {featured && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-400 text-gray-900 text-[10px] font-black tracking-wider rounded-full shadow-sm">
+              <Star className="w-2.5 h-2.5 fill-gray-900" />
+              Nổi bật
+            </span>
+          )}
           {!isExpired && discount > 0 && (
             <span className="inline-flex items-center px-2.5 py-0.5 bg-rose-500 text-white text-[10px] font-black tracking-wider rounded-full shadow-sm">
               −{discount}%
@@ -229,7 +274,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
 
       <div className="mt-3.5 flex flex-col gap-1 px-0.5">
         <p className="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">
-          {category}
+          {displayCategory}
         </p>
 
         <Link
@@ -271,6 +316,14 @@ ProductCard.propTypes = {
     discount: PropTypes.number,
     stock: PropTypes.number,
     status: PropTypes.string,
+    featured: PropTypes.bool,
+    gallery: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
+    categories: PropTypes.arrayOf(
+      PropTypes.shape({
+        id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+        name: PropTypes.string,
+      })
+    ),
   }).isRequired,
   index: PropTypes.number,
   isSavedPage: PropTypes.bool,

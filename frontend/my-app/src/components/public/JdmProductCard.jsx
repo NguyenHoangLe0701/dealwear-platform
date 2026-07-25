@@ -23,6 +23,28 @@ const JdmProductCard = ({ product, isDark }) => {
     borderColor: '#f0f0f0'
   };
 
+  const primaryImage = product.image || product.imageUrl || 'https://placehold.co/400x600?text=No+Image';
+
+  let secondaryImage = null;
+  try {
+    let galleryArr = [];
+    if (typeof product.gallery === 'string') {
+      galleryArr = JSON.parse(product.gallery || '[]');
+    } else if (Array.isArray(product.gallery)) {
+      galleryArr = product.gallery;
+    }
+    if (Array.isArray(galleryArr) && galleryArr.length > 0) {
+      secondaryImage = galleryArr.find(img => img && img !== primaryImage) || galleryArr[1] || null;
+    }
+  } catch {
+    secondaryImage = null;
+  }
+
+  let primaryImgClass = 'scale-100 opacity-100';
+  if (hovered) {
+    primaryImgClass = secondaryImage ? 'scale-105 opacity-0' : 'scale-108 opacity-100';
+  }
+
   return (
     <Link to={`/jdm-prints/${product.id}`} className="block">
       <MotionDiv 
@@ -33,21 +55,34 @@ const JdmProductCard = ({ product, isDark }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        {/* Image Container */}
+        {/* Image Container with 2nd Photo Hover Swap */}
         <div 
-          className="relative overflow-hidden mb-4 transition duration-700 ease-out"
+          className="relative overflow-hidden mb-3 transition duration-700 ease-out"
           style={{ 
             background: theme.imageBg, 
             borderRadius: '1rem',
             aspectRatio: '3/4'
           }}
         >
-          <img loading="lazy" 
-            src={product.image || product.imageUrl || 'https://placehold.co/400x600?text=No+Image'} 
+          {/* Main Primary Image */}
+          <img 
+            loading="lazy" 
+            src={primaryImage} 
             alt={product.name} 
-            className="w-full h-full object-cover transition-transform duration-1000 ease-out"
-            style={{ transform: hovered ? 'scale(1.08)' : 'scale(1)' }}
+            className={`w-full h-full object-cover transition-all duration-700 ease-out ${primaryImgClass}`}
           />
+
+          {/* 2nd Alternate Photo Swap on Hover */}
+          {secondaryImage && (
+            <img 
+              loading="lazy" 
+              src={secondaryImage} 
+              alt={`${product.name} góc chụp 2`} 
+              className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+                hovered ? 'scale-108 opacity-100' : 'scale-100 opacity-0'
+              }`}
+            />
+          )}
 
           {/* Quick Actions Overlay */}
           <div 
@@ -66,18 +101,23 @@ const JdmProductCard = ({ product, isDark }) => {
           </div>
         </div>
 
-        {/* Info Section */}
-        <div className="px-1 text-center">
-          <p className="text-[9px] font-black uppercase tracking-[0.3em] mb-2" style={{ color: theme.textMuted }}>
-            {product.category || 'CATEGORY'}
-          </p>
-          <h3 className="text-sm lg:text-base font-black uppercase tracking-tight leading-tight mb-2 group-hover:text-brand-500 transition-colors line-clamp-2" style={{ color: theme.textPrimary }}>
-            {product.name}
-          </h3>
-          <div className="flex items-center justify-center gap-2">
-            <span className="text-xs font-bold" style={{ color: theme.textPrimary }}>
-              {Number(product.dealwearPrice || product.price || 0).toLocaleString('vi-VN')} VND
+        {/* Info Section (Outfit Minimalist 2-Column Row Layout) */}
+        <div className="px-1 pt-1 space-y-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 
+              className="text-sm sm:text-base font-bold uppercase tracking-tight leading-snug group-hover:text-brand-500 transition-colors duration-300 line-clamp-1" 
+              style={{ color: theme.textPrimary }}
+            >
+              {product.name}
+            </h3>
+            <span className="text-xs sm:text-sm font-extrabold shrink-0" style={{ color: theme.textPrimary }}>
+              {Number(product.dealwearPrice || product.price || 0).toLocaleString('vi-VN')} đ
             </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest" style={{ color: theme.textMuted }}>
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-500 inline-block" />
+            <span>{product.category || 'THỜI TRANG'}</span>
           </div>
         </div>
       </MotionDiv>
@@ -94,6 +134,7 @@ JdmProductCard.propTypes = {
     image: PropTypes.string,
     imageUrl: PropTypes.string,
     category: PropTypes.string,
+    gallery: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
   }).isRequired,
   isDark: PropTypes.bool.isRequired,
 };

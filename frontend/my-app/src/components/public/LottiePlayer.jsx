@@ -63,7 +63,7 @@ export default function LottiePlayer({ src, style, loop = true, autoplay = true,
           loop={loop}
           autoplay={autoplay}
           dotLottieRefCallback={dotLottieRefCallback}
-          onLoadError={handleLoadError}
+          onError={handleLoadError}
           renderConfig={{ autoResize: true }}
           style={{ width: '100%', height: '100%' }}
           {...props}

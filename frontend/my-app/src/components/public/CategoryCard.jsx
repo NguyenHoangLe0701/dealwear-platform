@@ -2,8 +2,9 @@
  * CategoryCard — Visual category card for the homepage showcase.
  * Features: icon, gradient overlay, product count, hover lift.
  */
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { Shirt, Headphones, Sparkles, Watch, Lamp, ShoppingBag, Paintbrush, Briefcase, Footprints } from 'lucide-react';
+import { Shirt, Headphones, Sparkles, Watch, ShoppingBag, Paintbrush, Briefcase, Footprints } from 'lucide-react';
 
 const CATEGORY_CONFIG = {
   'Thời trang': {
@@ -12,17 +13,17 @@ const CATEGORY_CONFIG = {
     shadow: 'shadow-violet-500/25',
     bg: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop',
   },
-  'Điện tử': {
-    icon: Headphones,
-    gradient: 'from-blue-500 to-cyan-600',
-    shadow: 'shadow-blue-500/25',
-    bg: 'https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=400&h=300&fit=crop',
+  'Túi xách': {
+    icon: Briefcase,
+    gradient: 'from-pink-500 to-rose-600',
+    shadow: 'shadow-pink-500/25',
+    bg: 'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=400&h=300&fit=crop',
   },
-  'Mỹ phẩm': {
-    icon: Paintbrush,
-    gradient: 'from-rose-500 to-pink-600',
-    shadow: 'shadow-rose-500/25',
-    bg: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=300&fit=crop',
+  'Túi & Balo': {
+    icon: Briefcase,
+    gradient: 'from-pink-500 to-rose-600',
+    shadow: 'shadow-pink-500/25',
+    bg: 'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=400&h=300&fit=crop',
   },
   'Phụ kiện': {
     icon: Watch,
@@ -30,23 +31,29 @@ const CATEGORY_CONFIG = {
     shadow: 'shadow-amber-500/25',
     bg: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=400&h=300&fit=crop',
   },
-  'Gia dụng': {
-    icon: Lamp,
-    gradient: 'from-emerald-500 to-teal-600',
-    shadow: 'shadow-emerald-500/25',
-    bg: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=400&h=300&fit=crop',
-  },
-  'Túi xách': {
-    icon: Briefcase,
-    gradient: 'from-pink-500 to-rose-600',
-    shadow: 'shadow-pink-500/25',
-    bg: 'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=400&h=300&fit=crop',
-  },
   'Giày dép': {
     icon: Footprints,
     gradient: 'from-orange-500 to-red-600',
     shadow: 'shadow-orange-500/25',
     bg: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=400&h=300&fit=crop',
+  },
+  'Mỹ phẩm': {
+    icon: Paintbrush,
+    gradient: 'from-rose-500 to-pink-600',
+    shadow: 'shadow-rose-500/25',
+    bg: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=300&fit=crop',
+  },
+  'Điện tử': {
+    icon: Headphones,
+    gradient: 'from-blue-500 to-cyan-600',
+    shadow: 'shadow-blue-500/25',
+    bg: 'https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=400&h=300&fit=crop',
+  },
+  'Secondhand': {
+    icon: Sparkles,
+    gradient: 'from-emerald-500 to-teal-600',
+    shadow: 'shadow-emerald-500/25',
+    bg: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=400&h=300&fit=crop',
   },
 };
 
@@ -55,7 +62,7 @@ export default function CategoryCard({ name, count }) {
     icon: ShoppingBag,
     gradient: 'from-gray-500 to-gray-600',
     shadow: 'shadow-gray-500/25',
-    bg: '',
+    bg: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop',
   };
   const Icon = config.icon;
 
@@ -88,3 +95,12 @@ export default function CategoryCard({ name, count }) {
     </Link>
   );
 }
+
+CategoryCard.propTypes = {
+  name: PropTypes.string.isRequired,
+  count: PropTypes.number,
+};
+
+CategoryCard.defaultProps = {
+  count: 0,
+};

@@ -8,7 +8,7 @@ const TICKER_ITEMS = [
   { label: 'Adidas Stan Smith', discount: '-30%', platform: 'Shopee', emoji: '👟' },
   { label: 'Túi Coach Tabby', discount: '-35%', platform: 'Lazada', emoji: '👜' },
   { label: 'Zara Blazer Collection', discount: '-25%', platform: 'Shopee', emoji: '🧥' },
-  { label: 'Uniqlo AIRism T-Shirt', discount: '-20%', platform: 'Shopee', emoji: '👕' },
+  { label: 'Uniqlo AIRism T-Shirt', discount: '-20%', platform: 'Shopee', emoji: '👔' },
   { label: 'MLB New Fit Cap', discount: '-45%', platform: 'Lazada', emoji: '🧢' },
   { label: 'Levi\'s 501 Original', discount: '-28%', platform: 'Shopee', emoji: '👖' },
   { label: 'Converse Chuck Taylor', discount: '-33%', platform: 'Lazada', emoji: '👟' },

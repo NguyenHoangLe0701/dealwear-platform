@@ -5,8 +5,8 @@
 .section_hero_shops {
   position: relative;
   width: 100%;
-  /* Parent has pt-[80px] so we subtract that to fill exactly the remaining viewport */
-  height: calc(100vh - 80px);
+  /* Parent has pt-[50px] so we subtract that to fill exactly the remaining viewport */
+  height: calc(100vh - 50px);
   background-color: #0a0a0c;
   color: #fff;
   overflow: hidden;
@@ -15,6 +15,7 @@
   justify-content: center;
   align-items: center;
 }
+
 
 /* ── Typography helpers ── */
 .shero_mono {
@@ -38,7 +39,8 @@
 ── */
 .shero_nav {
   position: absolute;
-  top: 3.5rem;
+  top: 2.25rem;
+
   left: 0;
   right: 0;
   /* 3-column grid: left | center | right — MENU always exactly centered */
@@ -132,8 +134,9 @@
     height: 60vh;
   }
   .section_hero_shops {
-    height: calc(100vh - 80px);
+    height: calc(100vh - 50px);
   }
+
 }
 
 @media (max-width: 768px) {
