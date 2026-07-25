@@ -56,6 +56,7 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                 });
     }
 
+
     private Mono<Boolean> checkBlacklist(String jwt) {
         return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt);
     }
