@@ -104,6 +104,8 @@ services:
     image: dw-gateway:latest
     container_name: api-gateway
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
@@ -132,6 +134,8 @@ services:
     image: dw-auth:latest
     container_name: auth-service
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
@@ -153,6 +157,8 @@ services:
       dockerfile: service/product-service/Dockerfile
     container_name: product-service
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
@@ -169,6 +175,8 @@ services:
       dockerfile: service/notification-service/Dockerfile
     container_name: notification-service
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
@@ -188,6 +196,8 @@ services:
       dockerfile: service/affiliate-service/Dockerfile
     container_name: affiliate-service
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
