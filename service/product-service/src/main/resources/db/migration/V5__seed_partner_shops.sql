@@ -5,7 +5,7 @@
 
 -- 1. Shop: Au Agpt (Instagram: aphiau_garments)
 INSERT INTO partner_shops (id, slug, name, description, logo, cover_image, category, website, commission_rate, discount_code, discount_percent, featured, status)
-VALUES (1778600000001, 'aphiau-garments', 'Au Agpt (A Phi Âu) 👕', 'High-end streetwear and artisanal garments from Vietnam.', 
+VALUES (1778600000001, 'aphiau-garments', 'Au Agpt (A Phi Âu)', 'High-end streetwear and artisanal garments from Vietnam.', 
         '/src/image/auagpt.jpg', 
         '/src/image/auagpt.jpg', 
         'Thời trang', 'https://www.instagram.com/aphiau_garments/', 15.00, 'APHIAU10', 10.00, TRUE, 'active')
