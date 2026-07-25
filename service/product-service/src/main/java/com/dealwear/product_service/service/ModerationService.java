@@ -1,8 +1,10 @@
 package com.dealwear.product_service.service;
 
 import com.dealwear.product_service.dto.ModerationResponse;
+import com.dealwear.product_service.entity.ProductCategory;
 import com.dealwear.product_service.entity.ShopProduct;
 import com.dealwear.product_service.exception.ResourceNotFoundException;
+import com.dealwear.product_service.repository.ProductCategoryRepository;
 import com.dealwear.product_service.repository.ShopProductRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Service xử lý nghiệp vụ Moderation (Duyệt/Từ chối sản phẩm) cho Admin.
@@ -29,6 +34,8 @@ public class ModerationService {
     private static final String PRODUCT_NOT_FOUND = "Không tìm thấy sản phẩm ID: ";
 
     private final ShopProductRepository shopProductRepository;
+    private final ProductCategoryRepository productCategoryRepository;
+    private final PartnerShopService partnerShopService;
 
     /**
      * Lấy danh sách sản phẩm đang chờ duyệt (PENDING).
@@ -61,6 +68,9 @@ public class ModerationService {
         product.setRejectReason(null);
         shopProductRepository.save(product);
 
+        // Xóa cache Redis để trang public hiển thị đúng ngay sau khi duyệt
+        partnerShopService.evictProductCaches(product.getShop().getId());
+
         log.info("[MODERATION] Product {} approved by admin {}. Status: {} → APPROVED",
                 productId, adminId, previousStatus);
 
@@ -82,6 +92,9 @@ public class ModerationService {
         product.setModeratedAt(LocalDateTime.now());
         shopProductRepository.save(product);
 
+        // Xóa cache Redis để trang public ẩn sản phẩm bị từ chối ngay lập tức
+        partnerShopService.evictProductCaches(product.getShop().getId());
+
         log.info("[MODERATION] Product {} rejected by admin {}. Reason: {}",
                 productId, adminId, reason);
 
@@ -94,6 +107,40 @@ public class ModerationService {
     @Transactional(readOnly = true)
     public long countPendingProducts() {
         return shopProductRepository.countByStatus("PENDING");
+    }
+
+    // --- Private Helper ---
+
+    /**
+     * Gán danh mục cho sản phẩm (thay thế toàn bộ list cũ).
+     */
+    @Transactional
+    public void assignCategories(Long productId, List<Long> categoryIds) {
+        ShopProduct product = shopProductRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException(PRODUCT_NOT_FOUND + productId));
+
+        Set<ProductCategory> categories = new HashSet<>();
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            List<ProductCategory> found = productCategoryRepository.findAllById(categoryIds);
+            categories.addAll(found);
+        }
+        product.setCategories(categories);
+        shopProductRepository.save(product);
+        partnerShopService.evictProductCaches(product.getShop().getId());
+        log.info("[MODERATION] Product {} categories updated: {}", productId, categoryIds);
+    }
+
+    /**
+     * Đặt / bỏ pin nổi bật cho sản phẩm.
+     */
+    @Transactional
+    public void setFeatured(Long productId, boolean featured) {
+        ShopProduct product = shopProductRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException(PRODUCT_NOT_FOUND + productId));
+        product.setFeatured(featured);
+        shopProductRepository.save(product);
+        partnerShopService.evictProductCaches(product.getShop().getId());
+        log.info("[MODERATION] Product {} featured = {}", productId, featured);
     }
 
     // --- Private Helper ---
