@@ -41,6 +41,8 @@ out/
 **/src/main/resources/application-local.*
 **/src/main/resources/application-secrets.*
 **/src/main/resources/application-dev.*
+*secrets.yaml
+*secrets.yml
 # Certificates and Keystores
 *.jks
 *.p12
@@ -71,6 +73,7 @@ docker-compose.override.yml
 # Database
 # ======================
 *.sql
+!**/db/migration/*.sql
 *.dump
 *.db
 *.sqlite
