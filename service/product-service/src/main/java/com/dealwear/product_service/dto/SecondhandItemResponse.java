@@ -2,6 +2,7 @@ package com.dealwear.product_service.dto;
 
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -17,6 +18,7 @@ public class SecondhandItemResponse {
     private BigDecimal price;
     private BigDecimal originalPrice;
     private String imageUrl;
+    private List<String> imageUrls;
     private String description;
     private String status;
     private String rejectReason;

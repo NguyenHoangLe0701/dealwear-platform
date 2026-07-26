@@ -15,6 +15,7 @@ import BuyTransitionOverlay from '../../components/public/BuyTransitionOverlay';
 import { useProducts } from '../../store/ProductContext';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 import { formatCurrency } from '../../utils/formatters';
+import { MOCK_PRODUCTS as MOCK_SECONDHAND_PRODUCTS } from '../../constants/mockSecondhandProducts';
 import PropTypes from 'prop-types';
 
 /* ── Sub-components to reduce Cognitive Complexity ── */
@@ -100,8 +101,15 @@ function ProductSkeleton() {
 }
 
 function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle, handleShare, copied, discount }) {
+  const [selectedImg, setSelectedImg] = useState(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
+
+  const activeImg = selectedImg || product?.imageUrl || '';
+
+  const images = product?.imageUrls && Array.isArray(product.imageUrls) && product.imageUrls.length > 0 
+    ? product.imageUrls 
+    : [product?.imageUrl].filter(Boolean);
 
   return (
     <div className="relative">
@@ -114,7 +122,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
           </div>
         ) : (
           <img loading="lazy"
-            src={product.imageUrl}
+            src={activeImg || product.imageUrl}
             alt={product.name}
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
@@ -131,14 +139,23 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
           <div className="absolute inset-0 bg-linear-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] dark:from-surface-800 dark:via-surface-700 dark:to-surface-800 animate-pulse" />
         )}
 
-        {/* Discount badge */}
-        {discount > 0 && (
+        {/* Secondhand Condition / Discount badge */}
+        {(product.isSecondhand || String(product.id).startsWith('SH-')) ? (
+          <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5">
+            <span className="px-3.5 py-1.5 bg-emerald-600 text-white font-black text-[10px] uppercase tracking-widest rounded-full shadow-lg">
+              {product.condition ? `${product.condition}% New` : 'Secondhand'}
+            </span>
+            <span className="px-3 py-1 bg-gray-900/90 backdrop-blur-md text-emerald-400 font-bold text-[9px] uppercase tracking-widest rounded-full shadow-md w-max">
+              ⚡ Auth Verified
+            </span>
+          </div>
+        ) : discount > 0 ? (
           <div className="absolute top-4 left-4">
             <span className="px-3 py-1 bg-rose-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
               −{discount}%
             </span>
           </div>
-        )}
+        ) : null}
 
         {/* Action buttons — image overlay */}
         <div className="absolute top-4 right-4 flex flex-col gap-2">
@@ -183,6 +200,29 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
         </div>
       </div>
 
+      {/* Thumbnail gallery for multi-image items */}
+      {images.length > 1 && (
+        <div className="mt-3 grid grid-cols-5 gap-2">
+          {images.map((imgUrl, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setSelectedImg(imgUrl);
+                setImgLoaded(false);
+              }}
+              className={`relative aspect-square rounded-xl overflow-hidden border-2 transition ${
+                activeImg === imgUrl 
+                  ? 'border-emerald-600 shadow-md scale-105' 
+                  : 'border-transparent opacity-70 hover:opacity-100'
+              }`}
+            >
+              <img loading="lazy" src={imgUrl} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Eco note below image */}
       <div className="mt-5 flex items-center gap-2 text-[11px] text-gray-400">
         <Leaf className="w-3.5 h-3.5 text-green-500 shrink-0" />
@@ -222,19 +262,37 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
           {product.name}
         </h1>
 
-        {/* Rating + sold */}
-        <div className="flex items-center flex-wrap gap-x-4 gap-y-2 mt-1">
-          <div className="flex items-center gap-1.5">
-            <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">4.8</span>
-            <span className="text-sm text-gray-500 dark:text-surface-400">(256 đánh giá)</span>
+        {/* Rating + sold or Secondhand Seller Info */}
+        {(product.isSecondhand || String(product.id).startsWith('SH-')) ? (
+          <div className="flex items-center flex-wrap gap-3 mt-2 p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200/60 dark:border-emerald-800/40">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-gray-500 dark:text-surface-400">Người bán:</span>
+              <span className="text-sm font-black text-emerald-700 dark:text-emerald-300">{product.seller?.name || 'Ký gửi DealWear'}</span>
+            </div>
+            <div className="w-1 h-1 rounded-full bg-emerald-300 dark:bg-emerald-700"></div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-gray-500 dark:text-surface-400">Uy tín:</span>
+              <span className="px-2 py-0.5 bg-emerald-600 text-white text-xs font-black rounded-md">{product.seller?.trustScore || 95}%</span>
+            </div>
+            <div className="w-1 h-1 rounded-full bg-emerald-300 dark:bg-emerald-700"></div>
+            <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              ⚡ Hàng chính hãng đã kiểm định
+            </div>
           </div>
-          <div className="w-1 h-1 rounded-full bg-gray-300 dark:bg-surface-600"></div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">1.2K</span>
-            <span className="text-sm text-gray-500 dark:text-surface-400">Đã bán</span>
+        ) : (
+          <div className="flex items-center flex-wrap gap-x-4 gap-y-2 mt-1">
+            <div className="flex items-center gap-1.5">
+              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <span className="text-sm font-semibold text-gray-900 dark:text-white">4.8</span>
+              <span className="text-sm text-gray-500 dark:text-surface-400">(256 đánh giá)</span>
+            </div>
+            <div className="w-1 h-1 rounded-full bg-gray-300 dark:bg-surface-600"></div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-semibold text-gray-900 dark:text-white">1.2K</span>
+              <span className="text-sm text-gray-500 dark:text-surface-400">Đã bán</span>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Price block */}
@@ -287,13 +345,25 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
 
       {/* CTA */}
       <div className="flex flex-col gap-3">
-        <button type="button"
-          onClick={() => handleBuyNow()}
-          className="flex items-center justify-center gap-3 w-full py-4 bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-brand-500/25"
-        >
-          Mua ngay
-          <ExternalLink className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </button>
+        {(product.isSecondhand || String(product.id).startsWith('SH-')) ? (
+          <a
+            href={`https://zalo.me/${product.contactInfo || '0969581049'}`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-center gap-3 w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-emerald-600/25"
+          >
+            <span>💬 Nhắn Zalo thương lượng / Mua ngay ({product.contactInfo || '0969581049'})</span>
+            <ExternalLink className="w-3.5 h-3.5 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
+        ) : (
+          <button type="button"
+            onClick={() => handleBuyNow()}
+            className="flex items-center justify-center gap-3 w-full py-4 bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-black uppercase tracking-[0.18em] rounded-full transition duration-200 hover:-translate-y-0.5 active:translate-y-0 group shadow-xl shadow-brand-500/25"
+          >
+            Mua ngay
+            <ExternalLink className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </button>
+        )}
 
         {/* Wishlist button with heart animation */}
         <div className="relative">
@@ -325,10 +395,17 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
       </div>
 
       {/* Trust */}
-      <p className="flex items-start gap-2 text-[11px] text-gray-400 leading-relaxed -mt-1">
-        <Check className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
-        Bạn sẽ được chuyển sang trang đối tác để hoàn tất mua hàng an toàn.
-      </p>
+      {(product.isSecondhand || String(product.id).startsWith('SH-')) ? (
+        <p className="flex items-start gap-2 text-[11px] text-emerald-600 dark:text-emerald-400 leading-relaxed -mt-1 font-medium">
+          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+          Sản phẩm secondhand được kiểm định bởi DealWear. Nhắn tin qua Zalo để trao đổi chi tiết và kiểm tra thực tế với người bán.
+        </p>
+      ) : (
+        <p className="flex items-start gap-2 text-[11px] text-gray-400 leading-relaxed -mt-1">
+          <Check className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+          Bạn sẽ được chuyển sang trang đối tác để hoàn tất mua hàng an toàn.
+        </p>
+      )}
     </div>
   );
 }
@@ -405,14 +482,31 @@ export default function ProductDetailPage() {
         if (prodRes.success && !ignore) {
           setProduct(prodRes.data);
           
-          // Fetch related products
-          const relatedRes = await fetchProductsApi({ 
-            categoryId: prodRes.data.category, 
-            page: 0, 
-            size: 5 
-          });
-          if (relatedRes.success && !ignore) {
-            setRelated(relatedRes.data.content.filter(p => String(p.id) !== String(id)).slice(0, 4));
+          if (prodRes.data.isSecondhand || String(id).startsWith('SH-')) {
+            let allSecondhand = [];
+            try {
+              const stored = localStorage.getItem('dealwear_secondhand_items:v3');
+              if (stored) allSecondhand = JSON.parse(stored).filter(i => i.status === 'APPROVED');
+            } catch (err) {
+              console.warn('Failed to parse secondhand items:', err);
+            }
+            if (allSecondhand.length === 0) {
+              allSecondhand = MOCK_SECONDHAND_PRODUCTS || [];
+            }
+            const rel = allSecondhand
+              .filter(p => String(p.id) !== String(id) && (p.category === prodRes.data.category || !prodRes.data.category))
+              .slice(0, 4);
+            if (!ignore) setRelated(rel);
+          } else {
+            // Fetch related products
+            const relatedRes = await fetchProductsApi({ 
+              categoryId: prodRes.data.category, 
+              page: 0, 
+              size: 5 
+            });
+            if (relatedRes.success && !ignore) {
+              setRelated(relatedRes.data.content.filter(p => String(p.id) !== String(id)).slice(0, 4));
+            }
           }
         } else if (!ignore) {
           setProduct(null);

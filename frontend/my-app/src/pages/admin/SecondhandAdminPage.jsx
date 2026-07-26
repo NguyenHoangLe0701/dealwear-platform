@@ -35,8 +35,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Bùi Thị B', email: 'thib@gmail.com', trustScore: 92 },
     category: 'Giày dép',
     condition: '90',
-    price: 3500000,
-    originalPrice: 8200000,
+    price: 1200000,
+    originalPrice: 3200000,
     imageUrl: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=600&q=80',
     description: 'Giày đi giữ gìn, đế còn mới, đã vệ sinh sạch sẽ ở Extrim. Fix nhẹ cho ai lấy nhanh.',
     status: 'PENDING',
@@ -48,8 +48,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Lê Hoàng C', email: 'hoangc@gmail.com', trustScore: 88 },
     category: 'Túi xách',
     condition: '99',
-    price: 18500000,
-    originalPrice: 45000000,
+    price: 1850000,
+    originalPrice: 4500000,
     imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80',
     description: 'Túi mua tại store Italia, đầy đủ bill box dustbag, mới dùng 2 lần đi tiệc.',
     status: 'PENDING',
@@ -57,12 +57,12 @@ const MOCK_SECONDHAND_ITEMS = [
   },
   {
     id: 'SH-1004',
-    name: 'Đồng Hồ Rolex Submariner Date 40mm Ceramic',
+    name: 'Đồng Hồ Tissot PRX Powermatic 80 Blue',
     seller: { name: 'Nguyễn Quốc D', email: 'quocd@gmail.com', trustScore: 96 },
     category: 'Đồng hồ',
     condition: '95',
-    price: 285000000,
-    originalPrice: 350000000,
+    price: 2450000,
+    originalPrice: 6500000,
     imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
     description: 'Đồng hồ mua năm 2023, fullbox thẻ bảo hành toàn cầu. Zin nguyên bản 100%.',
     status: 'PENDING',
@@ -70,14 +70,14 @@ const MOCK_SECONDHAND_ITEMS = [
   },
   {
     id: 'SH-1005',
-    name: 'Túi Chanel Classic Double Flap Bag Caviar',
+    name: 'Túi Da Bò Nữ Coach Tabby Shoulder Bag Auth',
     seller: { name: 'Phạm Thu H', email: 'thuh@gmail.com', trustScore: 94 },
     category: 'Túi xách',
     condition: '98',
-    price: 125000000,
-    originalPrice: 220000000,
+    price: 1650000,
+    originalPrice: 4200000,
     imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
-    description: 'Da caviar bền bỉ, khóa vàng sắc nét, không một vết xước góc. Thẻ card đầy đủ.',
+    description: 'Da bền bỉ, khóa vàng sắc nét, không một vết xước góc. Thẻ card đầy đủ.',
     status: 'PENDING',
     submittedAt: '02/05/2026 12:10',
   },
@@ -87,8 +87,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Vũ Minh T', email: 'minht@gmail.com', trustScore: 90 },
     category: 'Phụ kiện',
     condition: '99',
-    price: 6500000,
-    originalPrice: 12500000,
+    price: 1350000,
+    originalPrice: 3500000,
     imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80',
     description: 'Kính đeo rất sang, gọng acetate chắc chắn. Tặng kèm hộp khăn lau chính hãng.',
     status: 'PENDING',
@@ -100,8 +100,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Đỗ Hải Đ', email: 'haid@gmail.com', trustScore: 89 },
     category: 'Giày dép',
     condition: '95',
-    price: 4500000,
-    originalPrice: 7800000,
+    price: 1150000,
+    originalPrice: 3800000,
     imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80',
     description: 'Boost êm ái, thân giày trắng sạch đẹp không ố vàng. Auth 100%.',
     status: 'PENDING',
@@ -109,27 +109,27 @@ const MOCK_SECONDHAND_ITEMS = [
   },
   {
     id: 'SH-1008',
-    name: 'Túi Louis Vuitton Monogram Speedy Bandoulière 30',
+    name: 'Túi Xách Da Nam Tommy Hilfiger Duffle Bag',
     seller: { name: 'Lý Lan P', email: 'lanp@gmail.com', trustScore: 93 },
     category: 'Túi xách',
     condition: '92',
-    price: 22000000,
-    originalPrice: 48000000,
+    price: 1450000,
+    originalPrice: 3800000,
     imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80',
-    description: 'Mẫu kinh điển, quai da ngả màu honey đều đẹp rất vintage. Kèm dây đeo chéo.',
+    description: 'Mẫu du lịch kinh điển, quai da ngả màu đều đẹp rất vintage. Kèm dây đeo chéo.',
     status: 'PENDING',
     submittedAt: '02/05/2026 15:30',
   },
   {
     id: 'SH-1009',
-    name: 'Đồng Hồ Omega Speedmaster Professional Moonwatch',
+    name: 'Đồng Hồ Seiko Presage Cocktail Time Auth',
     seller: { name: 'Hoàng Anh V', email: 'anhv@gmail.com', trustScore: 97 },
     category: 'Đồng hồ',
     condition: '96',
-    price: 95000000,
-    originalPrice: 165000000,
+    price: 2200000,
+    originalPrice: 6500000,
     imageUrl: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80',
-    description: 'Huyền thoại Moonwatch máy cơ lên dây cót tay. Ngoại hình cực đẹp, chạy chuẩn giờ.',
+    description: 'Mặt số chải tia tuyệt đẹp máy cơ tự động. Ngoại hình cực đẹp, chạy chuẩn giờ.',
     status: 'PENDING',
     submittedAt: '02/05/2026 16:00',
   },
@@ -139,8 +139,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Trịnh Phương N', email: 'phuongn@gmail.com', trustScore: 87 },
     category: 'Thời trang',
     condition: '94',
-    price: 14500000,
-    originalPrice: 32000000,
+    price: 1450000,
+    originalPrice: 4200000,
     imageUrl: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?auto=format&fit=crop&w=600&q=80',
     description: 'Form oversize chuẩn Balenciaga, sau lưng thêu logo cực chất. Vải denim dày dặn.',
     status: 'PENDING',
@@ -152,8 +152,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Cao Thanh S', email: 'thanhs@gmail.com', trustScore: 91 },
     category: 'Giày dép',
     condition: '90',
-    price: 8500000,
-    originalPrice: 24000000,
+    price: 1550000,
+    originalPrice: 4500000,
     imageUrl: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=600&q=80',
     description: 'Đế trong suốt cực đẹp, giày nặng đầm chân, hack chiều cao tốt. Đã giặt spa.',
     status: 'PENDING',
@@ -165,8 +165,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Mai Ngọc L', email: 'ngocl@gmail.com', trustScore: 95 },
     category: 'Phụ kiện',
     condition: '99',
-    price: 9500000,
-    originalPrice: 18500000,
+    price: 950000,
+    originalPrice: 2500000,
     imageUrl: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
     description: 'Da đan thủ công đặc trưng của Bottega, siêu mềm mại. Mới 99% không tì vết.',
     status: 'PENDING',
@@ -176,66 +176,66 @@ const MOCK_SECONDHAND_ITEMS = [
   // APPROVED (Đang hoạt động - 5 items)
   {
     id: 'SH-0999',
-    name: 'Áo khoác The North Face Mountain Jacket',
+    name: 'Áo Khoác Blazer Streetwear Zara Basic Form Rộng',
     seller: { name: 'Đặng D', email: 'dangd@gmail.com', trustScore: 98 },
     category: 'Thời trang',
     condition: '85',
     price: 450000,
     originalPrice: 1200000,
-    imageUrl: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80',
-    description: 'Áo chống nước tốt, hơi sờn tay áo trái.',
+    imageUrl: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80',
+    description: 'Áo blazer form rộng thời trang streetstyle, chất vải dày dặn đứng dáng.',
     status: 'APPROVED',
     submittedAt: '01/05/2026 14:20',
   },
   {
     id: 'SH-0998',
-    name: 'Đồng Hồ Cartier Tank Louis Gold 18K Vintage',
+    name: 'Bộ Trang Điểm Bobbi Brown & MAC Cosmetics Auth 95%',
     seller: { name: 'Lê Gia H', email: 'giah@gmail.com', trustScore: 99 },
-    category: 'Đồng hồ',
+    category: 'Phụ kiện',
     condition: '95',
-    price: 145000000,
-    originalPrice: 240000000,
-    imageUrl: 'https://images.unsplash.com/photo-1508615039623-a25605d2b022?auto=format&fit=crop&w=600&q=80',
-    description: 'Thiết kế quý tộc vượt thời gian, mặt số La Mã nguyên bản, dây da cá sấu xịn.',
+    price: 350000,
+    originalPrice: 950000,
+    imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80',
+    description: 'Bộ trang điểm chính hãng gồm phấn phủ Bobbi Brown và son MAC, mới test màu 1 lần.',
     status: 'APPROVED',
     submittedAt: '01/05/2026 11:10',
   },
   {
     id: 'SH-0997',
-    name: 'Túi Hermès Birkin 30 Togo Gold Hardware',
+    name: 'Túi Chéo MLB NY Monogram Auth',
     seller: { name: 'Nguyễn Thị M', email: 'thim@gmail.com', trustScore: 100 },
     category: 'Túi xách',
     condition: '99',
-    price: 350000000,
-    originalPrice: 550000000,
+    price: 450000,
+    originalPrice: 1450000,
     imageUrl: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80',
-    description: 'Siêu phẩm Birkin 30 da Togo màu đen kinh điển khoá vàng. Fullset đầy đủ.',
+    description: 'Túi họa tiết NY monogram màu hồng ngọt ngào sang trọng. Fullset hộp túi vải đầy đủ.',
     status: 'APPROVED',
     submittedAt: '30/04/2026 09:15',
   },
   {
     id: 'SH-0996',
-    name: 'Túi Saint Laurent LouLou Medium Shoulder Bag',
+    name: 'Túi Da Nam Pedro Casual Messenger',
     seller: { name: 'Trần Mỹ T', email: 'myt@gmail.com', trustScore: 94 },
     category: 'Túi xách',
     condition: '96',
-    price: 28000000,
-    originalPrice: 58000000,
+    price: 650000,
+    originalPrice: 1800000,
     imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
-    description: 'Đường chần chỉ chữ V sắc nét, logo YSL kim loại sáng bóng. Sang trọng dễ phối đồ.',
+    description: 'Đường may sắc nét, logo kim loại sáng bóng. Sang trọng dễ phối đồ nam nữ.',
     status: 'APPROVED',
     submittedAt: '29/04/2026 16:30',
   },
   {
     id: 'SH-0995',
-    name: 'Nước Hoa Le Labo Santal 33 100ml Còn 90%',
+    name: 'Nước Hoa Chanel Coco Noir Eau De Parfum 100ml',
     seller: { name: 'Bùi Đăng K', email: 'dangk@gmail.com', trustScore: 92 },
     category: 'Phụ kiện',
     condition: '90',
-    price: 3200000,
-    originalPrice: 6500000,
+    price: 850000,
+    originalPrice: 2200000,
     imageUrl: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80',
-    description: 'Mùi hương gỗ đàn hương đỉnh cao, lưu hương trên 12 tiếng. Mua tại duty free.',
+    description: 'Mùi hương quyến rũ sang chảnh đặc trưng của Chanel Coco Noir, lưu hương cực lâu. Còn 90%.',
     status: 'APPROVED',
     submittedAt: '28/04/2026 10:00',
   },
@@ -247,8 +247,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Lê Cường P', email: 'cuongp@gmail.com', trustScore: 65 },
     category: 'Thời trang',
     condition: '80',
-    price: 3500000,
-    originalPrice: 18000000,
+    price: 550000,
+    originalPrice: 1800000,
     imageUrl: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=600&q=80',
     description: 'Áo bị co rút nhẹ do giặt máy, mất tag phụ bên trong.',
     status: 'REJECTED',
@@ -260,8 +260,8 @@ const MOCK_SECONDHAND_ITEMS = [
     seller: { name: 'Phan Văn G', email: 'vang@gmail.com', trustScore: 70 },
     category: 'Giày dép',
     condition: '75',
-    price: 500000,
-    originalPrice: 2600000,
+    price: 350000,
+    originalPrice: 1600000,
     imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80',
     description: 'Giày mòn nhiều đế, da phần mũi hơi bong tróc.',
     status: 'REJECTED',
@@ -269,12 +269,12 @@ const MOCK_SECONDHAND_ITEMS = [
   },
   {
     id: 'SH-0992',
-    name: 'Thắt Lưng Louis Vuitton LV Initiales 40mm Reversible',
+    name: 'Thắt Lưng Da Bò Nam Tommy Hilfiger Reversible',
     seller: { name: 'Vương Gia Q', email: 'giaq@gmail.com', trustScore: 50 },
     category: 'Phụ kiện',
     condition: '70',
-    price: 1200000,
-    originalPrice: 14500000,
+    price: 250000,
+    originalPrice: 950000,
     imageUrl: 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80',
     description: 'Khóa kim loại xước xát nhiều, lỗ thắt lưng bị dãn rộng.',
     status: 'REJECTED',
@@ -282,7 +282,7 @@ const MOCK_SECONDHAND_ITEMS = [
   }
 ];
 
-const STORAGE_KEY = 'dealwear_secondhand_items:v2';
+const STORAGE_KEY = 'dealwear_secondhand_items:v3';
 
 const getInitialItems = () => {
   try {
@@ -347,11 +347,14 @@ const fetchSecondhandApiItems = async (activeTab) => {
     api.get('/products/admin/secondhand/stats').catch(() => null)
   ]);
 
-  const itemsList = resItems?.content || (Array.isArray(resItems) ? resItems : []);
-  const statsObj = typeof resStats === 'object' && resStats ? {
-    pending: resStats.pending || 0,
-    approved: resStats.approved || 0,
-    rejected: resStats.rejected || 0,
+  const rawData = resItems?.data;
+  const itemsList = rawData?.content || (Array.isArray(rawData) ? rawData : (resItems?.content || []));
+
+  const rawStats = resStats?.data || (typeof resStats === 'object' && resStats ? resStats : null);
+  const statsObj = rawStats ? {
+    pending: rawStats.pending || 0,
+    approved: rawStats.approved || 0,
+    rejected: rawStats.rejected || 0,
   } : null;
 
   return { itemsList, statsObj };
@@ -581,7 +584,9 @@ const SecondhandReviewModal = ({
   setActionType,
   rejectReason,
   setRejectReason,
-  onSubmitAction
+  onSubmitAction,
+  activeModalImg,
+  setActiveModalImg
 }) => {
   if (!currentItem) return null;
 
@@ -625,15 +630,29 @@ const SecondhandReviewModal = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="space-y-4">
           <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface-900 border border-surface-700">
-            <img loading="lazy" src={currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
+            <img loading="lazy" src={activeModalImg || currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
           </div>
-          <div className="flex gap-2">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="w-16 h-16 rounded-lg bg-surface-800 border border-surface-700 flex items-center justify-center opacity-50 cursor-not-allowed">
-                <ImageIcon className="w-4 h-4 text-surface-500" />
-              </div>
-            ))}
-          </div>
+          {currentItem.imageUrls && currentItem.imageUrls.length > 0 ? (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {currentItem.imageUrls.map((img, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveModalImg(img)}
+                  className={`w-16 h-16 rounded-lg overflow-hidden border shrink-0 transition-all ${
+                    (activeModalImg || currentItem.imageUrl) === img ? 'border-primary-500 ring-2 ring-primary-500/30' : 'border-surface-700 opacity-60 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-xs text-surface-500 flex items-center gap-1.5 pt-1">
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>Sản phẩm đính kèm 1 ảnh chính</span>
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">
@@ -759,13 +778,24 @@ export default function SecondhandAdminPage() {
       if (e.key === 'dealwear_secondhand_mode' && e.newValue && e.newValue !== mode) {
         setMode(e.newValue);
       }
+      if (!e.key || e.key === 'dealwear_secondhand_items:v3') {
+        fetchItems();
+      }
+    };
+    const handleItemSubmitted = () => {
+      fetchItems();
     };
     globalThis.addEventListener('storage', handleStorage);
-    return () => globalThis.removeEventListener('storage', handleStorage);
-  }, [mode]);
+    globalThis.addEventListener('secondhand_item_submitted', handleItemSubmitted);
+    return () => {
+      globalThis.removeEventListener('storage', handleStorage);
+      globalThis.removeEventListener('secondhand_item_submitted', handleItemSubmitted);
+    };
+  }, [mode, fetchItems]);
   
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [currentItem, setCurrentItem] = useState(null);
+  const [activeModalImg, setActiveModalImg] = useState('');
   const [rejectReason, setRejectReason] = useState('');
   const [actionType, setActionType] = useState('NONE'); // NONE, APPROVE, REJECT
 
@@ -784,6 +814,7 @@ export default function SecondhandAdminPage() {
 
   const handleReview = useCallback((item) => {
     setCurrentItem(item);
+    setActiveModalImg(item?.imageUrl || (item?.imageUrls && item?.imageUrls[0]) || '');
     setActionType('NONE');
     setRejectReason('');
     setReviewModalOpen(true);
@@ -892,6 +923,8 @@ export default function SecondhandAdminPage() {
         rejectReason={rejectReason}
         setRejectReason={setRejectReason}
         onSubmitAction={submitAction}
+        activeModalImg={activeModalImg}
+        setActiveModalImg={setActiveModalImg}
       />
     </div>
   );

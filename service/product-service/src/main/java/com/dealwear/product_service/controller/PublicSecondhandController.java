@@ -28,6 +28,12 @@ public class PublicSecondhandController {
         return ResponseEntity.ok(secondhandService.getItemsByStatus("APPROVED", pageable));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<SecondhandItemResponse> getItemById(@PathVariable String id) {
+        log.info("[PUBLIC] GET /v1/products/secondhand/{}", id);
+        return ResponseEntity.ok(secondhandService.getItemById(id));
+    }
+
     @PostMapping("/submit")
     public ResponseEntity<SecondhandItemResponse> submitConsignmentItem(
             @Valid @RequestBody SecondhandItemRequest request) {

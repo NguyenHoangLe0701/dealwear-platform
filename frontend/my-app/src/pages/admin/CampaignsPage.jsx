@@ -235,8 +235,6 @@ export default function CampaignsPage() {
     }));
   };
 
-  const isValid = form.name && form.startDate;
-
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -320,7 +318,6 @@ export default function CampaignsPage() {
         products={products}
         toggleProduct={toggleProduct}
         handleSave={handleSave}
-        isValid={isValid}
       />
 
       {/* ── Delete Modal ── */}
@@ -502,7 +499,7 @@ function CampaignDetailModal({ detailModalOpen, setDetailModalOpen, viewingCampa
   );
 }
 
-function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, setField, platformOptions, products, toggleProduct, handleSave, isValid }) {
+function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, setField, platformOptions, products, toggleProduct, handleSave }) {
   return (
     <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editingCampaign ? 'Chỉnh sửa chiến dịch' : 'Tạo chiến dịch mới'} size="xl"
       footer={<><Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button><Button onClick={handleSave}>{editingCampaign ? 'Cập nhật' : 'Tạo chiến dịch'}</Button></>}>
@@ -737,5 +734,4 @@ CampaignAddEditModal.propTypes = {
   products: PropTypes.array.isRequired,
   toggleProduct: PropTypes.func.isRequired,
   handleSave: PropTypes.func.isRequired,
-  isValid: PropTypes.bool.isRequired,
 };

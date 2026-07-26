@@ -3,6 +3,7 @@ package com.dealwear.product_service.dto;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -40,6 +41,8 @@ public class SecondhandItemRequest {
 
     @Size(max = 2000, message = "Đường dẫn hình ảnh quá dài")
     private String imageUrl;
+
+    private List<String> imageUrls;
 
     @Size(max = 1500, message = "Mô tả không được vượt quá 1500 ký tự")
     private String description;

@@ -508,8 +508,6 @@ export default function ProductsPage() {
     }
   };
 
-  const isFormValid = Boolean(form.name && form.sku && form.price && form.affiliateLink && form.imageUrl);
-
   // ──── Render Helpers ────
     const saveButtonLabel = editingProduct ? 'Cập nhật' : 'Thêm mới';
 
@@ -621,7 +619,6 @@ export default function ProductsPage() {
         imagePreviewError={imagePreviewError}
         setImagePreviewError={setImagePreviewError}
         isSaving={isSaving}
-        isFormValid={isFormValid}
         handleSave={handleSave}
         saveButtonLabel={saveButtonLabel}
         statusOptions={statusOptions}
@@ -649,7 +646,6 @@ function ProductAddEditModal({
   imagePreviewError,
   setImagePreviewError,
   isSaving,
-  isFormValid,
   handleSave,
   saveButtonLabel,
   statusOptions,
@@ -884,7 +880,6 @@ ProductAddEditModal.propTypes = {
   imagePreviewError: PropTypes.bool.isRequired,
   setImagePreviewError: PropTypes.func.isRequired,
   isSaving: PropTypes.bool.isRequired,
-  isFormValid: PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
   handleSave: PropTypes.func.isRequired,
   saveButtonLabel: PropTypes.string.isRequired,
   statusOptions: PropTypes.array.isRequired,

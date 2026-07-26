@@ -13,40 +13,15 @@ import {
   MessageCircle, Gem, Clock, Award,
   ArrowUpRight, ArrowRight,
   UploadCloud, X, CheckCircle2,
-  Search, SlidersHorizontal, AlertCircle
+  Search, SlidersHorizontal, AlertCircle, Plus,
+  ChevronDown, Check
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import secondhandBg from '../../assets/secondhand_bg.png';
 import api from '../../services/api';
 import Pagination from '../../components/ui/Pagination';
-
-const MOCK_PRODUCTS = [
-  { id: 'SH-0999', name: 'Áo khoác The North Face Mountain Jacket', category: 'Thời trang', condition: 85, price: 450000, imageUrl: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0998', name: 'Đồng Hồ Cartier Tank Louis Gold 18K', category: 'Đồng hồ', condition: 95, price: 145000000, imageUrl: 'https://images.unsplash.com/photo-1508615039623-a25605d2b022?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0997', name: 'Túi Hermès Birkin 30 Togo Gold Hardware', category: 'Túi xách', condition: 99, price: 350000000, imageUrl: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0996', name: 'Túi Saint Laurent LouLou Medium Shoulder Bag', category: 'Túi xách', condition: 96, price: 28000000, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0995', name: 'Nước Hoa Le Labo Santal 33 100ml', category: 'Phụ kiện', condition: 90, price: 3200000, imageUrl: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0994', name: 'Đồng Hồ Tag Heuer Carrera Chronograph', category: 'Đồng hồ', condition: 94, price: 68000000, imageUrl: 'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0993', name: 'Túi Prada Re-Edition 2005 Nylon Mini Bag', category: 'Túi xách', condition: 97, price: 19500000, imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0992', name: 'Đồng Hồ Patek Philippe Nautilus 5711 Blue', category: 'Đồng hồ', condition: 98, price: 1850000000, imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0991', name: 'Giày Sneaker Balenciaga Defender White', category: 'Giày dép', condition: 92, price: 14500000, imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0990', name: 'Kính Mát Gucci Aviator Metal Frame', category: 'Phụ kiện', condition: 99, price: 5800000, imageUrl: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0989', name: 'Túi Dior Saddle Bag Oblique Jacquard', category: 'Túi xách', condition: 95, price: 45000000, imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0988', name: 'Áo Khoác Trench Coat Burberry Heritage', category: 'Thời trang', condition: 93, price: 24000000, imageUrl: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0987', name: 'Túi Xách Da Bò Bottega Veneta Jodie Mini', category: 'Túi xách', condition: 98, price: 38000000, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0986', name: 'Giày Sneaker Gucci Ace Embroidered Sneaker', category: 'Giày dép', condition: 90, price: 7500000, imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0985', name: 'Đồng Hồ Hublot Big Bang Bang Steel Ceramic', category: 'Đồng hồ', condition: 96, price: 210000000, imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0984', name: 'Áo Phông Loewe Anagram Embroidered T-Shirt', category: 'Thời trang', condition: 97, price: 6500000, imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0983', name: 'Túi Celine Triomphe Canvas Ava Bag', category: 'Túi xách', condition: 99, price: 32000000, imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0982', name: 'Giày Nike Dunk Low Retro White Black Panda', category: 'Giày dép', condition: 95, price: 2200000, imageUrl: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0981', name: 'Đồng Hồ Zenith Chronomaster Sport White', category: 'Đồng hồ', condition: 98, price: 185000000, imageUrl: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0980', name: 'Áo Hoodie Off-White Caravaggio Arrow', category: 'Thời trang', condition: 91, price: 8900000, imageUrl: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0979', name: 'Túi Givenchy Antigona Medium Leather Bag', category: 'Túi xách', condition: 94, price: 26000000, imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0978', name: 'Giày Alexander McQueen Oversized Sneaker', category: 'Giày dép', condition: 93, price: 6800000, imageUrl: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0977', name: 'Kính Mát Celine CL40092I Acetate Sunglasses', category: 'Phụ kiện', condition: 99, price: 7200000, imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-  { id: 'SH-0976', name: 'Ví Dài Louis Vuitton Zippy Wallet Monogram', category: 'Phụ kiện', condition: 95, price: 11500000, imageUrl: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
-];
+import { MOCK_PRODUCTS } from '../../constants/mockSecondhandProducts';
 
 export default function SecondhandPage() {
   const [mode, setMode] = useState(() => {
@@ -57,6 +32,9 @@ export default function SecondhandPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [sortBy, setSortBy] = useState('newest');
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const [isCatOpen, setIsCatOpen] = useState(false);
+  const [isCondOpen, setIsCondOpen] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
   const itemsPerPage = 8;
 
@@ -87,19 +65,21 @@ export default function SecondhandPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   
-  // Drag and drop states
+  // Drag and drop & multi-image states
   const [dragActive, setDragActive] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [base64Image, setBase64Image] = useState(null);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [base64Images, setBase64Images] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [lastSubmitTime, setLastSubmitTime] = useState(0);
 
   const [formData, setFormData] = useState({
     name: '',
     category: 'Túi xách',
     condition: 'Mới 100% (New Tag)',
     price: '',
-    phone: ''
+    phone: '',
+    website: '' // Honeypot field for bot protection
   });
 
   const handleInputChange = (e) => {
@@ -112,7 +92,7 @@ export default function SecondhandPage() {
     if (mode === 'mock') {
       let approvedUserItems = [];
       try {
-        const stored = localStorage.getItem('dealwear_secondhand_items:v2');
+        const stored = localStorage.getItem('dealwear_secondhand_items:v3');
         if (stored) {
           const parsed = JSON.parse(stored);
           approvedUserItems = parsed.filter(i => i.status === 'APPROVED');
@@ -125,13 +105,9 @@ export default function SecondhandPage() {
     // Real BE mode
     try {
       const res = await api.get('/products/secondhand/list');
-      if (res?.content) {
-        setProducts(res.content);
-      } else if (Array.isArray(res)) {
-        setProducts(res);
-      } else {
-        setProducts([]);
-      }
+      const rawData = res?.data;
+      const listData = rawData?.content || (Array.isArray(rawData) ? rawData : (res?.content || []));
+      setProducts(listData);
     } catch (error) {
       console.error('Lỗi khi tải danh sách secondhand từ Live BE:', error);
       setProducts([]);
@@ -144,7 +120,7 @@ export default function SecondhandPage() {
   useEffect(() => {
     fetchProducts();
     const handleStorageUpdate = (e) => {
-      if (!e.key || e.key === 'dealwear_secondhand_items:v2' || e.key === 'dealwear_secondhand_mode') {
+      if (!e.key || e.key === 'dealwear_secondhand_items:v3' || e.key === 'dealwear_secondhand_mode') {
         fetchProducts();
       }
     };
@@ -173,47 +149,86 @@ export default function SecondhandPage() {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    if (e.dataTransfer.files?.[0]) {
-      handleFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files?.length > 0) {
+      handleFiles(e.dataTransfer.files);
     }
   };
 
   const handleFileChange = (e) => {
-    if (e.target.files?.[0]) {
-      handleFile(e.target.files[0]);
+    if (e.target.files?.length > 0) {
+      handleFiles(e.target.files);
     }
   };
 
-  const handleFile = (file) => {
-    if (file.type.startsWith('image/')) {
-      setSelectedImage(URL.createObjectURL(file));
+  const handleFiles = (files) => {
+    const validFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+    if (validFiles.length === 0) {
+      toast.error('⚠️ Vui lòng chỉ tải lên tệp định dạng hình ảnh (PNG, JPG, JPEG)!');
+      return;
+    }
+    const remainSlots = 5 - selectedImages.length;
+    if (remainSlots <= 0) {
+      toast.error('⚠️ Bạn chỉ có thể tải lên tối đa 5 ảnh cho mỗi sản phẩm!');
+      return;
+    }
+    const filesToProcess = validFiles.slice(0, remainSlots);
+    if (validFiles.length > remainSlots) {
+      toast.error(`⚠️ Chỉ chọn được thêm tối đa ${remainSlots} ảnh (giới hạn 5 ảnh/sản phẩm).`);
+    }
+
+    filesToProcess.forEach(file => {
+      const objUrl = URL.createObjectURL(file);
+      setSelectedImages(prev => [...prev.slice(0, 4), objUrl]);
       setIsSuccess(false);
       
       const reader = new FileReader();
       reader.onloadend = () => {
-        setBase64Image(reader.result);
+        setBase64Images(prev => [...prev.slice(0, 4), reader.result]);
       };
       reader.readAsDataURL(file);
-    }
+    });
   };
 
   const handleSubmitAppraisal = async () => {
-    if (!selectedImage) {
-      toast.error('Vui lòng tải lên ảnh chụp sản phẩm ký gửi!');
+    // 1. Honeypot check against spam bots
+    if (formData.website) {
+      toast.error('⚠️ Phát hiện nghi vấn spam tự động (Honeypot triggered)! Yêu cầu bị từ chối.');
+      return;
+    }
+
+    // 2. Cooldown timer against spam clicks (30 seconds)
+    const now = Date.now();
+    if (now - lastSubmitTime < 30000 && lastSubmitTime !== 0) {
+      const remainSec = Math.ceil((30000 - (now - lastSubmitTime)) / 1000);
+      toast.error(`⏳ Hệ thống chống spam: Vui lòng đợi ${remainSec} giây trước khi gửi tiếp sản phẩm!`);
+      return;
+    }
+
+    // 3. Required fields & validation
+    if (selectedImages.length === 0) {
+      toast.error('⚠️ Vui lòng tải lên ít nhất 1 ảnh chụp sản phẩm ký gửi (tối đa 5 ảnh)!');
       return;
     }
     if (!formData.name || !formData.name.trim()) {
-      toast.error('Vui lòng nhập tên sản phẩm ký gửi!');
+      toast.error('⚠️ Vui lòng nhập tên sản phẩm ký gửi!');
       return;
     }
     if (!formData.price || !formData.price.trim()) {
-      toast.error('Vui lòng nhập mức giá mong muốn!');
+      toast.error('⚠️ Vui lòng nhập mức giá mong muốn!');
       return;
     }
     if (!formData.phone || !formData.phone.trim()) {
-      toast.error('Vui lòng nhập số điện thoại liên hệ!');
+      toast.error('⚠️ Vui lòng nhập số điện thoại liên hệ!');
       return;
     }
+
+    // 4. Validate Vietnamese phone number format
+    const phoneRegex = /^(03|05|07|08|09)\d{8}$/;
+    if (!phoneRegex.test(formData.phone.trim())) {
+      toast.error('⚠️ Số điện thoại không hợp lệ! Vui lòng nhập đúng SĐT Việt Nam (10 số, bắt đầu bằng 03, 05, 07, 08, 09).');
+      return;
+    }
+
     setIsSubmitting(true);
     
     const priceNum = Number.parseInt(formData.price.replace(/\D/g, ''), 10) || 0;
@@ -222,23 +237,32 @@ export default function SecondhandPage() {
 
     if (mode === 'mock') {
       setTimeout(() => {
-        const STORAGE_KEY = 'dealwear_secondhand_items:v2';
+        const STORAGE_KEY = 'dealwear_secondhand_items:v3';
         let existingItems = [];
         try {
           const stored = localStorage.getItem(STORAGE_KEY);
           if (stored) existingItems = JSON.parse(stored);
         } catch (error) { console.error(error); }
         
+        // 5. Rate limiting: Check max pending items per phone number (max 5 pending items)
+        const pendingCount = existingItems.filter(i => i.status === 'PENDING' && i.seller?.email?.startsWith(formData.phone.trim())).length;
+        if (pendingCount >= 5) {
+          setIsSubmitting(false);
+          toast.error('⚠️ Bạn đang có 5 sản phẩm chờ duyệt! Vui lòng chờ kiểm duyệt xong trước khi gửi thêm để tránh spam hệ thống.');
+          return;
+        }
+
         const newItem = {
           id: `SH-${Math.floor(1000 + Math.random() * 9000)}`,
           name: formData.name,
-          seller: { name: 'Người dùng ẩn danh', email: formData.phone + '@demo.com', trustScore: 75 },
+          seller: { name: 'Người dùng ẩn danh', email: formData.phone.trim() + '@demo.com', trustScore: 75 },
           category: formData.category,
           condition: condNum,
           price: priceNum,
           originalPrice: priceNum * 3,
-          imageUrl: base64Image || selectedImage,
-          description: `Sản phẩm ký gửi từ biểu mẫu trang chủ.\nLiên hệ SĐT: ${formData.phone}\nTình trạng chi tiết: ${formData.condition}`,
+          imageUrl: base64Images[0] || selectedImages[0] || 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop',
+          imageUrls: base64Images.length > 0 ? base64Images : (selectedImages.length > 0 ? selectedImages : []),
+          description: `Sản phẩm ký gửi từ biểu mẫu trang chủ.\nLiên hệ SĐT: ${formData.phone}\nTình trạng chi tiết: ${formData.condition}\nSố lượng ảnh đính kèm: ${selectedImages.length} ảnh`,
           status: 'PENDING',
           submittedAt: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
         };
@@ -246,13 +270,16 @@ export default function SecondhandPage() {
         existingItems.unshift(newItem);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(existingItems));
         globalThis.dispatchEvent(new Event('storage'));
+        globalThis.dispatchEvent(new CustomEvent('secondhand_item_submitted', { detail: newItem }));
         
+        setLastSubmitTime(Date.now());
         setIsSubmitting(false);
         setIsSuccess(true);
+        toast.success(`🎉 Đã gửi ký gửi sản phẩm với ${selectedImages.length} hình ảnh thành công!`);
         setTimeout(() => {
-          setSelectedImage(null);
-          setBase64Image(null);
-          setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '' });
+          setSelectedImages([]);
+          setBase64Images([]);
+          setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '', website: '' });
           setIsSuccess(false);
         }, 3000);
       }, 1000);
@@ -262,22 +289,25 @@ export default function SecondhandPage() {
         const payload = {
           name: formData.name,
           sellerName: 'Người dùng ký gửi',
-          sellerEmail: formData.phone + '@demo.com',
+          sellerEmail: formData.phone.trim() + '@demo.com',
           category: formData.category,
           conditionPercent: condNum,
           price: priceNum,
           originalPrice: priceNum * 3,
-          imageUrl: base64Image || 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop',
-          description: `Sản phẩm ký gửi từ biểu mẫu trang chủ.\nLiên hệ SĐT: ${formData.phone}\nTình trạng chi tiết: ${formData.condition}`
+          imageUrl: base64Images[0] || selectedImages[0] || 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop',
+          imageUrls: base64Images.length > 0 ? base64Images : selectedImages,
+          description: `Sản phẩm ký gửi từ biểu mẫu trang chủ.\nLiên hệ SĐT: ${formData.phone}\nTình trạng chi tiết: ${formData.condition}\nSố lượng ảnh đính kèm: ${selectedImages.length} ảnh`
         };
         await api.post('/products/secondhand/submit', payload);
+        globalThis.dispatchEvent(new CustomEvent('secondhand_item_submitted', { detail: payload }));
+        setLastSubmitTime(Date.now());
         setIsSubmitting(false);
         setIsSuccess(true);
-        toast?.success?.('Đã gửi yêu cầu ký gửi lên Live BE thành công! Xin chờ kiểm duyệt.');
+        toast?.success?.(`🎉 Đã gửi yêu cầu ký gửi lên Live BE thành công với ${selectedImages.length} ảnh!`);
         setTimeout(() => {
-          setSelectedImage(null);
-          setBase64Image(null);
-          setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '' });
+          setSelectedImages([]);
+          setBase64Images([]);
+          setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '', website: '' });
           setIsSuccess(false);
         }, 3000);
       } catch (err) {
@@ -478,17 +508,52 @@ export default function SecondhandPage() {
                 />
               </div>
 
-              <div className="relative flex items-center">
-                <SlidersHorizontal className="absolute left-3.5 w-4 h-4 text-gray-400 pointer-events-none" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-2xl py-2.5 pl-10 pr-8 text-xs font-bold text-gray-700 dark:text-surface-200 focus:outline-none focus:border-emerald-500 cursor-pointer appearance-none"
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsSortOpen(!isSortOpen)}
+                  className={`flex items-center gap-2.5 bg-gray-50 dark:bg-surface-800 border rounded-2xl py-2.5 pl-3.5 pr-3 text-xs font-bold text-gray-700 dark:text-surface-200 hover:border-emerald-500 transition-all ${
+                    isSortOpen ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-200 dark:border-surface-700'
+                  }`}
                 >
-                  <option value="newest">Mới đăng nhất</option>
-                  <option value="price_asc">Giá: Thấp đến cao</option>
-                  <option value="price_desc">Giá: Cao đến thấp</option>
-                </select>
+                  <SlidersHorizontal className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>
+                    {sortBy === 'newest' && 'Mới đăng nhất'}
+                    {sortBy === 'price_asc' && 'Giá: Thấp đến cao'}
+                    {sortBy === 'price_desc' && 'Giá: Cao đến thấp'}
+                  </span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${isSortOpen ? 'rotate-180 text-emerald-500' : ''}`} />
+                </button>
+
+                {isSortOpen && (
+                  <>
+                    <div className="fixed inset-0 z-20" onClick={() => setIsSortOpen(false)} />
+                    <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl shadow-xl py-1.5 z-30 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden">
+                      {[
+                        { value: 'newest', label: 'Mới đăng nhất' },
+                        { value: 'price_asc', label: 'Giá: Thấp đến cao' },
+                        { value: 'price_desc', label: 'Giá: Cao đến thấp' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setSortBy(opt.value);
+                            setIsSortOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-4 py-2.5 text-xs font-medium transition-colors ${
+                            sortBy === opt.value
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold'
+                              : 'text-gray-700 dark:text-surface-200 hover:bg-gray-50 dark:hover:bg-surface-750'
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          {sortBy === opt.value && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -597,15 +662,15 @@ export default function SecondhandPage() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between pt-3 mt-3 border-t border-gray-100 dark:border-surface-800 gap-3 px-1">
-                    <div className="space-y-0.5">
+                    <div className="space-y-0.5 min-w-0 flex-1 mr-2">
                       <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest hidden sm:block">Giá tốt</span>
-                      <p className="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none">{formatCurrency(p.price)}</p>
+                      <p className="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none truncate" title={formatCurrency(p.price)}>{formatCurrency(p.price)}</p>
                     </div>
                     <a 
                       href={`https://zalo.me/${p.contactInfo || '0969581049'}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gray-900 hover:bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition w-full sm:w-auto shadow-md"
+                      className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gray-900 hover:bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition w-full sm:w-auto shadow-md shrink-0 whitespace-nowrap"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Liên hệ</span>
@@ -723,8 +788,9 @@ export default function SecondhandPage() {
               >
                 <input 
                   type="file" 
+                  multiple
                   accept="image/*"
-                  aria-label="Tải ảnh sản phẩm 2hand"
+                  aria-label="Tải ảnh sản phẩm 2hand (tối đa 5 ảnh)"
                   onChange={handleFileChange}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -734,17 +800,58 @@ export default function SecondhandPage() {
                   disabled={isSubmitting || isSuccess}
                 />
 
-                {selectedImage ? (
-                  <div className="absolute inset-0 z-20 bg-white dark:bg-surface-900 flex flex-col">
-                    <img loading="lazy" src={selectedImage} alt="Preview" className="w-full h-full object-contain p-2" />
-                    <button type="button" 
-                      aria-label="Bỏ chọn ảnh"
-                      onClick={() => setSelectedImage(null)}
-                      className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform text-gray-500 hover:text-danger-500 z-30"
-                      disabled={isSubmitting || isSuccess}
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
+                {selectedImages.length > 0 ? (
+                  <div className="absolute inset-0 z-20 bg-white dark:bg-surface-900 flex flex-col p-4 overflow-y-auto">
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="text-xs font-black text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+                        Đã chọn ({selectedImages.length}/5 ảnh)
+                      </span>
+                      <button 
+                        type="button"
+                        onClick={() => { setSelectedImages([]); setBase64Images([]); }}
+                        className="text-xs font-bold text-danger-500 hover:underline z-30"
+                      >
+                        Xóa tất cả
+                      </button>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-2 flex-1">
+                      {selectedImages.map((img, idx) => (
+                        <div key={idx} className="relative group/thumb border border-gray-200 dark:border-surface-700 rounded-xl overflow-hidden bg-gray-50 dark:bg-surface-800 aspect-square flex items-center justify-center">
+                          <img loading="lazy" src={img} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                          <button 
+                            type="button" 
+                            aria-label="Xóa ảnh này"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedImages(prev => prev.filter((_, i) => i !== idx));
+                              setBase64Images(prev => prev.filter((_, i) => i !== idx));
+                            }}
+                            className="absolute top-2 right-2 w-7 h-7 bg-danger-500 text-white rounded-full flex items-center justify-center shadow-md opacity-90 hover:opacity-100 hover:scale-110 transition z-30"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                          {idx === 0 && (
+                            <span className="absolute bottom-2 left-2 px-2 py-0.5 bg-emerald-600 text-white text-[9px] font-black uppercase rounded shadow">
+                              Ảnh bìa
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                      {selectedImages.length < 5 && (
+                        <label className="border-2 border-dashed border-gray-300 dark:border-surface-700 hover:border-emerald-500 rounded-xl aspect-square flex flex-col items-center justify-center cursor-pointer text-gray-400 hover:text-emerald-500 transition z-30">
+                          <Plus className="w-6 h-6 mb-1" />
+                          <span className="text-[10px] font-bold">Thêm ảnh</span>
+                          <input 
+                            type="file" 
+                            multiple 
+                            accept="image/*"
+                            onChange={handleFileChange}
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <>
@@ -752,7 +859,7 @@ export default function SecondhandPage() {
                       <UploadCloud className={`w-8 h-8 ${dragActive ? 'text-emerald-500' : 'text-gray-400'}`} />
                     </div>
                     <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 pointer-events-none">
-                      Kéo thả ảnh sản phẩm
+                      Kéo thả ảnh sản phẩm (Tối đa 5 ảnh)
                     </h3>
                     <p className="text-gray-400 text-sm font-medium mb-6 pointer-events-none">
                       (Định dạng PNG, JPG, JPEG)
@@ -772,25 +879,86 @@ export default function SecondhandPage() {
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4">
-                    <div>
+                    <div className="relative">
                       <label htmlFor="sh-category" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Danh mục <span className="text-danger-500">*</span></label>
-                      <select id="sh-category" name="category" value={formData.category} onChange={handleInputChange} aria-label="Danh mục" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition appearance-none">
-                        <option>Túi xách</option>
-                        <option>Đồng hồ</option>
-                        <option>Giày dép</option>
-                        <option>Thời trang</option>
-                        <option>Phụ kiện khác</option>
-                      </select>
+                      <button
+                        id="sh-category"
+                        type="button"
+                        onClick={() => { setIsCatOpen(!isCatOpen); setIsCondOpen(false); }}
+                        className={`w-full flex items-center justify-between bg-gray-50 dark:bg-surface-800 border rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white transition-all ${
+                          isCatOpen ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-200 dark:border-surface-700'
+                        }`}
+                      >
+                        <span>{formData.category}</span>
+                        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isCatOpen ? 'rotate-180 text-emerald-500' : ''}`} />
+                      </button>
+
+                      {isCatOpen && (
+                        <>
+                          <div className="fixed inset-0 z-20" onClick={() => setIsCatOpen(false)} />
+                          <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl shadow-xl py-1.5 z-30 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden">
+                            {['Túi xách', 'Đồng hồ', 'Giày dép', 'Thời trang', 'Phụ kiện'].map((cat) => (
+                              <button
+                                key={cat}
+                                type="button"
+                                onClick={() => {
+                                  setFormData(prev => ({ ...prev, category: cat }));
+                                  setIsCatOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold transition-colors ${
+                                  formData.category === cat
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold'
+                                    : 'text-gray-700 dark:text-surface-200 hover:bg-gray-50 dark:hover:bg-surface-750'
+                                }`}
+                              >
+                                <span>{cat}</span>
+                                {formData.category === cat && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
-                    <div>
+
+                    <div className="relative">
                       <label htmlFor="sh-condition" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Độ mới <span className="text-danger-500">*</span></label>
-                      <select id="sh-condition" name="condition" value={formData.condition} onChange={handleInputChange} aria-label="Độ mới" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition appearance-none">
-                        <option>Mới 100% (New Tag)</option>
-                        <option>99% (Like New)</option>
-                        <option>95% (Rất mới)</option>
-                        <option>90% (Khá mới)</option>
-                        <option>Dưới 90%</option>
-                      </select>
+                      <button
+                        id="sh-condition"
+                        type="button"
+                        onClick={() => { setIsCondOpen(!isCondOpen); setIsCatOpen(false); }}
+                        className={`w-full flex items-center justify-between bg-gray-50 dark:bg-surface-800 border rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white transition-all ${
+                          isCondOpen ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-200 dark:border-surface-700'
+                        }`}
+                      >
+                        <span className="truncate">{formData.condition}</span>
+                        <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${isCondOpen ? 'rotate-180 text-emerald-500' : ''}`} />
+                      </button>
+
+                      {isCondOpen && (
+                        <>
+                          <div className="fixed inset-0 z-20" onClick={() => setIsCondOpen(false)} />
+                          <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-2xl shadow-xl py-1.5 z-30 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden">
+                            {['Mới 100% (New Tag)', '99% (Like New)', '95% (Rất mới)', '90% (Khá mới)', 'Dưới 90%'].map((cond) => (
+                              <button
+                                key={cond}
+                                type="button"
+                                onClick={() => {
+                                  setFormData(prev => ({ ...prev, condition: cond }));
+                                  setIsCondOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold transition-colors ${
+                                  formData.condition === cond
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold'
+                                    : 'text-gray-700 dark:text-surface-200 hover:bg-gray-50 dark:hover:bg-surface-750'
+                                }`}
+                              >
+                                <span>{cond}</span>
+                                {formData.condition === cond && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -801,7 +969,21 @@ export default function SecondhandPage() {
                   
                   <div>
                     <label htmlFor="sh-phone" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Số điện thoại liên hệ <span className="text-danger-500">*</span></label>
-                    <input id="sh-phone" type="text" name="phone" value={formData.phone} onChange={handleInputChange} aria-label="Số điện thoại liên hệ" placeholder="Nhập số điện thoại của bạn" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
+                    <input id="sh-phone" type="text" name="phone" value={formData.phone} onChange={handleInputChange} aria-label="Số điện thoại liên hệ" placeholder="Nhập số điện thoại của bạn (VD: 0912345678)" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
+                  </div>
+
+                  {/* Honeypot field against spam bots - invisible to real users */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="sh-website">Website (Để trống nếu là người thật)</label>
+                    <input 
+                      id="sh-website" 
+                      type="text" 
+                      name="website" 
+                      value={formData.website || ''} 
+                      onChange={handleInputChange} 
+                      tabIndex={-1} 
+                      autoComplete="off" 
+                    />
                   </div>
 
                  <button type="button" 

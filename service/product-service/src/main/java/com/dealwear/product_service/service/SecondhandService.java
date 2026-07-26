@@ -14,8 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -34,6 +33,15 @@ public class SecondhandService {
             id = String.format("SH-%04d", (int) (Math.random() * 8999) + 1000);
         } while (repository.existsById(id));
 
+        String primaryImage = request.getImageUrl();
+        String imageUrlsStr = null;
+        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
+            imageUrlsStr = String.join("|||", request.getImageUrls());
+            if (primaryImage == null || primaryImage.trim().isEmpty()) {
+                primaryImage = request.getImageUrls().get(0);
+            }
+        }
+
         SecondhandItem item = SecondhandItem.builder()
                 .id(id)
                 .name(request.getName())
@@ -44,7 +52,8 @@ public class SecondhandService {
                 .conditionPercent(request.getConditionPercent())
                 .price(request.getPrice())
                 .originalPrice(request.getOriginalPrice())
-                .imageUrl(request.getImageUrl())
+                .imageUrl(primaryImage)
+                .imageUrls(imageUrlsStr)
                 .description(request.getDescription())
                 .status("PENDING")
                 .createdAt(LocalDateTime.now())
@@ -62,6 +71,13 @@ public class SecondhandService {
             return repository.findAll(pageable).map(this::toResponse);
         }
         return repository.findByStatusOrderByCreatedAtDesc(status.toUpperCase(), pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public SecondhandItemResponse getItemById(String id) {
+        SecondhandItem item = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mặt hàng secondhand với mã: " + id));
+        return toResponse(item);
     }
 
     @Transactional
@@ -102,6 +118,15 @@ public class SecondhandService {
 
     private SecondhandItemResponse toResponse(SecondhandItem item) {
         String submittedAtStr = item.getCreatedAt() != null ? item.getCreatedAt().format(FORMATTER) : "";
+        List<String> imgList;
+        if (item.getImageUrls() != null && !item.getImageUrls().trim().isEmpty()) {
+            imgList = Arrays.asList(item.getImageUrls().split("\\|\\|\\|"));
+        } else if (item.getImageUrl() != null && !item.getImageUrl().trim().isEmpty()) {
+            imgList = Collections.singletonList(item.getImageUrl());
+        } else {
+            imgList = new ArrayList<>();
+        }
+
         return SecondhandItemResponse.builder()
                 .id(item.getId())
                 .name(item.getName())
@@ -115,6 +140,7 @@ public class SecondhandService {
                 .price(item.getPrice())
                 .originalPrice(item.getOriginalPrice())
                 .imageUrl(item.getImageUrl())
+                .imageUrls(imgList)
                 .description(item.getDescription())
                 .status(item.getStatus())
                 .rejectReason(item.getRejectReason())

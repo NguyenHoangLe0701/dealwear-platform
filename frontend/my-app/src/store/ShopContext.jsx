@@ -145,15 +145,7 @@ export function ShopProvider({ children }) {
         );
         return { ...s, products: newProducts };
       };
-      setShops((prev) => {
-        const next = prev.map(updateProductInShop);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch (e) {
-          console.warn('Failed to save updated shop product to localStorage:', e);
-        }
-        return next;
-      });
+      setShops((prev) => prev.map(updateProductInShop));
       toast.success('Cập nhật sản phẩm thành công!');
       return updatedProduct;
     } catch (err) {
@@ -165,15 +157,7 @@ export function ShopProvider({ children }) {
         );
         return { ...s, products: newProducts };
       };
-      setShops((prev) => {
-        const next = prev.map(updateProductInShopFallback);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch (e) {
-          console.warn('Failed to save fallback shop product to localStorage:', e);
-        }
-        return next;
-      });
+      setShops((prev) => prev.map(updateProductInShopFallback));
       toast.success('Đã cập nhật sản phẩm!');
       return { id: productId, ...updates };
     }

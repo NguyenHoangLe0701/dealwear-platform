@@ -44,6 +44,9 @@ public class SecondhandItem {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    @Column(name = "image_urls", columnDefinition = "TEXT")
+    private String imageUrls;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 
