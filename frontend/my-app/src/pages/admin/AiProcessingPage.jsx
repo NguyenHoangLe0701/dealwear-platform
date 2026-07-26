@@ -41,8 +41,8 @@ export default function AiProcessingPage() {
   };
 
   const handleGenerate = async () => {
-    if (!productName.trim()) {
-      showToast('Vui lòng nhập tên/mô tả sản phẩm', 'error');
+    if (!productName || !productName.trim()) {
+      showToast('Vui lòng nhập tên hoặc mô tả sản phẩm để AI viết content!', 'error');
       return;
     }
 
@@ -160,7 +160,7 @@ export default function AiProcessingPage() {
 
               <Button 
                 onClick={handleGenerate} 
-                disabled={loading || !productName.trim()} 
+                disabled={loading} 
                 className="w-full mt-2 py-3 flex items-center justify-center gap-2 font-semibold shadow-lg shadow-brand-500/20"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}

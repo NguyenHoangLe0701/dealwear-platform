@@ -154,8 +154,8 @@ export default function NotificationSettings() {
   };
 
   const handleBulkSend = async () => {
-    if (!bulkMessage.trim()) {
-      toast.error('Vui lòng nhập nội dung thông báo!');
+    if (!bulkMessage || !bulkMessage.trim()) {
+      toast.error('Vui lòng nhập nội dung thông báo trước khi gửi!');
       return;
     }
     setSending(true);
@@ -378,7 +378,7 @@ export default function NotificationSettings() {
           {/* Message */}
           <div>
             <label htmlFor="bulk-message-input" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">
-              Nội dung thông báo
+              Nội dung thông báo *
             </label>
             <textarea
               id="bulk-message-input"
@@ -406,7 +406,7 @@ export default function NotificationSettings() {
               icon={Send}
               onClick={handleBulkSend}
               loading={sending}
-              disabled={!bulkMessage.trim()}
+              disabled={sending}
               className="px-6"
             >
               Gửi thông báo

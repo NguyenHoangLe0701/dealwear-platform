@@ -127,8 +127,16 @@ export default function UsersPage() {
   };
 
   const handleCreateUser = async () => {
-    if (!newUser.email) {
-      showToast('Vui lòng nhập email', 'error');
+    if (!newUser.name || !newUser.name.trim()) {
+      showToast('Vui lòng nhập Họ và tên cho người dùng!', 'error');
+      return;
+    }
+    if (!newUser.email || !newUser.email.trim()) {
+      showToast('Vui lòng nhập Email cho người dùng!', 'error');
+      return;
+    }
+    if (!newUser.id && (!newUser.password || !newUser.password.trim())) {
+      showToast('Vui lòng nhập Mật khẩu cho người dùng mới!', 'error');
       return;
     }
     setCreating(true);
@@ -535,14 +543,14 @@ export default function UsersPage() {
         <div className="space-y-4">
           <Input 
             id="user-name" 
-            label="Họ và tên" 
+            label="Họ và tên *" 
             placeholder="Nguyễn Văn A" 
             value={newUser.name} 
             onChange={(e) => setNewUser({...newUser, name: e.target.value})} 
           />
           <Input 
             id="user-email" 
-            label="Email" 
+            label="Email *" 
             type="email" 
             placeholder="email@example.com" 
             value={newUser.email} 
@@ -551,7 +559,7 @@ export default function UsersPage() {
           />
           <Input 
             id="user-password" 
-            label={newUser.id ? "Mật khẩu mới (để trống nếu không đổi)" : "Mật khẩu"} 
+            label={newUser.id ? "Mật khẩu mới (để trống nếu không đổi)" : "Mật khẩu *"} 
             type="password" 
             placeholder={newUser.id ? "********" : "Mật khẩu cho người dùng mới"} 
             value={newUser.password} 

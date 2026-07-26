@@ -198,7 +198,22 @@ export default function SecondhandPage() {
   };
 
   const handleSubmitAppraisal = async () => {
-    if (!selectedImage || !formData.name || !formData.price || !formData.phone) return;
+    if (!selectedImage) {
+      toast.error('Vui lòng tải lên ảnh chụp sản phẩm ký gửi!');
+      return;
+    }
+    if (!formData.name || !formData.name.trim()) {
+      toast.error('Vui lòng nhập tên sản phẩm ký gửi!');
+      return;
+    }
+    if (!formData.price || !formData.price.trim()) {
+      toast.error('Vui lòng nhập mức giá mong muốn!');
+      return;
+    }
+    if (!formData.phone || !formData.phone.trim()) {
+      toast.error('Vui lòng nhập số điện thoại liên hệ!');
+      return;
+    }
     setIsSubmitting(true);
     
     const priceNum = Number.parseInt(formData.price.replace(/\D/g, ''), 10) || 0;
@@ -780,7 +795,7 @@ export default function SecondhandPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="sh-price" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Mức giá mong muốn (VNĐ)</label>
+                    <label htmlFor="sh-price" className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Mức giá mong muốn (VNĐ) <span className="text-danger-500">*</span></label>
                     <input id="sh-price" type="text" name="price" value={formData.price} onChange={handleInputChange} aria-label="Mức giá mong muốn (VNĐ)" placeholder="VD: 2.500.000" className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
                   </div>
                   
@@ -791,15 +806,12 @@ export default function SecondhandPage() {
 
                  <button type="button" 
                    onClick={handleSubmitAppraisal}
-                   disabled={isSubmitting || isSuccess || !selectedImage || !formData.name || !formData.price || !formData.phone}
+                   disabled={isSubmitting || isSuccess}
                    className="w-full mt-2 px-8 py-4 bg-gray-900 hover:bg-emerald-600 text-white text-[11px] font-black uppercase tracking-widest rounded-xl transition shadow-lg shadow-gray-900/10 disabled:opacity-50 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                  >
                    Gửi Yêu Cầu Thẩm Định
                    <ArrowUpRight className="w-4 h-4" />
                  </button>
-                 {(!selectedImage || !formData.name || !formData.price || !formData.phone) && (
-                    <p className="text-center text-xs text-danger-500 font-medium mt-2">* Vui lòng điền đủ thông tin và tải ảnh lên</p>
-                 )}
               </div>
 
             </div>

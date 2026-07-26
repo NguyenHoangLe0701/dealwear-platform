@@ -421,14 +421,15 @@ export default function ProductsPage() {
     if (!form.name.trim()) return 'Vui lòng nhập tên sản phẩm';
     if (!form.sku.trim()) return 'Vui lòng nhập SKU';
     if (!form.price || Number(form.price) <= 0) return 'Giá bán phải lớn hơn 0';
-    if (!form.affiliateLink.trim()) return 'Vui lòng nhập Link Affiliate';
+    if (!form.imageUrl || !form.imageUrl.trim()) return 'Vui lòng nhập URL ảnh (hoặc ảnh sản phẩm) trước khi lưu!';
+    if (!form.affiliateLink.trim()) return 'Vui lòng nhập Link Affiliate (Shopee)';
     
     const urlPattern = /^(https?:\/\/)/;
-    if (form.imageUrl && !urlPattern.test(form.imageUrl)) {
-      return 'URL ảnh không hợp lệ (phải bắt đầu bằng http/https)';
+    if (form.imageUrl && !urlPattern.test(form.imageUrl) && !form.imageUrl.startsWith('/') && !form.imageUrl.startsWith('data:')) {
+      return 'URL ảnh không hợp lệ (phải bắt đầu bằng http/https hoặc đường dẫn hợp lệ)';
     }
     if (!urlPattern.test(form.affiliateLink)) {
-      return 'Link Affiliate không hợp lệ';
+      return 'Link Affiliate không hợp lệ (phải bắt đầu bằng http:// hoặc https://)';
     }
     return null;
   };
@@ -507,7 +508,7 @@ export default function ProductsPage() {
     }
   };
 
-  const isFormValid = form.name && form.sku && form.price && form.affiliateLink;
+  const isFormValid = Boolean(form.name && form.sku && form.price && form.affiliateLink && form.imageUrl);
 
   // ──── Render Helpers ────
     const saveButtonLabel = editingProduct ? 'Cập nhật' : 'Thêm mới';
@@ -664,7 +665,7 @@ function ProductAddEditModal({
       footer={
         <>
           <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={isSaving}>Hủy</Button>
-          <Button onClick={handleSave} disabled={!isFormValid || isSaving} className="min-w-[120px]">
+          <Button onClick={handleSave} disabled={isSaving} className="min-w-[120px]">
             {isSaving ? (
               <div className="flex items-center gap-2">
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>{' '}
@@ -678,7 +679,9 @@ function ProductAddEditModal({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Image preview */}
         <div className="lg:col-span-1">
-          <label htmlFor="prod-image-url" className="text-sm font-medium text-surface-300 block mb-2">Ảnh sản phẩm</label>
+          <label htmlFor="prod-image-url" className="text-sm font-medium text-surface-300 block mb-2">
+            Ảnh sản phẩm <span className="text-danger-400">*</span>
+          </label>
           <div className="aspect-square rounded-xl overflow-hidden bg-surface-800/60 border-2 border-dashed border-surface-600 flex items-center justify-center">
             {form.imageUrl && !imagePreviewError ? (
               <img loading="lazy"
@@ -839,7 +842,7 @@ function ProductAddEditModal({
           <div>
             <label htmlFor="prod-affiliate-link" className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-1.5">
               <Link2 className="w-4 h-4 text-brand-400" />
-              Link Affiliate (Shopee)
+              Link Affiliate (Shopee) <span className="text-danger-400">*</span>
             </label>
             <input
               id="prod-affiliate-link"

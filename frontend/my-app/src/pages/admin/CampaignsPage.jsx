@@ -208,9 +208,16 @@ export default function CampaignsPage() {
   };
 
   const handleSave = () => {
+    if (!form.name || !form.name.trim()) {
+      return showToast("Vui lòng nhập tên chiến dịch trước khi lưu!", "error");
+    }
+    if (!form.startDate) {
+      return showToast("Vui lòng chọn Ngày bắt đầu cho chiến dịch!", "error");
+    }
     const data = { ...form, budget: Number(form.budget) || 0, targetConversions: Number(form.targetConversions) || 0 };
     if (editingCampaign) { updateCampaign(editingCampaign.id, data); }
     else { addCampaign(data); }
+    showToast(editingCampaign ? "Cập nhật chiến dịch thành công!" : "Tạo chiến dịch mới thành công!");
     setModalOpen(false);
   };
 
@@ -498,7 +505,7 @@ function CampaignDetailModal({ detailModalOpen, setDetailModalOpen, viewingCampa
 function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, setField, platformOptions, products, toggleProduct, handleSave, isValid }) {
   return (
     <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editingCampaign ? 'Chỉnh sửa chiến dịch' : 'Tạo chiến dịch mới'} size="xl"
-      footer={<><Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button><Button onClick={handleSave} disabled={!isValid}>{editingCampaign ? 'Cập nhật' : 'Tạo chiến dịch'}</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button><Button onClick={handleSave}>{editingCampaign ? 'Cập nhật' : 'Tạo chiến dịch'}</Button></>}>
       <div className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input id="camp-name" label="Tên chiến dịch *" value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="VD: tiktok_review_summer" className="sm:col-span-2" />

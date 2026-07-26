@@ -104,14 +104,17 @@ export default function PublicProductsPage() {
     const fetchProducts = async () => {
       setIsLoadingServer(true);
       try {
-        const params = { page, size: 24 };
+        const params = { page, size: 24, status: 'active' };
         if (debouncedSearch) params.keyword = debouncedSearch;
-        if (categorySlug)    params.category = categorySlug;
+        if (categorySlug) {
+          const matchedCat = categoryTree.find(c => c.slug === categorySlug || c.name === categorySlug || String(c.id) === String(categorySlug));
+          params.categoryId = matchedCat ? matchedCat.name : categorySlug;
+        }
         if (sort === 'newest')     params.sort = 'createdAt,desc';
         else if (sort === 'price-asc')  params.sort = 'price,asc';
         else if (sort === 'price-desc') params.sort = 'price,desc';
 
-        const response = await api.get('/products/public', { params });
+        const response = await api.get('/affiliates/products/paged', { params });
         if (active && response.data) {
           const respData = response.data;
           // Support both Spring Page and raw array responses
@@ -139,7 +142,7 @@ export default function PublicProductsPage() {
     };
     fetchProducts();
     return () => { active = false; };
-  }, [debouncedSearch, categorySlug, sort, page]);
+  }, [debouncedSearch, categorySlug, sort, page, categoryTree]);
 
   const handleCategoryChange = (slug) => {
     setCategorySlug(slug);

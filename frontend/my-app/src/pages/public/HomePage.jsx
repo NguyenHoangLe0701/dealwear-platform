@@ -65,7 +65,7 @@ export default function HomePage() {
       setIsLoadingPartner(true);
 
       const [shopeeRes, partnerRes, categoriesResult] = await Promise.allSettled([
-        api.get('/products/public', { params: { page: 0, size: 8 } }),
+        api.get('/affiliates/products/paged', { params: { page: 0, size: 8, status: 'active' } }),
         api.get('/products/partner-shops/public/products', { params: { page: 0, size: 8 } }),
         getCategoriesApi()
       ]);

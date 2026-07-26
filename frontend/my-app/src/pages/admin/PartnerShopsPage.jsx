@@ -92,14 +92,24 @@ export default function PartnerShopsPage() {
   const openAddShop = () => { setEditingShop(null); setShopForm(EMPTY_SHOP); setShopModal(true); };
   const openEditShop = (s) => { setEditingShop(s); setShopForm({...EMPTY_SHOP, ...s, commissionRate: s.commissionRate||15, discountPercent: s.discountPercent||5, displayLimit: s.displayLimit||8}); setShopModal(true); };
   const saveShop = async () => {
+    if (!shopForm.name || !shopForm.name.trim()) {
+      return toast.error('Vui lòng nhập tên Shop trước khi lưu!');
+    }
+    if (!shopForm.logo || !shopForm.logo.trim()) {
+      return toast.error('Vui lòng nhập URL Logo hoặc tải ảnh cho Shop!');
+    }
+    if (!shopForm.website || !shopForm.website.trim()) {
+      return toast.error('Vui lòng nhập Website (hoặc Link Shop/IG/Shopee)!');
+    }
     const data = {...shopForm, commissionRate: Number(shopForm.commissionRate), discountPercent: Number(shopForm.discountPercent), displayLimit: Number(shopForm.displayLimit)};
     try {
       if (editingShop) await updateShop(editingShop.id, data);
       else await addShop(data);
+      toast.success(editingShop ? 'Cập nhật Shop thành công!' : 'Thêm Shop mới thành công!');
       setShopModal(false);
     } catch (err) { 
       console.error('Save shop error:', err);
-      // Detailed error handled in context
+      toast.error('Lỗi khi lưu thông tin Shop!');
     }
   };
 
@@ -113,14 +123,24 @@ export default function PartnerShopsPage() {
     setProductModal(true);
   };
   const saveProduct = async () => {
+    if (!prodForm.name || !prodForm.name.trim()) {
+      return toast.error('Vui lòng nhập tên sản phẩm trước khi lưu!');
+    }
+    if (!prodForm.shopPrice || Number(prodForm.shopPrice) <= 0) {
+      return toast.error('Vui lòng nhập giá gốc tại Shop (phải lớn hơn 0)!');
+    }
+    if (!prodForm.imageUrl || !prodForm.imageUrl.trim()) {
+      return toast.error('Vui lòng nhập URL ảnh (hoặc tải ảnh sản phẩm) trước khi lưu!');
+    }
     const data = {...prodForm, shopPrice: Number(prodForm.shopPrice), dealwearPrice: Number(prodForm.dealwearPrice), sizes: typeof prodForm.sizes === 'string' ? prodForm.sizes.split(',').flatMap(s => s.trim() ? [s.trim()] : []) : prodForm.sizes, colors: typeof prodForm.colors === 'string' ? prodForm.colors.split(',').flatMap(s => s.trim() ? [s.trim()] : []) : prodForm.colors};
     try {
       if (editingProduct) await updateShopProduct(activeShopId, editingProduct.id, data);
       else await addShopProduct(activeShopId, data);
+      toast.success(editingProduct ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm cho Shop thành công!');
       setProductModal(false);
     } catch (err) { 
       console.error('Save product error:', err);
-      // Detailed error handled in context
+      toast.error('Lỗi khi lưu sản phẩm của Shop!');
     }
   };
 
@@ -299,7 +319,7 @@ export default function PartnerShopsPage() {
       </div>
 
       {/* ──── Shop Modal ──── */}
-      <Modal isOpen={shopModal} onClose={() => setShopModal(false)} title={editingShop ? 'Chỉnh sửa Shop' : 'Thêm Shop mới'} size="xl" footer={<><Button variant="ghost" onClick={() => setShopModal(false)}>Hủy</Button><Button onClick={saveShop} disabled={!shopForm.name}>{editingShop ? 'Cập nhật' : 'Thêm'}</Button></>}>
+      <Modal isOpen={shopModal} onClose={() => setShopModal(false)} title={editingShop ? 'Chỉnh sửa Shop' : 'Thêm Shop mới'} size="xl" footer={<><Button variant="ghost" onClick={() => setShopModal(false)}>Hủy</Button><Button onClick={saveShop}>{editingShop ? 'Cập nhật' : 'Thêm'}</Button></>}>
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="shop-name" label="Tên Shop *" value={shopForm.name} onChange={e => setShopField('name', e.target.value)} placeholder="Nike Store HCM" />
@@ -311,7 +331,7 @@ export default function PartnerShopsPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input id="shop-logo" label="Logo URL" value={shopForm.logo} onChange={e => setShopField('logo', e.target.value)} placeholder="https://..." />
+            <Input id="shop-logo" label="Logo URL *" value={shopForm.logo} onChange={e => setShopField('logo', e.target.value)} placeholder="https://..." />
             <Input id="shop-cover" label="Cover Image URL" value={shopForm.coverImage} onChange={e => setShopField('coverImage', e.target.value)} placeholder="https://..." />
           </div>
           <div><label htmlFor="shop-desc" className="text-sm font-medium text-surface-300 block mb-1.5">Mô tả</label><textarea id="shop-desc" value={shopForm.description} onChange={e => setShopField('description', e.target.value)} rows={2} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition resize-none placeholder:text-surface-500" placeholder="Mô tả cửa hàng..." /></div>
@@ -325,7 +345,7 @@ export default function PartnerShopsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="shop-phone" label="Điện thoại" value={shopForm.contactPhone} onChange={e => setShopField('contactPhone', e.target.value)} placeholder="0969..." />
-            <Input id="shop-web" label="Website" value={shopForm.website} onChange={e => setShopField('website', e.target.value)} placeholder="https://..." />
+            <Input id="shop-web" label="Website *" value={shopForm.website} onChange={e => setShopField('website', e.target.value)} placeholder="https://..." />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="shop-zalo" label="Zalo" value={shopForm.contactZalo} onChange={e => setShopField('contactZalo', e.target.value)} placeholder="https://zalo.me/..." />
@@ -340,7 +360,7 @@ export default function PartnerShopsPage() {
       </Modal>
 
       {/* ──── Product Modal ──── */}
-      <Modal isOpen={productModal} onClose={() => setProductModal(false)} title={editingProduct ? 'Sửa sản phẩm' : 'Thêm sản phẩm'} size="lg" footer={<><Button variant="ghost" onClick={() => setProductModal(false)}>Hủy</Button><Button onClick={saveProduct} disabled={!prodForm.name || !prodForm.shopPrice}>{editingProduct ? 'Cập nhật' : 'Thêm'}</Button></>}>
+      <Modal isOpen={productModal} onClose={() => setProductModal(false)} title={editingProduct ? 'Sửa sản phẩm' : 'Thêm sản phẩm'} size="lg" footer={<><Button variant="ghost" onClick={() => setProductModal(false)}>Hủy</Button><Button onClick={saveProduct}>{editingProduct ? 'Cập nhật' : 'Thêm'}</Button></>}>
         <div className="space-y-4">
           <Input id="prod-name" label="Tên sản phẩm *" value={prodForm.name} onChange={e => setProdField('name', e.target.value)} placeholder="Nike Air Max 90" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -366,7 +386,7 @@ export default function PartnerShopsPage() {
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5"><label htmlFor="prod-category" className="text-sm font-medium text-surface-300">Danh mục SP</label><select id="prod-category" value={prodForm.category} onChange={e => setProdField('category', e.target.value)} className="w-full rounded-lg border border-surface-700 bg-surface-800/60 text-surface-100 text-sm py-2.5 px-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition">{productCategories.flatMap(c => c === 'Tất cả' ? [] : [<option key={c} value={c}>{c}</option>])}</select></div>
-            <Input id="prod-img" label="URL ảnh" value={prodForm.imageUrl} onChange={e => setProdField('imageUrl', e.target.value)} placeholder="https://..." />
+            <Input id="prod-img" label="URL ảnh *" value={prodForm.imageUrl} onChange={e => setProdField('imageUrl', e.target.value)} placeholder="https://..." />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input id="prod-sizes" label="Sizes (phân cách bởi dấu phẩy)" value={prodForm.sizes} onChange={e => setProdField('sizes', e.target.value)} placeholder="S, M, L, XL" />

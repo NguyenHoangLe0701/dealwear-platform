@@ -211,7 +211,7 @@ export default function CategoryManagementPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) { toast.error('Tên danh mục không được trống'); return; }
+    if (!form.name || !form.name.trim()) { toast.error('Vui lòng nhập tên danh mục trước khi lưu!'); return; }
     setSaving(true);
     try {
       const payload = {
@@ -313,7 +313,6 @@ export default function CategoryManagementPage() {
                   value={form.name}
                   onChange={handleNameChange}
                   placeholder="VD: Áo khoác, Túi xách..."
-                  required
                 />
               </div>
 

@@ -105,7 +105,10 @@ export default function CommissionsPage() {
   };
 
   const handleUpload = async () => {
-    if (!selectedFile) return;
+    if (!selectedFile) {
+      toast.error('Vui lòng chọn file Báo cáo Đối soát Shopee (.csv) trước khi đối soát!');
+      return;
+    }
     setIsUploading(true);
     try {
       const formData = new FormData();
@@ -323,7 +326,7 @@ export default function CommissionsPage() {
             </Button>
             <Button 
               onClick={handleUpload} 
-              disabled={!selectedFile || isUploading} 
+              disabled={isUploading} 
               className={`
                 min-w-[140px] shadow-lg transition duration-300
                 ${isUploading ? 'bg-surface-700 text-surface-400' : 'bg-linear-to-r from-brand-500 to-info-500 hover:from-brand-400 hover:to-info-400 text-white hover:shadow-brand-500/25'}
