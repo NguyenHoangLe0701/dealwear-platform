@@ -12,7 +12,8 @@ import {
   Recycle, ShieldCheck, ShoppingBag, 
   MessageCircle, Gem, Clock, Award,
   ArrowUpRight, ArrowRight,
-  UploadCloud, X, CheckCircle2
+  UploadCloud, X, CheckCircle2,
+  Search, SlidersHorizontal, AlertCircle
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
@@ -21,7 +22,7 @@ import api from '../../services/api';
 import Pagination from '../../components/ui/Pagination';
 
 const MOCK_PRODUCTS = [
-  { id: 'SH-0999', name: 'Áo khoác The North Face Mountain Jacket', category: 'Thời trang', condition: 85, price: 450000, imageUrl: 'https://images.unsplash.com/photo-1551028719-0c122811a528?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
+  { id: 'SH-0999', name: 'Áo khoác The North Face Mountain Jacket', category: 'Thời trang', condition: 85, price: 450000, imageUrl: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
   { id: 'SH-0998', name: 'Đồng Hồ Cartier Tank Louis Gold 18K', category: 'Đồng hồ', condition: 95, price: 145000000, imageUrl: 'https://images.unsplash.com/photo-1508615039623-a25605d2b022?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
   { id: 'SH-0997', name: 'Túi Hermès Birkin 30 Togo Gold Hardware', category: 'Túi xách', condition: 99, price: 350000000, imageUrl: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
   { id: 'SH-0996', name: 'Túi Saint Laurent LouLou Medium Shoulder Bag', category: 'Túi xách', condition: 96, price: 28000000, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80', contactInfo: '0969581049' },
@@ -54,13 +55,35 @@ export default function SecondhandPage() {
   
   const [products, setProducts] = useState(MOCK_PRODUCTS);
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [sortBy, setSortBy] = useState('newest');
+  const [searchKeyword, setSearchKeyword] = useState('');
   const itemsPerPage = 8;
-  const totalPages = Math.ceil(products.length / itemsPerPage);
-  
-  const currentProducts = products.slice(
+
+  const filteredProducts = products
+    .filter(p => {
+      if (selectedCategory !== 'ALL' && p.category !== selectedCategory) return false;
+      if (searchKeyword.trim() !== '') {
+        const kw = searchKeyword.toLowerCase();
+        return p.name?.toLowerCase().includes(kw) || p.category?.toLowerCase().includes(kw);
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price_asc') return (a.price || 0) - (b.price || 0);
+      if (sortBy === 'price_desc') return (b.price || 0) - (a.price || 0);
+      return 0;
+    });
+
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const currentProducts = filteredProducts.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, sortBy, searchKeyword]);
 
   const [isLoading, setIsLoading] = useState(true);
   
@@ -381,14 +404,18 @@ export default function SecondhandPage() {
       </section>
 
       {/* ──── Curated Listing ──── */}
-      <section id="listing" className="py-24 lg:py-32 bg-[#FDFDFD]">
+      <section id="listing" className="py-24 lg:py-32 bg-[#FDFDFD] dark:bg-surface-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <header className="mb-20 text-center space-y-4">
+          <header className="mb-14 text-center space-y-4">
             <div className="flex items-center justify-center gap-2">
               <span className="text-emerald-600 font-black text-[10px] uppercase tracking-[0.4em]">The Collection</span>
-              {mode === 'mock' && (
+              {mode === 'mock' ? (
                 <span className="px-2.5 py-0.5 bg-brand-500/10 border border-brand-500/30 text-brand-600 dark:text-brand-400 text-[9px] font-bold rounded-full uppercase flex items-center gap-1.5 shadow-xs">
                   🧪 Demo Giả Lập (Mock)
+                </span>
+              ) : (
+                <span className="px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold rounded-full uppercase flex items-center gap-1.5 shadow-xs">
+                  ⚡ Thực Tế (Live BE)
                 </span>
               )}
             </div>
@@ -398,21 +425,74 @@ export default function SecondhandPage() {
             <div className="w-16 h-1 bg-emerald-500 mx-auto rounded-full" />
           </header>
 
+          {/* ══ Filter & Search Controls ══ */}
+          <div className="mb-12 p-4 bg-white dark:bg-surface-900 rounded-3xl border border-gray-200/80 dark:border-surface-800 shadow-lg flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div className="flex flex-wrap gap-2 w-full md:w-auto">
+              {[
+                ['ALL', 'Tất cả'],
+                ['Thời trang', 'Thời trang'],
+                ['Túi xách', 'Túi xách'],
+                ['Đồng hồ', 'Đồng hồ'],
+                ['Giày dép', 'Giày dép'],
+                ['Phụ kiện', 'Phụ kiện']
+              ].map(([val, label]) => (
+                <button
+                  type="button"
+                  key={val}
+                  onClick={() => setSelectedCategory(val)}
+                  className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
+                    selectedCategory === val
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 scale-105'
+                      : 'bg-gray-50 dark:bg-surface-800 text-gray-600 dark:text-surface-300 hover:bg-gray-100 dark:hover:bg-surface-700'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-3 w-full md:w-auto">
+              <div className="relative flex-1 md:w-64">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Tìm tên đồ, thương hiệu..."
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  className="w-full bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-2xl py-2.5 pl-10 pr-4 text-xs text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-emerald-500 transition"
+                />
+              </div>
+
+              <div className="relative flex items-center">
+                <SlidersHorizontal className="absolute left-3.5 w-4 h-4 text-gray-400 pointer-events-none" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-2xl py-2.5 pl-10 pr-8 text-xs font-bold text-gray-700 dark:text-surface-200 focus:outline-none focus:border-emerald-500 cursor-pointer appearance-none"
+                >
+                  <option value="newest">Mới đăng nhất</option>
+                  <option value="price_asc">Giá: Thấp đến cao</option>
+                  <option value="price_desc">Giá: Cao đến thấp</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           {isLoading && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={`skeleton-${i}`} className="group animate-pulse">
-                  <div className="aspect-[3/4] bg-gray-200 rounded-3xl mb-4" />
+                <div key={`skeleton-${i}`} className="group animate-pulse bg-white dark:bg-surface-900 p-4 rounded-3xl border border-gray-100 dark:border-surface-800">
+                  <div className="aspect-[3/4] bg-gray-200 dark:bg-surface-800 rounded-2xl mb-4" />
                   <div className="space-y-3 px-1">
                     <div className="flex items-center justify-between gap-2">
-                       <div className="w-12 h-2 bg-gray-200 rounded" />
-                       <div className="h-px flex-1 bg-gray-100 dark:bg-surface-700" />
-                       <div className="w-12 h-2 bg-gray-200 rounded" />
+                       <div className="w-12 h-2 bg-gray-200 dark:bg-surface-800 rounded" />
+                       <div className="h-px flex-1 bg-gray-100 dark:bg-surface-800" />
+                       <div className="w-12 h-2 bg-gray-200 dark:bg-surface-800 rounded" />
                     </div>
-                    <div className="h-5 bg-gray-200 rounded w-3/4" />
+                    <div className="h-5 bg-gray-200 dark:bg-surface-800 rounded w-3/4" />
                     <div className="flex items-end justify-between pt-2">
-                      <div className="w-20 h-6 bg-gray-200 rounded" />
-                      <div className="w-20 h-8 bg-gray-200 rounded-xl" />
+                      <div className="w-20 h-6 bg-gray-200 dark:bg-surface-800 rounded" />
+                      <div className="w-20 h-8 bg-gray-200 dark:bg-surface-800 rounded-xl" />
                     </div>
                   </div>
                 </div>
@@ -421,9 +501,42 @@ export default function SecondhandPage() {
           )}
           
           {!isLoading && currentProducts.length === 0 && (
-            <div className="py-32 text-center">
-               <ShoppingBag className="w-12 h-12 text-gray-200 mx-auto mb-4" />
-               <p className="text-gray-400 font-medium">Hiện tại chưa có sản phẩm nào trong danh mục này.</p>
+            <div className="py-20 max-w-2xl mx-auto text-center bg-white dark:bg-surface-900 p-8 rounded-3xl border border-gray-200/80 dark:border-surface-800 shadow-xl">
+               <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4">
+                 {mode === 'real' ? <AlertCircle className="w-8 h-8" /> : <ShoppingBag className="w-8 h-8" />}
+               </div>
+               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                 {mode === 'real' ? 'Kho dữ liệu Live Backend hiện chưa có sản phẩm' : 'Không tìm thấy sản phẩm phù hợp'}
+               </h3>
+               <p className="text-gray-500 dark:text-surface-400 text-sm leading-relaxed mb-6">
+                 {mode === 'real' ? (
+                   'Bạn đang xem ở cơ chế Thực tế (Live BE). Hiện tại trên Database chưa có sản phẩm secondhand nào được duyệt. Bạn có thể sang trang Quản trị để duyệt thêm sản phẩm hoặc bật sang chế độ Demo Giả lập để xem các mặt hàng hiệu mẫu!'
+                 ) : (
+                   'Vui lòng thử từ khóa tìm kiếm khác hoặc chọn lại danh mục Tất cả.'
+                 )}
+               </p>
+               {mode === 'real' && (
+                 <div className="flex justify-center gap-4">
+                   <button
+                     type="button"
+                     onClick={() => {
+                       setMode('mock');
+                       localStorage.setItem('dealwear_secondhand_mode', 'mock');
+                       globalThis.dispatchEvent(new CustomEvent('secondhand_mode_change', { detail: 'mock' }));
+                       toast.success('Đã chuyển sang chế độ: 🧪 Giả Lập (Mock)');
+                     }}
+                     className="px-6 py-2.5 bg-brand-500 text-white rounded-xl text-xs font-bold shadow-lg hover:bg-brand-600 transition"
+                   >
+                     Xem Demo Giả Lập (24+ items)
+                   </button>
+                   <Link
+                     to="/admin/secondhand"
+                     className="px-6 py-2.5 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-gray-800 transition"
+                   >
+                     Vào trang Quản trị Duyệt
+                   </Link>
+                 </div>
+               )}
             </div>
           )}
           
@@ -435,51 +548,53 @@ export default function SecondhandPage() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="group"
+                  className="group flex flex-col justify-between bg-white dark:bg-surface-900 p-3.5 rounded-3xl border border-gray-200/80 dark:border-surface-800/80 hover:border-emerald-500/50 hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden"
                 >
-                  <Link to={`/products/${p.id}`} className="block relative aspect-[3/4] overflow-hidden rounded-3xl bg-gray-100 dark:bg-surface-700 mb-5 shadow-sm group-hover:shadow-xl group-hover:-translate-y-1.5 transition duration-500">
-                    <img loading="lazy" 
-                      src={p.imageUrl} 
-                      alt={p.name} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s]"
-                    />
-                    
-                    {/* Minimalist Badge */}
-                    <div className="absolute top-4 left-4">
-                       <span className="px-3 py-1.5 bg-white/95 backdrop-blur-sm text-gray-900 dark:text-white text-[9px] font-black uppercase tracking-widest rounded-full shadow-sm">
-                         {p.condition}% New
-                       </span>
-                    </div>
-
-                    <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  </Link>
-
-                  <div className="space-y-2 px-1">
-                    <div className="flex items-center justify-between gap-2">
-                       <span className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">{p.category}</span>
-                       <div className="h-px flex-1 bg-gray-100 dark:bg-surface-700" />
-                       <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Auth Only</span>
-                    </div>
-                    
-                    <h3 className="text-sm md:text-base font-black text-gray-900 dark:text-white tracking-tight leading-tight uppercase line-clamp-2">
-                      {p.name}
-                    </h3>
-
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between pt-2 gap-3">
-                      <div className="space-y-0.5">
-                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest hidden sm:block">Giá tốt</span>
-                        <p className="text-lg md:text-xl font-black text-gray-900 dark:text-white leading-none">{formatCurrency(p.price)}</p>
+                  <div>
+                    <Link to={`/products/${p.id}`} className="block relative aspect-[3/4] overflow-hidden rounded-2xl bg-gray-100 dark:bg-surface-800 mb-4 shadow-sm group-hover:shadow-lg transition duration-500">
+                      <img loading="lazy" 
+                        src={p.imageUrl} 
+                        alt={p.name} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s]"
+                      />
+                      
+                      {/* Minimalist Badge */}
+                      <div className="absolute top-3 left-3">
+                        <span className="px-3 py-1 bg-white/95 backdrop-blur-sm text-gray-900 text-[10px] font-black uppercase tracking-widest rounded-full shadow-md">
+                          {p.condition}% New
+                        </span>
                       </div>
-                      <a 
-                        href={`https://zalo.me/${p.contactInfo || '0969581049'}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gray-900 text-white rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-emerald-600 transition w-full sm:w-auto"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Liên hệ</span>
-                      </a>
+
+                      <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                    </Link>
+
+                    <div className="space-y-1.5 px-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">{p.category}</span>
+                        <div className="h-px flex-1 bg-gray-100 dark:bg-surface-800" />
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Auth Only</span>
+                      </div>
+                      
+                      <h3 className="text-sm md:text-base font-bold text-gray-900 dark:text-white tracking-tight leading-snug uppercase line-clamp-2 group-hover:text-emerald-600 transition-colors">
+                        {p.name}
+                      </h3>
                     </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between pt-3 mt-3 border-t border-gray-100 dark:border-surface-800 gap-3 px-1">
+                    <div className="space-y-0.5">
+                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest hidden sm:block">Giá tốt</span>
+                      <p className="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none">{formatCurrency(p.price)}</p>
+                    </div>
+                    <a 
+                      href={`https://zalo.me/${p.contactInfo || '0969581049'}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gray-900 hover:bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition w-full sm:w-auto shadow-md"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Liên hệ</span>
+                    </a>
                   </div>
                 </MotionDiv>
               ))}
@@ -496,7 +611,7 @@ export default function SecondhandPage() {
                   setCurrentPage(p);
                   document.getElementById('listing')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                totalItems={products.length}
+                totalItems={filteredProducts.length}
                 itemsPerPage={itemsPerPage}
               />
             </div>
@@ -520,7 +635,15 @@ export default function SecondhandPage() {
                { name: 'Phụ kiện', count: '80+ sản phẩm', img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=800&fit=crop', icon: Clock },
                { name: 'Giày dép', count: '150+ sản phẩm', img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=800&fit=crop', icon: Award },
              ].map((cat) => (
-               <Link key={cat.name} to={`/category/${cat.name.toLowerCase()}`} className="group relative h-[280px] lg:h-[400px] overflow-hidden rounded-[2rem] bg-gray-900">
+               <button
+                 type="button"
+                 key={cat.name}
+                 onClick={() => {
+                   setSelectedCategory(cat.name);
+                   document.getElementById('listing')?.scrollIntoView({ behavior: 'smooth' });
+                 }}
+                 className="group relative h-[280px] lg:h-[400px] overflow-hidden rounded-[2rem] bg-gray-900 text-left cursor-pointer w-full border border-transparent hover:border-emerald-500/50 hover:shadow-2xl transition-all duration-500"
+               >
                   <img loading="lazy" 
                     src={cat.img} 
                     alt={cat.name} 
@@ -537,7 +660,7 @@ export default function SecondhandPage() {
                   <div className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition">
                      <ArrowUpRight className="w-5 h-5" />
                   </div>
-               </Link>
+               </button>
              ))}
           </div>
         </div>

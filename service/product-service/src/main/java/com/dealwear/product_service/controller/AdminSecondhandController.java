@@ -15,7 +15,7 @@ import java.util.Map;
 
 @Slf4j
 @RestController
-@RequestMapping("/v1/products/admin/secondhand")
+@RequestMapping({"/v1/products/admin/secondhand", "/v1/admin/secondhand"})
 @RequiredArgsConstructor
 public class AdminSecondhandController {
 

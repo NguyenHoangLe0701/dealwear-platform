@@ -182,7 +182,7 @@ const MOCK_SECONDHAND_ITEMS = [
     condition: '85',
     price: 450000,
     originalPrice: 1200000,
-    imageUrl: 'https://images.unsplash.com/photo-1551028719-0c122811a528?auto=format&fit=crop&w=600&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80',
     description: 'Áo chống nước tốt, hơi sờn tay áo trái.',
     status: 'APPROVED',
     submittedAt: '01/05/2026 14:20',

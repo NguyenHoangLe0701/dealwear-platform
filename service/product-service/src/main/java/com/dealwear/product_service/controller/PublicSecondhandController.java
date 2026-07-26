@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
-@RequestMapping("/v1/products/secondhand")
+@RequestMapping({"/v1/products/secondhand", "/v1/secondhand"})
 @RequiredArgsConstructor
 public class PublicSecondhandController {
 
