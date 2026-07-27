@@ -141,6 +141,7 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                path.equals("/api/auth/forgot-password") || path.equals("/api/v1/auth/forgot-password") ||
                path.equals("/api/auth/reset-password") || path.equals("/api/v1/auth/reset-password") ||
                path.equals("/api/auth/verify-reset-otp") || path.equals("/api/v1/auth/verify-reset-otp") ||
+               path.equals("/api/auth/verify-2fa") || path.equals("/api/v1/auth/verify-2fa") ||
                path.equals("/api/auth/refresh") || path.equals("/api/v1/auth/refresh") ||
                path.startsWith("/api/auth/public/") || path.startsWith("/api/v1/auth/public/") ||
                path.startsWith("/api/products/") || path.startsWith("/api/v1/products/") ||

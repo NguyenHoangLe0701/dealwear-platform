@@ -49,6 +49,8 @@ public class InternalTokenValidationFilter extends OncePerRequestFilter {
                path.contains("/health") ||
                path.contains("/api-docs") ||
                path.contains("/swagger-ui") ||
-               path.contains("/v3/api-docs");
+               path.contains("/v3/api-docs") ||
+               path.contains("/oauth2") ||
+               path.contains("/login");
     }
 }
