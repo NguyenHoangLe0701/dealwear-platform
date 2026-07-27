@@ -111,7 +111,7 @@ export default function AuthLayout() {
   }, []);
 
   useEffect(() => {
-    if (isMaintenance && $1?.$2 !== 'ROLE_ADMIN') {
+    if (isMaintenance && user && user.role !== 'ROLE_ADMIN') {
       logout();
     }
   }, [isMaintenance, user, logout]);

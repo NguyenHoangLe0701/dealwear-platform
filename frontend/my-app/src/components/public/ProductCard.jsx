@@ -125,7 +125,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
   const secondaryImage = getSecondaryImage(gallery, imageUrl);
 
   // Tên danh mục hiển thị: dùng categories[] mới nếu có, fallback về category string cũ
-  const displayCategory = ($1?.$2 > 0)
+  const displayCategory = (categories && categories.length > 0)
     ? categories.map(c => c.name).join(', ')
     : category;
 
