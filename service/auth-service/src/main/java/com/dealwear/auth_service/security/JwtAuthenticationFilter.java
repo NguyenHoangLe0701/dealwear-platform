@@ -43,6 +43,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         
+        String userEmailHeader = request.getHeader("X-User-Email");
+        String userRoleHeader = request.getHeader("X-User-Role");
+
+        if (userEmailHeader != null && !userEmailHeader.isEmpty()) {
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
+                String roleToSet = userRoleHeader != null && !userRoleHeader.isEmpty() ? userRoleHeader : "ROLE_USER";
+                if (!roleToSet.startsWith("ROLE_")) {
+                    roleToSet = "ROLE_" + roleToSet;
+                }
+                
+                org.springframework.security.core.userdetails.User userDetails = 
+                    new org.springframework.security.core.userdetails.User(
+                        userEmailHeader, 
+                        "", 
+                        java.util.Collections.singletonList(new org.springframework.security.core.authority.SimpleGrantedAuthority(roleToSet))
+                    );
+                UsernamePasswordAuthenticationToken authToken = 
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String jwt = extractJwt(request);
         if (jwt == null || isBlacklisted(jwt)) {
             filterChain.doFilter(request, response);

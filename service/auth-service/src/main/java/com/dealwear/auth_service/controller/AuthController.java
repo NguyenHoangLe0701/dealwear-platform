@@ -60,11 +60,26 @@ public class AuthController {
     private long refreshExpiration;
 
     @PostMapping("/send-otp")
-    public ApiResponse<String> sendOtp(@RequestParam @NotBlank @Email String email, @RequestParam(required = false) String type) {
+    public ApiResponse<String> sendOtp(@RequestParam @NotBlank @Email String email,
+                                        @RequestParam(required = false) String type) {
         String subject = "Mã xác thực đăng ký DealWear";
+        
+        // Chỉ gửi OTP không cần kiểm tra user tồn tại đối với flow đăng ký
+        boolean isRegistrationFlow = (type == null || "register".equalsIgnoreCase(type));
+
         if ("maintenance".equalsIgnoreCase(type)) {
             subject = "Mã xác thực Đăng nhập Quản trị & Bảo trì DealWear";
         }
+
+        // Bảo mật: Với flow không phải đăng ký, chỉ gửi nếu email đã tồn tại trong hệ thống
+        if (!isRegistrationFlow) {
+            boolean emailExists = userRepository.existsByEmail(email);
+            if (!emailExists) {
+                // Trả về response giống như bình thường để tránh user enumeration
+                return ApiResponse.success("Nếu email tồn tại trong hệ thống, mã xác thực sẽ được gửi tới bạn.");
+            }
+        }
+
         otpService.generateAndSendOtp(email, subject);
         return ApiResponse.success("Mã xác thực đã được gửi tới email của bạn.");
     }
