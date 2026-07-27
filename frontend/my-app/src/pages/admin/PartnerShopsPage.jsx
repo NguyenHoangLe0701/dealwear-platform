@@ -92,13 +92,13 @@ export default function PartnerShopsPage() {
   const openAddShop = () => { setEditingShop(null); setShopForm(EMPTY_SHOP); setShopModal(true); };
   const openEditShop = (s) => { setEditingShop(s); setShopForm({...EMPTY_SHOP, ...s, commissionRate: s.commissionRate||15, discountPercent: s.discountPercent||5, displayLimit: s.displayLimit||8}); setShopModal(true); };
   const saveShop = async () => {
-    if (!shopForm.name || !shopForm.name.trim()) {
+    if (!..trim()) {
       return toast.error('Vui lòng nhập tên Shop trước khi lưu!');
     }
-    if (!shopForm.logo || !shopForm.logo.trim()) {
+    if (!..trim()) {
       return toast.error('Vui lòng nhập URL Logo hoặc tải ảnh cho Shop!');
     }
-    if (!shopForm.website || !shopForm.website.trim()) {
+    if (!..trim()) {
       return toast.error('Vui lòng nhập Website (hoặc Link Shop/IG/Shopee)!');
     }
     const data = {...shopForm, commissionRate: Number(shopForm.commissionRate), discountPercent: Number(shopForm.discountPercent), displayLimit: Number(shopForm.displayLimit)};
@@ -123,13 +123,13 @@ export default function PartnerShopsPage() {
     setProductModal(true);
   };
   const saveProduct = async () => {
-    if (!prodForm.name || !prodForm.name.trim()) {
+    if (!..trim()) {
       return toast.error('Vui lòng nhập tên sản phẩm trước khi lưu!');
     }
     if (!prodForm.shopPrice || Number(prodForm.shopPrice) <= 0) {
       return toast.error('Vui lòng nhập giá gốc tại Shop (phải lớn hơn 0)!');
     }
-    if (!prodForm.imageUrl || !prodForm.imageUrl.trim()) {
+    if (!..trim()) {
       return toast.error('Vui lòng nhập URL ảnh (hoặc tải ảnh sản phẩm) trước khi lưu!');
     }
     const data = {...prodForm, shopPrice: Number(prodForm.shopPrice), dealwearPrice: Number(prodForm.dealwearPrice), sizes: typeof prodForm.sizes === 'string' ? prodForm.sizes.split(',').flatMap(s => s.trim() ? [s.trim()] : []) : prodForm.sizes, colors: typeof prodForm.colors === 'string' ? prodForm.colors.split(',').flatMap(s => s.trim() ? [s.trim()] : []) : prodForm.colors};

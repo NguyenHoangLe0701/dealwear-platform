@@ -8,7 +8,6 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 
 /**
  * Cấu hình Spring Security cho Gateway (WebFlux).
- * Vô hiệu hóa CSRF & Basic Auth để tránh từ chối request API từ Frontend.
  */
 @Configuration
 @EnableWebFluxSecurity
@@ -17,10 +16,10 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
         http
-            .csrf(ServerHttpSecurity.CsrfSpec::disable)
-            .cors(ServerHttpSecurity.CorsSpec::disable)
-            .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
-            .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
+            .csrf(org.springframework.security.config.web.server.ServerHttpSecurity.CsrfSpec::disable)
+            .cors(org.springframework.security.config.Customizer.withDefaults())
+            .httpBasic(org.springframework.security.config.web.server.ServerHttpSecurity.HttpBasicSpec::disable)
+            .formLogin(org.springframework.security.config.web.server.ServerHttpSecurity.FormLoginSpec::disable)
             .authorizeExchange(exchanges -> exchanges.anyExchange().permitAll());
             
         return http.build();

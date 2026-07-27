@@ -13,7 +13,6 @@ import jakarta.annotation.PostConstruct;
 @RequiredArgsConstructor
 public class ShopeeEventWatcher {
 
-    private final NotificationService notificationService;
     private final NotificationRepository notificationRepository;
 
     @PostConstruct

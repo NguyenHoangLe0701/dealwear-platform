@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,23 @@ import org.thymeleaf.context.Context;
 @RequiredArgsConstructor
 public class EmailHandler implements NotificationHandler {
 
+    @Value("${spring.mail.username:}")
+    private String senderEmail;
+
+    private static final String DEFAULT_TEMPLATE = "notification-email";
+    
+    // [SECURITY] Whitelist template names to prevent Server-Side Template Injection (SSTI)
+    private static final java.util.Set<String> ALLOWED_TEMPLATES = java.util.Set.of(
+        DEFAULT_TEMPLATE, "verification-email",
+        "promotion-email", "maintenance-otp-email", "complaint-reply-email"
+    );
+
+    // [SECURITY] Sanitize email headers to prevent Email Header Injection (newline chars)
+    private static String sanitizeHeader(String value) {
+        if (value == null) return "";
+        return value.replaceAll("[\r\n\t]", " ").trim();
+    }
+
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final FailedEmailRepository failedEmailRepository;
@@ -29,13 +47,11 @@ public class EmailHandler implements NotificationHandler {
     public void handle(NotificationRequest request) {
         log.info(">>> SENDING HTML EMAIL to: [{}]", MaskingUtils.maskEmail(request.getRecipient()));
         if (request.getMetadata() != null && request.getMetadata().containsKey("otp")) {
-            log.info("=======================================================");
-            log.info("🔑 MÃ OTP GỬI TỚI [{}]: {}", request.getRecipient(), request.getMetadata().get("otp"));
-            log.info("=======================================================");
+            log.info("OTP email triggered for [{}] - value hidden for security", MaskingUtils.maskEmail(request.getRecipient()));
         }
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
             // Prepare Thymeleaf Context
             Context context = new Context();
@@ -47,16 +63,21 @@ public class EmailHandler implements NotificationHandler {
                 request.getMetadata().forEach(context::setVariable);
             }
 
-            // Decide which template to use (default to notification-email)
-            String templateName = (request.getMetadata() != null && request.getMetadata().containsKey("template"))
+            // Decide which template to use — ONLY from whitelist (SSTI prevention)
+            String rawTemplate = (request.getMetadata() != null && request.getMetadata().containsKey("template"))
                     ? (String) request.getMetadata().get("template")
-                    : "notification-email";
+                    : DEFAULT_TEMPLATE;
+            String templateName = ALLOWED_TEMPLATES.contains(rawTemplate) ? rawTemplate : DEFAULT_TEMPLATE;
+            if (!templateName.equals(rawTemplate)) {
+                log.warn("[SECURITY] Blocked disallowed template '{}', falling back to default.", rawTemplate);
+            }
 
             // Render HTML
             String htmlContent = templateEngine.process(templateName, context);
 
-            helper.setTo(request.getRecipient());
-            helper.setSubject(request.getSubject());
+            helper.setFrom(senderEmail);
+            helper.setTo(sanitizeHeader(request.getRecipient()));
+            helper.setSubject(sanitizeHeader(request.getSubject()));
             helper.setText(htmlContent, true); // true = isHtml
 
             mailSender.send(mimeMessage);

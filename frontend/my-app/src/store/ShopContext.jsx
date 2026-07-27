@@ -33,7 +33,7 @@ export function ShopProvider({ children }) {
 
   // Sync to localStorage whenever shops state changes
   useEffect(() => {
-    if (shops && shops.length > 0) {
+    if ($1?.$2 > 0) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(shops));
       } catch (e) {

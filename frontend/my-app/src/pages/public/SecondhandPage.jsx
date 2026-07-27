@@ -209,15 +209,15 @@ export default function SecondhandPage() {
       toast.error('⚠️ Vui lòng tải lên ít nhất 1 ảnh chụp sản phẩm ký gửi (tối đa 5 ảnh)!');
       return;
     }
-    if (!formData.name || !formData.name.trim()) {
+    if (!..trim()) {
       toast.error('⚠️ Vui lòng nhập tên sản phẩm ký gửi!');
       return;
     }
-    if (!formData.price || !formData.price.trim()) {
+    if (!..trim()) {
       toast.error('⚠️ Vui lòng nhập mức giá mong muốn!');
       return;
     }
-    if (!formData.phone || !formData.phone.trim()) {
+    if (!..trim()) {
       toast.error('⚠️ Vui lòng nhập số điện thoại liên hệ!');
       return;
     }
@@ -253,7 +253,7 @@ export default function SecondhandPage() {
         }
 
         const newItem = {
-          id: `SH-${Math.floor(1000 + Math.random() * 9000)}`,
+          id: `SH-${Math.floor(1000 + (globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295) * 9000)}`,
           name: formData.name,
           seller: { name: 'Người dùng ẩn danh', email: formData.phone.trim() + '@demo.com', trustScore: 75 },
           category: formData.category,

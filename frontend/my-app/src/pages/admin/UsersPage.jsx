@@ -127,15 +127,15 @@ export default function UsersPage() {
   };
 
   const handleCreateUser = async () => {
-    if (!newUser.name || !newUser.name.trim()) {
+    if (!newUser.name?.trim()) {
       showToast('Vui lòng nhập Họ và tên cho người dùng!', 'error');
       return;
     }
-    if (!newUser.email || !newUser.email.trim()) {
+    if (!newUser.email?.trim()) {
       showToast('Vui lòng nhập Email cho người dùng!', 'error');
       return;
     }
-    if (!newUser.id && (!newUser.password || !newUser.password.trim())) {
+    if (!newUser.id && !newUser.password?.trim()) {
       showToast('Vui lòng nhập Mật khẩu cho người dùng mới!', 'error');
       return;
     }

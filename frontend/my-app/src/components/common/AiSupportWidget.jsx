@@ -5,7 +5,7 @@ import {
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 
-const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${(globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295).toString(36).substring(2, 7)}`;
 
 const fetchAiAssistantAnswer = async (question) => {
   try {

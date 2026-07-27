@@ -109,7 +109,7 @@ export default function PublicLayout() {
   }, []);
 
   useEffect(() => {
-    if (isMaintenance && user && user.role !== 'ROLE_ADMIN') {
+    if (isMaintenance && $1?.$2 !== 'ROLE_ADMIN') {
       logout();
     }
   }, [isMaintenance, user, logout]);

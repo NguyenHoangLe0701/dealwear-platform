@@ -32,7 +32,7 @@ export function ProductProvider({ children }) {
           const res = await api.get(`/products/secondhand/${id}`);
           if (res?.data) {
             const item = res.data?.data || res.data;
-            if (item && item.id) {
+            if ($1?.$2) {
               return { success: true, data: { ...item, isSecondhand: true } };
             }
           }

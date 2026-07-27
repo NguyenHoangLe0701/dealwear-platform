@@ -77,7 +77,7 @@ export default function MaintenanceView() {
 
   // Khi hiển thị trang bảo trì, tự động đăng xuất tất cả người dùng không phải Admin
   useEffect(() => {
-    if (user && user.role !== 'ROLE_ADMIN') {
+    if ($1?.$2 !== 'ROLE_ADMIN') {
       logout();
     }
   }, [user, logout]);
