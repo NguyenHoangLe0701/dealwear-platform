@@ -42,7 +42,6 @@ spring:
       repositories:
         enabled: true
 
-
   # Cấu hình Mail (Sửa lỗi JavaMailSender)
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
@@ -55,6 +54,13 @@ spring:
           auth: true
           starttls:
             enable: true
+
+  # Thymeleaf template engine config
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
 
 server:
   port: 8084
@@ -91,15 +97,10 @@ management:
     tags:
       application: ${spring.application.name}
 
-
-# Thư mục chứa email templates
-spring.thymeleaf.prefix: classpath:/templates/
-spring.thymeleaf.suffix: .html
-spring.thymeleaf.mode: HTML
-spring.thymeleaf.encoding: UTF-8
-
 # Gemini AI Config
-gemini.api.key: ${GEMINI_API_KEY}
+gemini:
+  api:
+    key: ${GEMINI_API_KEY}
 
 # JWT Security Config
 jwt:
@@ -108,7 +109,4 @@ jwt:
 internal:
   token: ${INTERNAL_TOKEN:dealwear-internal-default-secret-key-2026}
 
-
 # Eureka Client Config
-
-

@@ -22,7 +22,10 @@ public class OtpService {
     private final RedisTemplate<String, Object> redisPubSubTemplate;
     
     private static final String OTP_PREFIX = "dealwear:auth:otp:";
+    private static final String OTP_RATE_PREFIX = "dealwear:auth:otp-rate:";
     private static final int OTP_EXPIRATION_MINUTES = 5;
+    private static final int OTP_RATE_MAX = 3;           // Max 3 lần / 5 phút
+    private static final int OTP_RATE_WINDOW_MINUTES = 5;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @org.springframework.beans.factory.annotation.Value("${app.security.test-bypass.enabled:false}")
@@ -30,6 +33,17 @@ public class OtpService {
 
     public void generateAndSendOtp(String email, String subject) {
         try {
+            // 0. Rate Limiting: Max 3 OTP requests per 5 minutes per email
+            String rateKey = OTP_RATE_PREFIX + email;
+            Long requestCount = redisTemplate.opsForValue().increment(rateKey);
+            if (requestCount != null && requestCount == 1) {
+                redisTemplate.expire(rateKey, Duration.ofMinutes(OTP_RATE_WINDOW_MINUTES));
+            }
+            if (requestCount != null && requestCount > OTP_RATE_MAX) {
+                log.warn("[SECURITY] OTP rate limit exceeded for email: {}", email);
+                throw new AppException(AuthErrorCode.SYSTEM_ERROR, "Bạn đã yêu cầu gửi mã OTP quá nhiều lần. Vui lòng thử lại sau 5 phút.");
+            }
+
             // 1. Generate 6-digit OTP
             String otp = String.format("%06d", secureRandom.nextInt(1000000));
             
@@ -41,10 +55,7 @@ public class OtpService {
                     Duration.ofMinutes(OTP_EXPIRATION_MINUTES)
             );
             
-            log.info("Generated OTP for {}", email);
-            log.info("=======================================================");
-            log.info("🔑 MÃ OTP XÁC THỰC CHO [{}]: {}", email, otp);
-            log.info("=======================================================");
+            log.info("OTP generated and saved for {} (not logged for security)", email);
 
             // Determine description based on subject
             String description = "Để hoàn tất yêu cầu của bạn, vui lòng sử dụng mã xác nhận bên dưới:";

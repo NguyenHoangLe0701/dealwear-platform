@@ -11,6 +11,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -28,6 +29,9 @@ public class FailedEmailRetryScheduler {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final ObjectMapper objectMapper;
+
+    @Value("${spring.mail.username:}")
+    private String senderEmail;
 
     // @Scheduled(fixedDelay = 60000) // Run every 1 minute (Disabled in favor of Kafka email-retry-events)
     public void retryFailedEmails() {
@@ -74,6 +78,7 @@ public class FailedEmailRetryScheduler {
 
         String htmlContent = templateEngine.process(templateName, context);
 
+        helper.setFrom(senderEmail);
         helper.setTo(email.getRecipient());
         helper.setSubject(email.getSubject());
         helper.setText(htmlContent, true);

@@ -5,9 +5,11 @@ import com.dealwear.notification.dto.CampaignRequest;
 import com.dealwear.notification.dto.NotificationRequest;
 import com.dealwear.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Set;
 import io.hypersistence.tsid.TSID;
 
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +22,7 @@ public class NotificationTriggerController {
 
     private final NotificationService notificationService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/send")
     public ApiResponse<String> sendNotification(@RequestBody NotificationRequest request) {
         java.util.concurrent.CompletableFuture.runAsync(() -> {
@@ -33,6 +36,7 @@ public class NotificationTriggerController {
         return ApiResponse.success("Notification sent successfully");
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/campaign")
     public ApiResponse<String> sendCampaign(@RequestBody CampaignRequest request) {
         String eventIdPrefix = "CAMPAIGN-" + TSID.fast().toString().substring(0, 8);
