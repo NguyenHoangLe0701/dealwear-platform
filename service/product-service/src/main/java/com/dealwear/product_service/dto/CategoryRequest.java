@@ -32,5 +32,6 @@ public class CategoryRequest {
 
     private int displayOrder;
 
+    @Builder.Default
     private boolean isActive = true;
 }

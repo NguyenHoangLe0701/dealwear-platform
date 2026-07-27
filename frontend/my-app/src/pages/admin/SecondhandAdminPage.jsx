@@ -775,7 +775,7 @@ export default function SecondhandAdminPage() {
   
   useEffect(() => {
     const handleStorage = (e) => {
-      if (e.key === 'dealwear_secondhand_mode' && e.newValu$1?.$2 !== mode) {
+      if (e.key === 'dealwear_secondhand_mode' && e.newValue && e.newValue !== mode) {
         setMode(e.newValue);
       }
       if (!e.key || e.key === 'dealwear_secondhand_items:v3') {

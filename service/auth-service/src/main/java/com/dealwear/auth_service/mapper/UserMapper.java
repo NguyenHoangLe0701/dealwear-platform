@@ -13,6 +13,13 @@ public interface UserMapper {
     UserDto toDto(User user);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "mfaEnabled", ignore = true)
+    @Mapping(target = "mfaType", ignore = true)
+    @Mapping(target = "mfaSecret", ignore = true)
     User toEntity(UserDto userDto);
 
     @Named("longToString")

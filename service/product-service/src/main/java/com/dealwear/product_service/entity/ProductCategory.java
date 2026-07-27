@@ -58,6 +58,7 @@ public class ProductCategory {
     private int displayOrder;
 
     @Column(name = "is_active", nullable = false)
+    @Builder.Default
     private boolean isActive = true;
 
     private LocalDateTime createdAt;

@@ -75,10 +75,12 @@ public class ShopProduct {
 
     /** Sản phẩm nổi bật — hiển thị đầu kệ */
     @Column(nullable = false)
+    @Builder.Default
     private boolean featured = false;
 
     /** Thứ tự hiển thị trên kệ (admin điều chỉnh) */
     @Column(name = "display_order", nullable = false)
+    @Builder.Default
     private int displayOrder = 0;
 
     /** Lý do từ chối (chỉ có khi status = REJECTED) */
