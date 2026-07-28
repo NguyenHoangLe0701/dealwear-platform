@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { 
@@ -18,7 +18,11 @@ import {
   Trash2,
   Camera,
   Package,
-  Tag
+  Tag,
+  Film,
+  Save,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -31,6 +35,16 @@ import { crawlerService } from '../../services/crawlerService';
 import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import { getCategoryTree, assignProductCategories } from '../../services/categoryService';
+
+const getTabButtonClass = (tabId, activeTabId) => {
+  if (activeTabId !== tabId) {
+    return 'text-surface-500 hover:text-surface-300';
+  }
+  if (tabId === 'vlog') {
+    return 'bg-purple-900/60 text-purple-200 shadow-xl ring-1 ring-purple-700/50';
+  }
+  return 'bg-surface-800 text-white shadow-xl ring-1 ring-surface-700';
+};
 
 /** Component checkbox danh mục phân cấp */
 function CategoryCheckboxTree({ categories, selected, onChange, level = 0 }) {
@@ -127,7 +141,12 @@ function preventNonNumericInput(e) {
 
 function countShopProductsByStatus(products, tabId) {
   if (!Array.isArray(products)) return 0;
+  if (tabId === 'vlog') {
+    return products.filter(p => (p.category || '').toUpperCase() === 'VLOG').length;
+  }
   return products.filter(p => {
+    // Exclude vlogs from other tabs
+    if ((p.category || '').toUpperCase() === 'VLOG') return false;
     const status = (p.status || '').toLowerCase();
     let mappedStatus = status;
     if (status === 'approved') mappedStatus = 'active';
@@ -152,6 +171,14 @@ function formatDateTimeLocal(createdAt) {
 function getFilteredAndSortedProducts(shop, activeTab, search, sortBy) {
   if (!shop) return [];
   const list = shop.products.filter(p => {
+    const isVlogEntry = (p.category || '').toUpperCase() === 'VLOG';
+    if (activeTab === 'vlog') {
+      const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
+                          p.description?.toLowerCase().includes(search.toLowerCase());
+      return isVlogEntry && matchSearch;
+    }
+    // Exclude vlog entries from normal product tabs
+    if (isVlogEntry) return false;
     const status = (p.status || '').toLowerCase();
     let mappedStatus = status;
     if (status === 'approved') mappedStatus = 'active';
@@ -187,20 +214,33 @@ function getFilteredAndSortedProducts(shop, activeTab, search, sortBy) {
   });
 }
 
-function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete }) {
+function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete, onToggleVlog }) {
   const status = (prod.status || '').toLowerCase();
   const isPending = status === 'pending' || status === 'ai_synced';
   const isActive = status === 'active' || status === 'approved';
   const isRejected = status === 'rejected';
+  const isVlog = (prod.category || '').toUpperCase() === 'VLOG';
 
   return (
-    <Card className="group overflow-hidden border-surface-700/50 bg-surface-900/40 hover:border-brand-500/50 transition duration-500 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-500/5">
+    <Card className={`group overflow-hidden transition duration-500 flex flex-col h-full hover:shadow-2xl ${
+      isVlog 
+        ? 'border-purple-500/50 bg-purple-950/20 hover:border-purple-400/70 hover:shadow-purple-500/10' 
+        : 'border-surface-700/50 bg-surface-900/40 hover:border-brand-500/50 hover:shadow-brand-500/5'
+    }`}>
       <div className="aspect-[4/5] relative overflow-hidden bg-surface-800">
         {prod.imageUrl ? (
           <img loading="lazy" src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <Camera className="w-10 h-10 text-surface-700" />
+          </div>
+        )}
+
+        {/* Vlog badge */}
+        {isVlog && (
+          <div className="absolute top-2 left-2 flex items-center gap-1 bg-purple-600/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-full">
+            <Film className="w-3 h-3" />
+            Vlog
           </div>
         )}
         
@@ -213,46 +253,74 @@ function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete 
 
       <div className="p-4 flex-1 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] uppercase tracking-widest text-surface-500 font-bold">{prod.category}</p>
+          <p className={`text-[10px] uppercase tracking-widest font-bold ${
+            isVlog ? 'text-purple-400' : 'text-surface-500'
+          }`}>{prod.category}</p>
           <span className="text-[10px] text-surface-400 font-mono">#{prod.id.toString().slice(-4)}</span>
         </div>
         <h4 className="font-semibold text-surface-200 line-clamp-1 group-hover:text-brand-400 transition-colors">{prod.name}</h4>
         <p className="text-xs text-surface-500 line-clamp-2 min-h-[32px]">{prod.description || 'Không có mô tả.'}</p>
         
-        <div className="pt-2 mt-auto border-t border-surface-800/50 flex items-center justify-between mb-3">
-          <div className="flex flex-col">
-            <span className="text-[10px] text-surface-500 line-through">{formatCurrency(prod.shopPrice)}</span>
-            <span className="text-sm font-bold text-white">{formatCurrency(prod.dealwearPrice)}</span>
+        {!isVlog && (
+          <div className="pt-2 mt-auto border-t border-surface-800/50 flex items-center justify-between mb-1">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-surface-500 line-through">{formatCurrency(prod.shopPrice)}</span>
+              <span className="text-sm font-bold text-white">{formatCurrency(prod.dealwearPrice)}</span>
+            </div>
+            <div className="text-right">
+              <span className="text-[10px] text-surface-500 block">Lợi nhuận</span>
+              <span className="text-xs font-bold text-success-400">+{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</span>
+            </div>
           </div>
-          <div className="text-right">
-            <span className="text-[10px] text-surface-500 block">Lợi nhuận</span>
-            <span className="text-xs font-bold text-success-400">+{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</span>
-          </div>
-        </div>
+        )}
+
+        {/* Vlog toggle button — always visible */}
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onToggleVlog(prod); }}
+          className={`flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all mt-1 ${
+            isVlog
+              ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 hover:bg-purple-500/10 hover:text-purple-200'
+              : 'bg-surface-800/60 text-surface-500 border border-surface-700/50 hover:bg-purple-500/10 hover:text-purple-400 hover:border-purple-500/30'
+          }`}
+        >
+          <Film className="w-3 h-3" />
+          {isVlog ? '✓ Đang là Vlog — Bỏ đặt' : 'Đặt làm Vlog'}
+        </button>
         
         {/* Action Buttons */}
-        <div className="flex gap-2">
-          {isPending && (
-            <>
-              <Button size="sm" variant="brand" icon={CheckCircle2} className="flex-1 shadow-lg shadow-brand-500/20" onClick={(e) => { e.stopPropagation(); onApprove(prod); }}>Duyệt</Button>
-              <Button size="sm" variant="outline" icon={Edit} className="bg-surface-800 border-surface-700" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Sửa</Button>
-              <button type="button" aria-label="Từ chối sản phẩm" onClick={(e) => { e.stopPropagation(); onReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
-                <XCircle className="w-4 h-4" />
-              </button>
-            </>
-          )}
-          {isActive && (
-            <Button size="sm" variant="outline" icon={XCircle} fullWidth onClick={(e) => { e.stopPropagation(); onReject(prod); }}>Hạ kệ</Button>
-          )}
-          {isRejected && (
-            <>
-              <Button size="sm" variant="brand" className="flex-1" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Duyệt lại</Button>
-              <Button size="sm" variant="outline" className="border-danger-500/30 text-danger-400 hover:bg-danger-500/10 px-3" onClick={(e) => { e.stopPropagation(); onDelete(prod); }}>
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </>
-          )}
-        </div>
+        {!isVlog && (
+          <div className="flex gap-2">
+            {isPending && (
+              <>
+                <Button size="sm" variant="brand" icon={CheckCircle2} className="flex-1 shadow-lg shadow-brand-500/20" onClick={(e) => { e.stopPropagation(); onApprove(prod); }}>Duyệt</Button>
+                <Button size="sm" variant="outline" icon={Edit} className="bg-surface-800 border-surface-700" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Sửa</Button>
+                <button type="button" aria-label="Từ chối sản phẩm" onClick={(e) => { e.stopPropagation(); onReject(prod); }} className="px-3 rounded-lg text-surface-400 hover:bg-danger-500/10 hover:text-danger-400 transition-colors border border-surface-700 hover:border-danger-500/30">
+                  <XCircle className="w-4 h-4" />
+                </button>
+              </>
+            )}
+            {isActive && (
+              <Button size="sm" variant="outline" icon={XCircle} fullWidth onClick={(e) => { e.stopPropagation(); onReject(prod); }}>Hạ kệ</Button>
+            )}
+            {isRejected && (
+              <>
+                <Button size="sm" variant="brand" className="flex-1" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Duyệt lại</Button>
+                <Button size="sm" variant="outline" className="border-danger-500/30 text-danger-400 hover:bg-danger-500/10 px-3" onClick={(e) => { e.stopPropagation(); onDelete(prod); }}>
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+        {isVlog && (
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" icon={Edit} className="flex-1 bg-surface-800 border-surface-700" onClick={(e) => { e.stopPropagation(); onEditClick(prod); }}>Sửa caption</Button>
+            <Button size="sm" variant="outline" className="border-danger-500/30 text-danger-400 hover:bg-danger-500/10 px-3" onClick={(e) => { e.stopPropagation(); onDelete(prod); }}>
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
       </div>
     </Card>
   );
@@ -264,35 +332,63 @@ ProductCardGridItem.propTypes = {
   onEditClick: PropTypes.func.isRequired,
   onReject: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
+  onToggleVlog: PropTypes.func.isRequired,
 };
 
-function ProductListItem({ prod, onApprove, onEditClick, onReject, onDelete }) {
+function ProductListItem({ prod, onApprove, onEditClick, onReject, onDelete, onToggleVlog }) {
   const status = (prod.status || '').toLowerCase();
   const isPending = status === 'pending';
   const isRejected = status === 'rejected';
+  const isVlog = (prod.category || '').toUpperCase() === 'VLOG';
 
   return (
-    <div className="p-3 bg-surface-900/40 border border-surface-700/50 rounded-xl hover:bg-surface-800/40 transition-colors flex items-center gap-4">
-      <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-800 shrink-0">
+    <div className={`p-3 border rounded-xl transition-colors flex items-center gap-4 ${
+      isVlog 
+        ? 'bg-purple-950/20 border-purple-500/30 hover:bg-purple-950/30' 
+        : 'bg-surface-900/40 border-surface-700/50 hover:bg-surface-800/40'
+    }`}>
+      <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-surface-800 shrink-0">
         <img loading="lazy" src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+        {isVlog && (
+          <div className="absolute inset-0 bg-purple-600/50 flex items-center justify-center">
+            <Film className="w-4 h-4 text-white" />
+          </div>
+        )}
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className="text-sm font-medium text-surface-200 truncate">{prod.name}</h4>
+        <div className="flex items-center gap-2">
+          <h4 className="text-sm font-medium text-surface-200 truncate">{prod.name}</h4>
+          {isVlog && <span className="text-[9px] bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded-full font-bold uppercase">Vlog</span>}
+        </div>
         <p className="text-xs text-surface-500 truncate">{prod.description}</p>
       </div>
-      <div className="text-right px-4 hidden sm:block">
-        <p className="text-xs font-bold text-white">{formatCurrency(prod.dealwearPrice)}</p>
-        <p className="text-[10px] text-success-400">Profit: +{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</p>
-      </div>
+      {!isVlog && (
+        <div className="text-right px-4 hidden sm:block">
+          <p className="text-xs font-bold text-white">{formatCurrency(prod.dealwearPrice)}</p>
+          <p className="text-[10px] text-success-400">Profit: +{formatCurrency(prod.dealwearPrice - prod.shopPrice)}</p>
+        </div>
+      )}
       <div className="flex items-center gap-1">
-        {isPending && (
+        <button
+          type="button"
+          onClick={() => onToggleVlog(prod)}
+          className={`p-2 rounded-lg transition-colors ${
+            isVlog 
+              ? 'text-purple-400 bg-purple-500/20 hover:bg-purple-500/30' 
+              : 'text-surface-400 hover:text-purple-400 hover:bg-purple-500/10'
+          }`}
+          title={isVlog ? 'Bỏ đặt Vlog' : 'Đặt làm Vlog'}
+        >
+          <Film className="w-4 h-4" />
+        </button>
+        {!isVlog && isPending && (
           <button type="button" onClick={() => onApprove(prod)} className="p-2 rounded-lg text-surface-400 hover:text-success-400 hover:bg-success-500/10" title="Duyệt nhanh"><CheckCircle2 className="w-4 h-4" /></button>
         )}
         <button type="button" onClick={() => onEditClick(prod)} className="p-2 rounded-lg text-surface-400 hover:text-brand-400 hover:bg-brand-500/10" title="Chỉnh sửa"><Edit className="w-4 h-4" /></button>
         {isRejected ? (
           <button type="button" onClick={() => onDelete(prod)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Xóa vĩnh viễn khỏi Database"><Trash2 className="w-4 h-4" /></button>
         ) : (
-          <button type="button" onClick={() => onReject(prod)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Từ chối / Hạ kệ (chuyển sang Từ chối)"><XCircle className="w-4 h-4" /></button>
+          <button type="button" onClick={() => onReject(prod)} className="p-2 rounded-lg text-surface-400 hover:text-danger-400 hover:bg-danger-500/10" title="Từ chối / Hạ kệ"><XCircle className="w-4 h-4" /></button>
         )}
       </div>
     </div>
@@ -305,6 +401,7 @@ ProductListItem.propTypes = {
   onEditClick: PropTypes.func.isRequired,
   onReject: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
+  onToggleVlog: PropTypes.func.isRequired,
 };
 
 function EditProductModal({
@@ -312,7 +409,8 @@ function EditProductModal({
   editFormData,
   setEditFormData,
   onClose,
-  onApprove
+  onApprove,
+  onSaveOnly
 }) {
   if (!editingProduct) return null;
 
@@ -435,8 +533,11 @@ function EditProductModal({
           </div>
         </div>
 
-        <div className="flex gap-3 justify-end pt-4 border-t border-surface-800">
+        <div className="flex flex-wrap gap-3 justify-end pt-4 border-t border-surface-800">
           <Button variant="ghost" onClick={onClose}>Hủy bỏ</Button>
+          <Button variant="outline" icon={Save} onClick={() => onSaveOnly(editingProduct, editFormData)}>
+            Chỉ lưu thay đổi
+          </Button>
           <Button variant="brand" icon={CheckCircle2} onClick={() => onApprove(editingProduct, editFormData)}>
             Lưu & Xuất bản lên kệ
           </Button>
@@ -452,6 +553,7 @@ EditProductModal.propTypes = {
   setEditFormData: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
   onApprove: PropTypes.func.isRequired,
+  onSaveOnly: PropTypes.func.isRequired,
 };
 
 function ApproveCategoryModal({
@@ -567,6 +669,9 @@ export default function ShopConsolePage() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [editFormData, setEditFormData] = useState({});
   const [sortBy, setSortBy] = useState('newest'); // 'newest' | 'oldest' | 'price-desc' | 'price-asc'
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 16;
+  const productsSectionRef = useRef(null);
 
   // Category approval modal
   const [approveTarget, setApproveTarget] = useState(null);  // sản phẩm đang chờ approve
@@ -591,6 +696,26 @@ export default function ShopConsolePage() {
   }, [shop, loading, refreshShops]);
 
   const filteredProducts = getFilteredAndSortedProducts(shop, activeTab, search, sortBy);
+
+  // Reset to page 1 on filter/search/sort change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, search, sortBy]);
+
+  // Scroll smoothly to products section when page changes
+  useEffect(() => {
+    if (productsSectionRef.current) {
+      productsSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [currentPage]);
+
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE) || 1;
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   const handleStartCrawl = async () => {
     if (!shop) return;
@@ -663,6 +788,48 @@ export default function ShopConsolePage() {
     }
   };
 
+  const handleSaveOnly = async (prod, updatedData = {}) => {
+    if (!prod) return;
+    try {
+      const sizes = parseArrayValue(updatedData.sizes, prod.sizes);
+      const colors = parseArrayValue(updatedData.colors, prod.colors);
+
+      const payload = {
+        name: prod.name,
+        description: prod.description,
+        imageUrl: prod.imageUrl,
+        gallery: prod.gallery || [],
+        category: prod.category,
+        ...updatedData,
+        sizes,
+        colors,
+        shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
+        dealwearPrice: Number.parseFloat(updatedData.dealwearPrice ?? prod.dealwearPrice) || 0,
+        status: prod.status || 'PENDING',
+      };
+
+      if (updatedData.createdAt) {
+        try {
+          payload.createdAt = new Date(updatedData.createdAt).toISOString();
+        } catch (e) {
+          console.warn('Invalid date format:', e);
+        }
+      }
+
+      toast.promise(
+        updateShopProduct(shop.id, prod.id, payload),
+        {
+          loading: 'Đang lưu...',
+          success: 'Đã lưu thay đổi thành công!',
+          error: 'Có lỗi xảy ra khi lưu'
+        }
+      );
+      setEditingProduct(null);
+    } catch (err) {
+      console.error('Save Only Error:', err);
+    }
+  };
+
   const handleReject = async (prod) => {
     try {
       const payload = {
@@ -688,6 +855,37 @@ export default function ShopConsolePage() {
       );
     } catch (err) {
       console.error('Reject Error:', err);
+    }
+  };
+
+  const handleToggleVlog = async (prod) => {
+    const currentIsVlog = (prod.category || '').toUpperCase() === 'VLOG';
+    const newCategory = currentIsVlog ? (prod._prevCategory || 'THOI_TRANG') : 'VLOG';
+    try {
+      const sizes = typeof prod.sizes === 'string' ? JSON.parse(prod.sizes || '[]') : (prod.sizes || []);
+      const colors = typeof prod.colors === 'string' ? JSON.parse(prod.colors || '[]') : (prod.colors || []);
+      const payload = {
+        name: prod.name,
+        description: prod.description,
+        imageUrl: prod.imageUrl,
+        gallery: prod.gallery || [],
+        shopPrice: Number.parseFloat(prod.shopPrice) || 0,
+        dealwearPrice: Number.parseFloat(prod.dealwearPrice) || 0,
+        category: newCategory,
+        sizes,
+        colors,
+        status: prod.status,
+      };
+      toast.promise(
+        updateShopProduct(shop.id, prod.id, payload),
+        {
+          loading: currentIsVlog ? 'Đang bỏ đặt Vlog...' : 'Đang đặt làm Vlog...',
+          success: currentIsVlog ? '✅ Đã bỏ Vlog' : '📸 Đã đặt làm Vlog!',
+          error: 'Có lỗi xảy ra'
+        }
+      );
+    } catch (err) {
+      console.error('Toggle vlog error:', err);
     }
   };
 
@@ -868,22 +1066,19 @@ export default function ShopConsolePage() {
       </div>
 
       {/* Tabs & Content */}
-      <div className="space-y-4">
+      <div ref={productsSectionRef} className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center p-1 bg-surface-900/60 border border-surface-700/50 rounded-2xl">
             {[
               { id: 'pending', label: 'Chờ duyệt', icon: RefreshCcw, color: 'text-warning-500' },
               { id: 'active', label: 'Đang bán', icon: CheckCircle2, color: 'text-success-500' },
               { id: 'rejected', label: 'Từ chối', icon: XCircle, color: 'text-danger-500' },
+              { id: 'vlog', label: 'Vlog', icon: Film, color: 'text-purple-400' },
             ].map(tab => (
               <button type="button"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition duration-300 ${
-                  activeTab === tab.id 
-                    ? 'bg-surface-800 text-white shadow-xl ring-1 ring-surface-700' 
-                    : 'text-surface-500 hover:text-surface-300'
-                }`}
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition duration-300 ${getTabButtonClass(tab.id, activeTab)}`}
               >
                 <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? tab.color : ''}`} />
                 {tab.label}
@@ -931,29 +1126,90 @@ export default function ShopConsolePage() {
             <p className="text-surface-500 text-sm">Hãy thử thay đổi bộ lọc hoặc khởi động crawler mới.</p>
           </div>
         ) : (
-          <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" : "space-y-3"}>
-            {filteredProducts.map(prod => (
-              viewMode === 'grid' ? (
-                <ProductCardGridItem
-                  key={prod.id}
-                  prod={prod}
-                  onApprove={handleApprove}
-                  onEditClick={handleEditClick}
-                  onReject={handleReject}
-                  onDelete={handleDelete}
-                />
-              ) : (
-                <ProductListItem
-                  key={prod.id}
-                  prod={prod}
-                  onApprove={handleApprove}
-                  onEditClick={handleEditClick}
-                  onReject={handleReject}
-                  onDelete={handleDelete}
-                />
-              )
-            ))}
-          </div>
+          <>
+            <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" : "space-y-3"}>
+              {paginatedProducts.map(prod => (
+                viewMode === 'grid' ? (
+                  <ProductCardGridItem
+                    key={prod.id}
+                    prod={prod}
+                    onApprove={handleApprove}
+                    onEditClick={handleEditClick}
+                    onReject={handleReject}
+                    onDelete={handleDelete}
+                    onToggleVlog={handleToggleVlog}
+                  />
+                ) : (
+                  <ProductListItem
+                    key={prod.id}
+                    prod={prod}
+                    onApprove={handleApprove}
+                    onEditClick={handleEditClick}
+                    onReject={handleReject}
+                    onDelete={handleDelete}
+                    onToggleVlog={handleToggleVlog}
+                  />
+                )
+              ))}
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-surface-800/60 mt-6">
+                <p className="text-xs text-surface-400">
+                  Hiển thị <span className="font-bold text-white">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> - <span className="font-bold text-white">{Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)}</span> trên tổng số <span className="font-bold text-white">{filteredProducts.length}</span> sản phẩm
+                </p>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
+                    disabled={currentPage === 1}
+                    className="p-2 rounded-xl bg-surface-900 border border-surface-700/60 text-surface-300 hover:text-white hover:bg-surface-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                    aria-label="Trang trước"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter(page => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                    .map((page, idx, arr) => {
+                      const prevPage = arr[idx - 1];
+                      const showEllipsis = prevPage && page - prevPage > 1;
+
+                      return (
+                        <div key={page} className="flex items-center gap-1.5">
+                          {showEllipsis && (
+                            <span className="px-2 text-surface-500 text-xs font-mono">...</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setCurrentPage(page)}
+                            className={`w-9 h-9 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                              currentPage === page
+                                ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/20'
+                                : 'bg-surface-900 border border-surface-700/60 text-surface-400 hover:text-white hover:bg-surface-800'
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        </div>
+                      );
+                    })}
+
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
+                    disabled={currentPage === totalPages}
+                    className="p-2 rounded-xl bg-surface-900 border border-surface-700/60 text-surface-300 hover:text-white hover:bg-surface-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                    aria-label="Trang sau"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -964,6 +1220,7 @@ export default function ShopConsolePage() {
         setEditFormData={setEditFormData}
         onClose={() => setEditingProduct(null)}
         onApprove={handleApprove}
+        onSaveOnly={handleSaveOnly}
       />
 
       {/* Modal gán danh mục khi Approve */}

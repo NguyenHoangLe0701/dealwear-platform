@@ -22,7 +22,7 @@ function getSecondaryProductImage(product, primaryImage) {
   return null;
 }
 
-import JdmProductCard from '../../components/public/JdmProductCard';
+
 import { shopCategories } from '../../constants/partnerShops';
 import AristideGallery from '../../components/public/AristideGallery';
 import ShopsHero from '../../components/public/ShopsHero';
@@ -32,9 +32,107 @@ import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
 
 
+function parseGalleryImages(product) {
+  if (!product) return [];
+  let galleryArr = [];
+  try {
+    if (typeof product.gallery === 'string') {
+      galleryArr = JSON.parse(product.gallery || '[]');
+    } else if (Array.isArray(product.gallery)) {
+      galleryArr = product.gallery;
+    }
+  } catch { galleryArr = []; }
+  return [product.imageUrl, ...galleryArr].filter(Boolean);
+}
+
+function VlogCardImage({ product, displayImg, hovered, isDark, shopName }) {
+  const fallbackBg = isDark ? '#1a1a1f' : '#f0ede8';
+  const fallbackColor = isDark ? '#444' : '#ccc';
+  const imgScale = hovered ? 'scale(1.06)' : 'scale(1)';
+  const overlayOpacity = hovered ? 1 : 0;
+  const initialChar = product.name ? product.name[0] : 'V';
+
+  return (
+    <div className="relative overflow-hidden" style={{ aspectRatio: '4/5', borderRadius: '4px' }}>
+      {displayImg ? (
+        <img
+          src={displayImg}
+          alt={product.name}
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-700"
+          style={{ transform: imgScale }}
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center" style={{ background: fallbackBg }}>
+          <span className="text-4xl font-black" style={{ color: fallbackColor }}>{initialChar}</span>
+        </div>
+      )}
+      <div
+        className="absolute inset-0 transition-opacity duration-500"
+        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 60%)', opacity: overlayOpacity }}
+      />
+      {Boolean(shopName) && (
+        <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-1 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
+          <span className="text-[9px] font-black uppercase tracking-[0.25em] text-white/80">@{shopName.toLowerCase().replace(/\s+/g, '_')}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+VlogCardImage.propTypes = {
+  product: PropTypes.object.isRequired,
+  displayImg: PropTypes.string,
+  hovered: PropTypes.bool.isRequired,
+  isDark: PropTypes.bool.isRequired,
+  shopName: PropTypes.string,
+};
+
+/* ── Vlog Card for Social Partner Section ── */
+function VlogCard({ product, isDark }) {
+  const [hovered, setHovered] = useState(false);
+  const shopName = product._shopName || '';
+  const images = parseGalleryImages(product);
+  const displayImg = (hovered && images[1]) ? images[1] : images[0];
+
+  const titleColor = isDark ? '#e5e5e5' : '#1a1a1f';
+  const descColor = isDark ? '#666' : '#999';
+  const titleOpacity = hovered ? 1 : 0.75;
+
+  return (
+    <Link
+      to={`/jdm-prints/${product.id}`}
+      className="group flex flex-col gap-3 cursor-pointer"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <VlogCardImage product={product} displayImg={displayImg} hovered={hovered} isDark={isDark} shopName={shopName} />
+
+      <div>
+        <p
+          className="text-[13px] font-semibold line-clamp-2 leading-snug transition-opacity duration-300"
+          style={{ color: titleColor, opacity: titleOpacity }}
+        >
+          {product.name}
+        </p>
+        {product.description && (
+          <p className="text-[11px] mt-0.5 line-clamp-1" style={{ color: descColor }}>
+            {product.description}
+          </p>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+VlogCard.propTypes = {
+  product: PropTypes.object.isRequired,
+  isDark: PropTypes.bool.isRequired,
+};
+
 /* ── Trending Prints Section ── */
-function TrendingPrints({ isDark, textPrimary, products = [], featuredShopName = '@dealwear_partners' }) {
-  if (!products || products.length === 0) return null;
+function TrendingPrints({ isDark, textPrimary, vlogs = [], featuredShopName = '@dealwear_partners' }) {
+  if (!vlogs || vlogs.length === 0) return null;
 
   return (
     <section className="py-20 bg-transparent">
@@ -51,9 +149,9 @@ function TrendingPrints({ isDark, textPrimary, products = [], featuredShopName =
           </Link>
         </div>
         
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 lg:gap-x-10 lg:gap-y-16">
-          {products.map((product) => (
-            <JdmProductCard key={product.id} product={product} isDark={isDark} />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 lg:gap-x-10 lg:gap-y-14">
+          {vlogs.map((vlog) => (
+            <VlogCard key={vlog.id} product={vlog} isDark={isDark} />
           ))}
         </div>
       </div>
@@ -64,7 +162,7 @@ function TrendingPrints({ isDark, textPrimary, products = [], featuredShopName =
 TrendingPrints.propTypes = {
   isDark: PropTypes.bool.isRequired,
   textPrimary: PropTypes.string.isRequired,
-  products: PropTypes.arrayOf(PropTypes.object),
+  vlogs: PropTypes.arrayOf(PropTypes.object),
   featuredShopName: PropTypes.string,
 };
 
@@ -476,10 +574,32 @@ export default function ShopsPage() {
       <TrendingPrints 
         isDark={isDark} 
         textPrimary={textPrimary} 
-        products={shops?.find?.(s => s.featured)?.products?.slice(0, 4) || shops?.[0]?.products?.slice(0, 4)}
-        featuredShopName={shops?.find?.(s => s.featured)?.name 
-          ? `@${shops.find(s => s.featured).name.toLowerCase().replace(/\s+/g, '_')}` 
-          : '@dealwear_partners'}
+        vlogs={(() => {
+          // Collect all VLOG-category products from all shops, tag with shop name
+          const allVlogs = [];
+          if (Array.isArray(shops)) {
+            for (const shop of shops) {
+              if (Array.isArray(shop.products)) {
+                for (const p of shop.products) {
+                  if ((p.category || '').toUpperCase() === 'VLOG') {
+                    allVlogs.push({ ...p, _shopName: shop.name });
+                  }
+                }
+              }
+            }
+          }
+          return allVlogs.slice(0, 8);
+        })()}
+        featuredShopName={(() => {
+          // Show the first shop that has vlog content
+          if (!Array.isArray(shops)) return '@dealwear_partners';
+          const shopWithVlog = shops.find(s =>
+            Array.isArray(s.products) && s.products.some(p => (p.category || '').toUpperCase() === 'VLOG')
+          );
+          return shopWithVlog
+            ? `@${shopWithVlog.name.toUpperCase().replace(/\s+/g, '_')}`
+            : '@dealwear_partners';
+        })()}
       />
 
       {/* Bottom CTA */}

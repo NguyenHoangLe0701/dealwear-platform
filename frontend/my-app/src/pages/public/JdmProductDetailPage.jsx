@@ -1,50 +1,318 @@
 import { useState, useEffect } from 'react';
-import { m as Motion } from 'framer-motion';
-import { ChevronRight, ChevronDown, Truck, MessageCircle, Tag, CheckCheck, Copy, ShieldCheck, Store, RefreshCw } from 'lucide-react';
+import PropTypes from 'prop-types';
 import { useParams, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { 
+  Sparkles, 
+  Tag, 
+  MessageSquare, 
+  ExternalLink,
+  ChevronDown,
+  ShieldCheck,
+  Camera,
+  Maximize2,
+  ChevronLeft,
+  ChevronRight,
+  X
+} from 'lucide-react';
 import { useShops } from '../../store/ShopContext';
-import api from '../../services/api';
 import { formatCurrency } from '../../utils/formatters';
+import api from '../../services/api';
+import ProductContactModal from '../../components/public/ProductContactModal';
 
-const MotionDiv = Motion.div;
-const MotionImg = Motion.img;
+const MotionDiv = motion.div;
+const MotionImg = motion.img;
 
-function findProductInShops(shops, id) {
-  if (!Array.isArray(shops) || !id) return null;
+function parseProductSizesList(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      return raw.split(',').map(s => s.trim()).filter(Boolean);
+    }
+  }
+  return [];
+}
+
+function findProductInShops(shops, productId) {
+  if (!shops || !productId) return null;
   for (const shop of shops) {
-    if (shop.products) {
-      const found = shop.products.find(p => p.id?.toString() === id);
-      if (found) {
-        return { product: found, shop };
-      }
+    if (!shop.products) continue;
+    const found = shop.products.find(p => p.id?.toString() === productId);
+    if (found) {
+      return { product: found, shop };
     }
   }
   return null;
 }
 
-function parseProductSizesList(productSizes) {
-  if (!productSizes) return [];
-  if (typeof productSizes === 'string') {
-    try {
-      const parsed = JSON.parse(productSizes);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    } catch (e) {
-      console.warn('Error parsing product sizes:', e);
-    }
-    return [];
-  }
-  if (Array.isArray(productSizes) && productSizes.length > 0) {
-    return productSizes;
-  }
-  return [];
+/* Sub-component: Vlog Editorial Gallery */
+function VlogEditorialGallery({ mainImage, thumbnails, setMainImage, setLightboxIndex, setLightboxOpen, productName }) {
+  return (
+    <div className="space-y-4">
+      {/* Main Hero Photo Container */}
+      <button 
+        type="button"
+        className="w-full relative text-left rounded-3xl overflow-hidden bg-black border border-purple-500/30 aspect-[3/4] shadow-2xl shadow-purple-950/40 group cursor-pointer block"
+        onClick={() => {
+          const idx = thumbnails.indexOf(mainImage);
+          setLightboxIndex(Math.max(0, idx));
+          setLightboxOpen(true);
+        }}
+      >
+        <MotionImg 
+          key={mainImage}
+          initial={{ opacity: 0.85, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          src={mainImage || 'https://placehold.co/600x800?text=No+Image'} 
+          alt={productName} 
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 opacity-70 group-hover:opacity-40 transition-opacity duration-300" />
+        
+        {/* Photo Counter Badge */}
+        <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md border border-white/20 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
+          <Camera className="w-3.5 h-3.5 text-purple-400" />
+          <span>LOOKBOOK {thumbnails.indexOf(mainImage) + 1} / {thumbnails.length}</span>
+        </div>
+
+        {/* Fullscreen Zoom Button */}
+        <div className="absolute bottom-4 right-4 bg-purple-600/90 hover:bg-purple-500 backdrop-blur-md text-white p-3 rounded-2xl shadow-lg transition-transform group-hover:scale-110 flex items-center gap-1.5 text-xs font-bold">
+          <Maximize2 className="w-4 h-4" />
+          <span>Phóng to</span>
+        </div>
+      </button>
+
+      {/* Horizontal Filmstrip / Gallery Thumbnails */}
+      {thumbnails.length > 1 && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-purple-400 flex items-center gap-1.5">
+              <Sparkles className="w-3 h-3" /> BỘ ẢNH CHỤP LOOKBOOK ({thumbnails.length} ẢNH)
+            </span>
+            <span className="text-[10px] text-surface-400">Nhấp để xem chi tiết</span>
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin scrollbar-thumb-purple-900/40">
+            {thumbnails.map((img, idx) => (
+              <button 
+                type="button"
+                key={img}
+                onClick={() => setMainImage(img)}
+                className={`aspect-[3/4] w-20 shrink-0 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer relative group/thumb ${
+                  mainImage === img 
+                    ? 'border-purple-500 ring-2 ring-purple-500/50 scale-105 shadow-lg shadow-purple-500/30' 
+                    : 'border-surface-800 opacity-60 hover:opacity-100 hover:border-purple-400/50'
+                }`}
+              >
+                <img loading="lazy" src={img} alt={`lookbook-${idx}`} className="w-full h-full object-cover" />
+                <span className="absolute bottom-1 right-1 text-[8px] font-mono font-bold bg-black/80 text-white px-1.5 py-0.5 rounded-md border border-white/10">#{idx+1}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
+VlogEditorialGallery.propTypes = {
+  mainImage: PropTypes.string,
+  thumbnails: PropTypes.array.isRequired,
+  setMainImage: PropTypes.func.isRequired,
+  setLightboxIndex: PropTypes.func.isRequired,
+  setLightboxOpen: PropTypes.func.isRequired,
+  productName: PropTypes.string,
+};
+
+/* Sub-component: Standard E-Commerce Product Gallery */
+function StandardProductGallery({ mainImage, thumbnails, setMainImage, productName, shopPrice, dealwearPrice }) {
+  const hasDiscount = shopPrice > dealwearPrice && dealwearPrice > 0;
+  const discountPercent = hasDiscount ? Math.round(((shopPrice - dealwearPrice) / shopPrice) * 100) : 0;
+
+  return (
+    <div className="flex flex-col-reverse sm:flex-row gap-4">
+      {thumbnails.length > 1 && (
+        <div className="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-y-auto w-full sm:w-20 shrink-0 scrollbar-none">
+          {thumbnails.map((img) => (
+            <button 
+              type="button"
+              key={img}
+              onClick={() => setMainImage(img)}
+              className={`aspect-[3/4] w-16 sm:w-full rounded-xl overflow-hidden border-2 transition ${
+                mainImage === img ? 'border-brand-500 shadow-md ring-2 ring-brand-500/20' : 'border-gray-200 dark:border-surface-800 opacity-70 hover:opacity-100'
+              }`}
+            >
+              <img loading="lazy" src={img} alt="thumb" className="w-full h-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="flex-1 relative rounded-3xl overflow-hidden bg-gray-100 dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800/80 aspect-[3/4] shadow-xl">
+        <MotionImg 
+          key={mainImage}
+          initial={{ opacity: 0.8, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+          src={mainImage || 'https://placehold.co/600x800?text=No+Image'} 
+          alt={productName} 
+          className="w-full h-full object-cover"
+        />
+        {hasDiscount && (
+          <span className="absolute top-4 left-4 bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-lg">
+            -{discountPercent}%
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+StandardProductGallery.propTypes = {
+  mainImage: PropTypes.string,
+  thumbnails: PropTypes.array.isRequired,
+  setMainImage: PropTypes.func.isRequired,
+  productName: PropTypes.string,
+  shopPrice: PropTypes.number,
+  dealwearPrice: PropTypes.number,
+};
+
+/* Sub-component: Lightbox Fullscreen Modal */
+function LightboxModal({ lightboxOpen, setLightboxOpen, thumbnails, lightboxIndex, setLightboxIndex, setMainImage }) {
+  if (!lightboxOpen) return null;
+
+  const currentImg = thumbnails[lightboxIndex] || thumbnails[0];
+
+  const handlePrev = () => {
+    const newIdx = (lightboxIndex - 1 + thumbnails.length) % thumbnails.length;
+    setLightboxIndex(newIdx);
+    setMainImage(thumbnails[newIdx]);
+  };
+
+  const handleNext = () => {
+    const newIdx = (lightboxIndex + 1) % thumbnails.length;
+    setLightboxIndex(newIdx);
+    setMainImage(thumbnails[newIdx]);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex items-center justify-center p-4">
+      <button
+        type="button"
+        onClick={() => setLightboxOpen(false)}
+        className="absolute top-6 right-6 p-3 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition cursor-pointer z-10"
+        aria-label="Đóng xem ảnh"
+      >
+        <X className="w-6 h-6" />
+      </button>
+
+      {thumbnails.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={handlePrev}
+            className="absolute left-6 p-3 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition cursor-pointer z-10"
+            aria-label="Ảnh trước"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            className="absolute right-6 p-3 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition cursor-pointer z-10"
+            aria-label="Ảnh sau"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
+        </>
+      )}
+
+      <div className="max-w-4xl max-h-[85vh] relative flex flex-col items-center">
+        <img
+          src={currentImg}
+          alt="fullscreen lookbook"
+          className="max-h-[80vh] w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
+        />
+        <span className="mt-4 text-xs font-mono text-purple-300 font-bold bg-purple-950/80 px-4 py-1.5 rounded-full border border-purple-500/30">
+          📸 Lookbook #{lightboxIndex + 1} / {thumbnails.length}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+LightboxModal.propTypes = {
+  lightboxOpen: PropTypes.bool.isRequired,
+  setLightboxOpen: PropTypes.func.isRequired,
+  thumbnails: PropTypes.array.isRequired,
+  lightboxIndex: PropTypes.number.isRequired,
+  setLightboxIndex: PropTypes.func.isRequired,
+  setMainImage: PropTypes.func.isRequired,
+};
+
+/* Sub-component: Related Products Grid */
+function RelatedProductsSection({ relatedProducts, isVlog, shopName, shopSlug }) {
+  if (!relatedProducts || relatedProducts.length === 0) return null;
+
+  return (
+    <div className="mt-20 pt-10 border-t border-gray-200 dark:border-surface-800">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <span className={`text-[10px] font-black uppercase tracking-widest block mb-1 ${isVlog ? 'text-purple-400' : 'text-brand-500'}`}>Cùng cửa hàng</span>
+          <h3 className="text-xl lg:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
+            {isVlog ? `Lookbook & Vlog khác từ ${shopName}` : `Sản phẩm khác từ ${shopName}`}
+          </h3>
+        </div>
+        {shopSlug && (
+          <Link to={`/shops/${shopSlug}`} className="text-xs font-bold text-brand-500 hover:underline">
+            Xem tất cả ➔
+          </Link>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {relatedProducts.map(rel => (
+          <Link to={`/jdm-prints/${rel.id}`} key={rel.id} className="group bg-white dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800/80 rounded-2xl overflow-hidden transition duration-300 shadow-sm hover:shadow-md">
+            <div className="aspect-[3/4] overflow-hidden bg-gray-100 dark:bg-surface-800 relative">
+              <img loading="lazy" src={rel.imageUrl} alt={rel.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              {(rel.category || '').toUpperCase() === 'VLOG' && (
+                <span className="absolute top-2 left-2 bg-purple-600/90 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Vlog</span>
+              )}
+            </div>
+            <div className="p-3.5">
+              <h4 className="text-xs font-bold text-gray-900 dark:text-white line-clamp-1 group-hover:text-brand-500 transition">{rel.name}</h4>
+              {(rel.category || '').toUpperCase() !== 'VLOG' && (
+                <p className="text-xs font-black text-brand-500 mt-1">{formatCurrency(rel.dealwearPrice || rel.price)}</p>
+              )}
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+RelatedProductsSection.propTypes = {
+  relatedProducts: PropTypes.array.isRequired,
+  isVlog: PropTypes.bool.isRequired,
+  shopName: PropTypes.string.isRequired,
+  shopSlug: PropTypes.string,
+};
+
+/* Main Component */
 const JdmProductDetailPage = () => {
   const { id } = useParams();
   const { shops } = useShops();
   const [fetchedProduct, setFetchedProduct] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   // Force scroll to top on mount
   useEffect(() => {
@@ -108,9 +376,6 @@ const JdmProductDetailPage = () => {
   const shopSlug = currentShop?.slug || product.shopSlug || '';
   const discountCode = currentShop?.discountCode || product.discountCode;
   const discountPercent = currentShop?.discountPercent || product.discountPercent || 0;
-  const contactPhone = currentShop?.contactPhone || product.contactPhone;
-  const contactZalo = currentShop?.contactZalo || product.contactZalo;
-  const contactMessenger = currentShop?.contactMessenger || product.contactMessenger;
 
   const dealwearPrice = Number(product.dealwearPrice || product.price || 0);
   const shopPrice = Number(product.shopPrice || product.originalPrice || 0);
@@ -122,299 +387,271 @@ const JdmProductDetailPage = () => {
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
-  // Related products from shop
-  const relatedProducts = currentShop?.products
-    ? currentShop.products.filter(p => p.id?.toString() !== id && p.status === 'APPROVED').slice(0, 4)
-    : [];
+  const isVlog = (product.category || '').toUpperCase() === 'VLOG';
+
+  const shopProducts = currentShop?.products || [];
+  const relatedProducts = shopProducts.filter(p => p.id?.toString() !== id).slice(0, 4);
 
   return (
-    <div className="min-h-dvh bg-white dark:bg-surface-950 pt-24 pb-16 transition-colors">
+    <div className="min-h-dvh bg-white dark:bg-surface-950 text-gray-900 dark:text-white pt-24 pb-16">
+      
+      {/* Top Banner / Breadcrumb Nav */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-surface-400 overflow-x-auto whitespace-nowrap">
+          <Link to="/" className="hover:text-brand-500 transition">Trang chủ</Link>
+          <span>/</span>
+          <Link to="/shops" className="hover:text-brand-500 transition">Shop Đối tác</Link>
+          {shopSlug && (
+            <>
+              <span>/</span>
+              <Link to={`/shops/${shopSlug}`} className="hover:text-brand-500 transition">{shopName}</Link>
+            </>
+          )}
+          <span>/</span>
+          <span className="text-gray-900 dark:text-surface-200 font-bold truncate max-w-[200px] sm:max-w-xs">{product.name}</span>
+        </div>
+      </div>
+
+      {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2.5 text-sm font-semibold text-gray-500 dark:text-surface-400 mb-8 flex-wrap">
-          <Link to="/" className="hover:text-brand-500 transition-colors">Trang chủ</Link>
-          <ChevronRight size={14} className="text-gray-400 shrink-0" />
-          <Link to="/shops" className="hover:text-brand-500 transition-colors">Cửa hàng</Link>
-          <ChevronRight size={14} className="text-gray-400 shrink-0" />
-          {shopSlug ? (
-            <Link to={`/shops/${shopSlug}`} className="hover:text-brand-500 transition-colors">{shopName}</Link>
-          ) : (
-            <span>{shopName}</span>
-          )}
-          <ChevronRight size={14} className="text-gray-400 shrink-0" />
-          <span className="text-gray-900 dark:text-white font-bold line-clamp-1">{product.name}</span>
-        </nav>
-
-        {/* Main Product Layout Container */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           
-          {/* Left: Product Gallery */}
+          {/* Left: Gallery (Extracted Sub-components) */}
           <MotionDiv 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-4"
+            className="lg:col-span-6 flex flex-col gap-4"
           >
-            {/* Thumbnails */}
-            {thumbnails.length > 1 && (
-              <div className="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-y-auto w-full sm:w-20 shrink-0 scrollbar-none">
-                {thumbnails.map((img) => (
-                  <button 
-                    type="button"
-                    key={img}
-                    onClick={() => setMainImage(img)}
-                    className={`aspect-[3/4] w-16 sm:w-full rounded-xl overflow-hidden border-2 transition ${
-                      mainImage === img ? 'border-brand-500 shadow-md ring-2 ring-brand-500/20' : 'border-gray-200 dark:border-surface-800 opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img loading="lazy" src={img} alt="thumb" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Main Image Container */}
-            <div className="flex-1 relative rounded-3xl overflow-hidden bg-gray-100 dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800/80 aspect-[3/4] shadow-xl">
-              <MotionImg 
-                key={mainImage}
-                initial={{ opacity: 0.8, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3 }}
-                src={mainImage || 'https://placehold.co/600x800?text=No+Image'} 
-                alt={product.name} 
-                className="w-full h-full object-cover"
+            {isVlog ? (
+              <VlogEditorialGallery
+                mainImage={mainImage}
+                thumbnails={thumbnails}
+                setMainImage={setMainImage}
+                setLightboxIndex={setLightboxIndex}
+                setLightboxOpen={setLightboxOpen}
+                productName={product.name}
               />
-              {shopPrice > dealwearPrice && dealwearPrice > 0 && (
-                <span className="absolute top-4 left-4 bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-lg">
-                  -{Math.round(((shopPrice - dealwearPrice) / shopPrice) * 100)}%
-                </span>
-              )}
-            </div>
+            ) : (
+              <StandardProductGallery
+                mainImage={mainImage}
+                thumbnails={thumbnails}
+                setMainImage={setMainImage}
+                productName={product.name}
+                shopPrice={shopPrice}
+                dealwearPrice={dealwearPrice}
+              />
+            )}
           </MotionDiv>
 
-          {/* Right: Product Info & Actions (Human High-Fashion Layout) */}
+          {/* Right: Product Info & Actions */}
           <MotionDiv 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="lg:col-span-6 space-y-6"
+            className="lg:col-span-6 flex flex-col gap-6"
           >
-            {/* Shop Inline Header (No heavy box) */}
-            <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-surface-800">
+            {/* Shop Brand Badge */}
+            <div className="flex items-center justify-between border-b border-gray-100 dark:border-surface-800/80 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl overflow-hidden bg-surface-800 border border-surface-700 flex items-center justify-center shrink-0">
-                  {currentShop?.logo ? (
-                    <img src={currentShop.logo} alt={shopName} className="w-full h-full object-cover" />
-                  ) : (
-                    <Store className="w-4 h-4 text-brand-400" />
-                  )}
+                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md">
+                  {shopName.charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <h4 className="text-xs font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 uppercase tracking-wider">
-                    {shopName}
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  </h4>
-                  <p className="text-[10px] text-gray-500 dark:text-surface-400 uppercase tracking-widest font-mono">Đối tác DealWear Verified</p>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white">{shopName}</span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-brand-500" />
+                  </div>
+                  <span className="text-[10px] text-gray-500 dark:text-surface-400">Đối tác xác thực trên DealWear</span>
                 </div>
               </div>
               {shopSlug && (
-                <Link to={`/shops/${shopSlug}`} className="text-xs font-extrabold text-brand-500 hover:text-brand-400 transition-colors uppercase tracking-wider">
-                  Ghé Shop ➔
+                <Link 
+                  to={`/shops/${shopSlug}`}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-brand-500 hover:text-brand-400 bg-brand-500/10 px-3 py-1.5 rounded-full transition"
+                >
+                  <span>Ghé Shop</span>
+                  <ExternalLink className="w-3 h-3" />
                 </Link>
               )}
             </div>
 
-            {/* Title & Category */}
-            <div className="space-y-1.5">
-              {product.category && (
-                <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-widest text-brand-500">
-                  ● {product.category}
+            {/* Title */}
+            <div>
+              {isVlog && (
+                <span className="inline-flex items-center gap-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3 shadow-sm">
+                  <Camera className="w-3 h-3 text-purple-400" /> SOCIAL LOOKBOOK & VLOG
                 </span>
               )}
-              <h1 className="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white leading-tight tracking-tight uppercase">
+              <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white leading-tight tracking-tight">
                 {product.name}
               </h1>
             </div>
 
-            {/* Seamless Price Display */}
-            <div className="py-2 flex items-baseline gap-4 flex-wrap">
-              <span className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white tracking-tight">
-                {formatCurrency(dealwearPrice)}
-              </span>
-              {shopPrice > dealwearPrice && shopPrice > 0 && (
-                <span className="text-base text-gray-400 line-through font-semibold">
-                  {formatCurrency(shopPrice)}
+            {/* Price section - Only for normal products */}
+            {!isVlog && (
+              <div className="flex items-baseline gap-3">
+                <span className="text-3xl font-black text-brand-500 tracking-tight">
+                  {dealwearPrice > 0 ? formatCurrency(dealwearPrice) : 'Liên hệ'}
                 </span>
-              )}
-              {shopPrice > dealwearPrice && (
-                <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">
-                  Tiết kiệm {formatCurrency(shopPrice - dealwearPrice)}
-                </span>
-              )}
-            </div>
-
-            {/* Discount Coupon Chip */}
-            {discountCode && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-bold text-emerald-400">
-                    Giảm thêm {discountPercent}% với mã: <code className="bg-emerald-950/60 px-2 py-0.5 rounded text-emerald-300 font-mono">{discountCode}</code>
+                {shopPrice > dealwearPrice && dealwearPrice > 0 && (
+                  <span className="text-base font-bold text-gray-400 line-through">
+                    {formatCurrency(shopPrice)}
                   </span>
+                )}
+              </div>
+            )}
+
+            {/* Voucher Card */}
+            {discountCode && (
+              <div className="bg-gradient-to-r from-brand-500/10 via-purple-500/10 to-transparent border border-brand-500/20 dark:border-brand-500/30 rounded-2xl p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-brand-500/20 flex items-center justify-center text-brand-500 shrink-0">
+                    <Tag className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-gray-900 dark:text-white block">
+                      Ưu đãi độc quyền giảm {discountPercent}%
+                    </span>
+                    <span className="text-[11px] text-gray-500 dark:text-surface-400 block">
+                      Mã: <code className="font-mono font-bold text-brand-500">{discountCode}</code>
+                    </span>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={copyDiscountCode}
-                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold rounded-lg transition flex items-center gap-1"
+                  className="px-3.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition shadow-md shrink-0"
                 >
-                  {copiedCode ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedCode ? 'Đã chép' : 'Sao chép'}</span>
+                  {copiedCode ? 'Đã sao chép!' : 'Sao chép mã'}
                 </button>
               </div>
             )}
 
-            {/* Size Selector */}
-            {sizes.length > 0 && (
-              <div className="space-y-2.5 pt-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
-                  KÍCH THƯỚC: <span className="text-white font-black">{selectedSize}</span>
-                </label>
-                <div className="flex flex-wrap gap-2.5">
-                  {sizes.map(size => (
+            {/* Lookbook Description Card */}
+            {isVlog && (
+              <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-5 space-y-3 shadow-lg">
+                <div className="flex items-center gap-2 text-purple-400 text-xs font-mono font-bold uppercase tracking-wider">
+                  <Sparkles className="w-4 h-4" /> BÀI VIẾT TƯ VẤN STYLING
+                </div>
+                <p className="text-sm text-surface-200 leading-relaxed font-sans whitespace-pre-wrap">
+                  {product.description || 'Bài viết tư vấn phối đồ và bộ sưu tập thời trang đặc biệt từ shop.'}
+                </p>
+              </div>
+            )}
+
+            {/* Size Selector - Only for normal products */}
+            {!isVlog && sizes.length > 0 && (
+              <div className="space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-surface-400 block">
+                  Kích thước (Size):
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {sizes.map((s) => (
                     <button
                       type="button"
-                      key={size}
-                      onClick={() => setSelectedSize(size)}
-                      className={`h-11 min-w-12 px-4 text-xs font-extrabold rounded-xl transition-all ${
-                        selectedSize === size
-                          ? 'bg-white text-black shadow-lg scale-105'
-                          : 'border border-surface-800 bg-surface-900/60 text-gray-400 hover:border-gray-500 hover:text-white'
+                      key={s}
+                      onClick={() => setSelectedSize(s)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold border transition ${
+                        selectedSize === s
+                          ? 'border-brand-500 bg-brand-500/10 text-brand-500 shadow-sm ring-1 ring-brand-500/30'
+                          : 'border-gray-200 dark:border-surface-800 text-gray-700 dark:text-surface-300 hover:border-brand-500/50'
                       }`}
                     >
-                      {size}
+                      {s}
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Contact Action Buttons */}
-            <div className="pt-2">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {contactZalo ? (
-                  <a
-                    href={contactZalo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="py-3.5 px-4 bg-[#0068FF] hover:bg-[#0052cc] text-white text-xs font-extrabold uppercase tracking-wider rounded-xl transition shadow-lg flex items-center justify-center gap-2"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Nhắn Zalo Shop
-                  </a>
-                ) : (
-                  <a
-                    href={`tel:${contactPhone || '0900000000'}`}
-                    className="py-3.5 px-4 bg-brand-600 hover:bg-brand-500 text-white text-xs font-extrabold uppercase tracking-wider rounded-xl transition shadow-lg flex items-center justify-center gap-2"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Hotline Shop: {contactPhone || 'Liên hệ'}
-                  </a>
-                )}
-
-                {contactMessenger && (
-                  <a
-                    href={contactMessenger}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="py-3.5 px-4 bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold uppercase tracking-wider rounded-xl transition shadow-lg flex items-center justify-center gap-2"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Nhắn Messenger
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Trust Badges Bar */}
-            <div className="grid grid-cols-3 gap-3 pt-6 border-t border-gray-200 dark:border-surface-800 text-[11px] text-gray-600 dark:text-surface-400">
-              <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-brand-500 shrink-0" />
-                <span>Giao 3 - 5 ngày</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Hàng tuyển chọn</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <RefreshCw className="w-4 h-4 text-blue-500 shrink-0" />
-                <span>Đổi trả dễ dàng</span>
-              </div>
-            </div>
-
-            {/* Collapsible Product Description Accordion */}
-            <div className="border border-gray-200 dark:border-surface-800 rounded-2xl overflow-hidden transition-all duration-300">
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => setShowDescription(prev => !prev)}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-surface-900/50 transition-colors"
+                onClick={() => setIsContactModalOpen(true)}
+                className={`flex-1 py-4 px-6 rounded-2xl font-black text-sm text-white flex items-center justify-center gap-2 shadow-xl transition-transform active:scale-98 ${
+                  isVlog 
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-purple-900/30' 
+                    : 'bg-brand-500 hover:bg-brand-600 shadow-brand-500/25'
+                }`}
               >
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-                  Mô tả sản phẩm
-                </span>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-brand-500">
-                  <span>{showDescription ? 'Thu gọn' : 'Xem mô tả'}</span>
-                  <ChevronDown 
-                    className={`w-4 h-4 text-brand-500 transition-transform duration-300 ${
-                      showDescription ? 'rotate-180' : ''
-                    }`} 
-                  />
-                </div>
+                <MessageSquare className="w-4 h-4" />
+                <span>{isVlog ? 'Tư vấn Outfit / Liên hệ Shop' : 'Liên hệ mua sản phẩm'}</span>
               </button>
 
-              {showDescription && (
-                <div className="px-4 pb-4 pt-1 border-t border-gray-200/60 dark:border-surface-800/60">
-                  <p className="text-xs leading-relaxed text-gray-700 dark:text-surface-300 whitespace-pre-wrap font-sans">
-                    {product.description || 'Sản phẩm này chưa có mô tả chi tiết.'}
-                  </p>
-                </div>
+              {shopSlug && (
+                <Link
+                  to={`/shops/${shopSlug}`}
+                  className="py-4 px-6 rounded-2xl font-bold text-sm bg-gray-100 hover:bg-gray-200 dark:bg-surface-800 dark:hover:bg-surface-700 text-gray-900 dark:text-white flex items-center justify-center gap-2 transition"
+                >
+                  <span>Ghé gian hàng</span>
+                  <ExternalLink className="w-4 h-4" />
+                </Link>
               )}
             </div>
+
+            {/* Collapsible Description Accordion — Only for Normal Products */}
+            {!isVlog && (
+              <div className="border border-gray-200 dark:border-surface-800 rounded-2xl overflow-hidden transition-all duration-300">
+                <button
+                  type="button"
+                  onClick={() => setShowDescription(prev => !prev)}
+                  className="w-full p-4 flex items-center justify-between text-left hover:bg-surface-900/50 transition-colors"
+                >
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
+                    Mô tả sản phẩm
+                  </span>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-brand-500">
+                    <span>{showDescription ? 'Thu gọn' : 'Xem mô tả'}</span>
+                    <ChevronDown 
+                      className={`w-4 h-4 text-brand-500 transition-transform duration-300 ${
+                        showDescription ? 'rotate-180' : ''
+                      }`} 
+                    />
+                  </div>
+                </button>
+
+                {showDescription && (
+                  <div className="px-4 pb-4 pt-1 border-t border-gray-200/60 dark:border-surface-800/60">
+                    <p className="text-xs leading-relaxed text-gray-700 dark:text-surface-300 whitespace-pre-wrap font-sans">
+                      {product.description || 'Sản phẩm này chưa có mô tả chi tiết.'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
 
           </MotionDiv>
         </div>
 
-        {/* Related Products Section */}
-        {relatedProducts.length > 0 && (
-          <div className="mt-20 pt-10 border-t border-gray-200 dark:border-surface-800">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-brand-500 block mb-1">Cùng cửa hàng</span>
-                <h3 className="text-xl lg:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">Sản phẩm khác từ {shopName}</h3>
-              </div>
-              {shopSlug && (
-                <Link to={`/shops/${shopSlug}`} className="text-xs font-bold text-brand-500 hover:underline">
-                  Xem tất cả ➔
-                </Link>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {relatedProducts.map(rel => (
-                <Link to={`/jdm-prints/${rel.id}`} key={rel.id} className="group bg-white dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800/80 rounded-2xl overflow-hidden transition duration-300 shadow-sm hover:shadow-md">
-                  <div className="aspect-[3/4] overflow-hidden bg-gray-100 dark:bg-surface-800">
-                    <img loading="lazy" src={rel.imageUrl} alt={rel.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                  </div>
-                  <div className="p-3.5">
-                    <h4 className="text-xs font-bold text-gray-900 dark:text-white line-clamp-1 group-hover:text-brand-500 transition">{rel.name}</h4>
-                    <p className="text-xs font-black text-brand-500 mt-1">{formatCurrency(rel.dealwearPrice || rel.price)}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* Related Items Section */}
+        <RelatedProductsSection
+          relatedProducts={relatedProducts}
+          isVlog={isVlog}
+          shopName={shopName}
+          shopSlug={shopSlug}
+        />
 
       </div>
+      
+      <ProductContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        product={product}
+        shop={currentShop}
+        discountCode={discountCode}
+        discountPercent={discountPercent}
+      />
+
+      <LightboxModal
+        lightboxOpen={lightboxOpen}
+        setLightboxOpen={setLightboxOpen}
+        thumbnails={thumbnails}
+        lightboxIndex={lightboxIndex}
+        setLightboxIndex={setLightboxIndex}
+        setMainImage={setMainImage}
+      />
     </div>
   );
 };
