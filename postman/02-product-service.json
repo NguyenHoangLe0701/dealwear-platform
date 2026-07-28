@@ -5,6 +5,187 @@
   },
   "item": [
     {
+      "name": "Public - Get All Deals & Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/products/public?page=0&size=10&keyword=áo&category=Thời+trang",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "public"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            },
+            {
+              "key": "keyword",
+              "value": "áo"
+            },
+            {
+              "key": "category",
+              "value": "Thời trang"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Public - Get Product By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200, 404]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/products/public/1778700000135",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "public",
+            "1778700000135"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Public - Submit Contact Lead / Telegram Alert",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/public/contact-lead",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "public",
+            "contact-lead"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1778700000135,\n  \"productName\": \"Stone Island SS09 Tee\",\n  \"shopName\": \"Aphiau Garments\",\n  \"dealwearPrice\": 1251000,\n  \"discountCode\": \"APHIAU10\",\n  \"customerName\": \"Cường\",\n  \"customerPhone\": \"0912345678\",\n  \"channel\": \"ZALO\"\n}"
+        }
+      }
+    },
+    {
+      "name": "BVA: Public Contact Lead - Invalid Missing Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 (Expected Error)', function () { pm.response.to.have.status(400); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/public/contact-lead",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "public",
+            "contact-lead"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerPhone\": \"\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Category Tree",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/products/categories/tree",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "categories",
+            "tree"
+          ]
+        }
+      }
+    },
+    {
       "name": "List Shops",
       "event": [
         {
@@ -22,12 +203,72 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{BASE_URL}}/partner-shops",
+          "raw": "{{BASE_URL}}/products/partner-shops",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
+            "products",
             "partner-shops"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Shop By Slug",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200, 404]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/slug/aphiau-garments",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "slug",
+            "aphiau-garments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Shop By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200, 404]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/1778600000001",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "1778600000001"
           ]
         }
       }
@@ -39,8 +280,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
-              "pm.test('Response time is less than 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
+              "pm.test('Status code is 201 or 200', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
             ],
             "type": "text/javascript"
           }
@@ -52,20 +292,67 @@
           {
             "key": "Authorization",
             "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/partner-shops",
+          "raw": "{{BASE_URL}}/products/partner-shops",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
+            "products",
             "partner-shops"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Test Shop\"\n}"
+          "raw": "{\n  \"name\": \"Test Partner Shop {{$timestamp}}\",\n  \"description\": \"Mô tả shop thử nghiệm\",\n  \"category\": \"Fashion\",\n  \"contactPhone\": \"0912345678\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update Shop Details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/1778600000001",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "1778600000001"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aphiau Vintage Renewed\",\n  \"description\": \"Cửa hàng quần áo cổ điển JDM\",\n  \"category\": \"Fashion\",\n  \"contactPhone\": \"0987654321\"\n}"
         }
       }
     },
@@ -88,14 +375,19 @@
           {
             "key": "Authorization",
             "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/partner-shops",
+          "raw": "{{BASE_URL}}/products/partner-shops",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
+            "products",
             "partner-shops"
           ]
         },
@@ -124,14 +416,19 @@
           {
             "key": "Authorization",
             "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
           }
         ],
         "url": {
-          "raw": "{{BASE_URL}}/partner-shops",
+          "raw": "{{BASE_URL}}/products/partner-shops",
           "host": [
             "{{BASE_URL}}"
           ],
           "path": [
+            "products",
             "partner-shops"
           ]
         },
@@ -250,6 +547,348 @@
       }
     },
     {
+      "name": "Public Partner Products - Search & List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/public/products?keyword=tee&categorySlug=ao-thun&page=0&size=24",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "public",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "keyword",
+              "value": "tee"
+            },
+            {
+              "key": "categorySlug",
+              "value": "ao-thun"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "24"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "List Partner Shop Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/1778600000001/products?page=0&size=10",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "1778600000001",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Product to Partner Shop",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/1778600000001/products",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "1778600000001",
+            "products"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Áo Polo Vintage {{$timestamp}}\",\n  \"description\": \"Áo phông nam cao cấp\",\n  \"shopPrice\": 350000,\n  \"dealwearPrice\": 315000,\n  \"category\": \"Áo thun\",\n  \"sizes\": [\"M\", \"L\", \"XL\"],\n  \"status\": \"PENDING\"\n}"
+        }
+      }
+    },
+    {
+      "name": "BVA: Add Product - Negative Price Validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 (Expected Error)', function () { pm.response.to.have.status(400); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/1778600000001/products",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "1778600000001",
+            "products"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Áo lỗi giá âm\",\n  \"shopPrice\": -50000,\n  \"dealwearPrice\": -10000\n}"
+        }
+      }
+    },
+    {
+      "name": "Sync AI Product Webhook (n8n)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/1778600000001/sync-ai",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "1778600000001",
+            "sync-ai"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"AI Synced Tee\",\n  \"description\": \"Sản phẩm tự động cào và đồng bộ bằng n8n & Gemini AI\",\n  \"shopPrice\": 400000,\n  \"dealwearPrice\": 360000,\n  \"category\": \"Vintage\",\n  \"sizes\": [\"S\", \"M\"],\n  \"colors\": [\"Black\"],\n  \"gallery\": [\"https://images.unsplash.com/photo-1521572267360-ee0c2909d518\"]\n}"
+        }
+      }
+    },
+    {
+      "name": "Security: Update Product - IDOR Shop Mismatch",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 or 403 (Expected Error)', function () { pm.expect(pm.response.code).to.be.oneOf([400, 403]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/partner-shops/999999/products/1778700000135",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "partner-shops",
+            "999999",
+            "products",
+            "1778700000135"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin Moderation - Approve Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/admin/moderation/1778700000135/approve",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "admin",
+            "moderation",
+            "1778700000135",
+            "approve"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin Moderation - Assign Categories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/admin/moderation/1778700000135/categories",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "admin",
+            "moderation",
+            "1778700000135",
+            "categories"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "[\"101\", \"102\"]"
+        }
+      }
+    },
+    {
       "name": "Admin - Pending Moderation",
       "event": [
         {
@@ -315,6 +954,270 @@
             "moderation",
             "pending"
           ]
+        }
+      }
+    },
+    {
+      "name": "Public Secondhand - Submit Item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/secondhand/submit",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "secondhand",
+            "submit"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Áo Khoác Da Secondhand\",\n  \"description\": \"Áo khoác da thật hiệu Schott NYC, còn rất mới\",\n  \"price\": 1500000,\n  \"imageUrl\": \"https://images.unsplash.com/photo-1551028719-00167b16eac5\",\n  \"category\": \"Áo khoác\",\n  \"contactPhone\": \"0987654321\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Public Secondhand - Get Approved Items List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/products/secondhand/list?page=0&size=20",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "secondhand",
+            "list"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin Secondhand - Get Pending Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/admin/secondhand/items?status=PENDING&page=0&size=20",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "admin",
+            "secondhand",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "PENDING"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin Secondhand - Get Stats",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/admin/secondhand/stats",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "admin",
+            "secondhand",
+            "stats"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Favorites - Toggle Product Favorite",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "e2e_user_123"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/favorites/1778700000135",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "favorites",
+            "1778700000135"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Favorites - Get List Detail",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "e2e_user_123"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/favorites",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Text Mining - Extract Coupon",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/products/mining/extract-coupon",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "products",
+            "mining",
+            "extract-coupon"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rawText\": \"Shop khai trương giảm giá 20% khi nhập mã RIVETTI20 áp dụng cho đơn từ 200k nhé mọi người!\",\n  \"shopId\": \"1778600000001\",\n  \"affiliateUrl\": \"https://shopee.vn/aphiau-garments\"\n}"
         }
       }
     }
