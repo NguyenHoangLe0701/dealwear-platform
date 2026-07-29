@@ -1,7 +1,7 @@
 /**
  * PublicProductsPage — Product listing with cinematic category heroes.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SlidersHorizontal, Search, ChevronDown, Package, X, Loader2 } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
@@ -84,6 +84,21 @@ export default function PublicProductsPage() {
   const [categorySlug, setCategorySlug] = useState(searchParams.get('category') || '');
   const [sort, setSort]                 = useState('popular');
   const [filterOpen, setFilterOpen]     = useState(false);
+  const [isSortOpen, setIsSortOpen]     = useState(false);
+  const sortDropdownRef                 = useRef(null);
+
+  // Click outside to close sort dropdown
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target)) {
+        setIsSortOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   // Server-side state
   const [serverProducts, setServerProducts]   = useState([]);
@@ -396,19 +411,42 @@ export default function PublicProductsPage() {
               ))}
             </div>
 
-            {/* Sort */}
-            <div className="relative shrink-0 hidden sm:block">
-              <select
-                aria-label="Sắp xếp sản phẩm"
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="appearance-none pl-4 pr-8 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] text-[#1A1209] dark:text-white bg-transparent border border-[#C8BFB4] dark:border-surface-700 rounded-full cursor-pointer focus:outline-none hover:border-[#1A1209] dark:hover:border-white transition-colors"
+            {/* Custom Sort Dropdown */}
+            <div className="relative shrink-0 hidden sm:block" ref={sortDropdownRef}>
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={isSortOpen}
+                onClick={() => setIsSortOpen(!isSortOpen)}
+                className={`flex items-center gap-2 pl-4 pr-3 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] text-[#1A1209] dark:text-white bg-transparent border rounded-full cursor-pointer focus:outline-none transition-all duration-200 ${
+                  isSortOpen ? 'border-[#1A1209] dark:border-white shadow-sm' : 'border-[#C8BFB4] dark:border-surface-700 hover:border-[#1A1209] dark:hover:border-white'
+                }`}
               >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B5E4E] dark:text-surface-400 pointer-events-none" />
+                <span>{SORT_OPTIONS.find(o => o.value === sort)?.label}</span>
+                <ChevronDown className={`w-3 h-3 text-[#6B5E4E] dark:text-surface-400 transition-transform duration-200 ${isSortOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isSortOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-surface-800 border border-gray-100 dark:border-surface-700 rounded-[1.25rem] shadow-xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                    {SORT_OPTIONS.map((o) => (
+                      <button
+                        key={o.value}
+                        type="button"
+                        onClick={() => {
+                          setSort(o.value);
+                          setIsSortOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-[11px] font-black uppercase tracking-[0.1em] rounded-xl transition-colors ${
+                          sort === o.value
+                            ? 'text-[#1A1209] bg-gray-100 dark:bg-surface-700 dark:text-white'
+                            : 'text-[#6B5E4E] dark:text-surface-400 hover:bg-gray-50 dark:hover:bg-surface-700 hover:text-[#1A1209] dark:hover:text-white'
+                        }`}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+              )}
             </div>
           </div>
         </div>

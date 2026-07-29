@@ -50,7 +50,7 @@ Dropdown.Item = function DropdownItem({ children, icon: Icon, danger = false, on
     <button type="button"
       onClick={onClick}
       className={`
-        w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors text-left
+        w-[calc(100%-8px)] flex items-center gap-3 px-3 py-2 mx-1 my-0.5 rounded-lg text-sm transition-colors text-left
         ${danger
           ? 'text-danger-400 hover:bg-danger-500/10'
           : 'text-surface-300 hover:bg-surface-700 hover:text-surface-100'}

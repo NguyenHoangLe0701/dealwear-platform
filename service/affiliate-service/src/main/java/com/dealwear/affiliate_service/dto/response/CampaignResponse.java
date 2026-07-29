@@ -21,6 +21,7 @@ public class CampaignResponse {
     private String description;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(contentUsing = com.fasterxml.jackson.databind.ser.std.ToStringSerializer.class)
     private List<Long> linkedProducts;
 
     // Aggregated stats from logs and orders

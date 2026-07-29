@@ -1,24 +1,24 @@
 /**
- * PromoBanner — Campaign section with Allbirds-inspired product cards.
+ * PromoBanner — Campaign section with high-end luxury e-commerce design.
  */
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, ImageOff } from 'lucide-react';
+import { ArrowRight, Clock, ImageOff, Sparkles } from 'lucide-react';
 import LottiePlayer from './LottiePlayer';
 import { useCampaigns } from '../../store/CampaignContext';
 import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
 import PropTypes from 'prop-types';
 
-/* Platform accent colors — subtle left border instead of full gradient */
+/* Platform accent colors */
 const platformMeta = {
   TikTok: { emoji: '♪', accent: '#FF0050' },
   Facebook: { emoji: 'f', accent: '#1877F2' },
   Instagram: { emoji: '◈', accent: '#DD2A7B' },
-  Website: { emoji: '◉', accent: '#059669' },
+  Website: { emoji: '◉', accent: '#10B981' },
   Zalo: { emoji: '◎', accent: '#0068FF' },
   YouTube: { emoji: '▶', accent: '#FF0000' },
-  'Google Ads': { emoji: 'G', accent: '#FBBC04' },
+  'Google Ads': { emoji: 'G', accent: '#F59E0B' },
   Khác: { emoji: '→', accent: '#6B7280' },
 };
 
@@ -45,28 +45,22 @@ CountdownTimer.propTypes = {
   endDate: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
 };
 
-/* ── Mini product card (Allbirds style) ── */
+/* ── Sleek Product Card ── */
 function PromoProductCard({ product }) {
   const [imgError, setImgError] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const discount = product.originalPrice
+  const discount = product.originalPrice && product.originalPrice > product.price
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
   return (
     <Link
       to={`/products/${product.id}`}
-      className="group flex flex-col"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      className="group flex flex-col h-full bg-white dark:bg-surface-900 p-3 rounded-2xl border border-gray-200/80 dark:border-surface-800/80 hover:border-emerald-500/50 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
     >
-      {/* Image */}
-      <div
-        className="relative overflow-hidden rounded-xl bg-[#F0EDE8] dark:bg-surface-800"
-        style={{ aspectRatio: '3/4' }}
-      >
+      {/* Image Container */}
+      <div className="relative w-full aspect-3/4 overflow-hidden rounded-xl bg-[#F0EDE8] dark:bg-surface-800">
         {imgError ? (
-          <div className="w-full h-full flex items-center justify-center text-gray-300">
+          <div className="w-full h-full flex items-center justify-center text-gray-400">
             <ImageOff className="w-8 h-8" />
           </div>
         ) : (
@@ -75,58 +69,45 @@ function PromoProductCard({ product }) {
             alt={product.name}
             loading="lazy"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-transform duration-500"
-            style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)' }}
+            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-106"
           />
         )}
 
-        {/* Gradient on hover */}
-        <div
-          className="absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent transition-opacity duration-400"
-          style={{ opacity: hovered ? 1 : 0 }}
-        />
-
-        {/* Discount badge */}
+        {/* Discount Badge */}
         {discount > 0 && (
-          <span className="absolute top-2 left-2 px-2 py-0.5 bg-rose-500 text-white text-[9px] font-black tracking-wider rounded-full">
-            −{discount}%
-          </span>
+          <div className="absolute top-2.5 left-2.5 z-10">
+            <span className="px-2.5 py-0.5 bg-rose-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
+              −{discount}%
+            </span>
+          </div>
         )}
 
-        {/* Quick buy on hover */}
-        {(() => {
-          const isTouch = globalThis.window !== undefined && 'ontouchstart' in globalThis.window;
-          const showQuickBuy = hovered || isTouch;
-          return (
-            <div
-              className="absolute bottom-0 left-0 right-0 transition duration-300"
-              style={{
-                opacity: showQuickBuy ? 1 : 0,
-                transform: showQuickBuy ? 'translateY(0)' : 'translateY(6px)',
-              }}
-            >
-              <span className="flex items-center justify-center w-full py-2.5 bg-gray-900/90 backdrop-blur-sm text-white text-[9px] font-black uppercase tracking-[0.12em]">
-                Xem ngay
-              </span>
-            </div>
-          );
-        })()}
+        {/* Hover Quick Action */}
+        <div className="absolute inset-x-2.5 bottom-2.5 z-10 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+          <div className="w-full py-2 bg-gray-900/90 text-white text-[10px] font-black uppercase tracking-widest text-center rounded-lg shadow-md">
+            Xem ngay
+          </div>
+        </div>
       </div>
 
-      {/* Info */}
-      <div className="mt-2.5 px-0.5">
-        <p className="text-[8px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
-          {product.category}
-        </p>
-        <p className="text-[11px] font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-tight line-clamp-2 group-hover:text-gray-500 transition-colors duration-200">
-          {product.name}
-        </p>
-        <div className="flex items-center gap-1.5 mt-1.5">
-          <span className="text-[11px] font-bold text-gray-900 dark:text-white">
+      {/* Info Section */}
+      <div className="mt-3 flex flex-col justify-between flex-1 px-0.5">
+        <div>
+          <span className="text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-surface-400 block mb-1">
+            {product.category || 'Thời trang'}
+          </span>
+          <h4 className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-snug line-clamp-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+            {product.name}
+          </h4>
+        </div>
+
+        {/* Price Row */}
+        <div className="mt-3 pt-2 border-t border-gray-100 dark:border-surface-800 flex items-center gap-2">
+          <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
             {formatCurrency(product.price)}
           </span>
           {product.originalPrice && product.originalPrice > product.price && (
-            <span className="text-[10px] text-gray-400 line-through">
+            <span className="text-xs text-gray-400 line-through font-medium">
               {formatCurrency(product.originalPrice)}
             </span>
           )}
@@ -147,7 +128,7 @@ PromoProductCard.propTypes = {
   }).isRequired,
 };
 
-/* ── Campaign Card ── */
+/* ── Campaign Card Component ── */
 function CampaignCard({ campaign }) {
   const { fetchProductByIdApi } = useProducts();
   const [linkedProds, setLinkedProds] = useState([]);
@@ -171,22 +152,15 @@ function CampaignCard({ campaign }) {
   if (linkedProds.length === 0) return null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E8E2DA] dark:border-surface-700 bg-white dark:bg-surface-900 shadow-sm dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
-
-      {/* ── Campaign Header ── dark charcoal, accent left-border */}
-      <div
-        className="relative px-6 py-5 bg-[#1A1A1A] dark:bg-surface-900/50"
-        style={{
-          borderLeft: `4px solid ${meta.accent}`,
-        }}
-      >
-
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          {/* Left: name + meta */}
-          <div className="flex items-center gap-3">
+    <div className="rounded-3xl border border-gray-200/80 dark:border-surface-700/80 bg-white dark:bg-surface-900/60 overflow-hidden shadow-lg transition-all duration-300">
+      
+      {/* Campaign Header Banner */}
+      <div className="relative px-6 py-5 bg-[#111827] text-white">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            {/* Platform Icon */}
             <div
-              className="w-9 h-9 rounded-full flex items-center justify-center text-base font-black shrink-0 overflow-hidden"
-              style={{ background: meta.accent + '22', color: meta.accent }}
+              className="w-10 h-10 rounded-2xl flex items-center justify-center text-lg font-black shrink-0 overflow-hidden bg-white/10 text-white"
             >
               {(() => {
                 if (campaign.platform === 'TikTok') {
@@ -214,45 +188,45 @@ function CampaignCard({ campaign }) {
                 return meta.emoji;
               })()}
             </div>
+
             <div>
-              <h3 className="text-sm font-black text-white uppercase tracking-[0.1em] leading-tight">
-                {campaign.name}
-              </h3>
-              <div className="flex items-center gap-3 mt-1">
-                <span className="text-[9px] font-black uppercase tracking-wider text-white/50">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/15 text-white/90">
                   {campaign.platform}
                 </span>
                 {campaign.endDate && (
-                  <span className="flex items-center gap-1 text-[9px] font-bold text-white/50">
-                    <Clock className="w-2.5 h-2.5" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-amber-300 bg-amber-400/15">
+                    <Clock className="w-3 h-3" />
                     Còn <CountdownTimer endDate={campaign.endDate} />
                   </span>
                 )}
               </div>
+
+              <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-wide mt-1">
+                {campaign.name}
+              </h3>
+
+              {campaign.description && (
+                <p className="text-xs text-gray-300 font-medium mt-1 line-clamp-1 max-w-2xl">
+                  {campaign.description}
+                </p>
+              )}
             </div>
           </div>
 
-          {/* CTA */}
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-5 py-2 border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.12em] rounded-full hover:bg-white/10 transition duration-200 group/btn shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-md transition-transform active:scale-95 shrink-0 self-start sm:self-center"
           >
-            Xem deals
-            <ArrowRight className="w-3 h-3 transition-transform group-hover/btn:translate-x-1" />
+            Khám Phá Deals
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
 
-      {/* ── Description ── */}
-      {campaign.description && (
-        <div className="px-6 pt-5">
-          <p className="text-xs text-gray-400 leading-relaxed">{campaign.description}</p>
-        </div>
-      )}
-
-      {/* ── Products Grid ── */}
-      <div className="p-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-6">
+      {/* Product Grid */}
+      <div className="p-5 sm:p-6 bg-[#F5F1EC] dark:bg-surface-900/40">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
           {linkedProds.map((p) => (
             <PromoProductCard key={p.id} product={p} />
           ))}
@@ -281,30 +255,32 @@ export default function PromoBanner() {
   if (activeCampaigns.length === 0) return null;
 
   return (
-    <section className="bg-[#F5F1EC] dark:bg-surface-800 relative overflow-hidden">
-      <div className="pt-10 lg:pt-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="bg-[#FAF7F2] dark:bg-surface-900 py-10 lg:py-14 border-y border-gray-200/60 dark:border-surface-800">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Section header */}
-        <div className="mb-8 lg:mb-10">
-          <p className="text-[9px] font-black uppercase tracking-[0.25em] text-[#9C8E7E] dark:text-surface-400 mb-1.5">
-            Đang diễn ra
-          </p>
-          <div className="flex items-end justify-between">
-            <h2 className="text-2xl lg:text-3xl font-black text-[#1A1209] dark:text-white uppercase tracking-tight">
-              Chiến dịch Hot
+        {/* Section Header */}
+        <div className="flex items-center justify-between mb-6 lg:mb-8">
+          <div>
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-widest mb-1">
+              <Sparkles className="w-3.5 h-3.5" />
+              Chiến Dịch Khuyến Mãi
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
+              Deals Mới Nhất
             </h2>
-            <Link
-              to="/products"
-              className="hidden sm:flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-[#9C8E7E] dark:text-surface-400 hover:text-[#1A1209] dark:hover:text-white transition-colors group"
-            >
-              Tất cả deals
-              <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-            </Link>
           </div>
+
+          <Link
+            to="/products"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-gray-600 dark:text-surface-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+          >
+            Tất cả sản phẩm
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
-        {/* Cards */}
-        <div className="space-y-6 pb-14 lg:pb-20">
+        {/* Campaigns List */}
+        <div className="space-y-8">
           {activeCampaigns.slice(0, 3).map((campaign) => (
             <CampaignCard key={campaign.id} campaign={campaign} />
           ))}

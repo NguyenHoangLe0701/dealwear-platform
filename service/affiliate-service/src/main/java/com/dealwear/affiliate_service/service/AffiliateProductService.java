@@ -49,7 +49,7 @@ public class AffiliateProductService {
      * Lấy tất cả sản phẩm (backward compatibility cho các endpoint cũ).
      * Cache TTL = 15 phút (cấu hình trong application.yml).
      */
-    @Cacheable(value = "affiliate_products", key = "'all'")
+    @Cacheable(value = "affiliate_products_v2", key = "'all'")
     public List<AffiliateProductResponseDTO> getAllProducts() {
         return productRepository.findAll().stream()
                 .map(this::mapToResponse)
@@ -61,7 +61,7 @@ public class AffiliateProductService {
      * Tránh OOM khi có hàng chục ngàn sản phẩm.
      * Cache theo page number + size + search params để tránh cache cục bộ.
      */
-    @Cacheable(value = "affiliate_products", key = "'page_' + #pageable.pageNumber + '_' + #pageable.pageSize + '_' + (#keyword ?: '') + '_' + (#categoryId ?: '') + '_' + (#status ?: '')")
+    @Cacheable(value = "affiliate_products_v2", key = "'page_' + #pageable.pageNumber + '_' + #pageable.pageSize + '_' + (#keyword ?: '') + '_' + (#categoryId ?: '') + '_' + (#status ?: '')")
     public Page<AffiliateProductResponseDTO> getProducts(String keyword, String categoryId, String status, Pageable pageable) {
         return productRepository.searchProducts(keyword, categoryId, status, pageable)
                 .map(this::mapToResponse);
@@ -144,7 +144,7 @@ public class AffiliateProductService {
         productRepository.delete(existing);
     }
 
-    @Cacheable(value = "affiliate_products", key = "#id")
+    @Cacheable(value = "affiliate_products_v2", key = "#id")
     public AffiliateProduct getProductEntityById(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));

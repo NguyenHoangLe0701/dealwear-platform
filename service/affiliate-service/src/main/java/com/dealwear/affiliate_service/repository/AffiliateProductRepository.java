@@ -34,6 +34,6 @@ public interface AffiliateProductRepository extends JpaRepository<AffiliateProdu
      * DB đảm bảo mỗi lần tăng đúng 1, không bị mất update.
      */
     @Modifying
-    @Query(value = "UPDATE affiliate_products SET click_count = COALESCE(click_count, 0) + 1 WHERE id = :id", nativeQuery = true)
+    @Query(value = "UPDATE affiliate_schema.affiliate_products SET click_count = COALESCE(click_count, 0) + 1 WHERE id = :id", nativeQuery = true)
     void incrementClickCount(@Param("id") Long id);
 }

@@ -69,6 +69,7 @@ export default function CampaignsPage() {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('Tất cả');
+  const [productSearch, setProductSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
@@ -122,9 +123,10 @@ export default function CampaignsPage() {
 
   const setField = (k, v) => setForm((p) => ({ ...p, [k]: v }));
 
-  const openAdd = () => { setEditingCampaign(null); setForm(EMPTY_FORM); setModalOpen(true); };
+  const openAdd = () => { setEditingCampaign(null); setForm(EMPTY_FORM); setProductSearch(''); setModalOpen(true); };
   const openEdit = (c) => {
     setEditingCampaign(c);
+    setProductSearch('');
     setForm({
       name: c.name || '', platform: c.platform || 'TikTok', status: c.status || 'active',
       budget: c.budget || '', description: c.description || '',
@@ -318,6 +320,8 @@ export default function CampaignsPage() {
         products={products}
         toggleProduct={toggleProduct}
         handleSave={handleSave}
+        productSearch={productSearch}
+        setProductSearch={setProductSearch}
       />
 
       {/* ── Delete Modal ── */}
@@ -499,7 +503,7 @@ function CampaignDetailModal({ detailModalOpen, setDetailModalOpen, viewingCampa
   );
 }
 
-function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, setField, platformOptions, products, toggleProduct, handleSave }) {
+function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, setField, platformOptions, products, toggleProduct, handleSave, productSearch, setProductSearch }) {
   return (
     <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editingCampaign ? 'Chỉnh sửa chiến dịch' : 'Tạo chiến dịch mới'} size="xl"
       footer={<><Button variant="ghost" onClick={() => setModalOpen(false)}>Hủy</Button><Button onClick={handleSave}>{editingCampaign ? 'Cập nhật' : 'Tạo chiến dịch'}</Button></>}>
@@ -571,13 +575,21 @@ function CampaignAddEditModal({ modalOpen, setModalOpen, editingCampaign, form, 
         </div>
         {/* Product Linking */}
         <div>
-          <div className="text-sm font-medium text-surface-300 flex items-center gap-2 mb-3">
-            <Link2 className="w-4 h-4 text-brand-400" />Gắn sản phẩm vào chiến dịch
-            <span className="text-xs text-surface-500">({form.linkedProducts.length} đã chọn)</span>
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-sm font-medium text-surface-300 flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-brand-400" />Gắn sản phẩm vào chiến dịch
+              <span className="text-xs text-surface-500">({form.linkedProducts.length} đã chọn)</span>
+            </div>
+            <div className="relative w-1/2">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-surface-500" />
+              <input type="text" placeholder="Tìm kiếm sản phẩm..." value={productSearch} onChange={(e) => setProductSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-surface-800/60 border border-surface-700 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition" />
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[250px] overflow-y-auto pr-1">
             {products.flatMap((p) => {
               if (p.status !== 'active') return [];
+              if (productSearch && !p.name.toLowerCase().includes(productSearch.toLowerCase())) return [];
               const selected = form.linkedProducts.includes(p.id);
               return [
                 <button key={p.id} type="button" onClick={() => toggleProduct(p.id)}
@@ -734,4 +746,6 @@ CampaignAddEditModal.propTypes = {
   products: PropTypes.array.isRequired,
   toggleProduct: PropTypes.func.isRequired,
   handleSave: PropTypes.func.isRequired,
+  productSearch: PropTypes.string.isRequired,
+  setProductSearch: PropTypes.func.isRequired,
 };

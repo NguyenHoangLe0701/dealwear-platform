@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public interface AffiliateOrderRepository extends JpaRepository<AffiliateOrder, Long> {
@@ -20,26 +22,24 @@ public interface AffiliateOrderRepository extends JpaRepository<AffiliateOrder, 
     Optional<AffiliateOrder> findByOrderSnForUpdate(@Param("orderSn") String orderSn);
     
     @Query("SELECT COALESCE(SUM(o.commission), 0) FROM AffiliateOrder o WHERE o.status = 'COMPLETED' AND (cast(:startDate as timestamp) IS NULL OR o.orderTime >= :startDate) AND (cast(:endDate as timestamp) IS NULL OR o.orderTime <= :endDate)")
-    Double getTotalCompletedCommission(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
+    Double getTotalCompletedCommission(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
     @Query("SELECT COUNT(o) FROM AffiliateOrder o WHERE o.status <> 'CANCELLED' AND (cast(:startDate as timestamp) IS NULL OR o.orderTime >= :startDate) AND (cast(:endDate as timestamp) IS NULL OR o.orderTime <= :endDate)")
-    Long countConversionOrders(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
+    Long countConversionOrders(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
     @Query(value = "SELECT p.category as name, COALESCE(SUM(o.commission), 0) as value " +
-                   "FROM affiliate_orders o " +
-                   "JOIN affiliate_products p ON o.product_id = p.id " +
+                   "FROM affiliate_schema.affiliate_orders o " +
+                   "JOIN affiliate_schema.affiliate_products p ON o.product_id = p.id " +
                    "WHERE o.status = 'COMPLETED' AND (CAST(:startDate AS timestamp) IS NULL OR o.order_time >= CAST(:startDate AS timestamp)) " +
                    "AND (CAST(:endDate AS timestamp) IS NULL OR o.order_time <= CAST(:endDate AS timestamp)) " +
-                   "GROUP BY p.category " +
-                   "ORDER BY value DESC", nativeQuery = true)
-    List<java.util.Map<String, Object>> getSectorDistribution(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
+                   "GROUP BY p.category", nativeQuery = true)
+    List<Map<String, Object>> getSectorDistribution(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
     @Query(value = "SELECT TO_CHAR(order_time, 'YYYY-MM-DD') as date, COALESCE(SUM(order_value), 0) as revenue, COALESCE(SUM(commission), 0) as commission " +
-                   "FROM affiliate_orders " +
-                   "WHERE status = 'COMPLETED' " +
-                   "AND (CAST(:startDate AS timestamp) IS NULL OR order_time >= CAST(:startDate AS timestamp)) " +
+                   "FROM affiliate_schema.affiliate_orders " +
+                   "WHERE status = 'COMPLETED' AND (CAST(:startDate AS timestamp) IS NULL OR order_time >= CAST(:startDate AS timestamp)) " +
                    "AND (CAST(:endDate AS timestamp) IS NULL OR order_time <= CAST(:endDate AS timestamp)) " +
                    "GROUP BY TO_CHAR(order_time, 'YYYY-MM-DD') " +
                    "ORDER BY date ASC", nativeQuery = true)
-    List<java.util.Map<String, Object>> getRevenueBetween(@Param("startDate") java.time.LocalDateTime startDate, @Param("endDate") java.time.LocalDateTime endDate);
+    List<Map<String, Object>> getRevenueBetween(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 }

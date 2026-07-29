@@ -52,7 +52,7 @@ public class Campaign {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "affiliate_campaign_products", joinColumns = @JoinColumn(name = "campaign_id"))
     @Column(name = "product_id")
     private List<Long> linkedProducts;
