@@ -3,9 +3,10 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { SlidersHorizontal, Search, ChevronDown, Package, X, Loader2 } from 'lucide-react';
+import { SlidersHorizontal, Search, ChevronDown, Package, X } from 'lucide-react';
 import ProductCard from '../../components/public/ProductCard';
 import AllbirdsSplitHero from '../../components/public/AllbirdsSplitHero';
+import LoadingOverlay from '../../components/common/LoadingOverlay';
 import api from '../../services/api';
 import { getCategoryTree } from '../../services/categoryService';
 
@@ -497,10 +498,7 @@ export default function PublicProductsPage() {
         {(() => {
           if (isLoadingServer) {
             return (
-              <div className="flex flex-col items-center justify-center py-36 text-center">
-                <Loader2 className="w-10 h-10 animate-spin text-brand-400 mb-4" />
-                <p className="text-gray-400 text-sm">Đang tìm kiếm...</p>
-              </div>
+              <LoadingOverlay text="ĐANG TÌM KIẾM..." fullScreen={false} />
             );
           }
           if (serverProducts.length === 0) {

@@ -29,6 +29,22 @@ export default function AdminHeader({ onMenuToggle }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const searchRef = useRef(null);
+  const inputRef = useRef(null);
+
+  // Global Ctrl + K / Cmd + K shortcut to focus search input
+  useEffect(() => {
+    const handleGlobalKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (inputRef.current) {
+          inputRef.current.focus();
+          setIsDropdownOpen(true);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -136,6 +152,7 @@ export default function AdminHeader({ onMenuToggle }) {
         <div className="relative group max-w-5xl">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-surface-500 group-focus-within:text-brand-400 transition-colors" />
           <input
+            ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setIsDropdownOpen(true); setSelectedIndex(0); }}
@@ -143,8 +160,11 @@ export default function AdminHeader({ onMenuToggle }) {
             onKeyDown={handleKeyDown}
             placeholder="Tìm kiếm nhanh..."
             aria-label="Tìm kiếm nhanh"
-            className="w-full h-[42px] pl-11 pr-4 text-[13px] rounded-xl bg-surface-700/20 border border-surface-700/50 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 focus:bg-surface-700/40 transition duration-200"
+            className="w-full h-[42px] pl-11 pr-16 text-[13px] rounded-xl bg-surface-700/20 border border-surface-700/50 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 focus:bg-surface-700/40 transition duration-200"
           />
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+            <kbd className="hidden md:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-semibold text-surface-400 bg-surface-800/80 border border-surface-600/50 rounded-md">Ctrl K</kbd>
+          </div>
           
           {isDropdownOpen && query && (
             <SearchDropdown 

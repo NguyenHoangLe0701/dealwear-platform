@@ -129,10 +129,11 @@ export default function MaintenanceView() {
     }
     setAdminLoading(true);
     try {
-      const res = await loginService({ email: adminEmail, password: adminPassword, captchaToken: captchaValue });
+      // Gọi trực tiếp API login (không lưu localStorage ở Bước 1 để tránh lọt session khi chưa xác thực OTP)
+      const res = await api.post('/auth/login', { email: adminEmail, password: adminPassword, captchaToken: captchaValue });
       const data = res.data.data;
 
-      // Kiểm tra nếu tài khoản yêu cầu xác thực 2 bước (MFA)
+      // Kiểm tra nếu tài khoản yêu cầu xác thực 2 bước ứng dụng (MFA App)
       if (data.requiresMfa) {
         setMfaInfo({
           requiresMfa: true,
@@ -146,8 +147,8 @@ export default function MaintenanceView() {
 
       const u = data.user;
 
-      // Chỉ nhận tài khoản admin, không nhận tài khoản khách
-      if (u?.role !== 'ROLE_ADMIN') {
+      // Chỉ nhận tài khoản admin, từ chối người dùng thường
+      if (u?.role !== 'ROLE_ADMIN' && u?.role !== 'ADMIN') {
         resetLoginState('Truy cập bị từ chối: Tài khoản của bạn không phải là Quản trị viên (Admin).');
         return;
       }
@@ -180,13 +181,15 @@ export default function MaintenanceView() {
         rememberMe: false,
       });
 
-      if (u?.role !== 'ROLE_ADMIN') {
+      if (u?.role !== 'ROLE_ADMIN' && u?.role !== 'ADMIN') {
         setAdminError('Truy cập bị từ chối: Tài khoản của bạn không phải là Quản trị viên (Admin).');
         await logout();
         setAdminLoading(false);
         return;
       }
 
+      // Chỉ lưu session vào AuthContext/localStorage khi đã xác thực MFA ứng dụng thành công
+      handleOAuth2Login(u);
       globalThis.location.href = '/admin';
     } catch (err) {
       setAdminError(err?.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
@@ -207,6 +210,7 @@ export default function MaintenanceView() {
       // Gọi xác thực OTP qua email
       await api.post('/auth/verify-reset-otp', { email: adminEmail, token: mfaCode });
       if (mfaInfo) {
+        // Chỉ lưu session sau khi xác thực OTP Email thành công
         handleOAuth2Login(mfaInfo);
       }
       globalThis.location.href = '/admin';

@@ -137,7 +137,12 @@ public class AuthService {
             return;
         }
 
-        if (com.dealwear.auth_service.controller.SystemSettingsController.isMaintenanceActive() && !"ADMIN".equalsIgnoreCase(user.getRole())) {
+        boolean isAdmin = user.getRole() != null && (
+            "ADMIN".equalsIgnoreCase(user.getRole()) || 
+            "ROLE_ADMIN".equalsIgnoreCase(user.getRole())
+        );
+
+        if (com.dealwear.auth_service.controller.SystemSettingsController.isMaintenanceActive() && !isAdmin) {
             throw new AppException(AuthErrorCode.SYSTEM_ERROR, "Hệ thống đang bảo trì định kỳ. Vui lòng quay lại sau.");
         }
 

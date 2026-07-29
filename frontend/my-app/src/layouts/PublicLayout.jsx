@@ -84,23 +84,8 @@ export default function PublicLayout() {
     };
     globalThis.addEventListener('storage', handleStorage);
 
-    // BỘ THĂM DÒ HẸN GIỜ ĐỂ TỰ ĐỘNG BẬT KHI ĐÚNG GIỜ
-    const timer = setInterval(() => {
-      const saved = localStorage.getItem('dealwear_maintenance_settings:v1');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && !parsed.isMaintenanceMode && parsed.isScheduledEnable && parsed.scheduledDate) {
-            const sched = new Date(parsed.scheduledDate).getTime();
-            if (!Number.isNaN(sched) && Date.now() >= sched) {
-              setIsMaintenance(true);
-            }
-          }
-        } catch (e) {
-          globalThis.console.error('Error parsing storage in timer:', e);
-        }
-      }
-    }, 5000);
+    // Thăm dò định kỳ mỗi 5s để cập nhật trạng thái bảo trì thời gian thực giữa các trình duyệt khác nhau
+    const timer = setInterval(checkMaintenanceStatus, 5000);
 
     return () => {
       globalThis.removeEventListener('storage', handleStorage);

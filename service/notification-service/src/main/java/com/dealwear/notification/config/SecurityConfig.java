@@ -25,18 +25,6 @@ public class SecurityConfig {
     @Value("${internal.token}")
     private String internalToken;
 
-    @Value("${jwt.secret:}")
-    private String jwtSecret;
-
-    @Bean
-    public javax.crypto.SecretKey jwtSecretKey() {
-        if (jwtSecret == null || jwtSecret.trim().isEmpty()) {
-            throw new IllegalStateException("JWT_SECRET environment variable is not set");
-        }
-        byte[] decodedKey = java.util.Base64.getDecoder().decode(jwtSecret);
-        return io.jsonwebtoken.security.Keys.hmacShaKeyFor(decodedKey);
-    }
-
     @Bean
     @SuppressWarnings("java:S4502") // CSRF is intentionally disabled for this stateless API
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {

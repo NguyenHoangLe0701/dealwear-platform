@@ -130,7 +130,7 @@ export default function HeroBanner() {
             className="flex whitespace-nowrap font-black uppercase select-none leading-none"
             style={{ fontSize: '320px', letterSpacing: '-0.02em', color: cat.accent, opacity: 0.06 }}
           >
-            {['a','b','c','d','e','f','g','h','i','j','k','l'].map((id) => (
+            {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].map((id) => (
               <span key={`ticker-${cat.label}-${id}`}>{cat.label}&nbsp;•&nbsp;DEALWEAR&nbsp;•&nbsp;</span>
             ))}
           </m.div>
@@ -165,16 +165,15 @@ export default function HeroBanner() {
             transition={{ delay: 0.2, type: 'spring' }}
             className="flex items-center gap-2 mb-4"
           >
-            <span className="text-[12px] text-gray-300 dark:text-surface-400 font-medium">🕐 Kết thúc sau:</span>
+            <span className="text-[12px] text-gray-700 dark:text-gray-300 font-medium">🕐 Kết thúc sau:</span>
             {[countdown.h, countdown.m, countdown.s].map((val, i) => (
               <span key={['h', 'm', 's'][i]} className="flex items-center gap-1">
                 <span
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[16px] font-black text-white shadow-inner"
-                  style={{ background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.2)' }}
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[16px] font-black text-gray-900 dark:text-white shadow-inner bg-black/5 dark:bg-white/15 border border-black/10 dark:border-white/20 backdrop-blur-md"
                 >
                   {val}
                 </span>
-                {i < 2 && <span className="text-white font-black text-[18px] opacity-60">:</span>}
+                {i < 2 && <span className="text-gray-900 dark:text-white font-black text-[18px] opacity-60">:</span>}
               </span>
             ))}
           </m.div>
@@ -207,7 +206,7 @@ export default function HeroBanner() {
                 <div className="overflow-hidden -mt-1">
                   <m.span
                     variants={{ hidden: { y: '100%' }, visible: { y: '0%', transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } }, exit: { y: '-100%', transition: { duration: 0.4 } } }}
-                    className="block text-[32px] sm:text-[40px] lg:text-[48px] text-white"
+                    className="block text-[32px] sm:text-[40px] lg:text-[48px] text-gray-900 dark:text-white"
                   >Giá <span className="italic font-normal opacity-70">Tốt Nhất.</span></m.span>
                 </div>
               </m.h1>
@@ -234,13 +233,13 @@ export default function HeroBanner() {
               </div>
               {/* Stats */}
               <div className="flex flex-col items-start">
-                <div className="flex items-center gap-1 text-[12px] font-bold text-white/90">
+                <div className="flex items-center gap-1 text-[12px] font-bold text-gray-800 dark:text-white/90">
                   <ShoppingBag className="w-3 h-3" />
                   Đã bán <span style={{ color: cat.accent }}>{cat.sold}</span>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] text-white/60">
+                <div className="flex items-center gap-1 text-[11px] text-gray-600 dark:text-white/60">
                   <Eye className="w-3 h-3" />
-                  <span className="font-semibold text-white/80">{cat.viewers}</span> người đang xem
+                  <span className="font-semibold text-gray-900 dark:text-white/80">{cat.viewers}</span> người đang xem
                 </div>
               </div>
             </m.div>
@@ -254,7 +253,7 @@ export default function HeroBanner() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5 }}
-              className="text-[13.5px] lg:text-[14.5px] text-white/60 leading-[1.7] mb-6 w-full sm:max-w-[460px] px-2 sm:px-0"
+              className="text-[13.5px] lg:text-[14.5px] text-gray-700 dark:text-white/70 leading-[1.7] mb-6 w-full sm:max-w-[460px] px-2 sm:px-0"
             >
               {cat.desc}
             </m.p>
@@ -273,8 +272,7 @@ export default function HeroBanner() {
             </Link>
             <Link
               to="/products"
-              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 text-[14px] font-semibold rounded-full border-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 text-white"
-              style={{ borderColor: 'rgba(255,255,255,0.3)' }}
+              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 text-[14px] font-semibold rounded-full border-2 bg-gray-900/5 dark:bg-white/10 hover:bg-gray-900/10 dark:hover:bg-white/20 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 text-gray-900 dark:text-white border-gray-900/20 dark:border-white/30"
             >
               <TrendingUp className="w-4 h-4" />
               Xem tất cả deals
@@ -292,7 +290,7 @@ export default function HeroBanner() {
                 style={{
                   width: i === active ? '24px' : '7px',
                   height: '7px',
-                  background: i === active ? c.accent : 'rgba(255,255,255,0.3)',
+                  background: i === active ? c.accent : (themeMode === 'dark' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.25)'),
                 }}
               />
             ))}
@@ -300,25 +298,25 @@ export default function HeroBanner() {
         </div>
 
         {/* ──────── RIGHT ──────── */}
-        <div className="flex-1 hidden lg:flex items-center justify-center py-10 relative">
+        <div className="flex-1 hidden md:flex items-center justify-center py-6 lg:py-10 relative">
 
           {/* Spinning ring */}
           <m.div
             animate={{ rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-            className="absolute w-[440px] h-[440px] rounded-full border border-dashed opacity-20 transition duration-1000"
+            className="absolute w-[320px] lg:w-[440px] h-[320px] lg:h-[440px] rounded-full border border-dashed opacity-20 transition duration-1000"
             style={{ borderColor: cat.accent }}
           />
           <div
-            className="absolute w-[350px] h-[350px] rounded-full border-2 opacity-10 transition duration-1000"
+            className="absolute w-[260px] lg:w-[350px] h-[260px] lg:h-[350px] rounded-full border-2 opacity-10 transition duration-1000"
             style={{ borderColor: cat.accent }}
           />
 
-          {/* Lottie */}
-          <div className="relative z-10">
+          {/* Lottie Mascot */}
+          <div className="relative z-10 flex items-center justify-center w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] lg:w-[380px] lg:h-[380px]">
             <LottiePlayer
               src="https://lottie.host/e536b1ce-418c-4294-a725-fb567b5847f7/syoUNuoEBA.lottie"
-              style={{ width: '380px', height: '380px' }}
+              style={{ width: '100%', height: '100%' }}
             />
           </div>
 
@@ -410,8 +408,8 @@ export default function HeroBanner() {
         transition={{ delay: 1.8, duration: 1 }}
         className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-20 hidden lg:flex"
       >
-        <span className="text-[10px] font-bold tracking-widest uppercase text-white/40">Cuộn xuống</span>
-        <div className="w-7 h-11 rounded-full border-2 border-white/30 flex justify-center pt-2">
+        <span className="text-[10px] font-bold tracking-widest uppercase text-gray-500 dark:text-white/40">Cuộn xuống</span>
+        <div className="w-7 h-11 rounded-full border-2 border-gray-400 dark:border-white/30 flex justify-center pt-2">
           <m.div
             animate={{ y: [0, 12, 0] }}
             transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}

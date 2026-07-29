@@ -30,6 +30,7 @@ InstagramIcon.propTypes = {
 import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
 import { productCategories } from '../../constants/partnerShops';
+import LoadingOverlay from '../../components/common/LoadingOverlay';
 
 const PRODUCTS_PER_PAGE = 12;
 
@@ -399,12 +400,7 @@ export default function ShopDetailPage() {
 
   if (loadingShop) {
     return (
-      <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[72px] flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-[3px] border-gray-200 dark:border-surface-700 border-t-brand-500 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Đang tải...</p>
-        </div>
-      </div>
+      <LoadingOverlay text="ĐANG TẢI..." fullScreen={false} className="min-h-dvh pt-[72px]" />
     );
   }
 
