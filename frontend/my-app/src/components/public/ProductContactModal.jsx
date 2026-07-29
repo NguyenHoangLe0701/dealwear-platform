@@ -155,13 +155,13 @@ const ProductContactModal = ({ isOpen, onClose, product, shop, discountCode, dis
         type: 'success',
         text: '🎉 Đã gửi thành công! Chủ shop sẽ liên hệ tư vấn lại cho bạn qua SĐT/Zalo này.',
       });
+      setIsLoading(false);
     } catch (err) {
       console.error(err);
       setStatusMsg({
         type: 'error',
         text: 'Không thể gửi yêu cầu. Bạn vui lòng bấm nút "Nhắn Zalo" ở trên để trao đổi trực tiếp với Shop nhé.',
       });
-    } finally {
       setIsLoading(false);
     }
   };

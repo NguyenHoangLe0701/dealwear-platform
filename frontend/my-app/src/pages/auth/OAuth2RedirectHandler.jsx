@@ -25,36 +25,39 @@ export default function OAuth2RedirectHandler() {
 
   useEffect(() => {
     let timeoutId;
-    if (error) return;
-    if (isFetching.current) return;
-    isFetching.current = true;
+    
+    if (!error && !isFetching.current) {
+      isFetching.current = true;
 
-    // Show loading overlay immediately (before API call)
-    setGlobalLoading(true);
+      // Show loading overlay immediately (before API call)
+      setGlobalLoading(true);
 
-    getCurrentUser()
-      .then(res => {
-        const userObj = res.data.data;
-        handleOAuth2Login(userObj);
+      getCurrentUser()
+        .then(res => {
+          const userObj = res.data.data;
+          handleOAuth2Login(userObj);
 
-        // Navigate first while overlay is still visible → no blank flash
-        if (userObj.role === 'ROLE_ADMIN') {
-          navigate('/admin/dashboard', { replace: true });
-        } else {
-          navigate('/', { replace: true });
-        }
+          // Navigate first while overlay is still visible → no blank flash
+          if (userObj.role === 'ROLE_ADMIN') {
+            navigate('/admin/dashboard', { replace: true });
+          } else {
+            navigate('/', { replace: true });
+          }
 
-        // Small delay lets the destination page render under the overlay,
-        // then we fade it out — feels like one seamless transition.
-        timeoutId = setTimeout(() => setGlobalLoading(false), 350);
-      })
-      .catch(e => {
-        console.error('Failed to fetch user data after OAuth2 login:', e);
-        setGlobalLoading(false);
-        setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
-      });
+          // Small delay lets the destination page render under the overlay,
+          // then we fade it out — feels like one seamless transition.
+          timeoutId = setTimeout(() => setGlobalLoading(false), 350);
+        })
+        .catch(e => {
+          console.error('Failed to fetch user data after OAuth2 login:', e);
+          setGlobalLoading(false);
+          setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
+        });
+    }
 
-    return () => clearTimeout(timeoutId);
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchStr]);
 

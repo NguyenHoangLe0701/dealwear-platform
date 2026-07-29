@@ -108,10 +108,11 @@ export default function SecondhandPage() {
       const rawData = res?.data;
       const listData = rawData?.content || (Array.isArray(rawData) ? rawData : (res?.content || []));
       setProducts(listData);
+      setIsLoading(false);
+      setCurrentPage(1);
     } catch (error) {
       console.error('Lỗi khi tải danh sách secondhand từ Live BE:', error);
       setProducts([]);
-    } finally {
       setIsLoading(false);
       setCurrentPage(1);
     }

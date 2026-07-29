@@ -57,9 +57,9 @@ export function ShopProvider({ children }) {
         }
       }
       setError(null);
+      setLoading(false);
     } catch (err) {
       console.warn('API loadShops failed, maintaining local storage cache:', err);
-    } finally {
       setLoading(false);
     }
   }, []);

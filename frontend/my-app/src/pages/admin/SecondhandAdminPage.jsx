@@ -760,11 +760,11 @@ export default function SecondhandAdminPage() {
       const { itemsList, statsObj } = await fetchSecondhandApiItems(activeTab);
       setItems(itemsList);
       if (statsObj) setStats(statsObj);
+      setLoading(false);
     } catch (error) {
       console.error('Lỗi khi tải dữ liệu từ Backend Thực Tế:', error);
       toast.error('Không thể kết nối API Backend Thực tế. Đang hiển thị danh sách rỗng.');
       setItems([]);
-    } finally {
       setLoading(false);
     }
   }, [mode, activeTab]);

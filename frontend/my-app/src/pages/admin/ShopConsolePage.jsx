@@ -780,10 +780,10 @@ export default function ShopConsolePage() {
       setApproveTarget(null);
       setSelectedCategories([]);
       setEditingProduct(null);
+      setIsApprovingSaving(false);
     } catch (err) {
       console.error('Approve Error:', err);
       toast.error('Có lỗi xảy ra khi duyệt');
-    } finally {
       setIsApprovingSaving(false);
     }
   };

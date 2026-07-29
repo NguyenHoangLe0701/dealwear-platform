@@ -23,6 +23,7 @@ public class SecondhandService {
 
     private final SecondhandItemRepository repository;
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final String ITEM_NOT_FOUND_MSG = "Không tìm thấy mặt hàng secondhand với mã: ";
 
     @Transactional
     public SecondhandItemResponse submitItem(SecondhandItemRequest request) {
@@ -76,7 +77,7 @@ public class SecondhandService {
     @Transactional(readOnly = true)
     public SecondhandItemResponse getItemById(String id) {
         SecondhandItem item = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mặt hàng secondhand với mã: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(ITEM_NOT_FOUND_MSG + id));
         return toResponse(item);
     }
 
@@ -84,7 +85,7 @@ public class SecondhandService {
     public SecondhandItemResponse approveItem(String id, String adminId) {
         log.info("[ADMIN] Approving secondhand item {} by {}", id, adminId);
         SecondhandItem item = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mặt hàng secondhand với mã: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(ITEM_NOT_FOUND_MSG + id));
 
         item.setStatus("APPROVED");
         item.setRejectReason(null);
@@ -97,7 +98,7 @@ public class SecondhandService {
     public SecondhandItemResponse rejectItem(String id, String reason, String adminId) {
         log.info("[ADMIN] Rejecting secondhand item {} by {}. Reason: {}", id, adminId, reason);
         SecondhandItem item = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mặt hàng secondhand với mã: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(ITEM_NOT_FOUND_MSG + id));
 
         item.setStatus("REJECTED");
         item.setRejectReason(reason);
