@@ -34,7 +34,7 @@ public class JwtSecretConfig {
         }
 
         try {
-            byte[] decodedKey = Base64.getDecoder().decode(jwtSecret);
+            byte[] decodedKey = decodeBase64(jwtSecret);
 
             if (decodedKey.length < 32) {
                 String errorMsg = "JWT_SECRET must be at least 256 bits (32 bytes). Current: "
@@ -49,6 +49,18 @@ public class JwtSecretConfig {
             String errorMsg = "JWT_SECRET must be valid Base64. Error: " + e.getMessage();
             log.error(errorMsg);
             throw new IllegalStateException(errorMsg, e);
+        }
+    }
+
+    /**
+     * Decode Base64 string — hỗ trợ cả standard (A-Za-z0-9+/) và URL-safe (A-Za-z0-9-_).
+     * CI thường sinh secret dạng URL-safe (có dấu -).
+     */
+    private static byte[] decodeBase64(String encoded) {
+        try {
+            return Base64.getDecoder().decode(encoded);
+        } catch (IllegalArgumentException e) {
+            return Base64.getUrlDecoder().decode(encoded);
         }
     }
 }
