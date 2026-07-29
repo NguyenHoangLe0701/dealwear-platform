@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { 
-  LifeBuoy, Search, Bot, Ticket, CheckCircle2, Clock, MessageSquare, ChevronDown, 
-  Sparkles, ShieldCheck, Zap, ArrowRight, MessageSquarePlus, RefreshCw, Layers
+  LifeBuoy, Search, Ticket, CheckCircle2, Clock, MessageSquare, ChevronDown, 
+  Sparkles, ShieldCheck, Zap, ArrowRight, MessageSquarePlus, RefreshCw, Layers, Phone
 } from 'lucide-react';
 import AiSupportWidget from '../../components/common/AiSupportWidget';
 
@@ -52,26 +52,38 @@ export default function SupportPage() {
     {
       id: 'faq-1',
       category: 'VOUCHER',
-      question: 'Cách lấy và dán mã giảm giá Shopee trên DealWear như thế nào?',
-      answer: 'Bạn chỉ cần bấm nút "Sao chép mã" tại bất kỳ sản phẩm nào trên DealWear. Hệ thống sẽ tự động lưu mã voucher vào Bộ nhớ tạm (Clipboard), đồng thời mở trang chuyển hướng trực tiếp sang cửa hàng Shopee để bạn dán mã khi thanh toán.'
+      question: 'Cách lấy và áp dụng mã giảm giá trên DealWear như thế nào?',
+      answer: 'Bạn chỉ cần bấm nút "Mua ngay" hoặc "Sao chép mã" tại sản phẩm yêu thích. Hệ thống sẽ tự động lưu mã giảm giá và chuyển bạn đến gian hàng chính hãng (Shopee, Lazada, TikTok Shop hoặc Shop đối tác) để dán mã áp dụng ngay khi thanh toán.'
     },
     {
       id: 'faq-2',
-      category: 'TECHNICAL',
-      question: 'Tôi bấm vào deal nhưng bị báo link hỏng hoặc mã hết hạn?',
-      answer: 'DealWear quét và tổng hợp dữ liệu liên tục. Nếu mã hết hạn sớm hơn dự kiến, bạn vui lòng bấm nút "Báo lỗi deal" để hệ thống tự động ẩn bài viết. Bạn cũng có thể dùng Trợ lý AI CSKH 24/7 để nhận gợi ý deal tương tự.'
+      category: 'SECONDHAND',
+      question: 'Sản phẩm ký gửi Secondhand trên DealWear được kiểm định ra sao?',
+      answer: 'Tất cả sản phẩm secondhand trên DealWear đều phải trải qua quy trình kiểm tra kỹ lưỡng về chất lượng vải, đường may, độ mới (trên 90%) và độ chính hãng. Bạn còn có thể nhắn Zalo trực tiếp với chủ shop để trao đổi thêm.'
     },
     {
       id: 'faq-3',
       category: 'PAYMENT',
-      question: 'DealWear có trực tiếp bán hàng, thu tiền và giao hàng không?',
-      answer: 'Không. DealWear đóng vai trò là Cổng tổng hợp thông tin khuyến mãi & tiếp thị liên kết (Traffic Aggregator). Toàn bộ thao tác thanh toán, vận chuyển và bảo hành sẽ do Shopee, Tiki, Lazada hoặc Cửa hàng thương hiệu trực tiếp thực hiện.'
+      question: 'DealWear có thu bất kỳ khoản phí nào từ người mua hàng không?',
+      answer: 'Hoàn toàn KHÔNG. DealWear cung cấp dịch vụ hoàn toàn miễn phí 100% cho người mua. Mục tiêu của chúng tôi là giúp bạn săn được thời trang chất lượng cao với mức giá ưu đãi nhất.'
     },
     {
       id: 'faq-4',
+      category: 'TECHNICAL',
+      question: 'Tôi bấm vào deal nhưng thấy báo hết hạn hoặc sai giá?',
+      answer: 'DealWear cập nhật thông tin khuyến mãi liên tục theo từng giờ. Nếu mã bị hết lượt sớm do lượng người mua quá đông, bạn vui lòng bấm nút "Báo lỗi deal" để hệ thống ẩn bài viết hoặc liên hệ đội ngũ hỗ trợ để tìm deal tương tự.'
+    },
+    {
+      id: 'faq-5',
+      category: 'PARTNER',
+      question: 'Làm sao để tôi có thể đăng ký bán đồ secondhand hoặc mở Shop đối tác?',
+      answer: 'Rất đơn giản! Bạn bấm nút "Tạo Vé Hỗ Trợ Mới" ở trên hoặc liên hệ Hotline/Zalo CSKH. Đội ngũ DealWear sẽ tư vấn và hỗ trợ bạn tạo gian hàng ký gửi nhanh chóng trong 24h.'
+    },
+    {
+      id: 'faq-6',
       category: 'ACCOUNT',
-      question: 'Làm sao để nhận thông báo tự động khi có đợt Flash Sale bùng nổ?',
-      answer: 'Bạn hãy bấm vào biểu tượng Chuông thông báo ở góc màn hình và cho phép nhận Web Push Notification. Hệ thống sẽ tự động gửi thông báo khi có các chuỗi sự kiện giảm sâu 50% - 90%.'
+      question: 'Làm sao để nhận thông báo nhanh nhất khi có đợt Flash Sale bùng nổ?',
+      answer: 'Bạn hãy đăng ký tài khoản DealWear và cho phép nhận thông báo trình duyệt. Chúng tôi sẽ gửi thông báo ưu tiên ngay khi có các chương trình giảm giá sâu 50% - 70% từ các thương hiệu hàng đầu.'
     }
   ];
 
@@ -122,7 +134,7 @@ export default function SupportPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-surface-950 text-gray-900 dark:text-surface-100 py-12 px-4 sm:px-6 lg:px-8 selection:bg-brand-500/20">
+    <div className="min-h-screen bg-gray-50/50 dark:bg-surface-950 text-gray-900 dark:text-surface-100 pt-28 pb-16 px-4 sm:px-6 lg:px-8 selection:bg-brand-500/20">
       <div className="max-w-6xl mx-auto space-y-12">
         
         {/* Toast Notification */}
@@ -143,18 +155,18 @@ export default function SupportPage() {
             <div className="lg:col-span-8 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-brand-500/20 border border-brand-500/30 rounded-full text-brand-300 text-xs font-bold uppercase tracking-wider">
                 <LifeBuoy className="w-4 h-4 text-brand-400" />
-                Trung Tâm Hỗ Trợ Khách Hàng DealWear
+                Trung Tâm Chăm Sóc Khách Hàng DealWear
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-                Giải đáp thắc mắc &{' '}
+                Chúng tôi có thể{' '}
                 <span className="bg-gradient-to-r from-brand-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                  Hỗ trợ 24/7
+                  giúp gì cho bạn?
                 </span>
               </h1>
 
               <p className="text-gray-300 text-sm sm:text-base max-w-xl leading-relaxed">
-                Trò chuyện tức thì với Trợ lý AI CSKH, tìm kiếm câu hỏi thường gặp hoặc tạo vé hỗ trợ riêng cho đội ngũ Admin xử lý.
+                Đội ngũ Hỗ trợ DealWear luôn sẵn sàng giải đáp thắc mắc về đơn hàng, sản phẩm ký gửi secondhand, mã giảm giá và bảo mật tài khoản của bạn.
               </p>
 
               {/* Action Buttons */}
@@ -165,7 +177,7 @@ export default function SupportPage() {
                   className="px-6 py-3.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl shadow-xl shadow-brand-500/25 transition duration-200 flex items-center gap-2 group"
                 >
                   <MessageSquarePlus className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  Tạo Vé Hỗ Trợ Mới
+                  Tạo Yêu Cầu Hỗ Trợ
                 </button>
 
                 <a
@@ -173,34 +185,34 @@ export default function SupportPage() {
                   className="px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl border border-white/20 transition flex items-center gap-2"
                 >
                   <Zap className="w-4 h-4 text-amber-400" />
-                  Xem FAQ Thường Gặp
+                  Câu Hỏi Thường Gặp
                 </a>
               </div>
             </div>
 
-            {/* AI Assistant Banner Card */}
+            {/* Human Customer Care Card */}
             <div className="lg:col-span-4 p-6 bg-gray-900/90 border border-gray-800 backdrop-blur-xl rounded-3xl space-y-4 shadow-xl text-white">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-brand-400 shadow-lg">
-                  <Bot className="w-7 h-7" />
+                  <ShieldCheck className="w-7 h-7 text-brand-400" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-white flex items-center gap-2">
-                    <span>AI CSKH Assistant 24/7</span>
+                    <span>Trung Tâm CSKH DealWear</span>
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   </h3>
-                  <p className="text-[11px] text-gray-400">Trợ lý trí tuệ nhân tạo Gemini AI</p>
+                  <p className="text-[11px] text-gray-400">Đồng hành & Hỗ trợ tận tâm</p>
                 </div>
               </div>
 
               <p className="text-xs text-gray-300 leading-relaxed">
-                "Hỏi AI về cách lấy mã giảm giá Shopee, xử lý deal hỏng hoặc chính sách giao hàng!"
+                "Cần hỗ trợ gấp về sản phẩm ký gửi, mã ưu đãi hoặc báo lỗi? Hãy tạo yêu cầu hoặc nhắn tin trực tiếp với chúng tôi!"
               </p>
 
-              <div className="pt-1">
-                <span className="text-[11px] text-brand-400 font-bold flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Bấm nút AI ở góc dưới bên phải màn hình để chat 24/7
+              <div className="pt-1 border-t border-gray-800">
+                <span className="text-[11px] text-brand-300 font-bold flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-brand-400" />
+                  Bấm nút Chat ở góc màn hình để gặp hỗ trợ viên 24/7
                 </span>
               </div>
             </div>
@@ -220,6 +232,52 @@ export default function SupportPage() {
           />
         </div>
 
+        {/* ── QUICK CONTACT CARDS ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <a
+            href="https://zalo.me/0969581049"
+            target="_blank"
+            rel="noreferrer"
+            className="p-5 bg-white dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800 rounded-2xl flex items-center gap-4 hover:border-blue-500/50 hover:shadow-lg transition group"
+          >
+            <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+              <MessageSquare className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-gray-900 dark:text-white">Chat qua Zalo</h3>
+              <p className="text-xs text-gray-500 dark:text-surface-400">Phản hồi nhanh trong 5 phút</p>
+            </div>
+          </a>
+
+          <a
+            href="tel:0969581049"
+            className="p-5 bg-white dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800 rounded-2xl flex items-center gap-4 hover:border-emerald-500/50 hover:shadow-lg transition group"
+          >
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+              <Phone className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-gray-900 dark:text-white">Hotline Trực Tiếp</h3>
+              <p className="text-xs text-gray-500 dark:text-surface-400">0969 581 049 (8:00 - 22:00)</p>
+            </div>
+          </a>
+
+          <a
+            href="https://m.me/dealwear"
+            target="_blank"
+            rel="noreferrer"
+            className="p-5 bg-white dark:bg-surface-900 border border-gray-200/80 dark:border-surface-800 rounded-2xl flex items-center gap-4 hover:border-purple-500/50 hover:shadow-lg transition group"
+          >
+            <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+              <MessageSquarePlus className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-gray-900 dark:text-white">Messenger Fanpage</h3>
+              <p className="text-xs text-gray-500 dark:text-surface-400">Hỗ trợ 24/7</p>
+            </div>
+          </a>
+        </div>
+
         {/* ── SECTION 1: VÉ HỖ TRỢ CỦA TÔI (MY SUPPORT TICKETS) ── */}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 dark:border-surface-800 pb-4">
@@ -232,18 +290,23 @@ export default function SupportPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              {['ALL', 'VOUCHER', 'ACCOUNT', 'TECHNICAL'].map((cat) => (
+              {[
+                { key: 'ALL', label: 'Tất cả' },
+                { key: 'VOUCHER', label: 'Mã giảm giá' },
+                { key: 'ACCOUNT', label: 'Tài khoản' },
+                { key: 'TECHNICAL', label: 'Kỹ thuật' },
+              ].map(({ key, label }) => (
                 <button
-                  key={cat}
+                  key={key}
                   type="button"
-                  onClick={() => setTicketCategoryFilter(cat)}
+                  onClick={() => setTicketCategoryFilter(key)}
                   className={`px-3 py-1.5 text-xs font-bold rounded-xl transition ${
-                    ticketCategoryFilter === cat
+                    ticketCategoryFilter === key
                       ? 'bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-500/30'
                       : 'bg-white dark:bg-surface-900 text-gray-600 dark:text-surface-400 hover:text-gray-900 dark:hover:text-surface-200 border border-gray-200 dark:border-surface-800'
                   }`}
                 >
-                  {cat}
+                  {label}
                 </button>
               ))}
 
