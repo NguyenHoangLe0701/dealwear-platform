@@ -4,7 +4,7 @@ import mascotMaintenance from '../../assets/mascot_maintenance.png';
 import logoDark from '../../assets/logo DW-04.png';
 import useAuth from '../../hooks/useAuth';
 import ReCAPTCHA from 'react-google-recaptcha';
-import { sendOtp, login as loginService } from '../../services/authService';
+import { sendOtp } from '../../services/authService';
 import api from '../../services/api';
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
