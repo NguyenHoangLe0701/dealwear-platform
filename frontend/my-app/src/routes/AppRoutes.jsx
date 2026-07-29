@@ -25,6 +25,7 @@ import CommissionsPage from '../pages/admin/CommissionsPage';
 import UsersPage from '../pages/admin/UsersPage';
 import CampaignsPage from '../pages/admin/CampaignsPage';
 import ReportsPage from '../pages/admin/ReportsPage';
+import AnalyticsPage from '../pages/admin/AnalyticsPage';
 import SettingsPage from '../pages/admin/SettingsPage';
 import SecondhandAdminPage from '../pages/admin/SecondhandAdminPage';
 import PartnerShopsPage from '../pages/admin/PartnerShopsPage';
@@ -115,6 +116,7 @@ const router = createBrowserRouter([
       { path: 'users', element: <UsersPage /> },
       { path: 'affiliate-applications', element: <AffiliateApplicationsAdminPage /> },
       { path: 'campaigns', element: <CampaignsPage /> },
+      { path: 'analytics', element: <AnalyticsPage /> },
       { path: 'reports', element: <ReportsPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'secondhand', element: <SecondhandAdminPage /> },

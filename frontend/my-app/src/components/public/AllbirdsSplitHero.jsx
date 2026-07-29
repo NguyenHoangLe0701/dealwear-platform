@@ -13,34 +13,55 @@ import { Link } from 'react-router-dom';
 const SLIDES = [
   {
     desktopSrc:
-      'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=2560&q=85',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_3840_webp/529c48198056703.670f7cb1b75bb.jpg',
     mobileSrc:
-      'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1024&q=85',
-    headline: 'Bộ Sưu Tập Mới\nCanvas Cruiser',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_3840_webp/529c48198056703.670f7cb1b75bb.jpg',
+    objectFit: 'contain',
+    objectPosition: 'center 48px',
+    bgColor: '#e8e8e6',
+    headline: '',
     ctaLeft:  { label: 'Mua Nam', to: '/products?category=Thời+trang' },
     ctaRight: { label: 'Mua Nữ', to: '/products' },
   },
   {
     desktopSrc:
-      'https://images.unsplash.com/photo-1445205170230-053b83016050?w=2560&q=85',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_3840_webp/319edf198056703.68bff1ba29c6f.jpg',
     mobileSrc:
-      'https://images.unsplash.com/photo-1445205170230-053b83016050?w=1024&q=85',
-    headline: 'Deals Hôm Nay\nGiảm Đến 40%',
-    ctaLeft:  { label: 'Xem Nam', to: '/products' },
-    ctaRight: { label: 'Xem Nữ', to: '/products' },
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_3840_webp/319edf198056703.68bff1ba29c6f.jpg',
+    objectFit: 'contain',
+    objectPosition: 'center 48px',
+    bgColor: '#e8e8e6',
+    headline: '',
+    ctaLeft:  { label: 'Mua Nam', to: '/products?category=Thời+trang' },
+    ctaRight: { label: 'Mua Nữ', to: '/products' },
   },
   {
     desktopSrc:
-      'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=2560&q=85',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_3840_webp/94c1be246766899.69cbc7393befa.jpg',
     mobileSrc:
-      'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1024&q=85',
-    headline: 'Phong Cách\nTối Giản',
-    ctaLeft:  { label: 'Khám Phá', to: '/products' },
-    ctaRight: { label: 'Sale Now', to: '/products' },
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_3840_webp/94c1be246766899.69cbc7393befa.jpg',
+    objectFit: 'cover',
+    objectPosition: 'center center',
+    bgColor: '#000000',
+    headline: '',
+    ctaLeft:  { label: 'Mua Nam', to: '/products?category=Thời+trang' },
+    ctaRight: { label: 'Mua Nữ', to: '/products' },
+  },
+  {
+    desktopSrc:
+      'https://res.bigseller.pro/album/59/20260303065518-c87fbbb154665c4616cb3f050a5e5e0c.jpg',
+    mobileSrc:
+      'https://res.bigseller.pro/album/59/20260303065518-c87fbbb154665c4616cb3f050a5e5e0c.jpg',
+    objectFit: 'cover',
+    objectPosition: 'center center',
+    bgColor: '#9d80e0',
+    headline: '',
+    ctaLeft:  { label: 'Mua Nam', to: '/products?category=Thời+trang' },
+    ctaRight: { label: 'Mua Nữ', to: '/products' },
   },
 ];
 
-const AUTOPLAY_DELAY = 4000;
+const AUTOPLAY_DELAY = 15000;
 
 /* ─── Pause icon ─────────────────────────────────────────────── */
 function PauseIcon() {
@@ -133,15 +154,23 @@ export default function AllbirdsSplitHero() {
         {SLIDES.map((slide, i) => (
           <li
             key={slide.desktopSrc}
-            className="absolute inset-0 transition-opacity duration-700"
-            style={{ opacity: i === active ? 1 : 0, zIndex: i === active ? 1 : 0 }}
+            className="absolute inset-0 transition-opacity duration-700 flex items-center justify-center"
+            style={{
+              opacity: i === active ? 1 : 0,
+              zIndex: i === active ? 1 : 0,
+              backgroundColor: slide.bgColor || 'transparent',
+            }}
             aria-hidden={i !== active}
           >
             {/* Desktop image */}
             <img
               fetchPriority={i === 0 ? 'high' : 'auto'}
               alt=""
-              className="hidden md:block w-full h-full object-cover"
+              className="hidden md:block w-full h-full"
+              style={{
+                objectFit: slide.objectFit || 'cover',
+                objectPosition: slide.objectPosition || 'center center',
+              }}
               loading={i === 0 ? 'eager' : 'lazy'}
               src={slide.desktopSrc}
             />
@@ -149,7 +178,11 @@ export default function AllbirdsSplitHero() {
             <img
               fetchPriority={i === 0 ? 'high' : 'auto'}
               alt=""
-              className="block md:hidden w-full h-full object-cover"
+              className="block md:hidden w-full h-full"
+              style={{
+                objectFit: slide.objectFit || 'cover',
+                objectPosition: slide.objectPosition || 'center center',
+              }}
               loading={i === 0 ? 'eager' : 'lazy'}
               src={slide.mobileSrc}
             />
@@ -162,12 +195,14 @@ export default function AllbirdsSplitHero() {
               style={{ paddingTop: '5rem' }}
             >
               {/* Headline */}
-              <h2
-                className="relative z-10 mb-6 font-black uppercase leading-tight tracking-wide drop-shadow-lg"
-                style={{ fontSize: 'clamp(1.5rem, 3vw, 2.5rem)', whiteSpace: 'pre-line' }}
-              >
-                {slide.headline}
-              </h2>
+              {slide.headline && (
+                <h2
+                  className="relative z-10 mb-6 font-black uppercase leading-tight tracking-wide drop-shadow-lg"
+                  style={{ fontSize: 'clamp(1.5rem, 3vw, 2.5rem)', whiteSpace: 'pre-line' }}
+                >
+                  {slide.headline}
+                </h2>
+              )}
 
               {/* CTA buttons */}
               <div className="pointer-events-auto relative z-10 grid grid-cols-2 gap-2">

@@ -7,7 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import {
   Heart, Share2, ChevronRight, Star,
   Truck, RotateCcw, ArrowLeft, ExternalLink,
-  Package, Check, Leaf,
+  Package, Check, Leaf, ChevronDown,
 } from 'lucide-react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import ProductCard from '../../components/public/ProductCard';
@@ -51,22 +51,20 @@ function ProductNotFound() {
 
 function ProductSkeleton() {
   return (
-    <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[128px]">
+    <div className="min-h-dvh bg-white dark:bg-surface-900 pt-24 pb-16">
       {/* Breadcrumb Skeleton */}
-      <div className="border-b border-gray-100 dark:border-surface-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-          <div className="flex items-center gap-2">
-            <div className="w-16 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
-            <ChevronRight className="w-3 h-3 text-gray-200" />
-            <div className="w-16 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
-            <ChevronRight className="w-3 h-3 text-gray-200" />
-            <div className="w-24 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div className="flex items-center gap-2">
+          <div className="w-16 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
+          <span className="text-gray-300">/</span>
+          <div className="w-16 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
+          <span className="text-gray-300">/</span>
+          <div className="w-24 h-3 bg-gray-200 dark:bg-surface-800 rounded animate-pulse"></div>
         </div>
       </div>
       
       {/* Main Skeleton */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14 animate-pulse">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-pulse">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-8 lg:gap-20">
           {/* Image Skeleton */}
           <div className="relative rounded-3xl bg-gray-200 dark:bg-surface-800" style={{ aspectRatio: '1/1' }}></div>
@@ -139,23 +137,31 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
           <div className="absolute inset-0 bg-linear-to-r from-[#F0EDE8] via-[#E8E2DA] to-[#F0EDE8] dark:from-surface-800 dark:via-surface-700 dark:to-surface-800 animate-pulse" />
         )}
 
-        {/* Secondhand Condition / Discount badge */}
-        {(product.isSecondhand || String(product.id).startsWith('SH-')) ? (
-          <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5">
-            <span className="px-3.5 py-1.5 bg-emerald-600 text-white font-black text-[10px] uppercase tracking-widest rounded-full shadow-lg">
-              {product.condition ? `${product.condition}% New` : 'Secondhand'}
-            </span>
-            <span className="px-3 py-1 bg-gray-900/90 backdrop-blur-md text-emerald-400 font-bold text-[9px] uppercase tracking-widest rounded-full shadow-md w-max">
-              ⚡ Auth Verified
-            </span>
-          </div>
-        ) : discount > 0 ? (
-          <div className="absolute top-4 left-4">
-            <span className="px-3 py-1 bg-rose-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
-              −{discount}%
-            </span>
-          </div>
-        ) : null}
+        {/* Badge overlay */}
+        {(() => {
+          if (product.isSecondhand || String(product.id).startsWith('SH-')) {
+            return (
+              <div className="absolute top-4 left-4 flex flex-col gap-1.5 items-start">
+                <span className="px-3 py-1 bg-brand-500/90 backdrop-blur-md text-white font-bold text-[9px] uppercase tracking-widest rounded-full shadow-md">
+                  ♻️ Secondhand Tuyển Chọn
+                </span>
+                <span className="px-3 py-1 bg-gray-900/90 backdrop-blur-md text-emerald-400 font-bold text-[9px] uppercase tracking-widest rounded-full shadow-md w-max">
+                  ⚡ Auth Verified
+                </span>
+              </div>
+            );
+          }
+          if (discount > 0) {
+            return (
+              <div className="absolute top-4 left-4">
+                <span className="px-3 py-1 bg-rose-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
+                  −{discount}%
+                </span>
+              </div>
+            );
+          }
+          return null;
+        })()}
 
         {/* Action buttons — image overlay */}
         <div className="absolute top-4 right-4 flex flex-col gap-2">
@@ -205,7 +211,7 @@ function ProductImageSection({ product, saved, showHeartAnim, handleHeartToggle,
         <div className="mt-3 grid grid-cols-5 gap-2">
           {images.map((imgUrl, idx) => (
             <button
-              key={idx}
+              key={`${imgUrl}-${idx}`}
               type="button"
               onClick={() => {
                 setSelectedImg(imgUrl);
@@ -243,8 +249,10 @@ ProductImageSection.propTypes = {
 };
 
 function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, handleBuyNow, discount }) {
+  const [showDescription, setShowDescription] = useState(false);
+
   return (
-    <div className="lg:sticky lg:top-[140px] self-start flex flex-col gap-6">
+    <div className="lg:sticky lg:top-24 self-start flex flex-col gap-6">
       {/* Header Info */}
       <div className="flex flex-col gap-4">
         {/* Category label */}
@@ -317,33 +325,7 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
         )}
       </div>
 
-      {/* Description */}
-      {product.description && (
-        <div className="text-base text-gray-600 dark:text-surface-300 leading-relaxed space-y-4">
-          <p>{product.description}</p>
-        </div>
-      )}
-
-      {/* Feature list */}
-      <div className="flex flex-col gap-3 py-2">
-        {[
-          { icon: Check, label: 'Cam kết 100% chính hãng' },
-          { icon: Truck, label: 'Miễn phí vận chuyển toàn quốc' },
-          { icon: RotateCcw, label: 'Hỗ trợ đổi trả trong 7 ngày' },
-        ].map(({ icon, label }) => {
-          const FeatureIcon = icon;
-          return (
-            <div key={label} className="flex items-center gap-3 text-sm text-gray-700 dark:text-surface-200">
-              <div className="w-8 h-8 rounded-full bg-gray-50 dark:bg-surface-800 flex items-center justify-center shrink-0">
-                <FeatureIcon className="w-4 h-4 text-gray-600 dark:text-surface-400" />
-              </div>
-              <span className="font-medium">{label}</span>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* CTA */}
+      {/* Primary Action Buttons — Immediately visible right below Price */}
       <div className="flex flex-col gap-3">
         {(product.isSecondhand || String(product.id).startsWith('SH-')) ? (
           <a
@@ -371,11 +353,11 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
             onClick={handleHeartToggle}
             className={`w-full py-4 text-[11px] font-black uppercase tracking-[0.18em] rounded-full border-2 transition duration-200 flex items-center justify-center gap-2 ${
               saved
-                ? 'border-rose-500 text-rose-500'
-                : 'border-gray-200 dark:border-surface-700 text-gray-600 dark:text-surface-300 hover:border-gray-900 hover:text-gray-900 dark:hover:text-white'
+                ? 'border-rose-500 text-rose-500 bg-rose-50/10'
+                : 'border-gray-200 dark:border-surface-700 text-gray-700 dark:text-surface-300 hover:border-gray-900 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-rose-500' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-rose-500 text-rose-500' : ''}`} />
             {saved ? 'Đã yêu thích' : 'Thêm vào yêu thích'}
           </button>
           {showHeartAnim && (
@@ -392,6 +374,56 @@ function ProductInfoSection({ product, saved, showHeartAnim, handleHeartToggle, 
             </div>
           )}
         </div>
+      </div>
+
+      {/* Collapsible Description Accordion */}
+      {product.description && (
+        <div className="border border-gray-200 dark:border-surface-800 rounded-2xl overflow-hidden transition-all duration-300">
+          <button
+            type="button"
+            onClick={() => setShowDescription(prev => !prev)}
+            className="w-full p-4 flex items-center justify-between text-left hover:bg-gray-50 dark:hover:bg-surface-800/50 transition-colors cursor-pointer"
+          >
+            <span className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
+              Mô tả sản phẩm
+            </span>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-brand-500">
+              <span>{showDescription ? 'Thu gọn' : 'Xem mô tả'}</span>
+              <ChevronDown 
+                className={`w-4 h-4 text-brand-500 transition-transform duration-300 ${
+                  showDescription ? 'rotate-180' : ''
+                }`} 
+              />
+            </div>
+          </button>
+
+          {showDescription && (
+            <div className="px-4 pb-4 pt-1 border-t border-gray-100 dark:border-surface-800">
+              <p className="text-xs leading-relaxed text-gray-700 dark:text-surface-300 whitespace-pre-wrap font-sans">
+                {product.description}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Feature list — 3 cam kết */}
+      <div className="flex flex-col gap-3 py-3 border-t border-gray-100 dark:border-surface-800">
+        {[
+          { icon: Check, label: 'Cam kết 100% chính hãng' },
+          { icon: Truck, label: 'Miễn phí vận chuyển toàn quốc' },
+          { icon: RotateCcw, label: 'Hỗ trợ đổi trả trong 7 ngày' },
+        ].map(({ icon, label }) => {
+          const FeatureIcon = icon;
+          return (
+            <div key={label} className="flex items-center gap-3 text-xs text-gray-700 dark:text-surface-200">
+              <div className="w-7 h-7 rounded-full bg-gray-100 dark:bg-surface-800 flex items-center justify-center shrink-0">
+                <FeatureIcon className="w-3.5 h-3.5 text-gray-600 dark:text-surface-400" />
+              </div>
+              <span className="font-medium">{label}</span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Trust */}
@@ -458,6 +490,24 @@ RelatedProductsSection.propTypes = {
   related: PropTypes.array.isRequired,
   category: PropTypes.string.isRequired,
 };
+const getRelatedSecondhandProducts = (id, category) => {
+  let allSecondhand = [];
+  try {
+    const stored = localStorage.getItem('dealwear_secondhand_items:v3');
+    if (stored) {
+      allSecondhand = JSON.parse(stored).filter(i => i.status === 'APPROVED');
+    }
+  } catch (err) {
+    console.warn('Failed to parse secondhand items:', err);
+  }
+  if (allSecondhand.length === 0) {
+    allSecondhand = MOCK_SECONDHAND_PRODUCTS || [];
+  }
+  return allSecondhand
+    .filter(p => String(p.id) !== String(id) && (p.category === category || !category))
+    .slice(0, 4);
+};
+
 export default function ProductDetailPage() {
   const { id }   = useParams();
   const { fetchProductByIdApi, fetchProductsApi, getAffiliateUrl } = useProducts();
@@ -479,41 +529,32 @@ export default function ProductDetailPage() {
       setIsLoading(true);
       try {
         const prodRes = await fetchProductByIdApi(id);
-        if (prodRes.success && !ignore) {
-          setProduct(prodRes.data);
-          
-          if (prodRes.data.isSecondhand || String(id).startsWith('SH-')) {
-            let allSecondhand = [];
-            try {
-              const stored = localStorage.getItem('dealwear_secondhand_items:v3');
-              if (stored) allSecondhand = JSON.parse(stored).filter(i => i.status === 'APPROVED');
-            } catch (err) {
-              console.warn('Failed to parse secondhand items:', err);
-            }
-            if (allSecondhand.length === 0) {
-              allSecondhand = MOCK_SECONDHAND_PRODUCTS || [];
-            }
-            const rel = allSecondhand
-              .filter(p => String(p.id) !== String(id) && (p.category === prodRes.data.category || !prodRes.data.category))
-              .slice(0, 4);
-            if (!ignore) setRelated(rel);
-          } else {
-            // Fetch related products
-            const relatedRes = await fetchProductsApi({ 
-              categoryId: prodRes.data.category, 
-              page: 0, 
-              size: 5 
-            });
-            if (relatedRes.success && !ignore) {
-              setRelated(relatedRes.data.content.filter(p => String(p.id) !== String(id)).slice(0, 4));
-            }
+        if (!prodRes.success || ignore) {
+          if (!ignore) {
+            setProduct(null);
           }
-        } else if (!ignore) {
-          setProduct(null);
+          return;
         }
-        if (!ignore) setIsLoading(false);
+
+        const prod = prodRes.data;
+        setProduct(prod);
+
+        if (prod.isSecondhand || String(id).startsWith('SH-')) {
+          const rel = getRelatedSecondhandProducts(id, prod.category);
+          if (!ignore) setRelated(rel);
+        } else {
+          const relatedRes = await fetchProductsApi({ 
+            categoryId: prod.category, 
+            page: 0, 
+            size: 5 
+          });
+          if (relatedRes.success && !ignore) {
+            setRelated(relatedRes.data.content.filter(p => String(p.id) !== String(id)).slice(0, 4));
+          }
+        }
       } catch (err) {
         console.error("Failed to fetch product details", err);
+      } finally {
         if (!ignore) setIsLoading(false);
       }
     };
@@ -577,7 +618,7 @@ export default function ProductDetailPage() {
   const saved = isSaved(product.id);
 
   return (
-    <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[128px]">
+    <div className="min-h-dvh bg-white dark:bg-surface-900 pt-24 pb-16 text-gray-900 dark:text-white">
       <Helmet>
         <title>{product.name} | DealWear - Thời Trang Nam Tuyển Chọn</title>
         <meta name="description" content={product.description || `Mua ${product.name} chính hãng tại DealWear. Giá tốt nhất: ${formatCurrency(product.price)}.`} />
@@ -588,27 +629,29 @@ export default function ProductDetailPage() {
       </Helmet>
 
       {/* ══ Breadcrumb ══ */}
-      <div className="border-b border-gray-100 dark:border-surface-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 overflow-x-auto scrollbar-hide">
-            <Link to="/" className="hover:text-gray-700 transition-colors">Trang chủ</Link>
-            <ChevronRight className="w-3 h-3 text-gray-300" />
-            <Link to="/products" className="hover:text-gray-700 transition-colors">Sản phẩm</Link>
-            <ChevronRight className="w-3 h-3 text-gray-300" />
-            <Link
-              to={`/products?category=${encodeURIComponent(product.category)}`}
-              className="hover:text-gray-700 transition-colors"
-            >
-              {product.category}
-            </Link>
-            <ChevronRight className="w-3 h-3 text-gray-300" />
-            <span className="text-gray-600 dark:text-surface-300 truncate max-w-[180px]">{product.name}</span>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-surface-400 overflow-x-auto whitespace-nowrap">
+          <Link to="/" className="hover:text-brand-500 transition">Trang chủ</Link>
+          <span>/</span>
+          <Link to="/products" className="hover:text-brand-500 transition">Sản phẩm</Link>
+          {product.category && (
+            <>
+              <span>/</span>
+              <Link
+                to={`/products?category=${encodeURIComponent(product.category)}`}
+                className="hover:text-brand-500 transition"
+              >
+                {product.category}
+              </Link>
+            </>
+          )}
+          <span>/</span>
+          <span className="text-gray-900 dark:text-surface-200 font-bold truncate max-w-[200px] sm:max-w-xs">{product.name}</span>
         </div>
       </div>
 
-      {/* ══ Main ══ */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14">
+      {/* ══ Main Content ══ */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-8 lg:gap-20">
           <ProductImageSection 
             product={product}

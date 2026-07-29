@@ -3,7 +3,7 @@
  * Redesigned with premium aesthetics consistent with DealWear brand.
  * Server-Side Pagination for handling thousands of products.
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import {
@@ -31,6 +31,7 @@ import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
 import { productCategories } from '../../constants/partnerShops';
 import LoadingOverlay from '../../components/common/LoadingOverlay';
+import Pagination from '../../components/ui/Pagination';
 
 const PRODUCTS_PER_PAGE = 12;
 
@@ -321,8 +322,7 @@ export default function ShopDetailPage() {
 
   const [products, setProducts] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
-  const pageRef = useRef(0);
-  const [hasMore, setHasMore] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const [loadingProducts, setLoadingProducts] = useState(false);
 
   const [search, setSearch] = useState('');
@@ -331,7 +331,7 @@ export default function ShopDetailPage() {
 
   const [copied, setCopied] = useState(false);
 
-  const loaderRef = useRef(null);
+  const productsSectionRef = useRef(null);
 
   const [debouncedSearch, setDebouncedSearch] = useState('');
   useEffect(() => {
@@ -354,43 +354,50 @@ export default function ShopDetailPage() {
     loadShop();
   }, [slug]);
 
-  const fetchProducts = useCallback(async (isReset = false) => {
+  useEffect(() => {
+    let active = true;
     if (!shop) return;
-    setLoadingProducts(true);
-    try {
-      const currentPage = isReset ? 0 : pageRef.current;
-      const params = { size: PRODUCTS_PER_PAGE, page: currentPage, status: 'APPROVED' };
-      if (debouncedSearch) params.keyword = debouncedSearch;
-      if (activeCategory !== 'Tất cả') params.category = activeCategory;
+    queueMicrotask(() => {
+      if (active) setLoadingProducts(true);
+    });
 
-      const res = await partnerShopService.searchShopProducts(shop.id, params);
-      setProducts(prev => isReset ? res.content : [...prev, ...res.content]);
-      setTotalProducts(res.totalElements);
-      setHasMore(!res.last);
-      if (isReset) pageRef.current = 1;
-      else pageRef.current += 1;
-    } catch (err) {
+    const params = { size: PRODUCTS_PER_PAGE, page: 0, status: 'APPROVED' };
+    if (debouncedSearch) params.keyword = debouncedSearch;
+    if (activeCategory !== 'Tất cả') params.category = activeCategory;
+
+    partnerShopService.searchShopProducts(shop.id, params).then(res => {
+      if (active) {
+        setProducts(res.content || []);
+        setTotalProducts(res.totalElements || 0);
+        setCurrentPage(1);
+        setLoadingProducts(false);
+      }
+    }).catch(err => {
       console.error('Lỗi khi tải sản phẩm:', err);
-    }
-    setLoadingProducts(false);
+      if (active) setLoadingProducts(false);
+    });
+
+    return () => { active = false; };
   }, [shop, debouncedSearch, activeCategory]);
 
-  useEffect(() => {
-    let timer;
-    if (shop) timer = setTimeout(() => fetchProducts(true), 0);
-    return () => timer && clearTimeout(timer);
-  }, [shop, fetchProducts]);
+  const handlePageChange = (newPage) => {
+    if (!shop) return;
+    setLoadingProducts(true);
+    const params = { size: PRODUCTS_PER_PAGE, page: newPage - 1, status: 'APPROVED' };
+    if (debouncedSearch) params.keyword = debouncedSearch;
+    if (activeCategory !== 'Tất cả') params.category = activeCategory;
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loadingProducts) fetchProducts(false);
-      },
-      { threshold: 0.1 }
-    );
-    if (loaderRef.current) observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [hasMore, loadingProducts, fetchProducts]);
+    partnerShopService.searchShopProducts(shop.id, params).then(res => {
+      setProducts(res.content);
+      setTotalProducts(res.totalElements);
+      setCurrentPage(newPage);
+      setLoadingProducts(false);
+      productsSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }).catch(err => {
+      console.error('Lỗi khi tải sản phẩm:', err);
+      setLoadingProducts(false);
+    });
+  };
 
   const copyCode = () => {
     if (!shop?.discountCode) return;
@@ -606,7 +613,7 @@ export default function ShopDetailPage() {
       </div>
 
       {/* ===== PRODUCTS SECTION ===== */}
-      <section className="bg-[#F5F1EC] dark:bg-surface-950 pt-6 pb-12 lg:pt-8 lg:pb-16 min-h-[60vh]">
+      <section ref={productsSectionRef} className="bg-[#F5F1EC] dark:bg-surface-950 pt-6 pb-12 lg:pt-8 lg:pb-16 min-h-[60vh]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Section Header */}
@@ -736,20 +743,15 @@ export default function ShopDetailPage() {
                 </div>
               )}
 
-              {/* Infinite Scroll Loader */}
-              <div ref={loaderRef} className="mt-10 text-center py-4">
-                {hasMore && (
-                  <div className="inline-flex items-center gap-2.5 px-8 py-3.5 bg-gray-900 dark:bg-surface-800 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full shadow-lg">
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Đang tải thêm...
-                  </div>
-                )}
-                {!hasMore && products.length > 0 && (
-                  <p className="text-[10px] font-bold text-gray-400 dark:text-surface-500 uppercase tracking-wider">
-                    Đã hiển thị tất cả {totalProducts} sản phẩm
-                  </p>
-                )}
-              </div>
+              {/* Pagination controls */}
+              <Pagination
+                currentPage={currentPage}
+                totalPages={Math.ceil(totalProducts / PRODUCTS_PER_PAGE)}
+                onPageChange={handlePageChange}
+                totalItems={totalProducts}
+                itemsPerPage={PRODUCTS_PER_PAGE}
+                className="mt-8 pt-6 border-t border-gray-200/80 dark:border-surface-800"
+              />
             </>
           )}
         </div>

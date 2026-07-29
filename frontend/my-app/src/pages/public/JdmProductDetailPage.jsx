@@ -374,6 +374,7 @@ const JdmProductDetailPage = () => {
 
   const shopName = currentShop?.name || product.shopName || 'Partner Shop';
   const shopSlug = currentShop?.slug || product.shopSlug || '';
+  const shopLogo = currentShop?.logo || currentShop?.logoUrl || product?.shopLogo || product?.shopLogoUrl || product?.sellerLogo;
   const discountCode = currentShop?.discountCode || product.discountCode;
   const discountPercent = currentShop?.discountPercent || product.discountPercent || 0;
 
@@ -454,9 +455,17 @@ const JdmProductDetailPage = () => {
             {/* Shop Brand Badge */}
             <div className="flex items-center justify-between border-b border-gray-100 dark:border-surface-800/80 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md">
-                  {shopName.charAt(0).toUpperCase()}
-                </div>
+                {shopLogo ? (
+                  <img 
+                    src={shopLogo} 
+                    alt={shopName} 
+                    className="w-10 h-10 rounded-full object-cover shadow-md border border-purple-500/30 shrink-0" 
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md shrink-0">
+                    {shopName.charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white">{shopName}</span>
