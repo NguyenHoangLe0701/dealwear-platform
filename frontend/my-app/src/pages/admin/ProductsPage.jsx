@@ -145,11 +145,12 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className="w-full overflow-hidden rounded-xl">
+      <div className="overflow-x-auto no-scrollbar">
+        <table className="w-full text-sm min-w-[1000px] xl:min-w-full">
         <thead>
-          <tr className="border-b border-surface-700/50">
-            <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Sản phẩm</th>
+          <tr className="border-b border-surface-700/50 bg-surface-800/20">
+            <th className="text-left px-4 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider w-[30%] lg:w-[35%]">Sản phẩm</th>
             <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden md:table-cell">Danh mục</th>
             <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Giá bán</th>
             <th className="text-left px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Giá gốc</th>
@@ -157,8 +158,8 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
             <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden lg:table-cell">Tồn kho</th>
             <th className="text-center px-4 py-3 text-xs font-semibold text-brand-400 uppercase tracking-wider">Số Click</th>
             <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Trạng thái</th>
-            <th className="text-center px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
-            <th className="text-right px-4 py-3 text-xs font-semibold text-surface-400 uppercase tracking-wider">Thao tác</th>
+            <th className="text-center px-4 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider hidden xl:table-cell">Affiliate Link</th>
+            <th className="text-right px-4 py-4 text-xs font-bold text-surface-400 uppercase tracking-wider w-[12%]">Thao tác</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-surface-800/50">
@@ -179,9 +180,9 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
                       <Image className="w-5 h-5 text-surface-500" />
                     </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-surface-200 truncate max-w-[200px]">{p.name}</p>
-                    <p className="text-xs text-surface-500 mt-0.5">SKU: {p.sku}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-surface-200 line-clamp-2 leading-snug" title={p.name}>{p.name}</p>
+                    <p className="text-[11px] text-surface-500 mt-1 line-clamp-1" title={p.sku}>SKU: {p.sku}</p>
                   </div>
                 </div>
               </td>
@@ -270,6 +271,7 @@ const ProductTableContent = ({ productsLoading, filtered, statusLabels, copyLink
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 };
@@ -300,7 +302,7 @@ export default function ProductsPage() {
 
   // ──── Pagination & Analytics States ────
   const [page, setPage] = useState(0);
-  const [size] = useState(20);
+  const [size] = useState(10);
   const [pagedProducts, setPagedProducts] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
   const [isPagedLoading, setIsPagedLoading] = useState(false);
