@@ -23,7 +23,6 @@ import api from '../../services/api';
 import Pagination from '../../components/ui/Pagination';
 import { MOCK_PRODUCTS } from '../../constants/mockSecondhandProducts';
 
-// eslint-disable-next-line sonarjs/cognitive-complexity, sonarjs/no-nested-functions
 export default function SecondhandPage() { // NOSONAR
   const [mode, setMode] = useState(() => {
     return localStorage.getItem('dealwear_secondhand_mode') || 'mock';

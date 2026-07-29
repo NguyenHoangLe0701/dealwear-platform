@@ -17,6 +17,7 @@ const ProductContactModal = ({ isOpen, onClose, product, shop, discountCode, dis
   const [cooldownTime, setCooldownTime] = useState(0); // 60s Anti-spam cooldown
 
   // Auto pre-fill logged in user info
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (isOpen) {
       if (user) {
@@ -32,6 +33,7 @@ const ProductContactModal = ({ isOpen, onClose, product, shop, discountCode, dis
       setShowCallbackForm(false);
     }
   }, [isOpen, user]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Cooldown countdown timer
   useEffect(() => {
