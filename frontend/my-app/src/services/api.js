@@ -2,9 +2,10 @@
  * Axios instance with base URL, security interceptors for JWT and automatic token refresh.
  */
 import axios from 'axios';
+import { getCsrfToken } from '../utils/csrf';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1',
+  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true, // Send HttpOnly cookies
@@ -39,11 +40,23 @@ const isAuthEndpoint = (url) => {
   return url.includes('/auth/login') || url.includes('/auth/reset-password') || url.includes('/auth/verify-2fa');
 };
 
+const attachCsrfHeader = (config) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (!['post', 'put', 'patch', 'delete'].includes(method)) {
+    return config;
+  }
+  const token = getCsrfToken();
+  if (token) {
+    config.headers['X-XSRF-TOKEN'] = token;
+  }
+  return config;
+};
+
 const handleTokenRefresh = async (originalRequest) => {
   originalRequest._retry = true;
   isRefreshing = true;
   try {
-    await axios.post(`${api.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true });
+    await api.post('/auth/refresh', {});
     processQueue(null);
     return api(originalRequest);
   } catch (err) {
@@ -54,8 +67,8 @@ const handleTokenRefresh = async (originalRequest) => {
   }
 };
 
+api.interceptors.request.use(attachCsrfHeader);
 
-// Response interceptor — handle 401 globally, attempt token refresh via Cookie
 api.interceptors.response.use(
   (response) => response,
   async (error) => {

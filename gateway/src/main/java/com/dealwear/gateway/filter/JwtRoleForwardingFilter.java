@@ -2,38 +2,31 @@ package com.dealwear.gateway.filter;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
-import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import reactor.core.publisher.Mono;
 
 import javax.crypto.SecretKey;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
-
+    private final SecretKey jwtSecretKey;
     private final ReactiveRedisTemplate<String, String> redisTemplate;
 
     private static final String BLACKLIST_PREFIX = "dealwear:auth-service:blacklist:";
     private static final String SESSION_PREFIX = "dealwear:auth:session:";
-
-    public JwtRoleForwardingFilter(ReactiveRedisTemplate<String, String> redisTemplate) {
-        this.redisTemplate = redisTemplate;
-    }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -72,7 +65,6 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                             return forwardRequest(exchange, chain, claims, sessionId);
                         }
                         
-                        // If session is NOT active, but it's a public path, just proceed without headers
                         if (isPublicPath(path)) {
                             log.debug(">>> [GW-JWT] Session invalid but public path, proceeding: {}", path);
                             return chain.filter(exchange);
@@ -81,7 +73,10 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                         return handleError(exchange, "Session " + sessionId + " is not active");
                     });
         } catch (Exception e) {
-            log.warn(">>> [GW-JWT] Invalid JWT: {}", e.getMessage());
+            log.warn(">>> [GW-JWT] Invalid JWT");
+            if (log.isDebugEnabled()) {
+                log.debug("JWT validation error", e);
+            }
             if (isPublicPath(path)) {
                 return chain.filter(exchange);
             }
@@ -126,9 +121,8 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
     }
 
     private Claims parseJwt(String token) {
-        SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
         return Jwts.parser()
-                .verifyWith(key)
+                .verifyWith(jwtSecretKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

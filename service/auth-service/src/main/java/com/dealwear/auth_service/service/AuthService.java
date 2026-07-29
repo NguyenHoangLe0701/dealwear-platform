@@ -277,15 +277,15 @@ public class AuthService {
     }
 
     @Transactional
-    public void revokeSession(Long id, String userEmail) {
-        UserSession session = userSessionRepository.findById(id)
-                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+    public void revokeSession(String sessionId, String userEmail) {
+        UserSession session = userSessionRepository.findBySessionId(sessionId)
+                .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND, "Session không tìm thấy"));
 
         validateSessionOwnership(session, userEmail);
 
         userSessionRepository.delete(session);
         sessionRedisService.ifPresent(s -> s.deactivateSession(session.getSessionId()));
-        log.info("Session {} revoked by {}", id, userEmail);
+        log.info("Session {} revoked by {}", sessionId, userEmail);
     }
 
     @Transactional
@@ -456,12 +456,17 @@ public class AuthService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
 
-        if (!session.getUserId().equals(user.getId()) && !user.getRole().equals("ADMIN")) {
-            throw new AppException(AuthErrorCode.UNAUTHORIZED);
+        if (!session.getUserId().equals(user.getId()) && !isAdmin(user)) {
+            log.warn(">>> [SECURITY] IDOR attempt: user {} tried to revoke session owned by user {}",
+                    user.getId(), session.getUserId());
+            throw new AppException(AuthErrorCode.UNAUTHORIZED, "Bạn không thể revoke session của user khác");
         }
     }
 
-
+    private boolean isAdmin(User user) {
+        String role = user.getRole();
+        return role != null && (role.contains("ADMIN") || "ROLE_ADMIN".equals(role));
+    }
 
     private RefreshToken verifyExpiration(RefreshToken token) {
         if (token.getExpiryDate().isBefore(Instant.now())) {

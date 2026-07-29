@@ -13,6 +13,7 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 import { formatCurrency, formatDateTime, formatNumber } from '../../utils/formatters';
+import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import { mockCommissions } from '../../constants/dashboardData';
 
@@ -62,10 +63,7 @@ export default function CommissionsPage() {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
-      const res = await fetch(`${API_URL}/affiliates/products/analytics/orders`);
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const json = await res.json();
+      const { data: json } = await api.get('/affiliates/products/analytics/orders');
       
       if (json.code === 1000) {
         setOrders(json.data || []);
@@ -114,14 +112,11 @@ export default function CommissionsPage() {
       const formData = new FormData();
       formData.append('file', selectedFile);
 
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
-      const res = await fetch(`${API_URL}/affiliates/products/analytics/orders/import`, {
-        method: 'POST',
-        body: formData,
+      const { data: json } = await api.post('/affiliates/products/analytics/orders/import', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
-      const json = await res.json();
       
-      if (res.ok && json.code === 1000) {
+      if (json.code === 1000) {
         toast.success(`Đã đối soát thành công ${json.data.success}/${json.data.processed} đơn hàng!`);
         setUploadModalOpen(false);
         setSelectedFile(null);
@@ -207,15 +202,15 @@ export default function CommissionsPage() {
               <DollarSign className="w-7 h-7 text-success-500" />
               Đối soát Hoa hồng
             </h1>
-            {(() => {
-              if (isDemo) return <Badge variant="brand">DEMO</Badge>;
-              if (isLive) return (
-                <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                  <Activity className="w-3 h-3" /> LIVE
-                </Badge>
-              );
-              return <Badge variant="warning">OFFLINE</Badge>;
-            })()}
+            {isDemo ? (
+              <Badge variant="brand">DEMO</Badge>
+            ) : isLive ? (
+              <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                <Activity className="w-3 h-3" /> LIVE
+              </Badge>
+            ) : (
+              <Badge variant="warning">OFFLINE</Badge>
+            )}
           </div>
           <p className="text-sm text-surface-400">Theo dõi trạng thái đơn hàng và doanh thu từ Shopee Affiliate</p>
         </div>

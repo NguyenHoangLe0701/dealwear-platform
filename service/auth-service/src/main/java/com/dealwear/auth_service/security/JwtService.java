@@ -1,8 +1,7 @@
 package com.dealwear.auth_service.security;
 
 import io.jsonwebtoken.*;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -14,10 +13,10 @@ import java.util.Map;
 import java.util.function.Function;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String secretKey;
+    private final SecretKey jwtSecretKey;
 
     @Value("${jwt.expiration}")
     private long jwtExpiration;
@@ -45,20 +44,24 @@ public class JwtService {
             Map<String, Object> extraClaims,
             UserDetails userDetails
     ) {
-        // Add identification info to token
-        if(userDetails instanceof CustomUserDetails) {
-            com.dealwear.auth_service.entity.User user = ((CustomUserDetails) userDetails).getUser();
-            extraClaims.put("role", user.getRole());
-            extraClaims.put("userId", user.getId());
-            extraClaims.put("fullName", user.getFullName());
+        Map<String, Object> safeClaims = new HashMap<>();
+
+        if (userDetails instanceof CustomUserDetails customUserDetails) {
+            var user = customUserDetails.getUser();
+            safeClaims.put("role", user.getRole());
+            safeClaims.put("userId", user.getId());
         }
-        
+
+        if (extraClaims.containsKey("sessionId")) {
+            safeClaims.put("sessionId", extraClaims.get("sessionId"));
+        }
+
         return Jwts.builder()
-                .claims(extraClaims)
+                .claims(safeClaims)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
-                .signWith(getSignInKey(), Jwts.SIG.HS256)
+                .signWith(jwtSecretKey, Jwts.SIG.HS256)
                 .compact();
     }
 
@@ -81,20 +84,15 @@ public class JwtService {
             long remaining = expiration.getTime() - System.currentTimeMillis();
             return Math.max(remaining, 0);
         } catch (Exception e) {
-            return 0; // Token đã hết hạn hoặc không hợp lệ
+            return 0;
         }
     }
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith(getSignInKey())
+                .verifyWith(jwtSecretKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
-    }
-
-    private SecretKey getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
-        return Keys.hmacShaKeyFor(keyBytes);
     }
 }

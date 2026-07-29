@@ -33,36 +33,34 @@ public class SecurityHeadersFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        HttpHeaders headers = exchange.getResponse().getHeaders();
+        return chain.filter(exchange).then(Mono.fromRunnable(() -> {
+            HttpHeaders headers = exchange.getResponse().getHeaders();
+            if (headers.containsKey(HEADER_X_CONTENT_TYPE_OPTIONS)) {
+                return;
+            }
 
-        // Chống MIME sniffing
-        headers.add(HEADER_X_CONTENT_TYPE_OPTIONS, "nosniff");
-        // Chống Clickjacking
-        headers.add(HEADER_X_FRAME_OPTIONS, "DENY");
-        // Chống XSS reflection (legacy browsers)
-        headers.add(HEADER_X_XSS_PROTECTION, "1; mode=block");
-        // HSTS — Bật khi có HTTPS. Hiện tại giữ max-age ngắn để dễ debug.
-        headers.add(HEADER_STRICT_TRANSPORT_SECURITY, "max-age=31536000; includeSubDomains");
-        // Không leak Referer header sang external sites
-        headers.add(HEADER_REFERRER_POLICY, "strict-origin-when-cross-origin");
-        // Tắt các browser API không cần thiết
-        headers.add(HEADER_PERMISSIONS_POLICY, "camera=(), microphone=(), geolocation=()");
-        // Content Security Policy — Chỉ cho phép load resource từ cùng origin và Vite dev
-        headers.add(HEADER_CONTENT_SECURITY_POLICY,
-                "default-src 'self'; " +
-                "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com; " +
-                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-                "font-src 'self' https://fonts.gstatic.com; " +
-                "img-src 'self' data: https:; " +
-                "connect-src 'self' https://api.shopee.vn; " +
-                "frame-src https://www.google.com;");
-
-        return chain.filter(exchange);
+            headers.add(HEADER_X_CONTENT_TYPE_OPTIONS, "nosniff");
+            headers.add(HEADER_X_FRAME_OPTIONS, "DENY");
+            headers.add(HEADER_X_XSS_PROTECTION, "1; mode=block");
+            headers.add(HEADER_STRICT_TRANSPORT_SECURITY, "max-age=31536000; includeSubDomains; preload");
+            headers.add(HEADER_REFERRER_POLICY, "strict-origin-when-cross-origin");
+            headers.add(HEADER_PERMISSIONS_POLICY, "camera=(), microphone=(), geolocation=()");
+            headers.add(HEADER_CONTENT_SECURITY_POLICY,
+                    "default-src 'self'; " +
+                    "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com; " +
+                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+                    "font-src 'self' https://fonts.gstatic.com; " +
+                    "img-src 'self' data: https:; " +
+                    "connect-src 'self' https: wss:; " +
+                    "frame-src https://www.google.com; " +
+                    "frame-ancestors 'none'");
+            headers.remove("Server");
+            headers.add("Server", "DealWear-API");
+        }));
     }
 
     @Override
     public int getOrder() {
-        // Chạy sau JwtRoleForwardingFilter (-1), trước các filter khác
-        return 0;
+        return -10;
     }
 }

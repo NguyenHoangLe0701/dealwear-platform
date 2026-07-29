@@ -5,6 +5,7 @@ import com.dealwear.common_lib.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -14,10 +15,14 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
 public class CaptchaService {
+
+    private static final String RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
+    private static final String CAPTCHA_TOKEN_USED_PREFIX = "captcha:token:used:";
 
     @Value("${recaptcha.secret}")
     private String recaptchaSecret;
@@ -28,10 +33,11 @@ public class CaptchaService {
     @Value("${app.security.test-bypass.enabled:false}")
     private boolean testBypassEnabled;
 
-    private static final String RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
+    private final StringRedisTemplate redisTemplate;
     private final RestTemplate restTemplate;
 
-    public CaptchaService() {
+    public CaptchaService(StringRedisTemplate redisTemplate) {
+        this.redisTemplate = redisTemplate;
         this.restTemplate = new RestTemplate();
     }
 
@@ -46,12 +52,15 @@ public class CaptchaService {
             throw new AppException(AuthErrorCode.INVALID_CAPTCHA);
         }
 
-        log.info("Verifying captcha. Secret key length: {}", recaptchaSecret != null ? recaptchaSecret.length() : "null");
-
-        // Cho phép dùng mã đặc biệt để test trên Postman
         if (testBypassEnabled && "BYPASS_CAPTCHA_FOR_POSTMAN".equals(token)) {
             log.info("Bypassing Captcha for testing purposes");
             return;
+        }
+
+        String usedKey = CAPTCHA_TOKEN_USED_PREFIX + token;
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(usedKey))) {
+            log.warn(">>> [SECURITY] CAPTCHA token replay attack detected");
+            throw new AppException(AuthErrorCode.INVALID_CAPTCHA, "CAPTCHA token đã được sử dụng");
         }
 
         try {
@@ -74,7 +83,9 @@ public class CaptchaService {
                 log.warn("Captcha verification failed: {}", responseBody);
                 throw new AppException(AuthErrorCode.INVALID_CAPTCHA);
             }
-            log.info("Captcha verified successfully");
+
+            redisTemplate.opsForValue().set(usedKey, "USED", 15, TimeUnit.MINUTES);
+            log.debug("Captcha verified successfully");
         } catch (AppException e) {
             throw e;
         } catch (Exception e) {

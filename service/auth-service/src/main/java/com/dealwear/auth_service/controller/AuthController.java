@@ -264,10 +264,10 @@ public class AuthController {
         return ApiResponse.success(sessions);
     }
 
-    @DeleteMapping("/sessions/{id}")
-    public ApiResponse<String> revokeSession(@PathVariable Long id) {
+    @DeleteMapping("/sessions/{sessionId}")
+    public ApiResponse<String> revokeSession(@PathVariable String sessionId) {
         String email = getCurrentUserEmail();
-        authService.revokeSession(id, email);
+        authService.revokeSession(sessionId, email);
         return ApiResponse.success("Session revoked successfully");
     }
 

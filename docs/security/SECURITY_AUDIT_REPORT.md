@@ -1,14 +1,15 @@
 # 🔐 BÁO CÁO KIỂM TOÁN BẢO MẬT - DealWear Platform
 
 **Ngày báo cáo:** Tháng 7 năm 2026  
-**Trạng thái:** Cần sửa trước Go-Live  
-**Mức độ rủi ro toàn hệ thống:** 🟠 **TRUNG BÌNH** (Các lỗ hổng CRITICAL phải sửa ngay)
+**Cập nhật triển khai:** 27/07/2026  
+**Trạng thái:** 🟡 **Sẵn sàng staging** — 3/3 CRITICAL đã sửa trong code; còn việc vận hành (HTTPS cert, CSRF, pentest) trước Go-Live  
+**Mức độ rủi ro toàn hệ thống:** 🟠 **TRUNG BÌNH** (giảm so với bản gốc; CRITICAL code-level đã xử lý)
 
 ---
 
 ## 📌 Tóm Tắt Thực Hiện
 
-Hệ thống DealWear Platform đã có **nền tảng bảo mật vững chắc** với JWT authentication, rate limiting, 2FA, và isolation microservices. Tuy nhiên, cần **xử lý ngay 3 lỗ hổng CRITICAL** trước khi đưa vào production.
+Hệ thống DealWear Platform đã có **nền tảng bảo mật vững chắc** với JWT authentication, rate limiting, 2FA, và isolation microservices. **Ba lỗ hổng CRITICAL (mục 2.1–2.3) đã được triển khai trong repository**; các hạng mục HIGH/MEDIUM còn lại chủ yếu là CSRF + hardening vận hành và kiểm thử Go-Live.
 
 ### ✅ Những Điểm Mạnh Hiện Có:
 - JWT + session tracking với Redis
@@ -19,12 +20,71 @@ Hệ thống DealWear Platform đã có **nền tảng bảo mật vững chắc
 - Microservices isolation (Docker internal network)
 - Structured logging + distributed tracing
 
-### ⚠️ Vấn Đề Cấp Độ:
-| Cấp Độ | Số Lượng | Hạn Chót Sửa |
-|--------|---------|------------|
-| 🔴 **CRITICAL** | 3 | **Sprint 1 (tuần 1-2)** |
-| 🟠 **HIGH** | 3 | **Sprint 2 (tuần 3-4)** |
-| 🟡 **MEDIUM** | 2 | **Sprint 3 (tuần 5-6)** |
+### ⚠️ Vấn Đề Cấp Độ (theo báo cáo gốc):
+| Cấp Độ | Số Lượng | Hạn Chót Sửa | Tiến độ code (27/07/2026) |
+|--------|---------|------------|---------------------------|
+| 🔴 **CRITICAL** | 3 | Sprint 1 | ✅ **3/3 đã triển khai** |
+| 🟠 **HIGH** | 3 | Sprint 2 | 🟡 **2/3 xong** (CSRF chưa) |
+| 🟡 **MEDIUM** | 2 | Sprint 2–3 | 🟡 **2/2 phần lớn xong** (Secure cookie phụ thuộc env prod) |
+
+---
+
+## 📋 TRẠNG THÁI TRIỂN KHAI & VIỆC CÒN LẠI
+
+> Rà soát đối chiếu source tại `dealwear-platform` (27/07/2026). Build: `mvn -pl service/auth-service,gateway,common-lib -am compile` **thành công**.
+
+### Bảng theo dõi lỗ hổng (mục 2.x)
+
+| Mục | Mức | Mô tả | Trạng thái | Bằng chứng / ghi chú |
+|-----|-----|--------|------------|------------------------|
+| **2.1** | 🔴 CRITICAL | JWT secret hardcode / yếu | ✅ **Đã triển khai** | `common-lib/.../JwtSecretConfig.java`; `JwtRoleForwardingFilter` + `JwtService` inject `SecretKey`; `jwt.secret=${JWT_SECRET:}`; `JWT_SECRET` trong `docker-compose.yml` & `docker-compose.prod.yml` |
+| **2.2** | 🔴 CRITICAL | IDOR revoke session | ✅ **Đã triển khai** | `DELETE /v1/auth/sessions/{sessionId}` (String TSID); `AuthService.validateSessionOwnership()`; log `[SECURITY] IDOR attempt`. *Không đổi PK sang UUID như mẫu audit* — endpoint không dùng numeric `id`, đủ chống IDOR |
+| **2.3** | 🔴 CRITICAL | CAPTCHA bypass | ✅ **Đã triển khai** | `CaptchaValidationFilter` (5 req/min/IP); `CaptchaService` replay Redis + throw khi reCAPTCHA fail (fail-closed, **không** silent pass) |
+| **2.4** | 🟠 HIGH | PII trong JWT | ✅ **Đã triển khai** | `JwtService.generateToken` chỉ `userId`, `role`, `sessionId`; `/me` load từ DB |
+| **2.5** | 🟠 HIGH | HTTPS bắt buộc | 🟡 **Một phần** | `infrastructure/nginx/nginx.prod.conf` (301 HTTP→HTTPS, TLS 1.2+, HSTS); dev vẫn `nginx.conf` HTTP. **Ops:** mount cert `cert.pem`/`key.pem` vào volume `nginx_ssl` |
+| **2.6** | 🟠 HIGH | CSRF | ❌ **Chưa triển khai** | Gateway `SecurityConfig` vẫn `csrf.disable()`. Cookie auth (`dealwear_*_token`) → cần thiết kế CSRF + cập nhật frontend (axios/fetch) |
+| **2.7** | 🟡 MEDIUM | Security headers | ✅ **Đã triển khai** | `gateway/.../SecurityHeadersFilter.java` (order -10, CSP/HSTS/X-Frame-Options/…) |
+| **2.8** | 🟡 MEDIUM | SameSite cookie | 🟡 **Một phần** | `CookieUtils`: `SameSite=Strict` cho cookie token; `app.cookie.secure=${COOKIE_SECURE:false}` — **prod cần `COOKIE_SECURE=true`** |
+
+### ✅ Task đã triển khai (checklist nhanh)
+
+- [x] JWT secret validate Base64 ≥ 256 bit, fail-fast khi thiếu `JWT_SECRET`
+- [x] Gateway + auth-service dùng chung `SecretKey` bean từ `common-lib`
+- [x] Revoke session theo `sessionId` + kiểm tra ownership (user / admin)
+- [x] CAPTCHA pre-rate-limit + chống replay token
+- [x] Loại bỏ PII khỏi JWT claims
+- [x] Security headers tại Gateway
+- [x] Cookie HttpOnly + SameSite (Strict cho token)
+- [x] Cấu hình Nginx production HTTPS (file riêng, compose prod)
+- [x] Sửa lỗi compile `AuthService.isAdmin()` (thiếu `}`)
+
+### ❌ / 🟡 Cần thực thi thêm (ưu tiên)
+
+**Trước Go-Live (bắt buộc):**
+
+1. **CSRF (2.6)** — Bật `CookieServerCsrfTokenRepository` tại Gateway (hoặc auth-service nếu cookie-only); frontend gửi header `X-XSRF-TOKEN`; exempt có kiểm soát cho login/register/public API.
+2. **HTTPS vận hành (2.5)** — Cấp SSL (Let's Encrypt/certbot), điền volume `nginx_ssl`, smoke test redirect `:8000` → `:8443`, `X-Forwarded-Proto=https`.
+3. **Cookie Secure prod (2.8)** — Set `COOKIE_SECURE=true` (hoặc `app.cookie.secure=true`) trên auth-service trong môi trường HTTPS.
+4. **Secret thật** — Tạo `JWT_SECRET` production (`openssl rand -base64 32`), **không** dùng giá trị mẫu `.env.example`; rotate policy nội bộ.
+5. **Kiểm thử bảo mật** — Pentest / OWASP ZAP, test IDOR (revoke session user khác → 401), test CAPTCHA replay, test thiếu `JWT_SECRET` → container không start.
+
+**Sprint 3 / vận hành (nên có):**
+
+6. **Secrets Manager** — AWS Secrets Manager / Vault thay `.env` trên server production.
+7. **Monitoring & alert** — Rule mục 5 (brute force, CAPTCHA fail, IDOR attempt) trên ELK/Datadog/Sentry.
+8. **WAF / DDoS** — Cloudflare hoặc AWS Shield; tinh chỉnh rate limit.
+9. **Dependency & git-secrets** — CI: OWASP Dependency-Check, cấm commit `.env`.
+10. **Gateway integration test** — Bật lại `GatewayApplicationTests` với Testcontainers Redis (hiện `@Disabled`).
+
+### 🔍 Ghi chú rà soát — tránh hiểu nhầm / regression
+
+| Chủ đề | Kết luận rà soát |
+|--------|------------------|
+| Migration UUID PK `user_session` | **Không bắt buộc** nếu API chỉ expose `sessionId` (TSID). Schema hiện tại: `user_sessions` + `BaseEntity` Long id nội bộ, không dùng trong URL revoke |
+| CAPTCHA khi reCAPTCHA down | Code **từ chối** request (an toàn hơn fallback trong audit). Chấp nhận trade-off availability |
+| CSRF vs JWT Bearer | Auth-service vẫn hỗ trợ Bearer; cookie song song → CSRF vẫn là rủi ro cho cookie-based mutation |
+| HSTS trên dev HTTP | Gateway/Nginx dev có thể gửi HSTS; chỉ preload khi chắc chắn HTTPS end-to-end |
+| `JwtSecretConfig` vị trí | Triển khai tại **`common-lib`** (dùng chung gateway, auth, notification WS), không duplicate trong từng service |
 
 ---
 
@@ -38,7 +98,7 @@ Hệ thống DealWear Platform đã có **nền tảng bảo mật vững chắc
 - ✅ Brute-force protection: 5 lần sai → khóa 15 phút
 - ✅ CAPTCHA verification trước login/register
 - ✅ 2FA (Email OTP + TOTP authenticator)
-- ✅ Cookies httpOnly, Secure (chống XSS)
+- ✅ Cookies httpOnly; Secure + SameSite khi cấu hình prod (`COOKIE_SECURE`, SameSite Strict cho token)
 
 **Vị trí code:**
 ```
@@ -84,7 +144,9 @@ Hệ thống DealWear Platform đã có **nền tảng bảo mật vững chắc
 
 ### 2.1 🔴 CRITICAL - JWT Secret Bị Lộ
 
-**Vị trí lỗi:**
+> **Trạng thái triển khai:** ✅ **ĐÃ XỬ LÝ** (27/07/2026) — Xem bảng mục 📋; implementation tại `common-lib/config/JwtSecretConfig.java`, không còn `@Value` secret trực tiếp trong filter/service.
+
+**Vị trí lỗi (lịch sử):**
 - `gateway/src/main/java/com/dealwear/gateway/filter/JwtRoleForwardingFilter.java:26-27`
 - `service/auth-service/src/main/java/com/dealwear/auth_service/security/JwtService.java:19-20`
 
@@ -123,7 +185,9 @@ openssl rand -base64 32 | base64
 
 #### ✅ **Cách Sửa - Bước 2: Tạo JwtSecretConfig.java**
 
-Tạo file mới: `gateway/src/main/java/com/dealwear/gateway/config/JwtSecretConfig.java`
+> **Đã triển khai (27/07/2026):** File thực tế nằm tại `common-lib/src/main/java/com/dealwear/common_lib/config/JwtSecretConfig.java` (auto-config, dùng chung gateway + auth-service + notification-service). Đoạn code mẫu bên dưới giữ nguyên logic; chỉ khác package/path.
+
+Tạo file mới: `gateway/src/main/java/com/dealwear/gateway/config/JwtSecretConfig.java` *(tham khảo — xem ghi chú trên)*
 
 ```java
 package com.dealwear.gateway.config;
@@ -427,7 +491,9 @@ docker logs api-gateway | grep "JWT Secret"
 
 ### 2.2 🔴 CRITICAL - IDOR (Insecure Direct Object Reference)
 
-**Vị trí lỗi:** `service/auth-service/src/main/java/com/dealwear/auth_service/controller/AuthController.java:252-257`
+> **Trạng thái triển khai:** ✅ **ĐÃ XỬ LÝ** (27/07/2026) — Revoke theo `sessionId` (String) + `validateSessionOwnership`. Script migration UUID PK trong báo cáo **không áp dụng** cho schema hiện tại.
+
+**Vị trí lỗi (lịch sử):** `service/auth-service/.../AuthController.java` — trước đây `DELETE /sessions/{id}` (Long tuần tự).
 
 **Mức độ nguy hiểm:** 🔴 CRITICAL (CVSS 8.1)
 
@@ -612,7 +678,9 @@ ALTER TABLE user_session ADD CONSTRAINT fk_user_id FOREIGN KEY (userId) REFERENC
 
 ### 2.3 🔴 CRITICAL - CAPTCHA Bị Bypass
 
-**Vị trí lỗi:** `service/auth-service/src/main/java/com/dealwear/auth_service/controller/AuthController.java:73-74, 87-88`
+> **Trạng thái triển khai:** ✅ **ĐÃ XỬ LÝ** (27/07/2026) — `CaptchaValidationFilter` + replay trong `CaptchaService`. Khác mẫu audit: **không** fallback khi reCAPTCHA down (fail-closed).
+
+**Vị trí lỗi (lịch sử):**
 
 **Mức độ nguy hiểm:** 🔴 CRITICAL (CVSS 8.2)
 
@@ -883,7 +951,9 @@ public ApiResponse<AuthResponse> register(
 
 ### 2.4 🟠 HIGH - JWT Token Chứa PII
 
-**Vị trí lỗi:** `service/auth-service/src/main/java/com/dealwear/auth_service/security/JwtService.java:49-54`
+> **Trạng thái triển khai:** ✅ **ĐÃ XỬ LÝ** (27/07/2026) — `JwtService` safe claims; `/me` từ database.
+
+**Vị trí lỗi (lịch sử):**
 
 **Mức độ nguy hiểm:** 🟠 HIGH (CVSS 6.5)
 
@@ -978,7 +1048,9 @@ public ApiResponse<AuthResponse.UserDto> getCurrentUser() {
 
 ### 2.5 🟠 HIGH - HTTPS Không Bắt Buộc
 
-**Vị trí lỗi:** `docker-compose.yml:19-21`
+> **Trạng thái triển khai:** 🟡 **MỘT PHẦN** — `infrastructure/nginx/nginx.prod.conf` + `docker-compose.prod.yml`. **Còn lại:** cấp chứng chỉ SSL và verify redirect trên môi trường thật.
+
+**Vị trí lỗi (lịch sử):**
 
 **Mức độ nguy hiểm:** 🟠 HIGH (CVSS 7.5)
 
@@ -1048,7 +1120,9 @@ server {
 
 ### 2.6 🟠 HIGH - Missing CSRF Protection
 
-**Vị trí lỗi:** `gateway/src/main/java/com/dealwear/gateway/config/SecurityConfig.java:20`
+> **Trạng thái triển khai:** ❌ **CHƯA TRIỂN KHAI** — Cần Sprint 2 (backend + frontend). Xem mục 📋 «Cần thực thi thêm».
+
+**Vị trí lỗi (lịch sử):**
 
 **Mức độ nguy hiểm:** 🟠 HIGH (CVSS 6.8)
 
@@ -1103,6 +1177,8 @@ public class SecurityConfig {
 ---
 
 ### 2.7 🟡 MEDIUM - Missing Security Headers
+
+> **Trạng thái triển khai:** ✅ **ĐÃ XỬ LÝ** (27/07/2026) — `gateway/filter/SecurityHeadersFilter.java`.
 
 **Mức độ nguy hiểm:** 🟡 MEDIUM (CVSS 5.3)
 
@@ -1184,6 +1260,8 @@ public class SecurityHeadersFilter implements GlobalFilter, Ordered {
 
 ### 2.8 🟡 MEDIUM - Missing SameSite Cookie Attribute
 
+> **Trạng thái triển khai:** 🟡 **MỘT PHẦN** — `auth-service/.../CookieUtils.java` (SameSite + HttpOnly). **Prod:** bật `COOKIE_SECURE=true`.
+
 **Mức độ nguy hiểm:** 🟡 MEDIUM
 
 #### ✅ **Cách Sửa: Update CookieUtils.java**
@@ -1248,81 +1326,85 @@ public class CookieUtils {
 
 ## 3️⃣ LỘ TRÌNH THỰC HIỆN
 
+> Cập nhật tiến độ: **27/07/2026**
+
 ### 📅 **Sprint 1 (Tuần 1-2)** - 🔴 **CRITICAL**
 
 ```
-□ Thứ 2: JWT Secret configuration (Vault integration)
-  - Tạo JwtSecretConfig.java
-  - Update JwtRoleForwardingFilter
-  - Update docker-compose.yml
-  - Test + verify
+[x] Thứ 2: JWT Secret configuration
+  - [x] JwtSecretConfig.java (common-lib)
+  - [x] Update JwtRoleForwardingFilter / JwtService (SecretKey bean)
+  - [x] Update docker-compose.yml + docker-compose.prod.yml (JWT_SECRET)
+  - [ ] Vault/AWS integration (chuyển Sprint 3)
+  - [x] Compile verify
 
-□ Thứ 3-4: IDOR fix (UUID sessions + ownership check)
-  - Update UserSession entity → UUID
-  - Migration database
-  - Update AuthController
-  - Full testing
+[x] Thứ 3-4: IDOR fix (sessionId + ownership)
+  - [x] AuthController DELETE /sessions/{sessionId}
+  - [x] AuthService.validateSessionOwnership
+  - [~] Migration UUID PK — không cần (dùng TSID sessionId)
+  - [ ] E2E test IDOR trên staging
 
-□ Thứ 5: CAPTCHA + Rate Limiting
-  - CaptchaValidationFilter
-  - Token replay detection
-  - Update AuthController
-  - Test brute-force scenario
+[x] Thứ 5: CAPTCHA + Rate Limiting
+  - [x] CaptchaValidationFilter
+  - [x] Token replay detection (Redis)
+  - [x] CaptchaService fail-closed
+  - [ ] Test brute-force / replay trên staging
 
-□ Thứ 6: Code review + Security testing
-  - Peer review tất cả code
-  - Penetration testing
-  - Fix findings
+[ ] Thứ 6: Code review + Security testing
+  - [ ] Peer review tất cả thay đổi bảo mật
+  - [ ] Penetration testing
+  - [ ] Fix findings
 ```
 
 ### 📅 **Sprint 2 (Tuần 3-4)** - 🟠 **HIGH**
 
 ```
-□ JWT Token Info Disclosure
-  - Remove PII từ JWT
-  - Update JwtService
-  - Frontend fetch from DB
-  - Test /me endpoint
+[x] JWT Token Info Disclosure
+  - [x] Remove PII từ JWT (JwtService)
+  - [x] /me fetch from DB
+  - [ ] Regression test frontend profile
 
-□ HTTPS Enforcement
-  - Nginx config update
-  - SSL certificates setup
-  - HSTS headers
-  - Test HTTP redirect
+[~] HTTPS Enforcement
+  - [x] nginx.prod.conf (redirect + TLS + HSTS)
+  - [ ] SSL certificates setup (certbot / volume nginx_ssl)
+  - [ ] Test HTTP redirect trên prod host
 
-□ CSRF Protection + Security Headers
-  - Enable CSRF
-  - SecurityHeadersFilter
-  - Cookie SameSite
-  - Test all headers present
+[~] CSRF Protection + Security Headers
+  - [ ] Enable CSRF (Gateway + Frontend)  ← BLOCKER Go-Live nếu cookie-only mutations
+  - [x] SecurityHeadersFilter
+  - [x] Cookie SameSite (Strict token)
+  - [ ] COOKIE_SECURE=true trên prod
+  - [ ] Test all headers present (curl/ZAP)
 ```
 
-### 📅 **Sprint 3 (Tuần 5-6)** - 🟡 **MEDIUM**
+### 📅 **Sprint 3 (Tuần 5-6)** - 🟡 **MEDIUM / Ops**
 
 ```
-□ Secrets Management
-  - AWS Secrets Manager integration
-  - Vault setup
-  - Key rotation policy
+[ ] Secrets Management
+  - [ ] AWS Secrets Manager integration
+  - [ ] Vault setup
+  - [ ] Key rotation policy
 
-□ Audit Logging
-  - Central log aggregation
-  - Failed login alerts
-  - Anomaly detection
+[ ] Audit Logging
+  - [ ] Central log aggregation
+  - [ ] Failed login alerts (mục 5)
+  - [ ] Anomaly detection
 
-□ WAF + DDoS Protection
-  - ModSecurity rules
-  - CloudFlare/AWS Shield
-  - Rate limit tuning
+[ ] WAF + DDoS Protection
+  - [ ] ModSecurity rules
+  - [ ] CloudFlare/AWS Shield
+  - [ ] Rate limit tuning
 ```
 
 ---
 
 ## 4️⃣ CHECKLIST TRƯỚC GO-LIVE ✅
 
+> `[x]` = đã có trong code hoặc cấu hình repo · `[ ]` = chưa / cần ops hoặc test
+
 ### 🔒 Code Security
 ```
-[ ] Tất cả 3 lỗ hổng CRITICAL được sửa
+[x] Tất cả 3 lỗ hổng CRITICAL được sửa (code-level)
 [ ] OWASP Top 10 scan: PASS
 [ ] Dependency check: Không có CVE cao/critical
 [ ] Secrets không commit: git-secrets configured
@@ -1331,29 +1413,29 @@ public class CookieUtils {
 
 ### 🔑 Authentication & Authorization
 ```
-[ ] JWT secret từ environment (không hardcode)
+[x] JWT secret từ environment (không hardcode; fail-fast JwtSecretConfig)
 [ ] CSRF tokens enforced
-[ ] Rate limiting: Login (5/min), API (300/min)
-[ ] Session IDOR fixed: UUID-based
-[ ] 2FA tested end-to-end
-[ ] Token expiration: 15 min (access), 7 days (refresh)
+[x] Rate limiting: Login (5/min pre-CAPTCHA + gateway), API (300/min affiliate)
+[x] Session IDOR fixed: sessionId (TSID) + ownership check
+[ ] 2FA tested end-to-end (staging sign-off)
+[ ] Token expiration: 15 min (access), 7 days (refresh) — verify config prod
 ```
 
 ### 🔗 HTTPS & Transport
 ```
-[ ] HTTPS enforced: HTTP → 301 redirect
-[ ] HSTS header: max-age=31536000
-[ ] TLS 1.2+: Strong ciphers only
+[~] HTTPS enforced: HTTP → 301 redirect (nginx.prod.conf; cần cert + deploy)
+[x] HSTS header: max-age=31536000 (nginx prod + SecurityHeadersFilter)
+[x] TLS 1.2+: Strong ciphers (nginx.prod.conf)
 [ ] SSL certificate: Valid + auto-renewal configured
-[ ] HTTP/2 enabled
+[x] HTTP/2 enabled (nginx.prod.conf listen 8443 ssl http2)
 ```
 
 ### 🎯 Headers & Cookies
 ```
-[ ] Security headers applied: CSP, X-Frame-Options, etc.
-[ ] SameSite=Strict on auth cookies
-[ ] HttpOnly + Secure flags set
-[ ] Server signature hidden
+[x] Security headers applied: CSP, X-Frame-Options, etc. (Gateway)
+[x] SameSite=Strict on auth cookies (token names)
+[~] HttpOnly + Secure flags set (Secure = COOKIE_SECURE env; bật trên prod)
+[x] Server signature hidden / custom Server header (Gateway)
 ```
 
 ### 📊 Logging & Monitoring
@@ -1367,11 +1449,11 @@ public class CookieUtils {
 
 ### 🛡️ API Security
 ```
-[ ] Input validation: All endpoints
-[ ] Output encoding: XSS prevention
+[x] Input validation: All endpoints (@Valid trên DTO chính)
+[ ] Output encoding: XSS prevention (review frontend)
 [ ] SQL injection tests: PASS
 [ ] API rate limiting: Tested
-[ ] CORS: Not wildcard (specific domains)
+[x] CORS: Not wildcard (gateway allowedOrigins config)
 ```
 
 ### 🏗️ Infrastructure
@@ -1437,18 +1519,17 @@ public class CookieUtils {
 
 **🚨 Báo cáo lỗ hổng bảo mật:** security@dealwear.com (Confidential)  
 **❓ Câu hỏi:** Liên hệ DevOps team  
-**📅 Cập nhật lần cuối:** Tháng 7 năm 2026
+**📅 Cập nhật lần cuối:** 27/07/2026 (rà soát triển khai + checklist)
 
 ---
 
 ## 🎯 KẾT LUẬN
 
-DealWear Platform có nền tảng bảo mật tốt. Cần **xử lý ngay 3 CRITICAL** trong 2 tuần tiếp theo để đảm bảo an toàn production.
+DealWear Platform có nền tảng bảo mật tốt. **Ba lỗ hổng CRITICAL (2.1–2.3) đã được xử lý trong codebase**; PII JWT, security headers và SameSite cookie đã triển khai. **Trước Go-Live bắt buộc:** CSRF (cookie auth), SSL thật + `COOKIE_SECURE`, pentest/ZAP, và hoàn tất checklist mục 4.
 
-**Ước tính effort:**
-- Sprint 1 (CRITICAL): 40 giờ
-- Sprint 2 (HIGH): 32 giờ
-- Sprint 3 (MEDIUM): 24 giờ
-- **Tổng: ~96 giờ (khoảng 2-3 tuần, 3-4 developer)**
+**Effort còn lại (ước tính):**
+- Sprint 2 còn lại (CSRF + HTTPS ops + test): ~16–24 giờ
+- Sprint 3 (secrets manager, monitoring, WAF): ~24 giờ
+- Go-Live checklist (test + review): ~16 giờ
 
-Hãy bắt đầu từ JWT Secret ngay để tránh rủi ro cao nhất! 🚀
+**Blocker chính:** mục **2.6 CSRF** nếu client chỉ dùng cookie cho POST/PUT/DELETE mà không gửi Bearer token.

@@ -596,7 +596,8 @@ function LoggedDevicesCard() {
         if (isMounted) {
           const sessions = res.data.data;
           const formattedSessions = sessions.map(s => ({
-            id: s.id || s.sessionId,
+            id: s.sessionId,
+            sessionId: s.sessionId,
             browser: s.deviceName?.split(' — ')[0] || 'Unknown',
             os: s.deviceName?.includes(' — ') ? s.deviceName.split(' — ')[1] : (s.osName || 'Unknown'),
             ip: s.ipAddress,

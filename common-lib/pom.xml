@@ -125,6 +125,13 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- ═══ JWT — shared secret validation ═══ -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.12.6</version>
+		</dependency>
+
 		<!-- ═══ Caching ═══ -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

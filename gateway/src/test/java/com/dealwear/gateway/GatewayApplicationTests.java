@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(properties = {
-    "jwt.secret=test-secret-key-for-test-only-min-32-bytes-long-test-key-test-key"
+    "jwt.secret=MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE="
 })
 @Disabled("Tạm thời disable để pass build CI/CD khi chưa có Redis server. Sẽ enable lại khi cấu hình xong Testcontainers hoặc Redis Test Server.")
 class GatewayApplicationTests {

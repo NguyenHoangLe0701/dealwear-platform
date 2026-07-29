@@ -28,6 +28,7 @@ import {
   formatDateTime,
   abbreviateNumber,
 } from '../../utils/formatters';
+import api from '../../services/api';
 import DateRangePickerModal from '../../components/ui/DateRangePickerModal';
 
 /** Format stat value based on type */
@@ -171,13 +172,9 @@ export default function DashboardPage() {
   const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
       const queryParams = buildQueryParams(dateRange);
 
-      // 1. Fetch Stats
-      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats${queryParams}`);
-      if (!statsRes.ok) throw new Error(`HTTP error! status: ${statsRes.status}`);
-      const statsJson = await statsRes.json();
+      const { data: statsJson } = await api.get(`/affiliates/products/analytics/stats${queryParams}`);
       if (statsJson.code === 1000) {
         const s = statsJson.data;
         setLiveStats(prev => prev.map(card => updateStatCard(card, s)));
@@ -186,26 +183,17 @@ export default function DashboardPage() {
         setIsLive(true);
       }
 
-      // 2. Fetch Recent Clicks
-      const recentRes = await fetch(`${API_URL}/affiliates/products/analytics/recent-clicks`);
-      if (!recentRes.ok) throw new Error(`HTTP error! status: ${recentRes.status}`);
-      const recentJson = await recentRes.json();
+      const { data: recentJson } = await api.get('/affiliates/products/analytics/recent-clicks');
       if (recentJson.code === 1000 && Array.isArray(recentJson.data)) {
         setLiveClicks(recentJson.data.map(parseRecentClick));
       }
 
-      // 3. Fetch Top Products
-      const topRes = await fetch(`${API_URL}/affiliates/products/analytics/top-clicked`);
-      if (!topRes.ok) throw new Error(`HTTP error! status: ${topRes.status}`);
-      const topJson = await topRes.json();
+      const { data: topJson } = await api.get('/affiliates/products/analytics/top-clicked');
       if (topJson.code === 1000 && Array.isArray(topJson.data)) {
         setLiveTopProducts(topJson.data.map(parseTopProduct));
       }
 
-      // 4. Fetch Chart Data
-      const chartRes = await fetch(`${API_URL}/affiliates/products/analytics/revenue-chart${queryParams}`);
-      if (!chartRes.ok) throw new Error(`HTTP error! status: ${chartRes.status}`);
-      const chartJson = await chartRes.json();
+      const { data: chartJson } = await api.get(`/affiliates/products/analytics/revenue-chart${queryParams}`);
       if (chartJson.code === 1000 && chartJson.data) {
         const dateMap = new Map();
         (chartJson.data.revenue || []).forEach(item => {
@@ -299,15 +287,15 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
               Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider">PRO</Badge>
             </h1>
-            {(() => {
-              if (isDemo) return <Badge variant="brand">DEMO</Badge>;
-              if (isLive) return (
-                <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                  <Activity className="w-3 h-3" /> LIVE
-                </Badge>
-              );
-              return <Badge variant="warning">OFFLINE</Badge>;
-            })()}
+            {isDemo ? (
+              <Badge variant="brand">DEMO</Badge>
+            ) : isLive ? (
+              <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                <Activity className="w-3 h-3" /> LIVE
+              </Badge>
+            ) : (
+              <Badge variant="warning">OFFLINE</Badge>
+            )}
           </div>
           <p className="text-sm text-surface-400">Phân tích dòng chảy Traffic & đo lường hiệu quả Affiliate Link.</p>
         </div>

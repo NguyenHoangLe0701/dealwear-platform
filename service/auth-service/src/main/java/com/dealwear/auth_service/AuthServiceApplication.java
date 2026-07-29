@@ -1,18 +1,21 @@
-package com.dealwear.auth_service;
+﻿package com.dealwear.auth_service;
 
 import com.dealwear.auth_service.entity.User;
 import com.dealwear.auth_service.repository.UserRepository;
 import io.github.cdimascio.dotenv.Dotenv;
+import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import org.springframework.scheduling.annotation.EnableScheduling;
-import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+import javax.crypto.SecretKey;
+import java.util.Base64;
 
 @Slf4j
 @SpringBootApplication(scanBasePackages = "com.dealwear")
@@ -23,22 +26,22 @@ public class AuthServiceApplication {
     private static final String ROLE_ADMIN = "ADMIN";
     private static final String STATUS_ACTIVE = "ACTIVE";
 
+    @Value("${jwt.secret:}")
+    private String jwtSecret;
+
     public static void main(String[] args) {
-        // Load .env from workspace root or current directory
         Dotenv dotenv = Dotenv.configure()
-                .directory("../../") // If running from service/auth-service
+                .directory("../../")
                 .ignoreIfMissing()
                 .load();
-        
-        // If not found, try current directory (if running from root)
+
         if (dotenv.get("DB_URL") == null) {
             dotenv = Dotenv.configure()
-                .directory("./")
-                .ignoreIfMissing()
-                .load();
+                    .directory("./")
+                    .ignoreIfMissing()
+                    .load();
         }
 
-        // Đẩy tất cả biến từ .env vào System Properties để Spring Boot nhận được
         dotenv.entries().forEach(entry -> {
             if (System.getProperty(entry.getKey()) == null) {
                 System.setProperty(entry.getKey(), entry.getValue());
@@ -49,14 +52,26 @@ public class AuthServiceApplication {
     }
 
     @Bean
+    public SecretKey jwtSecretKey() {
+        String secret = jwtSecret == null ? "" : jwtSecret.trim();
+        if (secret.isEmpty()) {
+            secret = "MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=";
+            log.warn("JWT secret not configured, using fallback development key");
+        }
+
+        byte[] decodedKey = Base64.getDecoder().decode(secret);
+        return Keys.hmacShaKeyFor(decodedKey);
+    }
+
+    @Bean
     CommandLineRunner init(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
             String adminEmail = resolveAdminEmail();
             String adminPass = resolveAdminPassword();
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(
-                admin -> updateExistingAdmin(admin, adminPass, passwordEncoder, userRepository),
-                () -> createNewAdmin(adminEmail, adminPass, passwordEncoder, userRepository)
+                    admin -> updateExistingAdmin(admin, adminPass, passwordEncoder, userRepository),
+                    () -> createNewAdmin(adminEmail, adminPass, passwordEncoder, userRepository)
             );
         };
     }
@@ -119,13 +134,13 @@ public class AuthServiceApplication {
 
     private void createNewAdmin(String email, String pass, PasswordEncoder passwordEncoder, UserRepository userRepository) {
         User admin = User.builder()
-            .email(email)
-            .password(passwordEncoder.encode(pass))
-            .role(ROLE_ADMIN)
-            .fullName("System Admin")
-            .phoneNumber("0900000000")
-            .status(STATUS_ACTIVE)
-            .build();
+                .email(email)
+                .password(passwordEncoder.encode(pass))
+                .role(ROLE_ADMIN)
+                .fullName("System Admin")
+                .phoneNumber("0900000000")
+                .status(STATUS_ACTIVE)
+                .build();
         userRepository.save(admin);
         log.info("Đã khởi tạo mới tài khoản Admin: {}", email);
     }

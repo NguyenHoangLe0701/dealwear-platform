@@ -2,10 +2,8 @@ package com.dealwear.notification.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.lang.Nullable;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
@@ -22,10 +20,10 @@ import java.util.List;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class JwtWebSocketInterceptor implements ChannelInterceptor {
 
-    @Value("${jwt.secret}")
-    private String secretKey;
+    private final SecretKey jwtSecretKey;
 
     @Override
     @SuppressWarnings("java:S2638")
@@ -65,9 +63,8 @@ public class JwtWebSocketInterceptor implements ChannelInterceptor {
 
     private void validateAndAuthenticate(String token, StompHeaderAccessor accessor) {
         try {
-            SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
             Claims claims = Jwts.parser()
-                    .verifyWith(key)
+                    .verifyWith(jwtSecretKey)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();

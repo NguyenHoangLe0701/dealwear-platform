@@ -1,1 +1,2 @@
 com.dealwear.common_lib.config.RedisConfig
+com.dealwear.common_lib.config.JwtSecretConfig

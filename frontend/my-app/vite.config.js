@@ -14,6 +14,17 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/ws-notifications': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        ws: true,
+        secure: false,
+      },
       '/api/v1/crawler': {
         target: 'http://localhost:3000',
         changeOrigin: true,
