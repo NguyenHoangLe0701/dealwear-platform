@@ -31,7 +31,7 @@ jobs:
       - name: Build with Maven (compile + unit tests)
         run: mvn clean verify
         env:
-          JWT_SECRET: test-jwt-secret-for-ci-pipeline-min-32-bytes-long
+          JWT_SECRET: dGVzdC1qd3Qtc2VjcmV0LWZvci1jaS1waXBlbGluZS1taW4tMzItYnl0ZXM=
           DB_URL: jdbc:h2:mem:testdb
           DB_USERNAME: sa
           DB_PASSWORD: sa

@@ -53,23 +53,10 @@ public class JwtSecretConfig {
     }
 
     /**
-     * Decode Base64 string — hỗ trợ mọi format CI/CD thường dùng:
-     *   - Standard Base64: A-Za-z0-9+/ (có hoặc không có padding =)
-     *   - URL-safe Base64: A-Za-z0-9-_ (có hoặc không có padding =)
-     * Normalize URL-safe chars về standard, sau đó tự thêm padding nếu thiếu.
+     * Decode standard Base64 encoded JWT secret.
+     * The secret MUST be a valid standard Base64 string (e.g. output of: openssl rand -base64 32).
      */
     private static byte[] decodeBase64(String encoded) {
-        // 1. Trim whitespace (tránh trailing newline từ env var)
-        String normalized = encoded.trim();
-        // 2. Chuyển URL-safe chars (-_) về standard (+/) để dùng một decoder duy nhất
-        normalized = normalized.replace('-', '+').replace('_', '/');
-        // 3. Thêm padding nếu thiếu
-        int remainder = normalized.length() % 4;
-        if (remainder == 2) {
-            normalized += "==";
-        } else if (remainder == 3) {
-            normalized += "=";
-        }
-        return Base64.getDecoder().decode(normalized);
+        return Base64.getDecoder().decode(encoded.trim());
     }
 }
