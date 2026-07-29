@@ -19,6 +19,7 @@ import {
   Store,
   Database,
   Tag,
+  BarChart3
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -26,6 +27,7 @@ const adminMenuGroups = [
     group: 'Thống kê & Phân tích',
     items: [
       { id: 'dashboard', label: 'Tổng quan hệ thống', icon: LayoutDashboard, path: '/admin/dashboard' },
+      { id: 'analytics', label: 'Thống kê Traffic Web', icon: BarChart3, path: '/admin/analytics' },
       { id: 'reports', label: 'Báo cáo hiệu suất', icon: FileBarChart, path: '/admin/reports' },
       { id: 'commissions', label: 'Hoa hồng & Đối soát', icon: DollarSign, path: '/admin/commissions' },
       { id: 'campaigns', label: 'Chiến dịch Affiliate', icon: Target, path: '/admin/campaigns' },

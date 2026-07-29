@@ -14,8 +14,10 @@ import useAuth from '../hooks/useAuth';
 import api from '../services/api';
 
 import AiSupportWidget from '../components/common/AiSupportWidget';
+import { usePageTracker } from '../hooks/usePageTracker';
 
 export default function PublicLayout() {
+  usePageTracker();
   const { user, logout } = useAuth();
   const [isMaintenance, setIsMaintenance] = useState(() => {
     const saved = localStorage.getItem('dealwear_maintenance_settings:v1');
