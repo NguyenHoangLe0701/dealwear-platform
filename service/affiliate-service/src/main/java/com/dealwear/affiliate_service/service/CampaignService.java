@@ -23,13 +23,16 @@ public class CampaignService {
     private final CampaignRepository campaignRepository;
     private final AffiliateClickLogRepository clickLogRepository;
 
+    private static final String STATUS_ACTIVE = "active";
+    private static final String STATUS_PAUSED = "paused";
+
     @Transactional(readOnly = true)
     public List<CampaignResponse> getAllCampaigns() {
         List<Campaign> campaigns = campaignRepository.findAll();
         
         List<String> campaignIds = campaigns.stream()
                 .map(c -> String.valueOf(c.getId()))
-                .collect(Collectors.toList());
+                .toList();
                 
         Map<String, Map<String, Object>> statsMap = Map.of();
         if (!campaignIds.isEmpty()) {
@@ -57,7 +60,7 @@ public class CampaignService {
         Campaign campaign = Campaign.builder()
                 .name(request.getName())
                 .platform(request.getPlatform())
-                .status(request.getStatus() != null ? request.getStatus() : "active")
+                .status(request.getStatus() != null ? request.getStatus() : STATUS_ACTIVE)
                 .budget(request.getBudget() != null ? request.getBudget() : BigDecimal.ZERO)
                 .spent(BigDecimal.ZERO)
                 .targetConversions(request.getTargetConversions() != null ? request.getTargetConversions() : 0)
@@ -98,10 +101,10 @@ public class CampaignService {
         Campaign campaign = campaignRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Campaign not found"));
         
-        if ("active".equalsIgnoreCase(campaign.getStatus())) {
-            campaign.setStatus("paused");
-        } else if ("paused".equalsIgnoreCase(campaign.getStatus())) {
-            campaign.setStatus("active");
+        if (STATUS_ACTIVE.equalsIgnoreCase(campaign.getStatus())) {
+            campaign.setStatus(STATUS_PAUSED);
+        } else if (STATUS_PAUSED.equalsIgnoreCase(campaign.getStatus())) {
+            campaign.setStatus(STATUS_ACTIVE);
         }
         Campaign saved = campaignRepository.save(campaign);
         return mapToResponse(saved, null);

@@ -25,7 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -40,22 +40,25 @@ public class AffiliateApplicationService {
     private String internalToken;
 
     private static final String AUTH_SERVICE_URL = "http://auth-service:8082/api/v1/auth/admin/users";
+    private static final String STATUS_PENDING = "PENDING";
+    private static final String STATUS_APPROVED = "APPROVED";
+    private static final String STATUS_REJECTED = "REJECTED";
 
     @Transactional
     public AffiliateApplicationDto apply(Long userId, String email, AffiliateApplicationRequest request) {
         Optional<AffiliateApplication> existing = applicationRepository.findByUserId(userId);
         if (existing.isPresent()) {
-            if ("PENDING".equals(existing.get().getStatus())) {
+            if (STATUS_PENDING.equals(existing.get().getStatus())) {
                 throw new AppException(AffiliateErrorCode.APPLICATION_INVALID_STATE, "Bạn đã gửi đơn đăng ký và đang chờ duyệt.");
             }
-            if ("APPROVED".equals(existing.get().getStatus())) {
+            if (STATUS_APPROVED.equals(existing.get().getStatus())) {
                 throw new AppException(AffiliateErrorCode.APPLICATION_INVALID_STATE, "Bạn đã là đối tác Affiliate.");
             }
             // If REJECTED, allow re-apply by updating existing
             AffiliateApplication app = existing.get();
             app.setSocialLinks(request.getSocialLinks());
             app.setDescription(request.getDescription());
-            app.setStatus("PENDING");
+            app.setStatus(STATUS_PENDING);
             app.setReviewerId(null);
             return applicationMapper.toDto(applicationRepository.save(app));
         }
@@ -65,7 +68,7 @@ public class AffiliateApplicationService {
                 .email(email)
                 .socialLinks(request.getSocialLinks())
                 .description(request.getDescription())
-                .status("PENDING")
+                .status(STATUS_PENDING)
                 .build();
         return applicationMapper.toDto(applicationRepository.save(newApp));
     }
@@ -86,7 +89,7 @@ public class AffiliateApplicationService {
 
         List<AffiliateApplicationDto> dtos = page.getContent().stream()
                 .map(applicationMapper::toDto)
-                .collect(Collectors.toList());
+                .toList();
 
         return PageResponse.success(dtos, page.getTotalElements(), page.getTotalPages(), page.getNumber(), page.getSize());
     }
@@ -96,14 +99,14 @@ public class AffiliateApplicationService {
         AffiliateApplication app = applicationRepository.findById(id)
                 .orElseThrow(() -> new AppException(AffiliateErrorCode.APPLICATION_NOT_FOUND, "Không tìm thấy đơn đăng ký"));
         
-        if (!"PENDING".equals(app.getStatus())) {
+        if (!STATUS_PENDING.equals(app.getStatus())) {
             throw new AppException(AffiliateErrorCode.APPLICATION_INVALID_STATE, "Đơn đăng ký không ở trạng thái chờ duyệt");
         }
 
         // Call auth-service to update role to ROLE_AFFILIATE
         updateUserRoleInAuthService(app.getEmail(), "affiliate");
 
-        app.setStatus("APPROVED");
+        app.setStatus(STATUS_APPROVED);
         app.setReviewerId(adminId);
         return applicationMapper.toDto(applicationRepository.save(app));
     }
@@ -113,11 +116,11 @@ public class AffiliateApplicationService {
         AffiliateApplication app = applicationRepository.findById(id)
                 .orElseThrow(() -> new AppException(AffiliateErrorCode.APPLICATION_NOT_FOUND, "Không tìm thấy đơn đăng ký"));
         
-        if (!"PENDING".equals(app.getStatus())) {
+        if (!STATUS_PENDING.equals(app.getStatus())) {
             throw new AppException(AffiliateErrorCode.APPLICATION_INVALID_STATE, "Đơn đăng ký không ở trạng thái chờ duyệt");
         }
 
-        app.setStatus("REJECTED");
+        app.setStatus(STATUS_REJECTED);
         app.setReviewerId(adminId);
         return applicationMapper.toDto(applicationRepository.save(app));
     }
@@ -142,7 +145,7 @@ public class AffiliateApplicationService {
             );
 
             if (!response.getStatusCode().is2xxSuccessful()) {
-                throw new RuntimeException("Failed to update user role");
+                throw new AppException(AffiliateErrorCode.INVALID_CAMPAIGN_DATA, "Failed to update user role");
             }
         } catch (Exception e) {
             log.error("Error calling auth-service to update role for {}: {}", email, e.getMessage());

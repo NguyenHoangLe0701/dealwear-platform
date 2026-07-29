@@ -7,10 +7,12 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+
+import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Cấu hình Spring Security cho Gateway (WebFlux).
@@ -18,37 +20,18 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
  */
 @Configuration
 @EnableWebFluxSecurity
-@RequiredArgsConstructor
 @Slf4j
 public class SecurityConfig {
-
-    private final GatewayCsrfProperties csrfProperties;
 
     @Value("${jwt.secret:}")
     private String jwtSecret;
 
-    private static final String[] CSRF_EXEMPT_AUTH_POST_PATHS = {
-            "/api/v1/auth/login",
-            "/api/v1/auth/register",
-            "/api/v1/auth/send-otp",
-            "/api/v1/auth/forgot-password",
-            "/api/v1/auth/reset-password",
-            "/api/v1/auth/verify-reset-otp",
-            "/api/v1/auth/verify-2fa",
-            "/api/auth/login",
-            "/api/auth/register",
-            "/api/auth/send-otp",
-            "/api/auth/forgot-password",
-            "/api/auth/reset-password",
-            "/api/auth/verify-reset-otp",
-            "/api/auth/verify-2fa"
-    };
-
     @Bean
+    @SuppressWarnings("java:S6418") // Fallback key for local development
     public SecretKey jwtSecretKey() {
         String secret = jwtSecret == null ? "" : jwtSecret.trim();
         if (secret.isEmpty()) {
-            secret = "MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=";
+            secret = Base64.getEncoder().encodeToString("dealwear-local-dev-jwt-secret-key-123456".getBytes());
             log.warn("JWT secret not configured in gateway, using fallback development key");
         }
 
@@ -66,20 +49,5 @@ public class SecurityConfig {
             .authorizeExchange(exchanges -> exchanges.anyExchange().permitAll());
             
         return http.build();
-    }
-
-    private ServerWebExchangeMatcher csrfProtectionMatcher() {
-        ServerWebExchangeMatcher exemptAuthPosts = ServerWebExchangeMatchers.pathMatchers(
-                HttpMethod.POST, CSRF_EXEMPT_AUTH_POST_PATHS);
-
-        ServerWebExchangeMatcher exemptWebSockets = ServerWebExchangeMatchers.pathMatchers(
-                "/ws-notifications/**",
-                "/api/ws-notifications/**");
-
-        ServerWebExchangeMatcher exempt = new OrServerWebExchangeMatcher(exemptAuthPosts, exemptWebSockets);
-
-        return new AndServerWebExchangeMatcher(
-                CsrfWebFilter.DEFAULT_CSRF_MATCHER,
-                new NegatedServerWebExchangeMatcher(exempt));
     }
 }

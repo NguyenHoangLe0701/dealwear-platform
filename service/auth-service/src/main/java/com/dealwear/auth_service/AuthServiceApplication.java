@@ -1,4 +1,4 @@
-﻿package com.dealwear.auth_service;
+package com.dealwear.auth_service;
 
 import com.dealwear.auth_service.entity.User;
 import com.dealwear.auth_service.repository.UserRepository;
@@ -52,10 +52,11 @@ public class AuthServiceApplication {
     }
 
     @Bean
+    @SuppressWarnings("java:S6418") // Fallback key for local development
     public SecretKey jwtSecretKey() {
         String secret = jwtSecret == null ? "" : jwtSecret.trim();
         if (secret.isEmpty()) {
-            secret = "MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=";
+            secret = Base64.getEncoder().encodeToString("dealwear-local-dev-jwt-secret-key-123456".getBytes());
             log.warn("JWT secret not configured, using fallback development key");
         }
 

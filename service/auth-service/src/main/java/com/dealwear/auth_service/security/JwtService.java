@@ -17,6 +17,7 @@ import java.util.function.Function;
 public class JwtService {
 
     private final SecretKey jwtSecretKey;
+    private static final String CLAIM_SESSION_ID = "sessionId";
 
     @Value("${jwt.expiration}")
     private long jwtExpiration;
@@ -31,12 +32,12 @@ public class JwtService {
     }
 
     public String extractSessionId(String token) {
-        return extractClaim(token, claims -> claims.get("sessionId", String.class));
+        return extractClaim(token, claims -> claims.get(CLAIM_SESSION_ID, String.class));
     }
 
     public String generateToken(UserDetails userDetails, String sessionId) {
         Map<String, Object> extraClaims = new HashMap<>();
-        extraClaims.put("sessionId", sessionId);
+        extraClaims.put(CLAIM_SESSION_ID, sessionId);
         return generateToken(extraClaims, userDetails);
     }
 
@@ -52,8 +53,8 @@ public class JwtService {
             safeClaims.put("userId", user.getId());
         }
 
-        if (extraClaims.containsKey("sessionId")) {
-            safeClaims.put("sessionId", extraClaims.get("sessionId"));
+        if (extraClaims.containsKey(CLAIM_SESSION_ID)) {
+            safeClaims.put(CLAIM_SESSION_ID, extraClaims.get(CLAIM_SESSION_ID));
         }
 
         return Jwts.builder()
