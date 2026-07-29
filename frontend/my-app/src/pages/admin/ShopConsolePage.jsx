@@ -699,6 +699,7 @@ export default function ShopConsolePage() {
 
   // Reset to page 1 on filter/search/sort change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentPage(1);
   }, [activeTab, search, sortBy]);
 

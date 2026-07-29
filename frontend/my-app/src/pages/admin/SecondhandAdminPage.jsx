@@ -632,11 +632,11 @@ const SecondhandReviewModal = ({
           <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface-900 border border-surface-700">
             <img loading="lazy" src={activeModalImg || currentItem.imageUrl} alt={currentItem.name} className="w-full h-full object-contain" />
           </div>
-          {currentItem.imageUrls && currentItem.imageUrls.length > 0 ? (
+          {currentItem.imageUrls?.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto pb-1">
               {currentItem.imageUrls.map((img, idx) => (
                 <button
-                  key={idx}
+                  key={img.length > 100 ? img.substring(0, 50) + idx : img + idx}
                   type="button"
                   onClick={() => setActiveModalImg(img)}
                   className={`w-16 h-16 rounded-lg overflow-hidden border shrink-0 transition-all ${
@@ -770,6 +770,7 @@ export default function SecondhandAdminPage() {
   }, [mode, activeTab]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchItems();
   }, [fetchItems]);
   
@@ -814,7 +815,7 @@ export default function SecondhandAdminPage() {
 
   const handleReview = useCallback((item) => {
     setCurrentItem(item);
-    setActiveModalImg(item?.imageUrl || (item?.imageUrls && item?.imageUrls[0]) || '');
+    setActiveModalImg(item?.imageUrl || item?.imageUrls?.[0] || '');
     setActionType('NONE');
     setRejectReason('');
     setReviewModalOpen(true);

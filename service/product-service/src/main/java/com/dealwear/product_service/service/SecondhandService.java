@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -24,6 +25,7 @@ public class SecondhandService {
     private final SecondhandItemRepository repository;
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final String ITEM_NOT_FOUND_MSG = "Không tìm thấy mặt hàng secondhand với mã: ";
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
 
     @Transactional
     public SecondhandItemResponse submitItem(SecondhandItemRequest request) {
@@ -31,7 +33,7 @@ public class SecondhandService {
 
         String id;
         do {
-            id = String.format("SH-%04d", (int) (Math.random() * 8999) + 1000);
+            id = String.format("SH-%04d", RANDOM.nextInt(9000) + 1000);
         } while (repository.existsById(id));
 
         String primaryImage = request.getImageUrl();
@@ -57,8 +59,8 @@ public class SecondhandService {
                 .imageUrls(imageUrlsStr)
                 .description(request.getDescription())
                 .status("PENDING")
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now(ZoneId.systemDefault()))
+                .updatedAt(LocalDateTime.now(ZoneId.systemDefault()))
                 .build();
 
         SecondhandItem saved = repository.save(item);
@@ -89,7 +91,7 @@ public class SecondhandService {
 
         item.setStatus("APPROVED");
         item.setRejectReason(null);
-        item.setUpdatedAt(LocalDateTime.now());
+        item.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
         SecondhandItem updated = repository.save(item);
         return toResponse(updated);
     }
@@ -102,7 +104,7 @@ public class SecondhandService {
 
         item.setStatus("REJECTED");
         item.setRejectReason(reason);
-        item.setUpdatedAt(LocalDateTime.now());
+        item.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
         SecondhandItem updated = repository.save(item);
         return toResponse(updated);
     }
