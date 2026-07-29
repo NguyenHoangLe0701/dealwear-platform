@@ -7,17 +7,19 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import org.redisson.api.RedissonClient;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 @SpringBootTest(classes = AffiliateServiceApplication.class)
 @ActiveProfiles("test")
 class CampaignServiceTest {
 
-    @MockBean
+    @MockitoBean
     private RedissonClient redissonClient;
 
-    @MockBean
+    @MockitoBean
     private RedisConnectionFactory redisConnectionFactory;
 
     @Autowired
@@ -25,13 +27,6 @@ class CampaignServiceTest {
 
     @Test
     void testGetAll() {
-        try {
-            System.out.println("TESTING getAllCampaigns...");
-            campaignService.getAllCampaigns();
-            System.out.println("SUCCESS!");
-        } catch (Exception e) {
-            System.out.println("EXCEPTION CAUGHT: " + e.getMessage());
-            e.printStackTrace();
-        }
+        assertDoesNotThrow(() -> campaignService.getAllCampaigns());
     }
 }
