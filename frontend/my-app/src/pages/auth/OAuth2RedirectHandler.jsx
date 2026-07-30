@@ -25,7 +25,6 @@ export default function OAuth2RedirectHandler() {
 
   useEffect(() => {
     let isMounted = true;
-    const currentTimeout = { id: null };
     
     if (!error && !isFetching.current) {
       isFetching.current = true;
@@ -47,11 +46,7 @@ export default function OAuth2RedirectHandler() {
             navigate('/', { replace: true });
           }
 
-          // Small delay lets the destination page render under the overlay,
-          // then we fade it out — feels like one seamless transition.
-          currentTimeout.id = setTimeout(() => {
-            if (isMounted) setGlobalLoading(false);
-          }, 350);
+          if (isMounted) setGlobalLoading(false);
         })
         .catch(e => {
           if (!isMounted) return;
@@ -63,7 +58,6 @@ export default function OAuth2RedirectHandler() {
 
     return () => {
       isMounted = false;
-      if (currentTimeout.id) clearTimeout(currentTimeout.id);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchStr]);

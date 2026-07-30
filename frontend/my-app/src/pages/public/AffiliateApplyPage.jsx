@@ -23,6 +23,7 @@ export default function AffiliateApplyPage() {
   });
 
   useEffect(() => {
+    let isMounted = true;
     const checkApplicationStatus = async () => {
       try {
         setLoading(true);
@@ -38,23 +39,29 @@ export default function AffiliateApplyPage() {
             }
           }
         } else {
-          setApplicationStatus('NONE');
+          if (isMounted) setApplicationStatus('NONE');
         }
-        setLoading(false);
+        if (isMounted) setLoading(false);
       } catch (error) {
         if (error.response?.status !== 404) {
           console.error('Lỗi khi kiểm tra trạng thái đăng ký:', error);
         }
-        setApplicationStatus('NONE');
-        setLoading(false);
+        if (isMounted) setApplicationStatus('NONE');
+        if (isMounted) setLoading(false);
       }
     };
 
     if (isAuthenticated) {
       checkApplicationStatus();
     } else {
-      setLoading(false);
+      setTimeout(() => {
+        if (isMounted) setLoading(false);
+      }, 0);
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [isAuthenticated, user?.role, navigate]);
 
   const handleSubmit = async (e) => {
