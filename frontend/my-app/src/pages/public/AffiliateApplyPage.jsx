@@ -40,12 +40,12 @@ export default function AffiliateApplyPage() {
         } else {
           setApplicationStatus('NONE');
         }
+        setLoading(false);
       } catch (error) {
         if (error.response?.status !== 404) {
           console.error('Lỗi khi kiểm tra trạng thái đăng ký:', error);
         }
         setApplicationStatus('NONE');
-      } finally {
         setLoading(false);
       }
     };
@@ -73,10 +73,10 @@ export default function AffiliateApplyPage() {
       await api.post('/affiliates/applications', form);
       toast.success('Đã gửi đơn đăng ký thành công!');
       setApplicationStatus('PENDING');
+      setSubmitLoading(false);
     } catch (error) {
       const msg = error.response?.data?.message || 'Có lỗi xảy ra khi gửi đơn đăng ký';
       toast.error(msg);
-    } finally {
       setSubmitLoading(false);
     }
   };

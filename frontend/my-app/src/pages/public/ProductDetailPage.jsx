@@ -532,6 +532,7 @@ export default function ProductDetailPage() {
         if (!prodRes.success || ignore) {
           if (!ignore) {
             setProduct(null);
+            setIsLoading(false);
           }
           return;
         }
@@ -552,9 +553,9 @@ export default function ProductDetailPage() {
             setRelated(relatedRes.data.content.filter(p => String(p.id) !== String(id)).slice(0, 4));
           }
         }
+        if (!ignore) setIsLoading(false);
       } catch (err) {
         console.error("Failed to fetch product details", err);
-      } finally {
         if (!ignore) setIsLoading(false);
       }
     };

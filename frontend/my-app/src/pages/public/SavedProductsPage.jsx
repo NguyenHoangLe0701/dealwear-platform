@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useContext } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
-import { Heart, PackageSearch, Trash2, ChevronRight, Home, ShoppingBag, Share2, Sparkles, SlidersHorizontal, Search, X, CheckSquare, Square, ChevronDown } from 'lucide-react';
+import { Trash2, ChevronRight, Home, Share2, Sparkles, Search, X, CheckSquare, Square, ChevronDown, PackageSearch } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 import { AuthContext } from '../../store/AuthContext';
@@ -40,9 +40,6 @@ const ITEMS_PER_PAGE = 24;
 export default function SavedProductsPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  // We export setSavedProducts in the context if we want to mock it.
-  // Wait, useSavedProducts only exposes savedProducts and refreshFavorites. 
-  // Let's grab context to inject mock.
   const { savedProducts, toggleSaveProduct, clearSavedProducts } = useSavedProducts();
   const { user } = useContext(AuthContext);
 
@@ -50,24 +47,19 @@ export default function SavedProductsPage() {
   const [productToRemove, setProductToRemove] = useState(null);
   const [copySuccess, setCopySuccess] = useState(false);
   
-  // Shared link states
   const [sharedProducts, setSharedProducts] = useState([]);
   const [isFetchingShared, setIsFetchingShared] = useState(false);
   
-  // Toolbar states
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [sort, setSort] = useState('newest');
   
-  // Select mode states
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
   
-  // Pagination state
   const [page, setPage] = useState(1);
   const searchStr = location.search;
 
-  // Determine if viewing shared link
   const sharedIdsFromUrl = useMemo(() => {
     const params = new URLSearchParams(searchStr);
     return params.get('shared');
@@ -81,10 +73,10 @@ export default function SavedProductsPage() {
         try {
           const res = await api.get(`/products/public/bulk?ids=${sharedIdsFromUrl}`);
           setSharedProducts(res.data || []);
-        } catch (e) {
-          console.error('Lỗi khi tải sản phẩm được chia sẻ', e);
+          setIsFetchingShared(false);
+        } catch (error) {
+          console.error('Lỗi khi tải sản phẩm được chia sẻ', error);
           toast.error('Không thể tải danh sách chia sẻ.');
-        } finally {
           setIsFetchingShared(false);
         }
       };
@@ -92,51 +84,40 @@ export default function SavedProductsPage() {
     }
   }, [isViewingShared, sharedIdsFromUrl]);
 
-  // Base list to display
   const baseProducts = isViewingShared ? sharedProducts : savedProducts;
 
-  // Available categories for filter dropdown
   const availableCategories = useMemo(() => {
     const cats = new Set(baseProducts.map(p => p.category).filter(Boolean));
     return Array.from(cats);
   }, [baseProducts]);
 
-  // Derived filtered & sorted
   const processedProducts = useMemo(() => {
     let result = [...baseProducts];
 
-    // Filter by search
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(p => p.name?.toLowerCase().includes(q) || p.brand?.toLowerCase().includes(q));
     }
 
-    // Filter by category
     if (categoryFilter) {
       result = result.filter(p => p.category === categoryFilter);
     }
 
-    // Sort
     if (sort === 'price-asc') {
       result.sort((a, b) => (a.price || 0) - (b.price || 0));
     } else if (sort === 'price-desc') {
       result.sort((a, b) => (b.price || 0) - (a.price || 0));
-    } else if (sort === 'newest') {
-      // In this app, newest items are usually at the beginning of the savedProducts array.
-      // We'll leave it in original order.
     }
     
     return result;
   }, [baseProducts, search, categoryFilter, sort]);
 
-  // Paginated data
   const displayProducts = useMemo(() => {
     return processedProducts.slice(0, page * ITEMS_PER_PAGE);
   }, [processedProducts, page]);
 
   const hasMore = displayProducts.length < processedProducts.length;
 
-  // Bulk actions
   const handleToggleSelect = (id) => {
     setSelectedIds(prev => {
       const newSet = new Set(prev);
@@ -173,7 +154,6 @@ export default function SavedProductsPage() {
     }
   };
 
-  // Fetch suggestions
   const [suggestions, setSuggestions] = useState([]);
   useEffect(() => {
     const fetchSuggestions = async () => {
@@ -348,8 +328,10 @@ export default function SavedProductsPage() {
                 {displayProducts.map((product, i) => (
                   <MotionDiv key={product.id} variants={itemVariants} layout className="relative group">
                     {isSelectMode && (
-                      <div 
-                        className="absolute inset-0 z-20 cursor-pointer rounded-[2rem] border-[3px] transition-colors bg-black/5"
+                      <button 
+                        type="button"
+                        aria-label="Chọn sản phẩm"
+                        className="absolute inset-0 w-full h-full z-20 cursor-pointer rounded-[2rem] border-[3px] transition-colors bg-black/5"
                         style={{ borderColor: selectedIds.has(product.id) ? '#3b82f6' : 'transparent' }}
                         onClick={() => handleToggleSelect(product.id)}
                       >
@@ -360,7 +342,7 @@ export default function SavedProductsPage() {
                             <Square className="w-8 h-8 text-gray-400 bg-white/80 rounded-lg backdrop-blur-sm" />
                           )}
                         </div>
-                      </div>
+                      </button>
                     )}
                     
                     <div className={isSelectMode ? 'pointer-events-none opacity-90 scale-[0.98] transition-transform' : 'transition-transform'}>
