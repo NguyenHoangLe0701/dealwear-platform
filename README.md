@@ -35,6 +35,10 @@ Hệ sinh thái DealWear không ngừng mở rộng với các đối tác chấ
 
 Dự án sử dụng kiến trúc **Microservices** tiên tiến, chia tách các domain nghiệp vụ độc lập, giúp hệ thống bền bỉ, dễ dàng nâng cấp và bảo trì.
 
+> 📸 **Sơ đồ Kiến trúc Hệ thống (System Architecture Diagram)**
+>
+> ![DealWear Architecture](docs/assets/architecture.png)
+
 ### 🚀 Backend (Java Ecosystem)
 - ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/spring_boot-%236DB33F.svg?style=flat-square&logo=springboot&logoColor=white): Nền tảng cốt lõi, mạnh mẽ, bảo mật và hiệu suất cao.
 - ![Spring Cloud](https://img.shields.io/badge/Spring_Cloud-6DB33F?style=flat-square&logo=spring&logoColor=white): Đóng vai trò API Gateway, quản lý định tuyến, xác thực và cân bằng tải.
