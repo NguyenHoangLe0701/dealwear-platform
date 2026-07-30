@@ -20,9 +20,7 @@ Hệ thống n8n được cấu hình với các luồng công việc (Workflows
 
 ## 📸 Hình Ảnh N8N Workflow
 
-> *(Bạn hãy chèn hình ảnh giao diện các node trong n8n workflow của bạn vào đây)*
-
-![n8n Workflow](../assets/n8n-workflow.png)
+![n8n Workflow](./assets/n8n.png)
 
 ---
 *Tài liệu này mô tả kiến trúc Data Ingestion tự động của hệ thống DealWear.*

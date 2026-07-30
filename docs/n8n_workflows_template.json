@@ -10,14 +10,18 @@
       "name": "1. Nhận Data từ Crawler",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [100, 300]
+      "position": [
+        100,
+        300
+      ],
+      "id": "a1111111-1111-4111-a111-111111111111"
     },
     {
       "parameters": {
         "conditions": {
           "boolean": [
             {
-              "value1": "={{$json.body.data.length > 0}}",
+              "value1": "={{ Boolean($json.body && $json.body.data && $json.body.data.length > 0) }}",
               "value2": true
             }
           ]
@@ -26,17 +30,25 @@
       "name": "2. IF: Có sản phẩm mới không?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [300, 300]
+      "position": [
+        320,
+        300
+      ],
+      "id": "a2222222-2222-4222-a222-222222222222"
     },
     {
       "parameters": {
-        "batchSize": 1,
+        "fieldToSplitOut": "body.data",
         "options": {}
       },
-      "name": "3. Tách mảng (Split In Batches)",
-      "type": "n8n-nodes-base.splitInBatches",
+      "name": "3. Tách mảng sản phẩm",
+      "type": "n8n-nodes-base.itemLists",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        540,
+        300
+      ],
+      "id": "a3333333-3333-4333-a333-333333333333",
       "notesInFlow": true,
       "notes": "Chống nghẽn API Gemini"
     },
@@ -45,130 +57,178 @@
         "amount": 2,
         "unit": "seconds"
       },
-      "name": "4. Wait (Delay)",
+      "name": "4. Wait (Delay 2s)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1,
-      "position": [700, 300],
-      "notes": "Tránh bị Limit Rate"
+      "position": [
+        760,
+        300
+      ],
+      "id": "a4444444-4444-4444-a444-444444444444",
+      "notes": "Tránh bị Rate Limit"
     },
     {
       "parameters": {
         "method": "POST",
         "url": "http://api-gateway:8080/api/v1/ai/analyze-product",
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "caption",
-              "value": "={{$json.caption}}"
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"caption\": \"{{ $json.payloadForProductService ? $json.payloadForProductService.description : '' }}\",\n  \"shortcode\": \"{{ $json.shortcode }}\"\n}",
         "options": {}
       },
       "name": "5. Gọi AI Xử Lý JSON",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 3,
-      "position": [900, 300]
+      "position": [
+        980,
+        300
+      ],
+      "id": "a5555555-5555-4555-a555-555555555555"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://api-gateway:8080/api/v1/products/partner-shops/{{ $('1. Nhận Data từ Crawler').item.json.body.shopId }}/sync-ai",
+        "url": "=http://api-gateway:8080/api/v1/products/partner-shops/{{ $('1. Nhận Data từ Crawler').item.json.body.shopId }}/sync-ai",
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "aiData",
-              "value": "={{$json}}"
-            },
-            {
-              "name": "imageUrls",
-              "value": "={{ $('1. Nhận Data từ Crawler').item.json.body.data[0].images }}"
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"aiData\": {{ JSON.stringify($json) }},\n  \"imageUrls\": {{ JSON.stringify($('3. Tách mảng sản phẩm').item.json.images) }}\n}",
         "options": {}
       },
-      "name": "6. Lưu Database",
+      "name": "6. Lưu Database Backend",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 3,
-      "position": [1100, 300]
+      "position": [
+        1200,
+        300
+      ],
+      "id": "a6666666-6666-4666-a666-666666666666"
     },
     {
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=✅ Đã phân tích và lưu: {{$json.body.title}}"
+        "text": "=✅ Đã cào & lưu sản phẩm DealWear:\nTên: {{ $json.name || $json.title }}\nShortcode: {{ $('3. Tách mảng sản phẩm').item.json.shortcode }}\nLink ảnh: {{ $('3. Tách mảng sản phẩm').item.json.images[0] }}"
       },
       "name": "7. Báo Telegram",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [1300, 300]
+      "position": [
+        1420,
+        300
+      ],
+      "id": "a7777777-7777-4777-a777-777777777777"
     },
     {
       "parameters": {},
       "name": "Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
-      "position": [100, 600]
+      "position": [
+        100,
+        550
+      ],
+      "id": "a8888888-8888-4888-a888-888888888888"
     },
     {
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=🚨 LỖI CRAWLER / AI:\nWorkflow: {{$workflow.name}}\nLỗi: {{$json.error.message}}"
+        "text": "=🚨 LỖI CRAWLER WORKFLOW:\nWorkflow: {{ $workflow.name }}\nChi tiết lỗi: {{ $json.error ? $json.error.message : 'N/A' }}"
       },
       "name": "Báo Lỗi Telegram",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [300, 600]
+      "position": [
+        320,
+        550
+      ],
+      "id": "a9999999-9999-4999-a999-999999999999"
     }
   ],
   "connections": {
     "1. Nhận Data từ Crawler": {
       "main": [
-        [{"node": "2. IF: Có sản phẩm mới không?", "type": "main", "index": 0}]
+        [
+          {
+            "node": "2. IF: Có sản phẩm mới không?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "2. IF: Có sản phẩm mới không?": {
       "main": [
-        [{"node": "3. Tách mảng (Split In Batches)", "type": "main", "index": 0}]
+        [
+          {
+            "node": "3. Tách mảng sản phẩm",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "3. Tách mảng (Split In Batches)": {
+    "3. Tách mảng sản phẩm": {
       "main": [
-        [{"node": "4. Wait (Delay)", "type": "main", "index": 0}]
+        [
+          {
+            "node": "4. Wait (Delay 2s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "4. Wait (Delay)": {
+    "4. Wait (Delay 2s)": {
       "main": [
-        [{"node": "5. Gọi AI Xử Lý JSON", "type": "main", "index": 0}]
+        [
+          {
+            "node": "5. Gọi AI Xử Lý JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "5. Gọi AI Xử Lý JSON": {
       "main": [
-        [{"node": "6. Lưu Database", "type": "main", "index": 0}]
+        [
+          {
+            "node": "6. Lưu Database Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "6. Lưu Database": {
+    "6. Lưu Database Backend": {
       "main": [
-        [{"node": "7. Báo Telegram", "type": "main", "index": 0}]
-      ]
-    },
-    "7. Báo Telegram": {
-      "main": [
-        [{"node": "3. Tách mảng (Split In Batches)", "type": "main", "index": 0}]
+        [
+          {
+            "node": "7. Báo Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Error Trigger": {
       "main": [
-        [{"node": "Báo Lỗi Telegram", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Báo Lỗi Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
   "settings": {
     "executionOrder": "v1",
     "saveExecutionProgress": true,
-    "saveManualExecutions": true,
-    "errorWorkflow": "Error Trigger"
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "dealwear-n8n-instance"
   }
 }
