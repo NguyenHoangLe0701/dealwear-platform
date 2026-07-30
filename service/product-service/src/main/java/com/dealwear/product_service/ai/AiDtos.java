@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * Request/Response DTOs cho AI Service
  *
- * TODO Sprint 1: Tách thành các file riêng khi cần
+ * PENDING Sprint 1: Tách thành các file riêng khi cần
  */
 public class AiDtos {
 

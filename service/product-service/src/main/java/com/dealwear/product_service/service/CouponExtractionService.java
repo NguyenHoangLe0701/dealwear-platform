@@ -49,7 +49,7 @@ public class CouponExtractionService {
     public Map<String, Object> extractAndSaveCoupon(String rawText, String shopId, String affiliateUrl) {
         log.info("[DATA MINING] Bắt đầu khai thác văn bản deal thô...");
 
-        String extractedCode = extractPattern(CODE_PATTERN, rawText, "DEALWEAR" + (int)(Math.random() * 900 + 100));
+        String extractedCode = extractPattern(CODE_PATTERN, rawText, "DEALWEAR" + (new java.util.Random().nextInt(900) + 100));
         String extractedDiscount = extractPattern(DISCOUNT_PATTERN, rawText, "Giảm 10%");
         BigDecimal minOrderValue = parseMinOrderValue(rawText);
 

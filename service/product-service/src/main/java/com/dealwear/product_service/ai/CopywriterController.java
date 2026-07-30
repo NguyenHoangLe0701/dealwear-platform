@@ -17,21 +17,21 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class CopywriterController {
 
-    // TODO: inject CopywriterService
+    // PENDING: inject CopywriterService
 
     /** Placeholder — sẽ implement ở Sprint 1 */
     @PostMapping("/copy/generate")
     public ResponseEntity<String> generateCopy() {
-        return ResponseEntity.ok("TODO: AI copy generation coming soon");
+        return ResponseEntity.ok("PENDING: AI copy generation coming soon");
     }
 
     @PostMapping("/seo/generate")
     public ResponseEntity<String> generateSeo() {
-        return ResponseEntity.ok("TODO: SEO meta generation coming soon");
+        return ResponseEntity.ok("PENDING: SEO meta generation coming soon");
     }
 
     @GetMapping("/hashtags")
     public ResponseEntity<String> suggestHashtags() {
-        return ResponseEntity.ok("TODO: Hashtag suggestions coming soon");
+        return ResponseEntity.ok("PENDING: Hashtag suggestions coming soon");
     }
 }

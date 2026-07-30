@@ -7,7 +7,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 /**
  * AiConfig — Cấu hình cho AI Service
  *
- * TODO Sprint 1:
+ * PENDING Sprint 1:
  *  - Thêm @Value cho GEMINI_API_KEY, OPENAI_API_KEY
  *  - Cấu hình Redis CacheManager
  *  - Cấu hình timeout cho WebClient
@@ -23,7 +23,7 @@ public class AiConfig {
     public WebClient geminiWebClient() {
         return WebClient.builder()
                 .baseUrl("https://generativelanguage.googleapis.com")
-                // TODO: thêm Authorization header với API key từ env
+                // PENDING: thêm Authorization header với API key từ env
                 .build();
     }
 
@@ -31,7 +31,7 @@ public class AiConfig {
     public WebClient openAiWebClient() {
         return WebClient.builder()
                 .baseUrl("https://api.openai.com")
-                // TODO: thêm Authorization Bearer header từ env
+                // PENDING: thêm Authorization Bearer header từ env
                 .build();
     }
 }

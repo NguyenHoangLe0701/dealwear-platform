@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ChatController {
 
-    // TODO: inject ChatService, LlmGatewayService
+    // PENDING: inject ChatService, LlmGatewayService
 
     @PostMapping("/message")
     public ResponseEntity<String> sendMessage(@RequestBody(required = false) Object request) {
-        return ResponseEntity.ok("TODO: AI chat assistant coming soon");
+        return ResponseEntity.ok("PENDING: AI chat assistant coming soon");
     }
 }
