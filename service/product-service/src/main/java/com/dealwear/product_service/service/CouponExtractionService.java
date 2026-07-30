@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 public class CouponExtractionService {
 
     private static final Logger log = LoggerFactory.getLogger(CouponExtractionService.class);
+    private static final java.util.Random RANDOM = new java.util.Random();
 
     // Regex Patterns khai thác thuộc tính deal (Tối ưu hóa tránh Backtracking & Hỗ trợ chuẩn Unicode)
     private static final Pattern CODE_PATTERN = Pattern.compile(
@@ -49,7 +50,7 @@ public class CouponExtractionService {
     public Map<String, Object> extractAndSaveCoupon(String rawText, String shopId, String affiliateUrl) {
         log.info("[DATA MINING] Bắt đầu khai thác văn bản deal thô...");
 
-        String extractedCode = extractPattern(CODE_PATTERN, rawText, "DEALWEAR" + (new java.util.Random().nextInt(900) + 100));
+        String extractedCode = extractPattern(CODE_PATTERN, rawText, "DEALWEAR" + (RANDOM.nextInt(900) + 100));
         String extractedDiscount = extractPattern(DISCOUNT_PATTERN, rawText, "Giảm 10%");
         BigDecimal minOrderValue = parseMinOrderValue(rawText);
 
