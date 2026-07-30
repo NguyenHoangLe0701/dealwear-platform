@@ -55,17 +55,7 @@ Hệ thống cung cấp hệ sinh thái API RESTful phong phú, được tài li
 > 📸 **Giao diện Swagger UI tập trung**
 >
 > ![Swagger UI](docs/assets/swagger-ui.png)
----
 
-## 🛡️ Chất Lượng Mã Nguồn & Bảo Mật (Quality & Security)
-
-Dự án đặt tiêu chuẩn rất cao về Code Quality và Security. Mã nguồn liên tục được phân tích tự động bằng **SonarQube / SonarCloud** để đảm bảo không có lỗ hổng bảo mật hay mã rác (Code Smells).
-
-> 📸 **Báo cáo Security Rating (SonarQube)**
-> 
-> ![SonarQube Security Rating](docs/assets/SonarCloud.png)
-
----
 
 ## ⚙️ Quy Trình CI/CD (Continuous Integration / Deployment)
 
@@ -74,6 +64,14 @@ Mọi thay đổi mã nguồn đều được kiểm tra khắt khe qua Pipeline
 > 📸 **Sơ đồ / Hình ảnh luồng CI/CD Pipeline**
 > 
 > ![CI/CD Pipeline](docs/assets/CICD.png)
+
+---
+
+## 🤖 Tự Động Hóa Thu Thập Dữ Liệu (n8n Automation)
+
+Dự án tích hợp hệ thống luồng tự động (Workflow Automation) thông qua **n8n** để tự động cào (scrape) dữ liệu, hình ảnh và xu hướng thời trang từ **Instagram**, xử lý làm sạch và đẩy (ingest) vào Database định kỳ.
+
+👉 **[Xem chi tiết Kiến trúc Scraping bằng n8n tại đây](docs/N8N_AUTOMATION.md)**
 
 ---
 
@@ -122,6 +120,7 @@ npm run dev
 ```
 
 ### 4. Triển Khai Lên Kubernetes (K8s)
+Đảm bảo bạn đã có Cluster K8s (Minikube / Docker Desktop / EKS). Chạy các lệnh sau để triển khai toàn bộ hệ thống:
 ```bash
 kubectl apply -f infrastructure/k8s/config/
 kubectl apply -f infrastructure/k8s/infra/
@@ -129,12 +128,9 @@ kubectl apply -f infrastructure/k8s/gateway/
 kubectl apply -f infrastructure/k8s/affiliate-service/
 ```
 
----
-
-## 📖 Tài Liệu (Documentation)
-
-- [Hướng dẫn triển khai chi tiết (Vercel & Render)](docs/Tiến%20độ%20công%20việc/DETAILED_DEPLOYMENT_GUIDE.md)
-- [Hướng dẫn triển khai cơ bản](docs/Tiến%20độ%20công%20việc/DEPLOYMENT_GUIDE.md)
+> 📸 **Hệ thống Microservices đang chạy trên Kubernetes**
+> 
+> ![Kubernetes Pods](docs/assets/k8s-pods.png)
 
 ---
 *Phát triển bởi đội ngũ DealWear - Kiến tạo nền tảng mua sắm thời đại mới!* 💎
