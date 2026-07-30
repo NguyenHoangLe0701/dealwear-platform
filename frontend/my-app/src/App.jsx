@@ -24,8 +24,8 @@ function AffiliateTracker() {
         d.setTime(d.getTime() + (30*24*60*60*1000));
         document.cookie = `dealwear_affiliate_ref=${ref};expires=${d.toUTCString()};path=/;SameSite=Lax`;
       }
-    } catch (_) {
-      // ignore
+    } catch (error) {
+      console.error(error);
     }
   }, []);
   return null;

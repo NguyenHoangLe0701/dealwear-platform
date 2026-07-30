@@ -13,7 +13,13 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.csrf.CookieServerCsrfTokenRepository;
 import org.springframework.security.web.server.csrf.ServerCsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
+import org.springframework.security.web.server.util.matcher.NegatedServerWebExchangeMatcher;
+import org.springframework.security.web.server.util.matcher.AndServerWebExchangeMatcher;
+import org.springframework.security.web.server.util.matcher.OrServerWebExchangeMatcher;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
+import org.springframework.http.HttpMethod;
 import org.springframework.web.server.WebFilter;
+import reactor.core.publisher.Mono;
 
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
@@ -48,17 +54,28 @@ public class SecurityConfig {
         // Cấu hình RequestAttributeHandler để bắt buộc sinh token trên tất cả request
         ServerCsrfTokenRequestAttributeHandler requestHandler = new ServerCsrfTokenRequestAttributeHandler();
         
-        http
-            .csrf(csrf -> csrf
-                .csrfTokenRepository(CookieServerCsrfTokenRepository.withHttpOnlyFalse())
-                .csrfTokenRequestHandler(requestHandler)
-                .requireCsrfProtectionMatcher(ServerWebExchangeMatchers.pathMatchers(
+        ServerWebExchangeMatcher requireCsrf = new OrServerWebExchangeMatcher(
+                ServerWebExchangeMatchers.pathMatchers(HttpMethod.POST, "/**"),
+                ServerWebExchangeMatchers.pathMatchers(HttpMethod.PUT, "/**"),
+                ServerWebExchangeMatchers.pathMatchers(HttpMethod.PATCH, "/**"),
+                ServerWebExchangeMatchers.pathMatchers(HttpMethod.DELETE, "/**")
+        );
+                
+        ServerWebExchangeMatcher ignorePaths = new NegatedServerWebExchangeMatcher(
+                ServerWebExchangeMatchers.pathMatchers(
                         // Vô hiệu hóa CSRF cho các API POST/PUT/DELETE đặc biệt cần thiết (Webhook, Auth)
                         "/api/v1/webhook/**",
                         "/api/v1/auth/login",
                         "/api/v1/auth/register",
                         "/api/v1/auth/refresh"
-                ).negate())
+                )
+        );
+
+        http
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieServerCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(requestHandler)
+                .requireCsrfProtectionMatcher(new AndServerWebExchangeMatcher(requireCsrf, ignorePaths))
             )
             .cors(ServerHttpSecurity.CorsSpec::disable)
             .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
@@ -70,13 +87,14 @@ public class SecurityConfig {
     
     // Đảm bảo Cookie CSRF được đẩy về ngay lập tức (dùng cho React Single Page App)
     @Bean
+    @SuppressWarnings("unchecked")
     WebFilter csrfCookieWebFilter() {
         return (exchange, chain) -> {
-            org.springframework.security.web.server.csrf.CsrfToken csrfToken = 
-                exchange.getAttribute(org.springframework.security.web.server.csrf.CsrfToken.class.getName());
-            if (csrfToken != null) {
+            Mono<org.springframework.security.web.server.csrf.CsrfToken> csrfTokenMono = 
+                (Mono<org.springframework.security.web.server.csrf.CsrfToken>) exchange.getAttribute(org.springframework.security.web.server.csrf.CsrfToken.class.getName());
+            if (csrfTokenMono != null) {
                 // Subscription trigger token generation
-                return csrfToken.doOnSuccess(token -> {}).then(chain.filter(exchange));
+                return csrfTokenMono.doOnSuccess(token -> {}).then(chain.filter(exchange));
             }
             return chain.filter(exchange);
         };

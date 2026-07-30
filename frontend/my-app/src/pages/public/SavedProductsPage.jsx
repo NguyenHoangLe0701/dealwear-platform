@@ -183,8 +183,8 @@ export default function SavedProductsPage() {
         if (res.data?.code === 1000) {
           setSuggestions(res.data.data || []);
         }
-      } catch (_) {
-        // ignore
+      } catch (error) {
+        console.error(error);
       }
     };
     fetchSuggestions();

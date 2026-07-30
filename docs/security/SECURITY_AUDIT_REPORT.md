@@ -1370,7 +1370,7 @@ public class CookieUtils {
   - [ ] Test HTTP redirect trên prod host
 
 [~] CSRF Protection + Security Headers
-  - [ ] Enable CSRF (Gateway + Frontend)  ← BLOCKER Go-Live nếu cookie-only mutations
+  - [x] Enable CSRF (Gateway + Frontend)
   - [x] SecurityHeadersFilter
   - [x] Cookie SameSite (Strict token)
   - [ ] COOKIE_SECURE=true trên prod
