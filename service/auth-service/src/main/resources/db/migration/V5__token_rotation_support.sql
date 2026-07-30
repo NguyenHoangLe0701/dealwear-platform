@@ -22,11 +22,11 @@ ALTER TABLE refresh_tokens DROP CONSTRAINT IF EXISTS refresh_tokens_user_id_key;
 
 -- Bước 3: Thêm cột token_family — nhóm các token rotation lại với nhau
 ALTER TABLE refresh_tokens
-    ADD COLUMN token_family VARCHAR(255) NOT NULL DEFAULT '';
+    ADD COLUMN IF NOT EXISTS token_family VARCHAR(255) NOT NULL DEFAULT '';
 
 -- Bước 4: Thêm cột revoked — đánh dấu token cũ sau mỗi lần rotation
 ALTER TABLE refresh_tokens
-    ADD COLUMN revoked BOOLEAN NOT NULL DEFAULT false;
+    ADD COLUMN IF NOT EXISTS revoked BOOLEAN NOT NULL DEFAULT false;
 
 -- Bước 5: Indexes cho Token Rotation
 -- Index tìm kiếm theo family (cho Replay Attack Detection: revoke toàn bộ family)
