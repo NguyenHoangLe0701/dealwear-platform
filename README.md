@@ -21,6 +21,14 @@ DealWear không chỉ là một nền tảng E-Commerce thông thường mà cò
 > 
 > ![Giao diện Sản phẩm Affiliate](docs/assets/shopaffilate.png)
 
+## ✨ Tính Năng Nổi Bật (Key Features)
+
+- **Xác Thực Đa Kênh:** Tích hợp đăng nhập an toàn qua Google/Facebook (OAuth2) và tài khoản nội bộ (Bảo mật 2 lớp JWT + RBAC).
+- **Hệ Sinh Thái Affiliate:** Tự động sinh Link Tiếp thị liên kết (Tracking link), theo dõi đơn hàng và tính toán hoa hồng tự động cho Publisher.
+- **Sản Phẩm & Khuyến Mãi:** Quản lý kho hàng thời trang chuyên sâu (Vintage, Archive), hỗ trợ Flash Sale và Voucher độc quyền.
+- **Thông Báo Tức Thì:** Hệ thống bắn thông báo qua Email (SMTP) và Webhook với độ trễ thấp (Asynchronous qua Kafka/Redis).
+- **Thu Thập Dữ Liệu:** Hệ thống Bot n8n tự động cào (scrape) xu hướng thời trang từ Instagram để đồng bộ kho dữ liệu lớn.
+
 ## 🤝 Đối Tác Hợp Tác (Partner Shops)
 
 Hệ sinh thái DealWear không ngừng mở rộng với các đối tác chất lượng. Một trong những cửa hàng đối tác chiến lược hiện tại:
@@ -49,6 +57,11 @@ Dự án sử dụng kiến trúc **Microservices** tiên tiến, chia tách cá
 ### 🎨 Frontend (Modern Web)
 - ![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat-square&logo=react&logoColor=%2361DAFB) ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=flat-square&logo=vite&logoColor=white): Tối ưu tốc độ phát triển và mang lại trải nghiệm người dùng (UX) mượt mà.
 - ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=flat-square&logo=tailwind-css&logoColor=white): Utility-first CSS framework giúp xây dựng UI linh hoạt, giao diện hiện đại.
+
+### ☁️ DevOps & Infrastructure
+- ![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat-square&logo=docker&logoColor=white) ![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=flat-square&logo=kubernetes&logoColor=white): Đóng gói và điều phối container trên Môi trường Cloud, đảm bảo tính sẵn sàng cao (High Availability).
+- ![GitHub Actions](https://img.shields.io/badge/github%20actions-%232671E5.svg?style=flat-square&logo=githubactions&logoColor=white): Triển khai luồng CI/CD (Build, Test, Push Image) tự động hóa.
+- ![SonarQube](https://img.shields.io/badge/SonarQube-black?style=flat-square&logo=sonarqube&logoColor=4E9BCD): Kiểm định chất lượng mã nguồn (SAST) và rà soát lỗi bảo mật.
 
 ---
 
