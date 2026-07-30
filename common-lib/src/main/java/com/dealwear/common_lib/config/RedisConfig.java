@@ -35,6 +35,7 @@ import java.util.Map;
 @Configuration
 @EnableCaching
 @ConditionalOnClass(RedisTemplate.class)
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "spring.cache.type", havingValue = "redis", matchIfMissing = true)
 public class RedisConfig implements CachingConfigurer {
 
     // ═══ Cache Names — dùng constants tránh typo ═══
