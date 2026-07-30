@@ -1,69 +1,118 @@
-# DealWear Platform: Integrated E-commerce & Affiliate Management Platform
+# 🛍️ DealWear Platform: Hệ Thống E-Commerce & Affiliate Toàn Diện
+
+<div align="center">
 
 [![Build Status](https://github.com/NguyenHoangLe0701/dealwear-platform/actions/workflows/maven.yml/badge.svg)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=bugs)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
 
-DealWear là một nền tảng mua sắm thời trang hiện đại được xây dựng trên kiến trúc **Microservices**, tích hợp hệ thống Affiliate Marketing mạnh mẽ. Dự án sử dụng kết hợp giữa **Spring Boot (Backend)** và **React (Frontend)** để tối ưu khả năng mở rộng và hiệu năng.
+*Nền tảng mua sắm thời trang thế hệ mới tích hợp hệ thống Affiliate Marketing mạnh mẽ, được xây dựng trên kiến trúc Microservices hiện đại, tối ưu khả năng mở rộng, hiệu năng và trải nghiệm người dùng.*
+
+</div>
 
 ---
+
+## 🌟 Giới Thiệu (About The Project)
+
+DealWear không chỉ là một nền tảng E-Commerce thông thường mà còn là một hệ sinh thái kết nối người bán, người mua và các nhà tiếp thị liên kết (Affiliate Marketers).
+
+> 📸 **Giao diện Sản phẩm Affiliate hiện tại (Product UI)**
+> 
+> ![Giao diện Sản phẩm Affiliate](docs/assets/shopaffilate.png)
+
+## 🤝 Đối Tác Hợp Tác (Partner Shops)
+
+Hệ sinh thái DealWear không ngừng mở rộng với các đối tác chất lượng. Một trong những cửa hàng đối tác chiến lược hiện tại:
+
+- **Tên Shop:** aphiau_garments (Aphiau gallery)
+- **Địa chỉ:** 313 Hoàng Sa, Tân Định, Quận 1, TP. Hồ Chí Minh
+- **Ngành hàng:** Thời trang Archive, Vintage, Buy - Sell - Rent - Trading
+
+![Aphiau Garments - Đối tác DealWear](docs/assets/shopdoitac.png)
 
 ## 🏗️ Kiến trúc & Công nghệ (Tech Stack)
 
+Dự án sử dụng kiến trúc **Microservices** tiên tiến, chia tách các domain nghiệp vụ độc lập, giúp hệ thống bền bỉ, dễ dàng nâng cấp và bảo trì.
+
 ### 🚀 Backend (Java Ecosystem)
-- **Java 21 & Spring Boot 3.4.x**: Sử dụng các phiên bản mới nhất để tận dụng hiệu năng vượt trội và các tính năng bảo mật hiện đại.
-- **Spring Cloud Gateway**: Đóng vai trò là cửa ngõ duy nhất (API Gateway), quản lý định tuyến, bảo mật và cân bằng tải.
-- **Spring Data JPA & MySQL**: Quản lý dữ liệu quan hệ một cách tin cậy và hiệu quả.
-- **Apache Kafka & RabbitMQ**: Hệ thống hàng đợi tin nhắn (Message Broker) giúp các dịch vụ giao tiếp bất đồng bộ, đảm bảo tính nhất quán dữ liệu và giảm độ trễ.
-- **Lombok**: Giúp mã nguồn gọn gàng, giảm thiểu mã thừa (boilerplate).
+- **Java 21 & Spring Boot 3.4.x**: Nền tảng cốt lõi, mạnh mẽ, bảo mật và hiệu suất cao.
+- **Spring Cloud Gateway**: Đóng vai trò API Gateway, quản lý định tuyến, xác thực và cân bằng tải.
+- **Spring Data JPA & PostgreSQL/MySQL**: Quản lý dữ liệu quan hệ an toàn, đảm bảo ACID.
+- **Redis**: Caching dữ liệu tốc độ cao (danh sách Hot Deals, User Session).
+- **Apache Kafka & RabbitMQ**: Hệ thống Message Broker xử lý sự kiện bất đồng bộ.
 
 ### 🎨 Frontend (Modern Web)
-- **React 18 & Vite**: Đảm bảo tốc độ phát triển nhanh và trải nghiệm người dùng mượt mà.
-- **Tailwind CSS**: Framework CSS hiện đại giúp thiết kế giao diện tùy chỉnh nhanh chóng và đẹp mắt.
-
-### 🛠️ DevOps & Infrastructure
-- **Docker & Docker Compose**: Đóng gói ứng dụng thành các container, giúp chạy dự án đồng nhất trên mọi môi trường.
-- **Kubernetes (K8s)**: Hệ thống điều phối container chuyên nghiệp, giúp tự động mở rộng (scaling) và quản lý dịch vụ linh hoạt.
-- **GitHub Actions**: Tự động hóa quy trình xây dựng (Build), kiểm thử (Test) và triển khai (CI/CD).
+- **React 18 & Vite**: Tối ưu tốc độ phát triển và mang lại trải nghiệm người dùng (UX) mượt mà.
+- **Tailwind CSS**: Utility-first CSS framework giúp xây dựng UI linh hoạt, giao diện hiện đại.
 
 ---
 
-## 📂 Cấu trúc Thư mục (Project Structure)
+## 🛡️ Chất Lượng Mã Nguồn & Bảo Mật (Quality & Security)
 
-Dự án được tổ chức theo mô hình **Monorepo** để dễ dàng quản lý mã nguồn và thư viện dùng chung:
+Dự án đặt tiêu chuẩn rất cao về Code Quality và Security. Mã nguồn liên tục được phân tích tự động bằng **SonarQube / SonarCloud** để đảm bảo không có lỗ hổng bảo mật hay mã rác (Code Smells).
 
-- `common-lib/`: Chứa các lớp dùng chung (DTOs, Utils, Kafka Events). Giúp các service không phải viết lại code giống nhau.
-- `gateway/`: API Gateway (Port 8080) - Tiếp nhận mọi yêu cầu từ Client và điều hướng đến các service tương ứng.
-- `service/`:
-    - `affiliate-service/`: (Port 8081) Xử lý logic nghiệp vụ về Marketing và Affiliate.
-    - (Các service khác như `auth-service`, `user-service`, `product-service` sẽ được bổ sung sau).
-- `frontend/my-app/`: Toàn bộ mã nguồn giao diện người dùng (React).
-- `infrastructure/`:
-    - `Docker/`: Chứa các tệp cấu hình cho RabbitMQ, MySQL,...
-    - `k8s/`: Các tệp YAML triển khai ứng dụng lên cụm Kubernetes (Deployments, Services, ConfigMaps).
-- `.github/workflows/`: Quy trình CI/CD tự động hóa trên GitHub.
-- `docker-compose.yml`: Tệp điều phối nhanh toàn bộ hạ tầng và dịch vụ ở môi trường local.
-- `pom.xml` (Root): Tệp quản lý Maven cha, đồng bộ phiên bản thư viện cho toàn hệ thống.
+> 📸 **Báo cáo Security Rating (SonarQube)**
+> 
+> ![SonarQube Security Rating](docs/assets/SonarCloud.png)
 
 ---
 
-## 🛠️ Hướng dẫn Khởi chạy (Quick Start)
+## ⚙️ Quy Trình CI/CD (Continuous Integration / Deployment)
 
-### 1. Build dự án bằng Maven
-Từ thư mục gốc, chạy lệnh:
+Mọi thay đổi mã nguồn đều được kiểm tra khắt khe qua Pipeline tự động hóa bằng **GitHub Actions**. Hệ thống tự động Build, Test, gửi báo cáo phân tích SonarQube và triển khai (Deploy) lên môi trường staging/production.
+
+> 📸 **Sơ đồ / Hình ảnh luồng CI/CD Pipeline**
+> 
+> ![CI/CD Pipeline](docs/assets/CICD.png)
+
+---
+
+## 📂 Cấu Trúc Dự Án (Project Structure)
+
+Dự án được tổ chức theo mô hình **Monorepo** để dễ dàng quản lý toàn bộ vòng đời phần mềm:
+
+```text
+dealwear-platform/
+├── common-lib/             # Thư viện dùng chung (DTOs, Utils, Exceptions, Kafka Events)
+├── gateway/                # API Gateway (Cổng giao tiếp duy nhất cho Client)
+├── service/                # Các Microservices độc lập:
+│   ├── auth-service/       # Quản lý Xác thực & Phân quyền
+│   ├── product-service/    # Quản lý Sản phẩm, Danh mục, Khuyến mãi
+│   ├── affiliate-service/  # Xử lý nghiệp vụ Tiếp thị liên kết (Affiliate)
+│   ├── notification-service/ # Gửi thông báo (Email, In-app)
+│   └── admin-server/       # Spring Boot Admin để giám sát tình trạng các service
+├── frontend/my-app/        # Source code giao diện người dùng (React/Vite)
+├── infrastructure/         # Hạ tầng DevOps (Docker, Kubernetes manifests)
+├── docs/                   # Tài liệu thiết kế hệ thống, Security, Architecture
+├── .github/workflows/      # Cấu hình CI/CD Pipeline (GitHub Actions)
+└── pom.xml                 # Maven Root POM quản lý thư viện tập trung
+```
+
+---
+
+## 🚀 Hướng Dẫn Cài Đặt (Quick Start)
+
+### 1. Build Dự Án (Backend)
+Yêu cầu hệ thống đã cài đặt Maven và Java 21. Từ thư mục gốc, chạy lệnh:
 ```bash
 mvn clean install -DskipTests
 ```
 
-### 2. Chạy ứng dụng bằng Docker Compose
-Dùng lệnh này để chạy cả hạ tầng (Database, Kafka, RabbitMQ) và các dịch vụ:
+### 2. Khởi Chạy Bằng Docker Compose (Môi trường Local)
+Đảm bảo bạn đã cài Docker Desktop. Khởi động toàn bộ Database, Kafka, Redis và các Services:
 ```bash
 docker-compose up --build -d
 ```
 
-### 3. Triển khai lên Kubernetes
-Sử dụng các tệp cấu hình trong thư mục `k8s`:
+### 3. Khởi Chạy Frontend
+```bash
+cd frontend/my-app
+npm install
+npm run dev
+```
+
+### 4. Triển Khai Lên Kubernetes (K8s)
 ```bash
 kubectl apply -f infrastructure/k8s/config/
 kubectl apply -f infrastructure/k8s/infra/
@@ -73,18 +122,10 @@ kubectl apply -f infrastructure/k8s/affiliate-service/
 
 ---
 
-## 📖 Tài liệu triển khai (Deployment Docs)
+## 📖 Tài Liệu (Documentation)
 
 - [Hướng dẫn triển khai chi tiết (Vercel & Render)](docs/Tiến%20độ%20công%20việc/DETAILED_DEPLOYMENT_GUIDE.md)
-- [Hướng dẫn cơ bản](docs/Tiến%20độ%20công%20việc/DEPLOYMENT_GUIDE.md)
+- [Hướng dẫn triển khai cơ bản](docs/Tiến%20độ%20công%20việc/DEPLOYMENT_GUIDE.md)
 
 ---
-
-## ✨ Tại sao chọn Microservices?
-
-1. **Khả năng mở rộng (Scalability)**: Bạn có thể nâng cấp riêng rẽ service nào đang bị quá tải mà không cần động vào toàn bộ hệ thống.
-2. **Độc lập triển khai**: Mỗi nhóm có thể làm việc và deploy dịch vụ của mình mà không ảnh hưởng đến người khác.
-3. **Tính bền bỉ (Resilience)**: Nếu một service bị lỗi, các service còn lại vẫn có thể hoạt động bình thường.
-
----
-*Chúc bạn có trải nghiệm tuyệt vời khi phát triển DealWear!*
+*Phát triển bởi đội ngũ DealWear - Kiến tạo nền tảng mua sắm thời đại mới!* 💎
