@@ -53,7 +53,7 @@
                 <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                   <tbody>
                     <tr>
-                      <td align="center" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                      <td align="center" style="font-size:0px;padding:10px 25px;overflow-wrap:break-word;word-wrap:break-word;">
                         <div style="font-family:Inter, Helvetica, Arial, sans-serif;font-size:22px;font-weight:700;line-height:30px;text-align:center;color:#ffffff;text-transform:uppercase;">
                           <span th:text="${campaignTitle}">MỚI TUẦN NÀY: SẢN PHẨM HOT</span><br/>
                           <span style="font-weight:400;font-size:16px;color:#9ca3af;text-transform:none;display:block;margin-top:8px;" th:text="${campaignDescription}"></span>
@@ -62,7 +62,7 @@
                     </tr>
                     <!-- Optional: Buttons for Shop Categories -->
                     <tr>
-                      <td align="center" style="font-size:0px;padding:20px 10px;word-break:break-word;">
+                      <td align="center" style="font-size:0px;padding:20px 10px;overflow-wrap:break-word;word-wrap:break-word;">
                         <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
                           <tr>
                             <td align="center" bgcolor="#ffffff" style="border:none;border-radius:6px;cursor:auto;mso-padding-alt:15px 30px;background:#ffffff;margin-right:10px;" valign="middle">
@@ -100,7 +100,7 @@
                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;table-layout:fixed;" width="100%">
                     <tbody>
                       <tr>
-                        <td align="center" style="font-size:0px;padding:10px;word-break:break-word;">
+                        <td align="center" style="font-size:0px;padding:10px;overflow-wrap:break-word;word-wrap:break-word;">
                           <a th:href="${product.affiliateUrl}" target="_blank" style="text-decoration: none; display:block;">
                             <!-- Square Image wrapper -->
                             <div style="width:100% !important; max-width:260px; margin:0 auto; background-color:transparent; border-radius:8px; overflow:hidden;">
@@ -110,12 +110,12 @@
                         </td>
                       </tr>
                       <tr>
-                        <td align="left" style="font-size:0px;padding:5px 10px 0px 10px;word-break:break-word;max-width:260px;overflow:hidden;">
+                        <td align="left" style="font-size:0px;padding:5px 10px 0px 10px;overflow-wrap:break-word;word-wrap:break-word;max-width:260px;overflow:hidden;">
                           <div style="font-family:Inter, Helvetica, Arial, sans-serif;font-size:13px;font-weight:700;line-height:18px;text-align:left;color:#ffffff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;" th:text="${product.name}">Product Brand</div>
                         </td>
                       </tr>
                       <tr>
-                        <td align="left" style="font-size:0px;padding:4px 10px 15px 10px;word-break:break-word;max-width:260px;overflow:hidden;">
+                        <td align="left" style="font-size:0px;padding:4px 10px 15px 10px;overflow-wrap:break-word;word-wrap:break-word;max-width:260px;overflow:hidden;">
                           <div style="font-family:Inter, Helvetica, Arial, sans-serif;font-size:12px;font-weight:400;line-height:16px;text-align:left;color:#9ca3af;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;" th:text="${product.description}">Product details...</div>
                         </td>
                       </tr>
