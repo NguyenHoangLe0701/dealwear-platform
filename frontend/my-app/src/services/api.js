@@ -30,9 +30,18 @@ const processQueue = (error) => {
 const handleAuthReset = (error) => {
   localStorage.removeItem('dealwear_user');
   localStorage.removeItem('dealwear_user:v1');
-  if (globalThis.location.pathname !== '/login') {
+  
+  const currentPath = globalThis.location.pathname;
+  const protectedRoutes = ['/admin', '/profile', '/saved', '/affiliate'];
+  const isProtected = protectedRoutes.some(route => currentPath.startsWith(route));
+  
+  if (isProtected && currentPath !== '/login') {
     globalThis.location.href = '/login';
+  } else {
+    // Dispatch event to gracefully clear React state without a hard reload on public pages
+    window.dispatchEvent(new Event('auth:unauthorized'));
   }
+  
   throw error;
 };
 

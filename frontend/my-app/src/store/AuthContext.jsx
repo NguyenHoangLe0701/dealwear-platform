@@ -152,7 +152,17 @@ export function AuthProvider({ children }) {
     };
     ping();
     const interval = setInterval(ping, 60000); // Ping every 1 minute
-    return () => clearInterval(interval);
+    
+    // Listen for unauthorized events from api interceptor
+    const handleUnauthorized = () => {
+      setUser(null);
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+    };
   }, [user]);
 
   const value = useMemo(() => ({
