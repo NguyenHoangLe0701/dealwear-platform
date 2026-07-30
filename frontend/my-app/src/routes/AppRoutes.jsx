@@ -57,6 +57,7 @@ import SavedProductsPage from '../pages/public/SavedProductsPage';
 import ShopsPage from '../pages/public/ShopsPage';
 import ShopDetailPage from '../pages/public/ShopDetailPage';
 import ErrorPage from '../pages/public/ErrorPage';
+import AffiliateApplyPage from '../pages/public/AffiliateApplyPage';
 
 import SupportPage from '../pages/user/SupportPage';
 
@@ -86,6 +87,7 @@ const router = createBrowserRouter([
       { path: '/saved', element: <SavedProductsPage /> },
       { path: '/shops', element: <ShopsPage /> },
       { path: '/shops/:slug', element: <ShopDetailPage /> },
+      { path: '/affiliate-apply', element: <AffiliateApplyPage /> },
       { path: '*', element: <ErrorPage /> },
     ],
   },
