@@ -119,7 +119,7 @@ Dự án tích hợp hệ thống luồng tự động (Workflow Automation) th�
 
 > 📸 **Luồng Tự Động Hóa (n8n Workflow)**
 > 
-> ![n8n Workflow](docs/assets/n8n-workflow.png)
+> ![n8n Workflow](docs/assets/n8n.png)
 >
 > 👉 **[Chi tiết Kiến trúc n8n](docs/N8N_AUTOMATION.md)**
 
