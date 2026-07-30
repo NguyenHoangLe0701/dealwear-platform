@@ -2,6 +2,9 @@
 
 <div align="center">
 
+[![CI/CD Pipeline](https://img.shields.io/github/actions/workflow/status/NguyenHoangLe0701/dealwear-platform/ci-cd-pipeline.yml?branch=main&style=for-the-badge&logo=github)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
+[![Last Commit](https://img.shields.io/github/last-commit/NguyenHoangLe0701/dealwear-platform?style=for-the-badge&logo=github)](https://github.com/NguyenHoangLe0701/dealwear-platform/commits/main)
+
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=java&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
 ![React 18](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
@@ -10,6 +13,20 @@
 *Nền tảng mua sắm thời trang thế hệ mới tích hợp hệ thống Affiliate Marketing mạnh mẽ, được xây dựng trên kiến trúc Microservices hiện đại, tối ưu khả năng mở rộng, hiệu năng và trải nghiệm người dùng.*
 
 </div>
+
+---
+
+## 📑 Mục Lục (Table of Contents)
+- [🌟 Giới Thiệu (About The Project)](#-giới-thiệu-about-the-project)
+- [✨ Tính Năng Nổi Bật (Key Features)](#-tính-năng-nổi-bật-key-features)
+- [🤝 Đối Tác Hợp Tác (Partner Shops)](#-đối-tác-hợp-tác-partner-shops)
+- [🏗️ Kiến trúc & Công nghệ (Tech Stack)](#️-kiến-trúc--công-nghệ-tech-stack)
+- [📖 Tài liệu API (API Documentation)](#-tài-liệu-api-api-documentation)
+- [⚙️ Quy Trình CI/CD (Continuous Integration / Deployment)](#️-quy-trình-cicd-continuous-integration--deployment)
+- [📊 Giám Sát Hệ Thống (Monitoring & Observability)](#-giám-sát-hệ-thống-monitoring--observability)
+- [🤖 Tự Động Hóa Thu Thập Dữ Liệu (n8n Automation)](#-tự-động-hóa-thu-thập-dữ-liệu-n8n-automation)
+- [📂 Cấu Trúc Dự Án (Project Structure)](#-cấu-trúc-dự-án-project-structure)
+- [🚀 Hướng Dẫn Cài Đặt (Quick Start)](#-hướng-dẫn-cài-đặt-quick-start)
 
 ---
 
@@ -81,6 +98,18 @@ Mọi thay đổi mã nguồn đều được kiểm tra khắt khe qua Pipeline
 > 📸 **Sơ đồ / Hình ảnh luồng CI/CD Pipeline**
 > 
 > ![CI/CD Pipeline](docs/assets/CICD.png)
+
+---
+
+## 📊 Giám Sát Hệ Thống (Monitoring & Observability)
+
+Hệ thống được tích hợp cơ chế giám sát (Cloud-Native Observability) thông qua **Prometheus** và **Grafana**, tự động thu thập và trực quan hóa các chỉ số sức khỏe của toàn bộ Microservices (CPU, RAM, HTTP Requests, JVM Metrics, Rate Limiting) theo thời gian thực. Hệ thống cũng hỗ trợ theo dõi dấu vết API (Distributed Tracing) qua **Zipkin**.
+
+> 📸 **Dashboard Giám sát Hệ thống (Grafana/Prometheus)**
+> 
+> ![Grafana Dashboard](docs/assets/monitoring-dashboard.png)
+>
+> 👉 **[Xem Hướng dẫn Cấu hình Giám sát tại Local (Local Monitoring Guide)](infrastructure/prometheus/LOCAL_MONITORING_GUIDE.md)**
 
 ---
 
