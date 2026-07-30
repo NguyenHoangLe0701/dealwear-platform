@@ -33,8 +33,6 @@ We continuously validate our security posture using automated API testing tools 
 
 > 📸 **Postman E2E Security Test Results**
 > 
-> *(Please insert your Postman test result screenshots here)*
-> 
 > ![Postman Security Tests](docs/assets/postman-security-tests.jpg)
 
 ---
