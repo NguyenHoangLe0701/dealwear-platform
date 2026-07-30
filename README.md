@@ -2,10 +2,10 @@
 
 <div align="center">
 
-[![Build Status](https://github.com/NguyenHoangLe0701/dealwear-platform/actions/workflows/maven.yml/badge.svg)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=NguyenHoangLe0701_dealwear-platform&metric=bugs)](https://sonarcloud.io/summary/new_code?id=NguyenHoangLe0701_dealwear-platform)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=java&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![React 18](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Microservices](https://img.shields.io/badge/Architecture-Microservices-0052CC?style=for-the-badge)
 
 *Nền tảng mua sắm thời trang thế hệ mới tích hợp hệ thống Affiliate Marketing mạnh mẽ, được xây dựng trên kiến trúc Microservices hiện đại, tối ưu khả năng mở rộng, hiệu năng và trải nghiệm người dùng.*
 
@@ -36,15 +36,15 @@ Hệ sinh thái DealWear không ngừng mở rộng với các đối tác chấ
 Dự án sử dụng kiến trúc **Microservices** tiên tiến, chia tách các domain nghiệp vụ độc lập, giúp hệ thống bền bỉ, dễ dàng nâng cấp và bảo trì.
 
 ### 🚀 Backend (Java Ecosystem)
-- **Java 21 & Spring Boot 3.4.x**: Nền tảng cốt lõi, mạnh mẽ, bảo mật và hiệu suất cao.
-- **Spring Cloud Gateway**: Đóng vai trò API Gateway, quản lý định tuyến, xác thực và cân bằng tải.
-- **Spring Data JPA & PostgreSQL/MySQL**: Quản lý dữ liệu quan hệ an toàn, đảm bảo ACID.
-- **Redis**: Caching dữ liệu tốc độ cao (danh sách Hot Deals, User Session).
-- **Apache Kafka & RabbitMQ**: Hệ thống Message Broker xử lý sự kiện bất đồng bộ.
+- ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/spring_boot-%236DB33F.svg?style=flat-square&logo=springboot&logoColor=white): Nền tảng cốt lõi, mạnh mẽ, bảo mật và hiệu suất cao.
+- ![Spring Cloud](https://img.shields.io/badge/Spring_Cloud-6DB33F?style=flat-square&logo=spring&logoColor=white): Đóng vai trò API Gateway, quản lý định tuyến, xác thực và cân bằng tải.
+- ![PostgreSQL](https://img.shields.io/badge/postgresql-4169e1?style=flat-square&logo=postgresql&logoColor=white) ![MySQL](https://img.shields.io/badge/mysql-%2300f.svg?style=flat-square&logo=mysql&logoColor=white): Quản lý dữ liệu quan hệ an toàn, đảm bảo ACID.
+- ![Redis](https://img.shields.io/badge/redis-%23DD0031.svg?style=flat-square&logo=redis&logoColor=white): Caching dữ liệu tốc độ cao (danh sách Hot Deals, User Session).
+- ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-000?style=flat-square&logo=apachekafka) ![RabbitMQ](https://img.shields.io/badge/Rabbitmq-FF6600?style=flat-square&logo=rabbitmq&logoColor=white): Hệ thống Message Broker xử lý sự kiện bất đồng bộ.
 
 ### 🎨 Frontend (Modern Web)
-- **React 18 & Vite**: Tối ưu tốc độ phát triển và mang lại trải nghiệm người dùng (UX) mượt mà.
-- **Tailwind CSS**: Utility-first CSS framework giúp xây dựng UI linh hoạt, giao diện hiện đại.
+- ![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat-square&logo=react&logoColor=%2361DAFB) ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=flat-square&logo=vite&logoColor=white): Tối ưu tốc độ phát triển và mang lại trải nghiệm người dùng (UX) mượt mà.
+- ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=flat-square&logo=tailwind-css&logoColor=white): Utility-first CSS framework giúp xây dựng UI linh hoạt, giao diện hiện đại.
 
 ---
 
