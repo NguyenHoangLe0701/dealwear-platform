@@ -32,7 +32,7 @@ public class Outbox {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now(java.time.ZoneId.systemDefault());
         processed = false;
     }
 }

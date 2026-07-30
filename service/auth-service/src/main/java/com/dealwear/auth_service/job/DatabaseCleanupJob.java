@@ -28,7 +28,7 @@ public class DatabaseCleanupJob {
         log.info("[SCHEDULED TASK] Bắt đầu dọn dẹp Refresh Tokens hết hạn...");
         
         try {
-            int deletedExpired = refreshTokenRepository.deleteAllExpired(Instant.now());
+            int deletedExpired = refreshTokenRepository.deleteAllExpired(Instant.now(java.time.Clock.systemUTC()));
             log.info("- Đã xóa {} token hết hạn.", deletedExpired);
             
             int deletedRevoked = refreshTokenRepository.deleteAllRevoked();

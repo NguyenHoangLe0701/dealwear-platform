@@ -336,7 +336,7 @@ public class AuthService {
                 .user(user)
                 .token(TSID.fast().toString())
                 .tokenFamily(existingToken.getTokenFamily())
-                .expiryDate(Instant.now().plusMillis(refreshExpiration))
+                .expiryDate(Instant.now(java.time.Clock.systemUTC()).plusMillis(refreshExpiration))
                 .revoked(false)
                 .build();
         refreshTokenRepository.save(newRefreshToken);
@@ -366,7 +366,7 @@ public class AuthService {
                 .user(user)
                 .token(TSID.fast().toString())
                 .tokenFamily(family)
-                .expiryDate(Instant.now().plusMillis(refreshExpiration))
+                .expiryDate(Instant.now(java.time.Clock.systemUTC()).plusMillis(refreshExpiration))
                 .revoked(false)
                 .build();
         
@@ -474,7 +474,7 @@ public class AuthService {
     }
 
     private RefreshToken verifyExpiration(RefreshToken token) {
-        if (token.getExpiryDate().isBefore(Instant.now())) {
+        if (token.getExpiryDate().isBefore(Instant.now(java.time.Clock.systemUTC()))) {
             refreshTokenRepository.delete(token);
             throw new AppException(AuthErrorCode.TOKEN_EXPIRED);
         }

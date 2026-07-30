@@ -60,7 +60,7 @@ public class TrendMiningController {
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put(KEY_TIMESTAMP, Instant.now().toString());
+        response.put(KEY_TIMESTAMP, Instant.now(java.time.Clock.systemUTC()).toString());
         response.put("algorithm", "Click Velocity Aggregation (Top Mined Products)");
         response.put("trendingProducts", trendingDeals);
 
@@ -92,7 +92,7 @@ public class TrendMiningController {
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put(KEY_TIMESTAMP, Instant.now().toString());
+        response.put(KEY_TIMESTAMP, Instant.now(java.time.Clock.systemUTC()).toString());
         response.put("trafficDistribution", sources);
 
         return ResponseEntity.ok(response);
@@ -104,7 +104,7 @@ public class TrendMiningController {
     @GetMapping("/conversion-summary")
     public ResponseEntity<Map<String, Object>> getConversionSummary() {
         Map<String, Object> summary = new LinkedHashMap<>();
-        summary.put(KEY_TIMESTAMP, Instant.now().toString());
+        summary.put(KEY_TIMESTAMP, Instant.now(java.time.Clock.systemUTC()).toString());
         summary.put("totalMinedClicks", 10000);
         summary.put("estimatedOrders", 850);
         summary.put(KEY_PERCENTAGE, "8.5%");

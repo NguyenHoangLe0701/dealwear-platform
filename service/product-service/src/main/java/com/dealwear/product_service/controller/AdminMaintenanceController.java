@@ -42,7 +42,7 @@ public class AdminMaintenanceController {
     @GetMapping("/status")
     public ResponseEntity<Map<String, Object>> getMaintenanceStatus() {
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put(KEY_TIMESTAMP, Instant.now().toString());
+        response.put(KEY_TIMESTAMP, Instant.now(java.time.Clock.systemUTC()).toString());
 
         // 1. JVM Memory Observability
         MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
@@ -83,7 +83,7 @@ public class AdminMaintenanceController {
         }
 
         return ResponseEntity.ok(Map.of(
-                KEY_TIMESTAMP, Instant.now().toString(),
+                KEY_TIMESTAMP, Instant.now(java.time.Clock.systemUTC()).toString(),
                 KEY_MAINTENANCE_ENABLED, enabled,
                 "message", enabled ? "Đã BẬT Chế độ bảo trì hệ thống. Người dùng sẽ nhận lỗi 503 khi truy cập."
                         : "Đã TẮT Chế độ bảo trì. Hệ thống hoạt động bình thường."

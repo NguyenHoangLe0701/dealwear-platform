@@ -69,7 +69,7 @@ public class JwtWebSocketInterceptor implements ChannelInterceptor {
                     .parseSignedClaims(token)
                     .getPayload();
 
-            if (claims.getExpiration().toInstant().isBefore(java.time.Instant.now())) {
+            if (claims.getExpiration().toInstant().isBefore(java.time.Instant.now(java.time.Clock.systemUTC()))) {
                 log.warn("❌ WebSocket connection attempt rejected: Token has expired");
                 throw new IllegalArgumentException("Token has expired");
             }

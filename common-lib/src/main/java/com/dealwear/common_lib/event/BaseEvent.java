@@ -17,6 +17,6 @@ public abstract class BaseEvent {
     @Builder.Default
     private String eventId = TSID.fast().toString();
     @Builder.Default
-    private LocalDateTime timestamp = LocalDateTime.now();
+    private LocalDateTime timestamp = LocalDateTime.now(java.time.ZoneId.systemDefault());
     private String source;
 }

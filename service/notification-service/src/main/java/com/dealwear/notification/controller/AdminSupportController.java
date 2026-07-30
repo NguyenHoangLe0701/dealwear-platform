@@ -49,7 +49,7 @@ public class AdminSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                TIMESTAMP_KEY, Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                 "totalTickets", tickets.size(),
                 "tickets", tickets
         ));
@@ -72,7 +72,7 @@ public class AdminSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                TIMESTAMP_KEY, Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                 "ticketId", ticketId,
                 "newStatus", status.toUpperCase(),
                 MESSAGE_KEY, "Cập nhật trạng thái vé hỗ trợ thành công."
@@ -108,7 +108,7 @@ public class AdminSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                TIMESTAMP_KEY, Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                 "ticketId", ticketId,
                 "replyStatus", "SENT",
                 "ticketStatus", "RESOLVED",

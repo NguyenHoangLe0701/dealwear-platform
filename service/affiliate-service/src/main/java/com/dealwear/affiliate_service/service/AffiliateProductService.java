@@ -307,7 +307,7 @@ public class AffiliateProductService {
         java.time.LocalDateTime endDate = null;
 
         if (days != null && days > 0) {
-            startDate = java.time.LocalDateTime.now().minusDays(days);
+            startDate = java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(days);
         } else if (startDateStr != null && endDateStr != null) {
             try {
                 startDate = java.time.LocalDate.parse(startDateStr).atStartOfDay();
@@ -324,8 +324,8 @@ public class AffiliateProductService {
             result.put("clicks", clickLogRepository.getClicksBetween(startDate, endDate));
         } else {
             // Default 7 days if no params provided
-            result.put("revenue", orderRepository.getRevenueBetween(java.time.LocalDateTime.now().minusDays(7), null));
-            result.put("clicks", clickLogRepository.getClicksBetween(java.time.LocalDateTime.now().minusDays(7), null));
+            result.put("revenue", orderRepository.getRevenueBetween(java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(7), null));
+            result.put("clicks", clickLogRepository.getClicksBetween(java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(7), null));
         }
         return result;
     }

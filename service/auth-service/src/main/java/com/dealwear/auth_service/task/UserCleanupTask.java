@@ -20,7 +20,7 @@ public class UserCleanupTask {
     @Transactional
     public void cleanupDeletedUsers() {
         log.info(">>> [USER-SERVICE] Starting scheduled task: Cleanup soft-deleted users older than 60 days");
-        LocalDateTime thresholdDate = LocalDateTime.now().minusDays(60);
+        LocalDateTime thresholdDate = LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(60);
         userRepository.deleteByDeletedAtBefore(thresholdDate);
         log.info(">>> [USER-SERVICE] Completed scheduled task: Cleanup soft-deleted users");
     }

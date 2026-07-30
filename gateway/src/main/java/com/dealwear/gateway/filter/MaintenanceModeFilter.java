@@ -71,7 +71,7 @@ public class MaintenanceModeFilter implements GlobalFilter, Ordered {
                     "message": "Hệ thống DealWear đang thực hiện bảo trì nâng cấp định kỳ. Vui lòng quay lại sau 15 phút.",
                     "retryAfterSeconds": 900
                 }
-                """.formatted(java.time.Instant.now().toString());
+                """.formatted(java.time.Instant.now(java.time.Clock.systemUTC()).toString());
 
         byte[] bytes = jsonResponse.getBytes(StandardCharsets.UTF_8);
         DataBuffer buffer = response.bufferFactory().wrap(bytes);

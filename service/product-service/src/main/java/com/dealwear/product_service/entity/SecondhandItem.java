@@ -66,10 +66,10 @@ public class SecondhandItem {
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = LocalDateTime.now(java.time.ZoneId.systemDefault());
         }
         if (updatedAt == null) {
-            updatedAt = LocalDateTime.now();
+            updatedAt = LocalDateTime.now(java.time.ZoneId.systemDefault());
         }
         if (status == null) {
             status = "PENDING";
@@ -81,6 +81,6 @@ public class SecondhandItem {
 
     @PreUpdate
     protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now(java.time.ZoneId.systemDefault());
     }
 }

@@ -39,7 +39,7 @@ public class UserSupportController {
         String answer = aiSupportChatbotService.answerSupportQuery(question);
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put(TIMESTAMP_KEY, Instant.now().toString());
+        response.put(TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString());
         response.put("question", question);
         response.put("aiAnswer", answer);
         response.put("responder", "DealWear AI Support Bot 24/7");
@@ -79,7 +79,7 @@ public class UserSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                TIMESTAMP_KEY, Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                 "ticketId", ticketId,
                 "status", "OPEN",
                 "message", "Đã gửi yêu cầu hỗ trợ thành công. Đội ngũ DealWear sẽ phản hồi sớm nhất."
@@ -102,7 +102,7 @@ public class UserSupportController {
         }
 
         return ResponseEntity.ok(Map.of(
-                TIMESTAMP_KEY, Instant.now().toString(),
+                TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                 "userId", userId,
                 "tickets", tickets
         ));

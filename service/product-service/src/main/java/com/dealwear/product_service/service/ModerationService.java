@@ -64,7 +64,7 @@ public class ModerationService {
         String previousStatus = product.getStatus();
         product.setStatus("APPROVED");
         product.setModeratedBy(adminId);
-        product.setModeratedAt(LocalDateTime.now());
+        product.setModeratedAt(LocalDateTime.now(java.time.ZoneId.systemDefault()));
         product.setRejectReason(null);
         shopProductRepository.save(product);
 
@@ -91,7 +91,7 @@ public class ModerationService {
         product.setStatus("REJECTED");
         product.setRejectReason(reason);
         product.setModeratedBy(adminId);
-        product.setModeratedAt(LocalDateTime.now());
+        product.setModeratedAt(LocalDateTime.now(java.time.ZoneId.systemDefault()));
         shopProductRepository.save(product);
 
         // Xóa cache Redis để trang public ẩn sản phẩm bị từ chối ngay lập tức
@@ -160,7 +160,7 @@ public class ModerationService {
                 .newStatus(newStatus)
                 .moderatedBy(adminId)
                 .rejectReason(reason)
-                .moderatedAt(LocalDateTime.now())
+                .moderatedAt(LocalDateTime.now(java.time.ZoneId.systemDefault()))
                 .build();
     }
 }

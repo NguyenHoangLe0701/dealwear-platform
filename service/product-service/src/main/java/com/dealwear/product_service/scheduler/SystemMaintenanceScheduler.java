@@ -42,8 +42,8 @@ public class SystemMaintenanceScheduler {
      * Cho phép Admin kích hoạt dọn dẹp thủ công (Manual Trigger via Admin API)
      */
     public Map<String, Object> runDatabaseCleanup() {
-        LocalDateTime outboxThreshold = LocalDateTime.now().minusDays(7);
-        LocalDateTime reportsThreshold = LocalDateTime.now().minusDays(30);
+        LocalDateTime outboxThreshold = LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(7);
+        LocalDateTime reportsThreshold = LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(30);
 
         int deletedOutbox = 0;
         int deletedReports = 0;
@@ -69,7 +69,7 @@ public class SystemMaintenanceScheduler {
         }
 
         return Map.of(
-                "executedAt", LocalDateTime.now().toString(),
+                "executedAt", LocalDateTime.now(java.time.ZoneId.systemDefault()).toString(),
                 "deletedOutboxRecords", deletedOutbox,
                 "deletedResolvedReports", deletedReports,
                 "status", "SUCCESS"

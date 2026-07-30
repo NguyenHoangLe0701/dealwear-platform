@@ -94,7 +94,7 @@ public class ShopeeApiService {
     private String getValidAccessToken() {
         return sysConfigRepository.findById("SHOPEE_ACCESS_TOKEN")
                 .filter(cfg -> cfg.getExpiresAt() == null || 
-                               cfg.getExpiresAt().isAfter(java.time.LocalDateTime.now()))
+                               cfg.getExpiresAt().isAfter(java.time.LocalDateTime.now(java.time.ZoneId.systemDefault())))
                 .map(SysConfig::getConfigValue)
                 .orElse(null);
     }

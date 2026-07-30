@@ -30,7 +30,7 @@ public class FallbackController {
                 "success", false,
                 "code", HttpStatus.SERVICE_UNAVAILABLE.value(),
                 "message", "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau giây lát.",
-                "timestamp", Instant.now().toString()
+                "timestamp", Instant.now(java.time.Clock.systemUTC()).toString()
         ));
     }
 }
