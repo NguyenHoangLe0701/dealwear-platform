@@ -117,7 +117,11 @@ Hệ thống được tích hợp cơ chế giám sát (Cloud-Native Observabili
 
 Dự án tích hợp hệ thống luồng tự động (Workflow Automation) thông qua **n8n** để tự động cào (scrape) dữ liệu, hình ảnh và xu hướng thời trang từ **Instagram**, xử lý làm sạch và đẩy (ingest) vào Database định kỳ.
 
-👉 **[Xem chi tiết Kiến trúc Scraping bằng n8n tại đây](docs/N8N_AUTOMATION.md)**
+> 📸 **Luồng Tự Động Hóa (n8n Workflow)**
+> 
+> ![n8n Workflow](docs/assets/n8n-workflow.png)
+>
+> 👉 **[Chi tiết Kiến trúc n8n](docs/N8N_AUTOMATION.md)**
 
 ---
 
