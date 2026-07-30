@@ -25,6 +25,7 @@ export default function OAuth2RedirectHandler() {
 
   useEffect(() => {
     let timeoutId;
+    let isMounted = true;
     
     if (!error && !isFetching.current) {
       isFetching.current = true;
@@ -34,6 +35,8 @@ export default function OAuth2RedirectHandler() {
 
       getCurrentUser()
         .then(res => {
+          if (!isMounted) return;
+          
           const userObj = res.data.data;
           handleOAuth2Login(userObj);
 
@@ -46,9 +49,12 @@ export default function OAuth2RedirectHandler() {
 
           // Small delay lets the destination page render under the overlay,
           // then we fade it out — feels like one seamless transition.
-          timeoutId = setTimeout(() => setGlobalLoading(false), 350);
+          timeoutId = setTimeout(() => {
+            if (isMounted) setGlobalLoading(false);
+          }, 350);
         })
         .catch(e => {
+          if (!isMounted) return;
           console.error('Failed to fetch user data after OAuth2 login:', e);
           setGlobalLoading(false);
           setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
@@ -56,6 +62,7 @@ export default function OAuth2RedirectHandler() {
     }
 
     return () => {
+      isMounted = false;
       if (timeoutId) clearTimeout(timeoutId);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -8,7 +8,6 @@ import {
   ArrowRight, Globe, MessageSquare, Loader2, Link as LinkIcon
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
-import Input from '../../components/ui/Input';
 
 export default function AffiliateApplyPage() {
   const { user, isAuthenticated } = useContext(AuthContext);
@@ -24,39 +23,39 @@ export default function AffiliateApplyPage() {
   });
 
   useEffect(() => {
+    const checkApplicationStatus = async () => {
+      try {
+        setLoading(true);
+        const res = await api.get('/affiliates/applications/me');
+        if (res.data?.data) {
+          setApplicationStatus(res.data.data.status);
+          if (res.data.data.status === 'APPROVED') {
+            // If already approved, redirect to affiliate dashboard or home
+            // Assuming /affiliate doesn't exist for users yet, redirect to home
+            if (user?.role === 'ROLE_AFFILIATE') {
+              toast.success('Bạn đã là đối tác Affiliate!');
+              navigate('/');
+            }
+          }
+        } else {
+          setApplicationStatus('NONE');
+        }
+      } catch (error) {
+        if (error.response?.status !== 404) {
+          console.error('Lỗi khi kiểm tra trạng thái đăng ký:', error);
+        }
+        setApplicationStatus('NONE');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     if (isAuthenticated) {
       checkApplicationStatus();
     } else {
       setLoading(false);
     }
-  }, [isAuthenticated]);
-
-  const checkApplicationStatus = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/affiliates/applications/me');
-      if (res.data && res.data.data) {
-        setApplicationStatus(res.data.data.status);
-        if (res.data.data.status === 'APPROVED') {
-          // If already approved, redirect to affiliate dashboard or home
-          // Assuming /affiliate doesn't exist for users yet, redirect to home
-          if (user?.role === 'ROLE_AFFILIATE') {
-            toast.success('Bạn đã là đối tác Affiliate!');
-            navigate('/');
-          }
-        }
-      } else {
-        setApplicationStatus('NONE');
-      }
-    } catch (error) {
-      if (error.response?.status !== 404) {
-        console.error('Lỗi khi kiểm tra trạng thái đăng ký:', error);
-      }
-      setApplicationStatus('NONE');
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [isAuthenticated, user?.role, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -161,10 +160,11 @@ export default function AffiliateApplyPage() {
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                       <div className="space-y-2">
-                        <label className="text-sm font-bold text-gray-700 dark:text-surface-300">Link mạng xã hội <span className="text-rose-500">*</span></label>
+                        <label htmlFor="socialLinks" className="text-sm font-bold text-gray-700 dark:text-surface-300">Link mạng xã hội <span className="text-rose-500">*</span></label>
                         <div className="relative group">
                           <LinkIcon className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-brand-500 transition-colors" />
                           <textarea
+                            id="socialLinks"
                             value={form.socialLinks}
                             onChange={(e) => setForm(p => ({...p, socialLinks: e.target.value}))}
                             placeholder="Nhập link Tiktok, Youtube, Facebook hoặc Website của bạn..."
@@ -176,10 +176,11 @@ export default function AffiliateApplyPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-sm font-bold text-gray-700 dark:text-surface-300">Giới thiệu ngắn <span className="text-rose-500">*</span></label>
+                        <label htmlFor="description" className="text-sm font-bold text-gray-700 dark:text-surface-300">Giới thiệu ngắn <span className="text-rose-500">*</span></label>
                         <div className="relative group">
                           <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-brand-500 transition-colors" />
                           <textarea
+                            id="description"
                             value={form.description}
                             onChange={(e) => setForm(p => ({...p, description: e.target.value}))}
                             placeholder="Bạn có bao nhiêu follower? Bạn định quảng bá sản phẩm DealWear như thế nào?"
