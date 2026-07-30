@@ -40,6 +40,7 @@ public class AffiliateApplicationService {
     private String internalToken;
 
     private static final String AUTH_SERVICE_URL = "http://auth-service:8082/api/v1/auth/admin/users";
+    private static final String NOTIFICATION_SERVICE_URL = "http://notification-service:8084/api/v1/admin/notifications/send";
     private static final String STATUS_PENDING = "PENDING";
     private static final String STATUS_APPROVED = "APPROVED";
     private static final String STATUS_REJECTED = "REJECTED";
@@ -106,6 +107,10 @@ public class AffiliateApplicationService {
         // Call auth-service to update role to ROLE_AFFILIATE
         updateUserRoleInAuthService(app.getEmail(), "affiliate");
 
+        // Send Email Notification
+        sendNotification(app.getEmail(), "Chúc mừng! Đơn đăng ký Affiliate của bạn đã được duyệt", 
+            "Xin chào, đơn đăng ký đối tác Affiliate của bạn đã được duyệt thành công. Bạn đã có thể bắt đầu chia sẻ link và nhận hoa hồng từ DealWear.");
+
         app.setStatus(STATUS_APPROVED);
         app.setReviewerId(adminId);
         return applicationMapper.toDto(applicationRepository.save(app));
@@ -119,6 +124,10 @@ public class AffiliateApplicationService {
         if (!STATUS_PENDING.equals(app.getStatus())) {
             throw new AppException(AffiliateErrorCode.APPLICATION_INVALID_STATE, "Đơn đăng ký không ở trạng thái chờ duyệt");
         }
+
+        // Send Email Notification
+        sendNotification(app.getEmail(), "Thông báo về Đơn đăng ký Affiliate", 
+            "Rất tiếc, đơn đăng ký đối tác Affiliate của bạn chưa đáp ứng đủ điều kiện của DealWear lúc này. Bạn có thể cập nhật thông tin và thử lại sau.");
 
         app.setStatus(STATUS_REJECTED);
         app.setReviewerId(adminId);
@@ -150,6 +159,33 @@ public class AffiliateApplicationService {
         } catch (Exception e) {
             log.error("Error calling auth-service to update role for {}: {}", email, e.getMessage());
             throw new AppException(AffiliateErrorCode.INVALID_CAMPAIGN_DATA, "Lỗi khi cập nhật vai trò người dùng: " + e.getMessage());
+        }
+    }
+
+    private void sendNotification(String email, String subject, String message) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("X-Internal-Token", internalToken);
+            headers.set("Content-Type", "application/json");
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("eventId", "AFFILIATE-STATUS-" + System.currentTimeMillis());
+            body.put("recipient", email);
+            body.put("type", "EMAIL");
+            body.put("subject", subject);
+            body.put("message", message);
+            body.put("metadata", new HashMap<>());
+
+            HttpEntity<Map<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+            restTemplate.exchange(
+                    NOTIFICATION_SERVICE_URL,
+                    HttpMethod.POST,
+                    requestEntity,
+                    String.class
+            );
+        } catch (Exception e) {
+            log.error("Error calling notification-service to send email to {}: {}", email, e.getMessage());
         }
     }
 }

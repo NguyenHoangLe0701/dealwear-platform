@@ -1,6 +1,7 @@
 /**
  * App root — wraps router with AuthProvider, ThemeProvider, ProductProvider, CampaignProvider, SavedProductsProvider.
  */
+import { useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './store/AuthContext';
@@ -12,6 +13,24 @@ import { ShopProvider } from './store/ShopContext';
 import { Toaster } from 'react-hot-toast';
 import router from './routes/AppRoutes';
 
+function AffiliateTracker() {
+  useEffect(() => {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const ref = searchParams.get('ref');
+      if (ref) {
+        // Save to cookie for 30 days
+        const d = new Date();
+        d.setTime(d.getTime() + (30*24*60*60*1000));
+        document.cookie = `dealwear_affiliate_ref=${ref};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, []);
+  return null;
+}
+
 export default function App() {
   return (
     <HelmetProvider>
@@ -21,6 +40,7 @@ export default function App() {
             <CampaignProvider>
               <ShopProvider>
                 <SavedProductsProvider>
+                  <AffiliateTracker />
                   <RouterProvider router={router} />
                   <Toaster 
                     position="top-right"
