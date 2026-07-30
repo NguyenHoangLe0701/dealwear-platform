@@ -6,17 +6,20 @@ At DealWear, we adopt a **"Security-First"** approach. Our microservices archite
 
 Our platform is engineered with production-grade security patterns at both the API Gateway and individual Microservice levels.
 
-| Security Feature | Layer | Description | Status |
+| # | Security Feature | Status | Implementation Details |
 | :--- | :--- | :--- | :--- |
-| **API Gateway Filtering** | Gateway | Centralized traffic inspection blocking malicious requests before they reach backend services. | ✅ Active |
-| **Role-Based Access Control (RBAC)** | Gateway & Services | Strict edge-level access control via `JwtRoleForwardingFilter` & `RbacFilter`. | ✅ Active |
-| **JWT Token Rotation & Anti-Replay** | Auth Service | Generates token families and marks tokens as revoked. Detects and mitigates replay attacks. | ✅ Active |
-| **Inter-Service Security** | Internal Network | `InternalTokenForwardingFilter` ensures services only accept internal authorized traffic. | ✅ Active |
-| **CORS & CSRF Protection** | Gateway | `OriginCheckFilter` enforces strict cross-origin resource sharing policies. | ✅ Active |
-| **Security Headers (HSTS, CSP)** | Gateway | `SecurityHeadersFilter` injects HTTP strict transport security and XSS protection headers. | ✅ Active |
-| **Maintenance Mode Guard** | Gateway | Safely locks down the system during upgrades via `MaintenanceModeFilter`. | ✅ Active |
-| **Data Encryption at Rest & Transit** | Infrastructure | SSL/TLS for all external communications. Passwords hashed via BCrypt. | ✅ Active |
-| **Continuous Code Quality Audits** | CI/CD | Automated SAST (Static Application Security Testing) via **SonarQube / SonarCloud**. | ✅ Active |
+| **1** | **API Gateway Filtering & Rate Limiting** | ✅ 100% Active | Redis + Nginx + Gateway (`RateLimitFilter.java`, `RateLimiterConfig.java`). |
+| **2** | **Role-Based Access Control (RBAC)** | ✅ 100% Active | Strict edge-level access control via `JwtRoleForwardingFilter` & `RbacFilter.java`. |
+| **3** | **JWT Token Rotation & Anti-Replay** | ✅ 100% Active | Generates token families and marks tokens as revoked. Mitigates replay attacks. |
+| **4** | **SQL Injection Protection** | ✅ 100% Secure | Parameterized Query everywhere (Spring Data JPA / Hibernate). |
+| **5** | **Network Isolation & Firewall** | ✅ 100% Active | Docker Bridge Network + Gateway. Enterprise-grade port hardening. |
+| **6** | **CORS & CSRF Protection** | ✅ 100% Active | `OriginCheckFilter.java` enforces strict origins. Stateless architecture prevents CSRF. |
+| **7** | **XSS & Security Headers** | ✅ 100% Active | CSP + React escape. HSTS, X-Frame-Options injected via `SecurityHeadersFilter.java`. |
+| **8** | **Input Validation** | ✅ 100% Active | 2-Layer: Frontend (`validators.js`) + Backend (`@Valid`, `@NotNull`). |
+| **9** | **Audit Logging** | ✅ 100% Active | Centralized logging via `AuditLogAspect.java`. |
+| **10** | **Password Hashing** | ✅ 100% Active | BCrypt Hashing Algorithm with Work Factor = 10. |
+| **11** | **Database Schema Isolation** | ✅ 100% Active | 5 Schemas: `auth`, `product`, `affiliate`, `notification`, `instagram`. |
+| **12** | **Continuous Code Quality Audits** | ✅ 100% Active | Automated SAST testing via **SonarQube / SonarCloud**. |
 
 > 📸 **SonarQube Security Rating Report**
 > 
@@ -32,7 +35,7 @@ We continuously validate our security posture using automated API testing tools 
 > 
 > *(Please insert your Postman test result screenshots here)*
 > 
-> ![Postman Security Tests](docs/assets/postman-security-tests.png)
+> ![Postman Security Tests](docs/assets/postman-security-tests.jpg)
 
 ---
 
