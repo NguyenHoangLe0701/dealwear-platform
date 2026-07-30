@@ -48,6 +48,15 @@ Dự án sử dụng kiến trúc **Microservices** tiên tiến, chia tách cá
 
 ---
 
+## 📖 Tài liệu API (API Documentation)
+
+Hệ thống cung cấp hệ sinh thái API RESTful phong phú, được tài liệu hóa tự động bằng **OpenAPI (Swagger)**. Tất cả API của các Microservices được tổng hợp tập trung qua API Gateway giúp Frontend và các đối tác bên thứ ba dễ dàng tích hợp.
+
+> 📸 **Giao diện Swagger UI tập trung**
+>
+> ![Swagger UI](docs/assets/swagger-ui.png)
+---
+
 ## 🛡️ Chất Lượng Mã Nguồn & Bảo Mật (Quality & Security)
 
 Dự án đặt tiêu chuẩn rất cao về Code Quality và Security. Mã nguồn liên tục được phân tích tự động bằng **SonarQube / SonarCloud** để đảm bảo không có lỗ hổng bảo mật hay mã rác (Code Smells).

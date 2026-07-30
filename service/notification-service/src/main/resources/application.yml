@@ -110,3 +110,9 @@ internal:
   token: ${INTERNAL_TOKEN:dealwear-internal-default-secret-key-2026}
 
 # Eureka Client Config
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
