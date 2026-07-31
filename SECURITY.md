@@ -21,9 +21,22 @@ Our platform is engineered with production-grade security patterns at both the A
 | **11** | **Database Schema Isolation** | ✅ 100% Active | 5 Schemas: `auth`, `product`, `affiliate`, `notification`, `instagram`. |
 | **12** | **Continuous Code Quality Audits** | ✅ 100% Active | Automated SAST testing via **SonarQube / SonarCloud**. |
 
-> 📸 **SonarQube Security Rating Report**
-> 
-> ![SonarQube Security Rating](docs/assets/SonarCloud.png)
+---
+
+## 🚪 Enterprise API Gateway Security (Edge Layer)
+
+Our **Spring Cloud Gateway** acts as the single entry point and is fortified with enterprise-grade resilience and security patterns:
+
+1. **Global Rate Limiting (Anti-DDoS):** 
+   - Powered by Redis, all incoming traffic is strictly limited (e.g., 20 requests/sec with a burst capacity of 40). Specific sensitive routes (like `/login`, `/register`, or `/support/tickets`) have even stricter thresholds (1 request/sec) to prevent brute-force and spam attacks.
+2. **Circuit Breaker (Resilience4j):**
+   - Implemented across all routes. If a downstream microservice is unresponsive or slow, the Circuit Breaker trips and returns a fast fallback response, preventing cascading failures and thread pool exhaustion.
+3. **Zero-Trust Inter-Service Communication:**
+   - All internal requests routed from the Gateway to downstream services are injected with a highly secure `INTERNAL_TOKEN`. Downstream services reject any request lacking this token, preventing bypassing the Gateway.
+4. **Graceful Shutdown (Zero-Downtime):**
+   - Configured with a 30-second timeout (`server.shutdown=graceful`). This ensures no active transactions or API requests are abruptly dropped during server restarts or Kubernetes rolling updates.
+5. **CORS & Response Deduplication:**
+   - Enforces strict Allowed Origins (`dealwear.vn`) and uses `DedupeResponseHeader` to prevent multiple headers from downstream services that could confuse the browser.
 
 ---
 
