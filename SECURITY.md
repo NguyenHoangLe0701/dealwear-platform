@@ -48,6 +48,10 @@ We continuously validate our security posture using automated API testing tools 
 > 
 > ![Postman Security Tests](docs/assets/postman-security-tests.jpg)
 
+> 📸 **SonarCloud / SonarQube — Continuous Code Quality & Security Audit**
+>
+> ![SonarCloud Analysis](docs/assets/SonarCloud.png)
+
 ---
 
 ## 🐞 Reporting a Vulnerability
