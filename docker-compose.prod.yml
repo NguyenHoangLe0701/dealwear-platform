@@ -19,7 +19,7 @@ services:
       - "8443:8443"
     volumes:
       - ./infrastructure/nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
-      - nginx_ssl:/etc/nginx/ssl
+      - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
       - certbot_www:/var/www/certbot
     deploy:
       resources:

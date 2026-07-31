@@ -41,20 +41,25 @@ spring:
           min-idle: 10
       repositories:
         enabled: true
-
-  # Cấu hình Mail (Sửa lỗi JavaMailSender)
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     properties:
-        liveness:
-          include: livenessState
-          show-details: never
-        readiness:
-          include: readinessState,db
-          show-details: always
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
     prometheus:
       access: read_only
   health:
@@ -77,8 +82,6 @@ jwt:
 
 internal:
   token: ${INTERNAL_TOKEN:dealwear-internal-default-secret-key-2026}
-
-# Eureka Client Config
 
 springdoc:
   api-docs:
