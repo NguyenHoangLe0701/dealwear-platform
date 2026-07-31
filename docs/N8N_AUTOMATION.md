@@ -10,6 +10,8 @@ Hệ thống n8n được cấu hình với các luồng công việc (Workflows
    - Tự động gọi API hoặc dùng webhook để cào dữ liệu bài viết, hình ảnh từ các Influencer và Brands trên Instagram.
    - Trích xuất thông tin: Hình ảnh sản phẩm, xu hướng thời trang, lượt tương tác (likes/comments), và hashtag liên quan.
 
+<img src="./assets/thuthapcao.png" alt="Bảng dữ liệu cào Instagram" width="100%" style="border-radius: 8px; margin: 10px 0;" />
+
 2. **Tiền Xử Lý & Làm Sạch (Data Processing):**
    - Lọc bỏ các sản phẩm hết hàng hoặc không đạt tiêu chuẩn.
    - Chuẩn hóa định dạng giá tiền, phân loại danh mục (Category).
