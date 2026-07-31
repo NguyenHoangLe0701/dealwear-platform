@@ -2,6 +2,8 @@
 
 Tại DealWear, chúng tôi sử dụng **n8n** - nền tảng Workflow Automation mạnh mẽ để tự động hóa quá trình thu thập, xử lý và làm giàu dữ liệu sản phẩm và xu hướng thời trang từ **Instagram**.
 
+<img src="./assets/ShopDoi.png" alt="Cửa hàng đối tác Instagram" width="100%" style="border-radius: 8px; margin: 10px 0;" />
+
 ## 🔄 Luồng Hoạt Động (Workflow)
 
 Hệ thống n8n được cấu hình với các luồng công việc (Workflows) tự động chạy định kỳ (Cron Jobs) hoặc kích hoạt qua Webhooks:
