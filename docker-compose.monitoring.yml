@@ -1,0 +1,49 @@
+# File này CHỈ dùng cho Local Development.
+# Không dùng trên VPS (trừ khi server VPS mạnh và đủ RAM).
+name: dw-monitoring
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus-local
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data_local:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - dw-prod_default # Trỏ tới mạng mặc định do docker-compose.yml tạo ra
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana-local
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data_local:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - dw-prod_default
+
+  # Zipkin nếu bạn muốn xem lại tracing (Chỉ bật khi cần)
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin-local
+    ports:
+      - "9411:9411"
+    networks:
+      - dw-prod_default
+
+networks:
+  dw-prod_default:
+    external: true # Khai báo network đã tồn tại từ file docker-compose.yml
+
+volumes:
+  prometheus_data_local:
+  grafana_data_local:

@@ -18,8 +18,10 @@ import org.springframework.security.web.server.util.matcher.AndServerWebExchange
 import org.springframework.security.web.server.util.matcher.OrServerWebExchangeMatcher;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.web.server.WebFilter;
 import reactor.core.publisher.Mono;
+import java.net.InetAddress;
 
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
@@ -80,7 +82,16 @@ public class SecurityConfig {
             .cors(ServerHttpSecurity.CorsSpec::disable)
             .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
             .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-            .authorizeExchange(exchanges -> exchanges.anyExchange().permitAll());
+            .authorizeExchange(exchanges -> exchanges
+                .pathMatchers("/actuator/**").access((mono, context) -> {
+                    InetAddress address = context.getExchange().getRequest().getRemoteAddress().getAddress();
+                    String ip = address.getHostAddress();
+                    boolean isInternal = ip.startsWith("10.") || ip.startsWith("192.168.") || 
+                                         ip.startsWith("172.") || ip.equals("127.0.0.1") || 
+                                         ip.equals("0:0:0:0:0:0:0:1");
+                    return Mono.just(new AuthorizationDecision(isInternal));
+                })
+                .anyExchange().permitAll());
             
         return http.build();
     }
