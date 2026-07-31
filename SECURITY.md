@@ -48,7 +48,39 @@ We continuously validate our security posture using automated API testing tools 
 > 
 > ![Postman Security Tests](docs/assets/postman-security-tests.jpg)
 
-> 📸 **SonarCloud / SonarQube — Continuous Code Quality & Security Audit**
+---
+
+## 🔍 Continuous Code Quality & SAST (SonarCloud)
+
+Our codebase is continuously audited using **SonarCloud** — a cloud-based Static Application Security Testing (SAST) platform. Every commit and Pull Request is automatically scanned as part of our CI/CD pipeline (GitHub Actions) to detect:
+
+| Category | What It Catches |
+| :--- | :--- |
+| **🐛 Bugs** | Null pointer dereferences, resource leaks, infinite loops, logic errors |
+| **🔒 Vulnerabilities** | SQL Injection, XSS, Hardcoded credentials, Insecure deserialization |
+| **🧹 Code Smells** | Duplicated code, dead code, overly complex methods, naming violations |
+| **📊 Coverage** | Tracks unit test coverage across all microservices |
+
+### Integration Architecture
+
+```text
+Developer Push/PR → GitHub Actions CI → Maven Build + Test
+                                          ↓
+                                   SonarCloud Scanner
+                                    (sonar.exclusions configured in root pom.xml)
+                                          ↓
+                                   Quality Gate Check
+                                    ✅ Pass → Merge allowed
+                                    ❌ Fail → PR blocked
+```
+
+### Configuration
+
+- **Scanner**: Integrated via Maven (`sonar-maven-plugin`) in the root `pom.xml`
+- **Exclusions**: Email templates (`.html`, `.mjml`) are excluded from analysis to reduce false positives
+- **Scope**: All 7 modules scanned — `common-lib`, `gateway`, `auth-service`, `product-service`, `affiliate-service`, `notification-service`, `admin-server`
+
+> 📸 **SonarCloud Dashboard — Quality Gate Results**
 >
 > ![SonarCloud Analysis](docs/assets/SonarCloud.png)
 
