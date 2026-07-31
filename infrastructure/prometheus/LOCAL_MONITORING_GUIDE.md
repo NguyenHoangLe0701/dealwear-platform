@@ -1,84 +1,84 @@
-# Hướng Dẫn Giám Sát Hệ Thống (Monitoring & Observability)
+# Local Monitoring & Observability Guide
 
-Tài liệu này giải thích chi tiết cơ chế giám sát hiện tại của dự án DealWear Platform và hướng dẫn cách khởi chạy hệ thống giám sát trên môi trường Local (máy phát triển) độc lập với Production.
+This document details the monitoring mechanisms used in the DealWear Platform and provides instructions on how to spin up the monitoring stack in your Local Development environment, independent of Production.
 
 > [!IMPORTANT]
-> Toàn bộ hệ thống Monitoring (Prometheus, Grafana, Zipkin) đã được bóc tách khỏi cấu hình Production (`docker-compose.prod.yml`). 
-> Lý do: Các công cụ này tiêu tốn dung lượng RAM rất lớn. Chúng ta chỉ nên chạy chúng ở Local để debug hoặc dùng server giám sát chuyên dụng, tuyệt đối không chạy chung trên VPS Backend giới hạn tài nguyên.
+> The entire Monitoring stack (Prometheus, Grafana, Zipkin) has been decoupled from the Production configuration (`docker-compose.prod.yml`) in the default setup.
+> **Reason:** These tools are highly memory-intensive. They should be run locally for debugging, or deployed to a dedicated monitoring server. Running them alongside backend services on a resource-constrained VPS is strictly discouraged unless explicitly configured.
 
 ---
 
-## 1. Cơ chế Monitoring hiện tại của DealWear
+## 1. Current Monitoring Architecture
 
-Hệ thống được thiết kế theo tiêu chuẩn Cloud-Native, chia làm 3 mảng chính:
+The system is designed following Cloud-Native observability standards, divided into three main pillars:
 
-### A. Metrics (Thu thập số liệu)
-- **Công cụ sử dụng:** Spring Boot Actuator & Micrometer Prometheus Registry.
-- **Cách hoạt động:** Tất cả các Microservices (Gateway, Auth, Product, Notification, Affiliate) đều tự động đo lường các thông số như RAM, CPU, số lượng request HTTP, độ trễ API. Các thông số này được phơi bày (expose) tại endpoint `/actuator/prometheus`.
-- **Bảo mật:** Tại API Gateway, đường dẫn `/actuator/**` đã được cấu hình **chặn toàn bộ truy cập từ Internet**, chỉ cho phép các dải IP mạng nội bộ (như `10.x.x.x` hoặc `127.0.0.1`) truy cập để lấy số liệu.
+### A. Metrics (Data Collection)
+- **Tooling:** Spring Boot Actuator & Micrometer Prometheus Registry.
+- **How it works:** All Microservices (Gateway, Auth, Product, Notification, Affiliate) automatically measure vital health metrics such as RAM, CPU usage, HTTP request counts, and API latency. These metrics are exposed at the `/actuator/prometheus` endpoint.
+- **Security:** At the API Gateway level, the `/actuator/**` path is configured to **block all public internet traffic**. Only internal IP ranges (e.g., `10.x.x.x` or `127.0.0.1`) are permitted to access the metrics.
 
-### B. Distributed Tracing (Truy vết Request)
-- **Công cụ sử dụng:** Micrometer Tracing & Zipkin.
-- **Cách hoạt động:** Gắn một mã ID (Trace ID) duy nhất cho mỗi Request của người dùng từ lúc vào API Gateway cho tới khi đi qua các service con. Giúp phát hiện service nào đang chạy chậm.
-- **Trạng thái:** Hiện đang bị **TẮT** (`management.tracing.enabled=false`) ở môi trường Production do tốn RAM và tránh lỗi rớt Request khi Zipkin server bị sập.
+### B. Distributed Tracing (Request Tracking)
+- **Tooling:** Micrometer Tracing & Zipkin.
+- **How it works:** A unique Trace ID is assigned to each user request from the moment it hits the API Gateway until it traverses through internal microservices. This allows developers to pinpoint exactly which service is causing latency.
+- **Current Status:** Currently **DISABLED** (`management.tracing.enabled=false`) by default to conserve RAM and prevent request timeouts in case the Zipkin server crashes.
 
-### C. Collector & Dashboard (Phân tích & Hiển thị)
-- **Công cụ sử dụng:** Prometheus (Hút dữ liệu) và Grafana (Vẽ biểu đồ).
-- **Trạng thái:** Không chạy trên Production. File cấu hình riêng biệt đã được tạo tại `docker-compose.monitoring.yml`.
+### C. Collector & Dashboard (Analysis & Visualization)
+- **Tooling:** Prometheus (Data Scraper) and Grafana (Data Visualization).
+- **Current Status:** Kept separate from Production. A dedicated configuration file is provided at `docker-compose.monitoring.yml`.
 
 ---
 
-## 2. Hướng dẫn bật Monitoring ở Local
+## 2. Enabling Monitoring in Local Environment
 
-Để theo dõi hệ thống trong lúc code (Local Development), hãy làm theo các bước sau:
+To monitor the system while writing code, follow these steps:
 
-### Bước 1: Khởi động hệ thống Backend
-Bạn vẫn khởi động hệ thống Backend bình thường (bằng Docker hoặc IDE).
-- Chạy bằng Docker:
+### Step 1: Start the Backend System
+Boot up the backend system as you normally would (via Docker or your IDE).
+- Running via Docker:
   ```bash
   docker-compose -f docker-compose.yml up -d
   ```
 
-### Bước 2: Cấu hình mục tiêu (Target) cho Prometheus
-Mở file `infrastructure/prometheus/prometheus.yml`. 
-Tùy vào cách bạn đang chạy Backend ở Bước 1 mà sửa config cho phù hợp:
+### Step 2: Configure Prometheus Targets
+Open the file `infrastructure/prometheus/prometheus.yml`. 
+Adjust the configuration based on how you launched the backend in Step 1:
 
-- **Nếu bạn chạy Backend bằng Docker Compose:** Giữ nguyên tên container trong mảng `targets` (VD: `api-gateway:8080`, `auth-service:8082`).
-- **Nếu bạn chạy Backend trực tiếp trên IDE (IntelliJ/Eclipse):** Đổi tên container thành `host.docker.internal` để Docker có thể chui ra ngoài máy tính gốc. (VD: `host.docker.internal:8080`).
+- **If you ran the Backend using Docker Compose:** Keep the container names in the `targets` array as is (e.g., `api-gateway:8080`, `auth-service:8082`).
+- **If you ran the Backend directly from your IDE (IntelliJ/Eclipse):** Change the container names to `host.docker.internal` so Docker can route traffic back to your host machine (e.g., `host.docker.internal:8080`).
 
 > [!TIP]
-> Việc cấu hình đúng IP rất quan trọng. Nếu config sai, Prometheus sẽ không thể tìm thấy các service của bạn để hút dữ liệu.
+> Correct IP configuration is crucial. If the target is incorrect, Prometheus will fail to discover your services and scrape the metrics.
 
-### Bước 3: Khởi động hệ thống Monitoring
-Mở Terminal ở thư mục gốc của dự án, chạy lệnh:
+### Step 3: Start the Monitoring Stack
+Open a terminal at the root of the project and execute:
 ```bash
 docker-compose -f docker-compose.monitoring.yml up -d
 ```
-Hệ thống sẽ kéo image Prometheus và Grafana về, sau đó kết nối vào mạng `dw-prod_default` (mạng của backend) để bắt đầu thu thập số liệu.
+This will pull the Prometheus and Grafana images and connect them to the `dw-prod_default` network (the backend network) to begin collecting data.
 
 ---
 
-## 3. Cách xem giao diện Dashboard
+## 3. Accessing the Dashboards
 
-Sau khi các container báo `Up`, bạn có thể truy cập các đường dẫn sau trên trình duyệt:
+Once the containers report a status of `Up`, you can access the following URLs in your browser:
 
-### 📈 Grafana (Bảng điều khiển trực quan)
+### 📈 Grafana (Visual Dashboards)
 - **URL:** [http://localhost:3000](http://localhost:3000)
-- **Tài khoản / Mật khẩu:** `admin` / `admin` (Sau khi đăng nhập lần đầu, bạn có thể đổi hoặc nhấn Skip).
-- **Cách sử dụng:** 
-  1. Vào menu **Connections > Data Sources**, chọn Thêm **Prometheus**.
-  2. Ở ô HTTP URL, nhập: `http://prometheus-local:9090` (tên container của Prometheus). Cuộn xuống bấm *Save & Test*.
-  3. Vào menu **Dashboards > Import**, nhập mã `4701` (Dashboard phổ biến cho Spring Boot) hoặc `11378`. Chọn Data source là Prometheus vừa tạo rồi bấm Import.
+- **Credentials:** `admin` / `admin` (You can change this or click Skip upon first login).
+- **Usage Guide:** 
+  1. Navigate to **Connections > Data Sources**, and add **Prometheus**.
+  2. In the HTTP URL field, enter: `http://prometheus-local:9090` (the name of the Prometheus container). Scroll down and click *Save & Test*.
+  3. Navigate to **Dashboards > Import**, and enter ID `4701` (Popular Spring Boot Dashboard) or `11378`. Select your newly created Prometheus data source and click Import.
 
-### ⚙️ Prometheus (Giao diện nguyên gốc)
+### ⚙️ Prometheus (Raw UI)
 - **URL:** [http://localhost:9090](http://localhost:9090)
-- **Cách sử dụng:** Vào thanh menu **Status > Targets**. Tại đây bạn sẽ thấy danh sách các Backend Service của mình. Nếu thấy cột State ghi màu xanh `UP` nghĩa là nó đã kết nối và hút dữ liệu thành công. Nếu báo `DOWN`, hãy kiểm tra lại cấu hình ở **Bước 2**.
+- **Usage Guide:** Navigate to the top menu **Status > Targets**. Here you will see a list of your backend services. If the State column shows green `UP`, it has successfully connected and scraped data. If it shows `DOWN`, revisit the configuration in **Step 2**.
 
-### 🕵️ Zipkin (Truy vết API - Tuỳ chọn)
+### 🕵️ Zipkin (API Tracing - Optional)
 - **URL:** [http://localhost:9411](http://localhost:9411)
-- **Ghi chú:** Để có dữ liệu đẩy vào đây, bạn phải vào các file `application.properties` của backend đổi `management.tracing.enabled=true`.
+- **Note:** To push data here, you must first change `management.tracing.enabled=true` across your backend `application.properties` files.
 
 ---
 
 > [!WARNING]  
-> Khi bạn build code lên máy chủ VPS (chạy `docker-compose.prod.yml`), tuyệt đối không chạy lệnh của Bước 3 trên VPS để tránh sập máy chủ vì hết RAM. Dữ liệu trên VPS nên được thu thập bằng hệ thống chuyên biệt khác hoặc để K8s xử lý sau này.
+> When deploying your code to a VPS (using `docker-compose.prod.yml`), NEVER run the Step 3 command on the same VPS unless you have sufficient RAM (8GB+). Running the heavy local monitoring stack alongside production databases can lead to system crashes due to Out-Of-Memory errors.
