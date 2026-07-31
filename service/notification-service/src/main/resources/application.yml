@@ -1,9 +1,14 @@
 server:
   port: 8084
+  shutdown: graceful
+  forward-headers-strategy: framework
+  servlet:
+    context-path: /api
 
 spring:
   application:
     name: notification-service
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -53,6 +58,7 @@ spring:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
 
+
 management:
   endpoints:
     web:
@@ -73,6 +79,7 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
 
 # Gemini AI Config
 gemini:

@@ -98,6 +98,112 @@ function getWishlistTitle(isSavedPage, saved) {
   return 'Yêu thích';
 }
 
+const ProductBadges = ({ featured, discount, isNew, isExpired }) => (
+  <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+    {featured && (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-400 text-gray-900 text-[10px] font-black tracking-wider rounded-full shadow-sm">
+        <Star className="w-2.5 h-2.5 fill-gray-900" />
+        Nổi bật
+      </span>
+    )}
+    {!isExpired && discount > 0 && (
+      <span className="inline-flex items-center px-2.5 py-0.5 bg-rose-500 text-white text-[10px] font-black tracking-wider rounded-full shadow-sm">
+        −{discount}%
+      </span>
+    )}
+    {!isExpired && isNew && (
+      <span className="inline-flex items-center px-2.5 py-0.5 bg-gray-900 text-white text-[10px] font-black tracking-wider rounded-full shadow-sm">
+        NEW
+      </span>
+    )}
+  </div>
+);
+
+ProductBadges.propTypes = {
+  featured: PropTypes.bool,
+  discount: PropTypes.number,
+  isNew: PropTypes.bool,
+  isExpired: PropTypes.bool,
+};
+
+const ProductImage = ({ imgError, setImgError, imageUrl, name, primaryImgClass, secondaryImage, isExpired, hovered }) => {
+  if (imgError) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
+        <ImageOff className="w-10 h-10 mb-2" />
+        <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <img
+        src={imageUrl}
+        alt={name}
+        loading="lazy"
+        onError={() => setImgError(true)}
+        className={`w-full h-full object-cover text-transparent transition-all duration-700 ease-out ${primaryImgClass}`}
+      />
+      {secondaryImage && !isExpired && (
+        <img
+          src={secondaryImage}
+          alt={`${name} góc 2`}
+          loading="lazy"
+          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+            hovered ? 'scale-108 opacity-100' : 'scale-100 opacity-0'
+          }`}
+        />
+      )}
+    </>
+  );
+};
+
+ProductImage.propTypes = {
+  imgError: PropTypes.bool.isRequired,
+  setImgError: PropTypes.func.isRequired,
+  imageUrl: PropTypes.string,
+  name: PropTypes.string.isRequired,
+  primaryImgClass: PropTypes.string.isRequired,
+  secondaryImage: PropTypes.string,
+  isExpired: PropTypes.bool.isRequired,
+  hovered: PropTypes.bool.isRequired,
+};
+
+const ProductPrice = ({ price, originalPrice, discount }) => (
+  <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100 dark:border-surface-800">
+    <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+      {formatCurrency(price)}
+    </span>
+    {originalPrice && originalPrice > price && (
+      <span className="text-xs text-gray-400 line-through font-medium">
+        {formatCurrency(originalPrice)}
+      </span>
+    )}
+    {discount > 0 && (
+      <span className="text-[11px] font-black text-rose-500 ml-auto bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-md">
+        −{discount}%
+      </span>
+    )}
+  </div>
+);
+
+ProductPrice.propTypes = {
+  price: PropTypes.number.isRequired,
+  originalPrice: PropTypes.number,
+  discount: PropTypes.number.isRequired,
+};
+
+const ExpiredOverlay = () => (
+  <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none overflow-hidden">
+    <div className="absolute w-[150%] h-14 bg-white/80 backdrop-blur-md shadow-xl transform -rotate-[35deg] flex items-center justify-center border-y border-white">
+      <span className="text-rose-600 font-black text-xl tracking-[0.25em] uppercase drop-shadow-sm opacity-90">
+        HẾT HÀNG
+      </span>
+    </div>
+  </div>
+);
+
 export default function ProductCard({ product, index = 0, isSavedPage = false, onRemoveClick }) {
   const navigate = useNavigate();
   const [imgError, setImgError] = useState(false);
@@ -182,66 +288,25 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
       onMouseLeave={() => setHovered(false)}
     >
       <div className="relative overflow-hidden rounded-2xl bg-[#F0EDE8]" style={{ aspectRatio: '3/4' }}>
-        {imgError ? (
-          <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
-            <ImageOff className="w-10 h-10 mb-2" />
-            <span className="text-xs font-medium tracking-wide">Chưa có ảnh</span>
-          </div>
-        ) : (
-          <>
-            <img
-              src={imageUrl}
-              alt={imgError ? '' : name}
-              loading="lazy"
-              onError={() => setImgError(true)}
-              className={`w-full h-full object-cover text-transparent transition-all duration-700 ease-out ${primaryImgClass}`}
-            />
-            {secondaryImage && !isExpired && (
-              <img
-                src={secondaryImage}
-                alt={`${name} góc 2`}
-                loading="lazy"
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
-                  hovered ? 'scale-108 opacity-100' : 'scale-100 opacity-0'
-                }`}
-              />
-            )}
-          </>
-        )}
+        <ProductImage 
+          imgError={imgError} 
+          setImgError={setImgError} 
+          imageUrl={imageUrl} 
+          name={name} 
+          primaryImgClass={primaryImgClass} 
+          secondaryImage={secondaryImage} 
+          isExpired={isExpired} 
+          hovered={hovered} 
+        />
 
         <div
           className="absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent transition-opacity duration-500"
           style={{ opacity: hovered ? 1 : 0 }}
         />
 
-        {isExpired && (
-          <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none overflow-hidden">
-            <div className="absolute w-[150%] h-14 bg-white/80 backdrop-blur-md shadow-xl transform -rotate-[35deg] flex items-center justify-center border-y border-white">
-              <span className="text-rose-600 font-black text-xl tracking-[0.25em] uppercase drop-shadow-sm opacity-90">
-                HẾT HÀNG
-              </span>
-            </div>
-          </div>
-        )}
+        {isExpired && <ExpiredOverlay />}
 
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-          {featured && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-400 text-gray-900 text-[10px] font-black tracking-wider rounded-full shadow-sm">
-              <Star className="w-2.5 h-2.5 fill-gray-900" />
-              Nổi bật
-            </span>
-          )}
-          {!isExpired && discount > 0 && (
-            <span className="inline-flex items-center px-2.5 py-0.5 bg-rose-500 text-white text-[10px] font-black tracking-wider rounded-full shadow-sm">
-              −{discount}%
-            </span>
-          )}
-          {!isExpired && isNew && (
-            <span className="inline-flex items-center px-2.5 py-0.5 bg-gray-900 text-white text-[10px] font-black tracking-wider rounded-full shadow-sm">
-              NEW
-            </span>
-          )}
-        </div>
+        <ProductBadges featured={featured} discount={discount} isNew={isNew} isExpired={isExpired} />
 
         <div className="absolute top-3 right-3 z-10">
           {isAuthenticated && (
@@ -285,21 +350,7 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
           {name}
         </Link>
 
-        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100 dark:border-surface-800">
-          <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
-            {formatCurrency(price)}
-          </span>
-          {originalPrice && originalPrice > price && (
-            <span className="text-xs text-gray-400 line-through font-medium">
-              {formatCurrency(originalPrice)}
-            </span>
-          )}
-          {discount > 0 && (
-            <span className="text-[11px] font-black text-rose-500 ml-auto bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-md">
-              −{discount}%
-            </span>
-          )}
-        </div>
+        <ProductPrice price={price} originalPrice={originalPrice} discount={discount} />
       </div>
     </div>
   );

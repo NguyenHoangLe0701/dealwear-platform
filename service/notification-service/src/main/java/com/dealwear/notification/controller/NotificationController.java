@@ -21,35 +21,53 @@ public class NotificationController {
     @GetMapping("/{userId}")
     public ApiResponse<Page<Notification>> getNotifications(
             @PathVariable String userId,
+            @RequestHeader(value = "X-User-Id", required = false) String authUserId,
+            @RequestHeader(value = "X-User-Role", required = false) String authUserRole,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
+        
+        if (!userId.equals(authUserId) && !"ADMIN".equals(authUserRole) && !"ROLE_ADMIN".equals(authUserRole)) {
+            return ApiResponse.error(403, "Access Denied");
+        }
         return ApiResponse.success(notificationService.getNotifications(userId, page, size));
     }
 
-    /**
-     * GET /api/v1/notifications/{userId}/unread-count
-     * Dùng Partial Index — cực nhanh.
-     */
     @GetMapping("/{userId}/unread-count")
-    public ApiResponse<Long> getUnreadCount(@PathVariable String userId) {
+    public ApiResponse<Long> getUnreadCount(
+            @PathVariable String userId,
+            @RequestHeader(value = "X-User-Id", required = false) String authUserId,
+            @RequestHeader(value = "X-User-Role", required = false) String authUserRole) {
+            
+        if (!userId.equals(authUserId) && !"ADMIN".equals(authUserRole) && !"ROLE_ADMIN".equals(authUserRole)) {
+            return ApiResponse.error(403, "Access Denied");
+        }
         return ApiResponse.success(notificationService.countUnread(userId));
     }
 
     @PostMapping("/read/{id}")
-    public ApiResponse<Void> markAsRead(@PathVariable Long id) {
-        notificationService.markAsRead(id);
+    public ApiResponse<Void> markAsRead(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String authUserId,
+            @RequestHeader(value = "X-User-Role", required = false) String authUserRole) {
+        notificationService.markAsRead(id, authUserId, authUserRole);
         return ApiResponse.success(null);
     }
 
     @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteNotification(@PathVariable Long id) {
-        notificationService.deleteNotification(id);
+    public ApiResponse<Void> deleteNotification(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String authUserId,
+            @RequestHeader(value = "X-User-Role", required = false) String authUserRole) {
+        notificationService.deleteNotification(id, authUserId, authUserRole);
         return ApiResponse.success(null);
     }
 
     @DeleteMapping("/bulk")
-    public ApiResponse<Void> bulkDelete(@RequestBody java.util.List<Long> ids) {
-        notificationService.bulkDelete(ids);
+    public ApiResponse<Void> bulkDelete(
+            @RequestBody java.util.List<Long> ids,
+            @RequestHeader(value = "X-User-Id", required = false) String authUserId,
+            @RequestHeader(value = "X-User-Role", required = false) String authUserRole) {
+        notificationService.bulkDelete(ids, authUserId, authUserRole);
         return ApiResponse.success(null);
     }
 }

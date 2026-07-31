@@ -39,7 +39,7 @@ public class EmailService {
             org.springframework.mail.javamail.MimeMessageHelper helper = new org.springframework.mail.javamail.MimeMessageHelper(message, true, "UTF-8");
             
             helper.setFrom(senderEmail);
-            helper.setTo(to);
+            helper.setTo(to != null ? to.replaceAll("[\\r\\n\\t]", "").trim() : "");
             helper.setSubject("Yêu cầu đặt lại mật khẩu - DealWear");
             
             String htmlContent = "<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;\">"

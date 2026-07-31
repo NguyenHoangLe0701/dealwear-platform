@@ -41,7 +41,7 @@ export default function AiProcessingPage() {
   };
 
   const handleGenerate = async () => {
-    if (!productName || !productName.trim()) {
+    if (!productName?.trim()) {
       showToast('Vui lòng nhập tên hoặc mô tả sản phẩm để AI viết content!', 'error');
       return;
     }
@@ -102,7 +102,7 @@ export default function AiProcessingPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-surface-300">Nền tảng đăng bài</label>
+                <span className="text-sm font-medium text-surface-300">Nền tảng đăng bài</span>
                 <Dropdown 
                   className="w-full"
                   width="w-full"
@@ -130,7 +130,7 @@ export default function AiProcessingPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-surface-300">Giọng điệu (Tone)</label>
+                <span className="text-sm font-medium text-surface-300">Giọng điệu (Tone)</span>
                 <Dropdown 
                   className="w-full"
                   width="w-full"

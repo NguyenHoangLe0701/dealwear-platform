@@ -281,19 +281,22 @@ export default function HeroBanner() {
 
           {/* Slide Dots */}
           <div className="flex items-center gap-2 mt-6">
-            {cats.map((c, i) => (
-              <button type="button"
-                key={c.label}
-                aria-label={`Chuyển đến slide ${c.label}`}
-                onClick={() => setSlideState({ prevActive: active, active: i })}
-                className="transition duration-300 rounded-full"
-                style={{
-                  width: i === active ? '24px' : '7px',
-                  height: '7px',
-                  background: i === active ? c.accent : (themeMode === 'dark' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.25)'),
-                }}
-              />
-            ))}
+            {cats.map((c, i) => {
+              const inactiveBg = themeMode === 'dark' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.25)';
+              return (
+                <button type="button"
+                  key={c.label}
+                  aria-label={`Chuyển đến slide ${c.label}`}
+                  onClick={() => setSlideState({ prevActive: active, active: i })}
+                  className="transition duration-300 rounded-full"
+                  style={{
+                    width: i === active ? '24px' : '7px',
+                    height: '7px',
+                    background: i === active ? c.accent : inactiveBg,
+                  }}
+                />
+              );
+            })}
           </div>
         </div>
 

@@ -43,7 +43,7 @@ public class CookieUtils {
     }
 
     public static void addCookie(HttpServletResponse response, String name, String value, long maxAge) {
-        String sameSite = name.contains("token") ? "Strict" : sameSiteConfig;
+        String sameSite = (sameSiteConfig != null && !sameSiteConfig.isBlank()) ? sameSiteConfig : "Lax";
         org.springframework.http.ResponseCookie cookie = org.springframework.http.ResponseCookie.from(name, value)
                 .path("/")
                 .httpOnly(true)
@@ -53,6 +53,7 @@ public class CookieUtils {
                 .build();
         response.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
     }
+
 
     public static void deleteCookie(HttpServletRequest request, HttpServletResponse response, String name) {
         Cookie[] cookies = request.getCookies();

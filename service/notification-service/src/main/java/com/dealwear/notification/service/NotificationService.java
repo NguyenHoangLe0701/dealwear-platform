@@ -21,6 +21,9 @@ import com.dealwear.notification.util.MaskingUtils;
 public class NotificationService {
     
     private static final String ACTION_URL_KEY = "actionUrl";
+    private static final String ADMIN_ROLE = "ADMIN";
+    private static final String ROLE_ADMIN_STR = "ROLE_ADMIN";
+    private static final String ALL_USERS_STR = "ALL_USERS";
 
     private final NotificationRepository notificationRepository;
     private final List<NotificationHandler> handlers;
@@ -59,14 +62,17 @@ public class NotificationService {
 
         notificationRepository.save(notification);
 
-        // 2. Delegate to appropriate handler
-        handlers.stream()
+        // 3. Delegate to all appropriate matching handlers
+        List<NotificationHandler> matchingHandlers = handlers.stream()
                 .filter(h -> h.supports(request.getType()))
-                .findFirst()
-                .ifPresentOrElse(
-                        h -> h.handle(request),
-                        () -> log.warn("No handler found for notification type: {}", request.getType())
-                );
+                .toList();
+
+        if (matchingHandlers.isEmpty()) {
+            log.warn("No handler found for notification type: {}", request.getType());
+        } else {
+            matchingHandlers.forEach(h -> h.handle(request));
+        }
+
     }
 
     public Page<Notification> getNotifications(String userId, int page, int size) {
@@ -80,20 +86,35 @@ public class NotificationService {
     }
 
     @Transactional
-    public void markAsRead(Long id) {
+    public void markAsRead(Long id, String authUserId, String authUserRole) {
         notificationRepository.findById(id).ifPresent(n -> {
+            if (!ALL_USERS_STR.equals(n.getRecipient()) && !n.getRecipient().equals(authUserId) && !ADMIN_ROLE.equals(authUserRole) && !ROLE_ADMIN_STR.equals(authUserRole)) {
+                throw new SecurityException("Access Denied");
+            }
             n.setRead(true);
             notificationRepository.save(n);
         });
     }
 
     @Transactional
-    public void deleteNotification(Long id) {
-        notificationRepository.deleteById(id);
+    public void deleteNotification(Long id, String authUserId, String authUserRole) {
+        notificationRepository.findById(id).ifPresent(n -> {
+            if (!ALL_USERS_STR.equals(n.getRecipient()) && !n.getRecipient().equals(authUserId) && !ADMIN_ROLE.equals(authUserRole) && !ROLE_ADMIN_STR.equals(authUserRole)) {
+                throw new SecurityException("Access Denied");
+            }
+            notificationRepository.deleteById(id);
+        });
     }
 
     @Transactional
-    public void bulkDelete(java.util.List<Long> ids) {
-        notificationRepository.deleteAllById(ids);
+    public void bulkDelete(java.util.List<Long> ids, String authUserId, String authUserRole) {
+        if (ADMIN_ROLE.equals(authUserRole) || ROLE_ADMIN_STR.equals(authUserRole)) {
+            notificationRepository.deleteAllById(ids);
+        } else {
+            List<Notification> toDelete = notificationRepository.findAllById(ids).stream()
+                .filter(n -> ALL_USERS_STR.equals(n.getRecipient()) || n.getRecipient().equals(authUserId))
+                .toList();
+            notificationRepository.deleteAll(toDelete);
+        }
     }
 }

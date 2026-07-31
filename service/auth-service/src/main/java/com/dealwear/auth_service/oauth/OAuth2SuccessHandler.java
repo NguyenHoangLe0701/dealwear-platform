@@ -48,8 +48,11 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_access_token", accessToken, jwtExpiration / 1000);
         com.dealwear.auth_service.util.CookieUtils.addCookie(response, "dealwear_refresh_token", refreshToken.getToken(), refreshExpiration / 1000);
 
-        // Redirect back to frontend
-        String targetUrl = frontendUrl + "/oauth2/redirect";
+        // Redirect back to frontend with token parameter as fallback
+        String targetUrl = org.springframework.web.util.UriComponentsBuilder.fromUriString(frontendUrl + "/oauth2/redirect")
+                .queryParam("token", accessToken)
+                .build().toUriString();
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
 }
+

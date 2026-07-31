@@ -27,25 +27,38 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
 
     private static final String BLACKLIST_PREFIX = "dealwear:auth-service:blacklist:";
     private static final String SESSION_PREFIX = "dealwear:auth:session:";
+    private static final String X_USER_ID = "X-User-Id";
+    private static final String X_USER_EMAIL = "X-User-Email";
+    private static final String X_USER_ROLE = "X-User-Role";
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
         
-        String jwt = extractJwt(exchange);
+        // SECURITY: Strip incoming X-User-* headers to prevent spoofing on public paths
+        ServerHttpRequest cleanRequest = exchange.getRequest().mutate()
+                .headers(httpHeaders -> {
+                    httpHeaders.remove(X_USER_ID);
+                    httpHeaders.remove(X_USER_EMAIL);
+                    httpHeaders.remove(X_USER_ROLE);
+                })
+                .build();
+        ServerWebExchange cleanExchange = exchange.mutate().request(cleanRequest).build();
+
+        String jwt = extractJwt(cleanExchange);
         if (jwt == null) {
             if (isPublicPath(path)) {
-                return chain.filter(exchange);
+                return chain.filter(cleanExchange);
             }
-            return handleError(exchange, "Missing JWT");
+            return handleError(cleanExchange, "Missing JWT");
         }
 
         return checkBlacklist(jwt)
                 .flatMap(isBlacklisted -> {
                     if (Boolean.TRUE.equals(isBlacklisted)) {
-                        return handleError(exchange, "Token is blacklisted");
+                        return handleError(cleanExchange, "Token is blacklisted");
                     }
-                    return processJwt(exchange, chain, jwt, path);
+                    return processJwt(cleanExchange, chain, jwt, path);
                 });
     }
 
@@ -94,10 +107,16 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
         String email = claims.getSubject();
         String role = (String) claims.get("role");
 
+        // SECURITY: Must use .headers(h -> h.set(...)) to overwrite, and must strip any spoofed headers!
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
-                .header("X-User-Id", userId)
-                .header("X-User-Email", email != null ? email : "")
-                .header("X-User-Role", role != null ? role : "")
+                .headers(httpHeaders -> {
+                    httpHeaders.remove(X_USER_ID);
+                    httpHeaders.remove(X_USER_EMAIL);
+                    httpHeaders.remove(X_USER_ROLE);
+                    httpHeaders.set(X_USER_ID, userId);
+                    httpHeaders.set(X_USER_EMAIL, email != null ? email : "");
+                    httpHeaders.set(X_USER_ROLE, role != null ? role : "");
+                })
                 .build();
 
         log.debug(">>> [GW-JWT] Forwarding session: {}, role={}", sessionId, role);
@@ -105,7 +124,8 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
     }
 
     private Mono<Void> handleError(ServerWebExchange exchange, String message) {
-        log.warn(">>> [GW-JWT] Rejecting request: {}", message);
+        String path = exchange.getRequest().getURI().getPath();
+        log.debug(">>> [GW-JWT] Rejecting request to {}: {}", path, message);
         exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
         return exchange.getResponse().setComplete();
     }
@@ -138,6 +158,7 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                path.equals("/api/auth/verify-2fa") || path.equals("/api/v1/auth/verify-2fa") ||
                path.equals("/api/auth/refresh") || path.equals("/api/v1/auth/refresh") ||
                path.startsWith("/api/auth/public/") || path.startsWith("/api/v1/auth/public/") ||
+               path.startsWith("/api/auth/system-settings/") || path.startsWith("/api/v1/auth/system-settings/") ||
                path.startsWith("/api/products/") || path.startsWith("/api/v1/products/") ||
                path.startsWith("/api/oauth2/") || path.startsWith("/api/v1/oauth2/") ||
                path.startsWith("/api/login/") || path.startsWith("/api/v1/login/") ||

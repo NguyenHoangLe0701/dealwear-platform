@@ -278,6 +278,17 @@ export default function DashboardPage() {
     return `${dateRange.value} ngày qua`;
   };
 
+  let statusBadge = <Badge variant="warning">OFFLINE</Badge>;
+  if (isDemo) {
+    statusBadge = <Badge variant="brand">DEMO</Badge>;
+  } else if (isLive) {
+    statusBadge = (
+      <Badge variant="success" className="animate-pulse flex items-center gap-1">
+        <Activity className="w-3 h-3" /> LIVE
+      </Badge>
+    );
+  }
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in pb-20">
       {/* ──── Page Header & Filters ──── */}
@@ -287,15 +298,7 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
               Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider">PRO</Badge>
             </h1>
-            {isDemo ? (
-              <Badge variant="brand">DEMO</Badge>
-            ) : isLive ? (
-              <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                <Activity className="w-3 h-3" /> LIVE
-              </Badge>
-            ) : (
-              <Badge variant="warning">OFFLINE</Badge>
-            )}
+            {statusBadge}
           </div>
           <p className="text-sm text-surface-400">Phân tích dòng chảy Traffic & đo lường hiệu quả Affiliate Link.</p>
         </div>

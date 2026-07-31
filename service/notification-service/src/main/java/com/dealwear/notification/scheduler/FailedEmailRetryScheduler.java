@@ -25,6 +25,8 @@ import java.util.Map;
 @EnableScheduling
 public class FailedEmailRetryScheduler {
 
+    private static final String NOTIFICATION_EMAIL_TEMPLATE = "notification-email";
+
     private final FailedEmailRepository failedEmailRepository;
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
@@ -65,22 +67,28 @@ public class FailedEmailRetryScheduler {
         context.setVariable("subject", email.getSubject());
         context.setVariable("message", email.getMessage());
 
-        String templateName = "notification-email";
+        String templateName = NOTIFICATION_EMAIL_TEMPLATE;
+        java.util.Set<String> allowedTemplates = java.util.Set.of(
+                NOTIFICATION_EMAIL_TEMPLATE, "verification-email",
+                "promotion-email", "maintenance-otp-email", "complaint-reply-email"
+        );
+
         if (email.getMetadataJson() != null && !email.getMetadataJson().isBlank()) {
             Map<String, Object> metadata = objectMapper.readValue(
                     email.getMetadataJson(), new TypeReference<Map<String, Object>>() {}
             );
             metadata.forEach(context::setVariable);
             if (metadata.containsKey("template")) {
-                templateName = (String) metadata.get("template");
+                String rawTemplate = (String) metadata.get("template");
+                templateName = allowedTemplates.contains(rawTemplate) ? rawTemplate : NOTIFICATION_EMAIL_TEMPLATE;
             }
         }
 
         String htmlContent = templateEngine.process(templateName, context);
 
         helper.setFrom(senderEmail);
-        helper.setTo(email.getRecipient());
-        helper.setSubject(email.getSubject());
+        helper.setTo(email.getRecipient() != null ? email.getRecipient().replaceAll("[\\r\\n\\t]", " ").trim() : "");
+        helper.setSubject(email.getSubject() != null ? email.getSubject().replaceAll("[\\r\\n\\t]", " ").trim() : "");
         helper.setText(htmlContent, true);
 
         mailSender.send(mimeMessage);

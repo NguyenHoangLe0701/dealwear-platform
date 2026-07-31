@@ -1,10 +1,21 @@
 /**
- * OAuth2RedirectHandler — Captures token from URL after successful OAuth2 login on backend.
+ * OAuth2RedirectHandler — Handles redirect after successful Google OAuth2 login.
+ *
+ * Root Cause of Loading Hang:
+ * - After Google redirects back, auth-service sets HttpOnly cookies on port 8082.
+ * - When frontend calls /auth/me via API Gateway (port 8080), the browser does NOT
+ *   send those cookies (cross-port = different origin for cookie purposes).
+ * - This causes 401 → refresh loop → dispatch auth:unauthorized → loading never clears.
+ *
+ * Fix:
+ * - Backend now appends ?token=<jwt> to the redirect URL (OAuth2SuccessHandler).
+ * - This component reads the token directly from URL and passes it as Authorization header.
+ * - This completely bypasses the cookie cross-port issue.
  */
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
-import { getCurrentUser } from '../../services/authService';
+import api from '../../services/api';
 
 export default function OAuth2RedirectHandler() {
   const navigate = useNavigate();
@@ -14,8 +25,8 @@ export default function OAuth2RedirectHandler() {
     return new URLSearchParams(location.search).get('error') || '';
   });
   const isFetching = useRef(false);
-  const searchStr = location.search;
 
+  // Auto-redirect to login on error after 3 seconds
   useEffect(() => {
     if (error) {
       const timeoutId = setTimeout(() => navigate('/login'), 3000);
@@ -24,43 +35,48 @@ export default function OAuth2RedirectHandler() {
   }, [error, navigate]);
 
   useEffect(() => {
-    let isMounted = true;
-    
-    if (!error && !isFetching.current) {
-      isFetching.current = true;
+    if (error || isFetching.current) return;
+    isFetching.current = true;
 
-      // Show loading overlay immediately (before API call)
-      setGlobalLoading(true);
+    const searchParams = new URLSearchParams(location.search);
+    const tokenFromUrl = searchParams.get('token') || searchParams.get('access_token');
 
-      getCurrentUser()
-        .then(res => {
-          if (!isMounted) return;
-          
-          const userObj = res.data.data;
-          handleOAuth2Login(userObj);
-
-          // Navigate first while overlay is still visible → no blank flash
-          if (userObj.role === 'ROLE_ADMIN') {
-            navigate('/admin/dashboard', { replace: true });
-          } else {
-            navigate('/', { replace: true });
-          }
-
-          if (isMounted) setGlobalLoading(false);
-        })
-        .catch(e => {
-          if (!isMounted) return;
-          console.error('Failed to fetch user data after OAuth2 login:', e);
-          setGlobalLoading(false);
-          setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
-        });
+    if (!tokenFromUrl) {
+      setError('Không nhận được token xác thực. Vui lòng thử lại.');
+      return;
     }
 
-    return () => {
-      isMounted = false;
-    };
+    // SECURITY: Clear token from URL to prevent exposure in browser history
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+
+    setGlobalLoading(true);
+
+    // Use token from URL directly in Authorization header to bypass cross-port cookie issue
+    api.get('/auth/me', {
+      headers: { Authorization: `Bearer ${tokenFromUrl}` },
+    })
+      .then(res => {
+        const userObj = res.data?.data;
+        if (!userObj) throw new Error('Dữ liệu người dùng không hợp lệ');
+
+        handleOAuth2Login(userObj);
+
+        if (userObj.role === 'ROLE_ADMIN') {
+          navigate('/admin/dashboard', { replace: true });
+        } else {
+          navigate('/', { replace: true });
+        }
+      })
+      .catch(e => {
+        console.error('[OAuth2] Failed to fetch user after Google login:', e);
+        setError('Không thể lấy thông tin người dùng. Vui lòng đăng nhập lại.');
+      })
+      .finally(() => {
+        setGlobalLoading(false);
+      });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchStr]);
+  }, []);
 
   if (error) {
     return (
