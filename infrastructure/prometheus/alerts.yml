@@ -1,0 +1,32 @@
+groups:
+  - name: dealwear_system_alerts
+    rules:
+      # 1. Cảnh báo sập Service (Down)
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.application }} is down"
+          description: "Service {{ $labels.application }} (Instance {{ $labels.instance }}) đã ngừng hoạt động hơn 1 phút. Vui lòng kiểm tra ngay!"
+
+      # 2. Cảnh báo RAM vượt 85%
+      - alert: HighMemoryUsage
+        expr: (jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"}) * 100 > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory Usage on {{ $labels.application }}"
+          description: "Service {{ $labels.application }} đang sử dụng hơn 85% Heap Memory trong suốt 2 phút. Nguy cơ tràn RAM (OutOfMemory)."
+
+      # 3. Cảnh báo CPU vượt 80%
+      - alert: HighCPUUsage
+        expr: system_cpu_usage * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU Usage on {{ $labels.application }}"
+          description: "CPU của service {{ $labels.application }} vượt mức 80% trong hơn 2 phút."

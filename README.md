@@ -106,7 +106,18 @@ The system integrates Cloud-Native Observability through **Prometheus** and **Gr
 > *Spring Boot Application Performance Monitoring (APM):*
 > ![SpringBoot APM Dashboard](docs/assets/APMDashboard.png)
 >
+> 📸 **Automated Telegram Alerting**
+>
+> *Real-time notifications sent directly to the Development Team for:*
+>
+> - 🔴 **System Outages (InstanceDown):** Immediate alert if any microservice crashes.
+> - ⚠️ **Resource Warnings:** Alerts for High CPU (>80%) or High RAM (>85%) usage.
+> - 🛒 **Business Events:** New customer contact leads or Affiliate sync errors.
+> 
+> ![Telegram Alerts](docs/assets/telegram-alerts.png)
+>
 > 👉 **[View Local Monitoring Configuration Guide](infrastructure/prometheus/LOCAL_MONITORING_GUIDE.md)**
+> 👉 **[View Automated Alerting Setup Guide](infrastructure/prometheus/ALERTING_GUIDE.md)**
 
 ---
 
