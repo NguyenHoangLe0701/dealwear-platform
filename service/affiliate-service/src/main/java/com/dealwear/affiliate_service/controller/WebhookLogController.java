@@ -105,7 +105,15 @@ public class WebhookLogController {
             String subId = (String) payload.getOrDefault("sub_sub_id_1", null);
 
             // Kiểm tra Idempotency
-            if (eventId != null && !eventId.isBlank() && webhookEventRepository.existsByEventId(eventId)) {
+            if (eventId == null || eventId.isBlank()) {
+                log.warn(">>> [SECURITY] Webhook missing X-Shopee-Event-Id header!");
+                return org.springframework.http.ResponseEntity.badRequest().body(ApiResponse.<String>builder()
+                        .code(400)
+                        .message("Bad Request: Missing X-Shopee-Event-Id header")
+                        .build());
+            }
+
+            if (webhookEventRepository.existsByEventId(eventId)) {
                 log.info(">>> [WEBHOOK] Duplicate webhook event {}. Already processed. Skipping.", eventId);
                 return org.springframework.http.ResponseEntity.ok(ApiResponse.success("Duplicate event - already processed"));
             }

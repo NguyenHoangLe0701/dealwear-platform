@@ -29,11 +29,6 @@ public class WebhookLogService {
     public boolean verifySignature(String payload, String signature) {
         if (signature == null || signature.isEmpty()) return false;
         
-        // Bỏ qua check signature khi ở môi trường Local/Dev với chuỗi test "valid_hmac" (chỉ dùng cho Postman)
-        if ("valid_hmac".equals(signature) && "ShopeeDefaultSecretForDev!".equals(webhookSecret)) {
-            log.info(">>> [DEV MODE] Bỏ qua xác thực chữ ký (Test Postman)");
-            return true;
-        }
 
         try {
             javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");

@@ -134,8 +134,8 @@ affiliate:
     # Key dùng để tạo chữ ký HMAC cho link redirect an toàn
     secret: ${AFFILIATE_LINK_SECRET:DummySecretKeyForDevOnly123!}
   shopee:
-    # Key dùng để xác thực Webhook gửi từ Shopee
-    webhook-secret: ${SHOPEE_WEBHOOK_SECRET:ShopeeDefaultSecretForDev!}
+    # Key dùng để xác thực Webhook gửi từ Shopee (Bắt buộc phải cấu hình ở Production)
+    webhook-secret: ${SHOPEE_WEBHOOK_SECRET}
 
 # Resilience4j - Circuit Breaker configuration
 resilience4j:
