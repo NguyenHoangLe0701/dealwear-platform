@@ -56,39 +56,22 @@ The DealWear ecosystem is constantly expanding with high-quality partners. One o
 
 ![Aphiau Garments - DealWear Partner](docs/assets/shopdoitac.png)
 
-## 🏗️ Tech Stack
+## 🏗️ Tech Stack & Architecture
 
-The project utilizes an advanced **Microservices** architecture, decoupling business domains, ensuring the system is highly durable, easy to upgrade, and maintainable.
+The project utilizes an advanced **Microservices** architecture, decoupling business domains to ensure the system is highly durable, easily upgradable, and maintainable.
 
 > 📸 **System Architecture Diagram (High-level)**
 >
 > ![DealWear Architecture](docs/assets/architecture.png)
->
-> 📸 **Microservices & Infrastructure Flow (Detailed)**
->
-> ![DealWear Infrastructure](docs/assets/infrastructure.png)
->
-> > [!NOTE]
-> > **🔥 Version 1.0 Production Optimization (VPS Friendly):**
-> > Although **Apache Kafka** is depicted in the initial architectural designs above, it has been **removed** in the current Production deployment (Version 1.0). 
-> > 
-> > *Why?* To drastically optimize RAM usage on standard VPS environments (saving ~1GB+ RAM). We have successfully migrated all asynchronous event streaming and retry mechanisms to **RabbitMQ** and **Redis Pub/Sub**, ensuring a lightweight yet highly reliable MVP launch!
 
-### 🚀 Backend (Java Ecosystem)
-- ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/spring_boot-%236DB33F.svg?style=flat-square&logo=springboot&logoColor=white): Core foundation, robust, secure, and high-performance.
-- ![Spring Cloud](https://img.shields.io/badge/Spring_Cloud-6DB33F?style=flat-square&logo=spring&logoColor=white): Acts as the API Gateway, managing routing, authentication, and load balancing.
-- ![PostgreSQL](https://img.shields.io/badge/postgresql-4169e1?style=flat-square&logo=postgresql&logoColor=white) ![MySQL](https://img.shields.io/badge/mysql-%2300f.svg?style=flat-square&logo=mysql&logoColor=white): Secure relational database management, ensuring ACID compliance.
-- ![Redis](https://img.shields.io/badge/redis-%23DD0031.svg?style=flat-square&logo=redis&logoColor=white): High-speed data caching (Hot Deals, User Sessions).
-- ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-(Removed_in_v1.0)-000?style=flat-square&logo=apachekafka) ![RabbitMQ](https://img.shields.io/badge/Rabbitmq-FF6600?style=flat-square&logo=rabbitmq&logoColor=white): RabbitMQ is used as the primary Message Broker for asynchronous event-driven processing (Kafka was removed to optimize VPS resources).
+### Core Technologies:
+- **Backend:** Java 21, Spring Boot 3.4, Spring Cloud Gateway
+- **Frontend:** React 18, Vite, TailwindCSS
+- **Database & Cache:** PostgreSQL, Redis Stack
+- **Message Broker:** RabbitMQ (Replaced Kafka for Version 1.0 to optimize VPS resources)
+- **DevOps & Observability:** Docker, GitHub Actions, Prometheus, Grafana, SonarQube
 
-### 🎨 Frontend (Modern Web)
-- ![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat-square&logo=react&logoColor=%2361DAFB) ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=flat-square&logo=vite&logoColor=white): Optimizes development speed and delivers a smooth User Experience (UX).
-- ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=flat-square&logo=tailwind-css&logoColor=white): Utility-first CSS framework for building flexible and modern UI.
-
-### ☁️ DevOps & Infrastructure
-- ![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat-square&logo=docker&logoColor=white) ![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=flat-square&logo=kubernetes&logoColor=white): Container packaging and orchestration in a Cloud environment, ensuring High Availability.
-- ![GitHub Actions](https://img.shields.io/badge/github%20actions-%232671E5.svg?style=flat-square&logo=githubactions&logoColor=white): Automated CI/CD pipelines (Build, Test, Push Image).
-- ![SonarQube](https://img.shields.io/badge/SonarQube-black?style=flat-square&logo=sonarqube&logoColor=4E9BCD): Source code quality inspection (SAST) and security vulnerability scanning.
+> 👉 **[View Detailed System Architecture, Infrastructure Flow & Tech Stack Deep-Dive](ARCHITECTURE.md)**
 
 ---
 
