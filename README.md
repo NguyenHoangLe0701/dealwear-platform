@@ -60,16 +60,26 @@ The DealWear ecosystem is constantly expanding with high-quality partners. One o
 
 The project utilizes an advanced **Microservices** architecture, decoupling business domains, ensuring the system is highly durable, easy to upgrade, and maintainable.
 
-> 📸 **System Architecture Diagram**
+> 📸 **System Architecture Diagram (High-level)**
 >
 > ![DealWear Architecture](docs/assets/architecture.png)
+>
+> 📸 **Microservices & Infrastructure Flow (Detailed)**
+>
+> ![DealWear Infrastructure](docs/assets/infrastructure.png)
+>
+> > [!NOTE]
+> > **🔥 Version 1.0 Production Optimization (VPS Friendly):**
+> > Although **Apache Kafka** is depicted in the initial architectural designs above, it has been **removed** in the current Production deployment (Version 1.0). 
+> > 
+> > *Why?* To drastically optimize RAM usage on standard VPS environments (saving ~1GB+ RAM). We have successfully migrated all asynchronous event streaming and retry mechanisms to **RabbitMQ** and **Redis Pub/Sub**, ensuring a lightweight yet highly reliable MVP launch!
 
 ### 🚀 Backend (Java Ecosystem)
 - ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/spring_boot-%236DB33F.svg?style=flat-square&logo=springboot&logoColor=white): Core foundation, robust, secure, and high-performance.
 - ![Spring Cloud](https://img.shields.io/badge/Spring_Cloud-6DB33F?style=flat-square&logo=spring&logoColor=white): Acts as the API Gateway, managing routing, authentication, and load balancing.
 - ![PostgreSQL](https://img.shields.io/badge/postgresql-4169e1?style=flat-square&logo=postgresql&logoColor=white) ![MySQL](https://img.shields.io/badge/mysql-%2300f.svg?style=flat-square&logo=mysql&logoColor=white): Secure relational database management, ensuring ACID compliance.
 - ![Redis](https://img.shields.io/badge/redis-%23DD0031.svg?style=flat-square&logo=redis&logoColor=white): High-speed data caching (Hot Deals, User Sessions).
-- ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-000?style=flat-square&logo=apachekafka) ![RabbitMQ](https://img.shields.io/badge/Rabbitmq-FF6600?style=flat-square&logo=rabbitmq&logoColor=white): Message Brokers for asynchronous event-driven processing.
+- ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-(Removed_in_v1.0)-000?style=flat-square&logo=apachekafka) ![RabbitMQ](https://img.shields.io/badge/Rabbitmq-FF6600?style=flat-square&logo=rabbitmq&logoColor=white): RabbitMQ is used as the primary Message Broker for asynchronous event-driven processing (Kafka was removed to optimize VPS resources).
 
 ### 🎨 Frontend (Modern Web)
 - ![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat-square&logo=react&logoColor=%2361DAFB) ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=flat-square&logo=vite&logoColor=white): Optimizes development speed and delivers a smooth User Experience (UX).
