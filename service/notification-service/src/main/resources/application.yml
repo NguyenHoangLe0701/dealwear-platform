@@ -56,22 +56,6 @@ spring:
             enable: true
 
   # Thymeleaf template engine config
-  thymeleaf:
-    prefix: classpath:/templates/
-    suffix: .html
-    mode: HTML
-    encoding: UTF-8
-
-server:
-  port: 8084
-  servlet:
-    context-path: /api
-
-management:
-  tracing:
-    enabled: false
-  endpoints:
-    web:
       exposure:
         include: health,info,prometheus,metrics
   endpoint:
