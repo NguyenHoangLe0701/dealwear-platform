@@ -50,38 +50,12 @@ We continuously validate our security posture using automated API testing tools 
 
 ---
 
-## 🔍 Continuous Code Quality & SAST (SonarCloud)
+## 🔍 Continuous Code Quality & Security Audit (SonarCloud)
 
-Our codebase is continuously audited using **SonarCloud** — a cloud-based Static Application Security Testing (SAST) platform. Every commit and Pull Request is automatically scanned as part of our CI/CD pipeline (GitHub Actions) to detect:
+We enforce strict **SonarWay Clean Code** and **Security Rating A** standards across all microservices using **SonarCloud** (SAST). Every push and Pull Request undergoes automated static analysis to detect potential security vulnerabilities, bugs, and code smells, ensuring 100% Quality Gate compliance before deployment.
 
-| Category | What It Catches |
-| :--- | :--- |
-| **🐛 Bugs** | Null pointer dereferences, resource leaks, infinite loops, logic errors |
-| **🔒 Vulnerabilities** | SQL Injection, XSS, Hardcoded credentials, Insecure deserialization |
-| **🧹 Code Smells** | Duplicated code, dead code, overly complex methods, naming violations |
-| **📊 Coverage** | Tracks unit test coverage across all microservices |
-
-### Integration Architecture
-
-```text
-Developer Push/PR → GitHub Actions CI → Maven Build + Test
-                                          ↓
-                                   SonarCloud Scanner
-                                    (sonar.exclusions configured in root pom.xml)
-                                          ↓
-                                   Quality Gate Check
-                                    ✅ Pass → Merge allowed
-                                    ❌ Fail → PR blocked
-```
-
-### Configuration
-
-- **Scanner**: Integrated via Maven (`sonar-maven-plugin`) in the root `pom.xml`
-- **Exclusions**: Email templates (`.html`, `.mjml`) are excluded from analysis to reduce false positives
-- **Scope**: All 7 modules scanned — `common-lib`, `gateway`, `auth-service`, `product-service`, `affiliate-service`, `notification-service`, `admin-server`
-
-> 📸 **SonarCloud Dashboard — Quality Gate Results**
->
+> 📸 **SonarCloud Security Audit & Quality Gate Passed**
+> 
 > ![SonarCloud Analysis](docs/assets/SonarCloud.png)
 
 ---
