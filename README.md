@@ -12,6 +12,12 @@
 
 *A next-generation fashion shopping platform integrated with a powerful Affiliate Marketing system, built on a modern Microservices architecture, optimizing scalability, performance, and user experience.*
 
+### 🏗️ High-Level System Architecture
+
+[![DealWear Architecture](docs/assets/architecture.png)](ARCHITECTURE.md)
+
+> 💡 *Click the image above or read the **[System Architecture & Tech Stack Deep-Dive](ARCHITECTURE.md)** to explore the full technical details!*
+
 </div>
 
 ---
@@ -57,12 +63,6 @@ The DealWear ecosystem is constantly expanding with high-quality partners. One o
 ![Aphiau Garments - DealWear Partner](docs/assets/shopdoitac.png)
 
 ## 🏗️ Tech Stack & Architecture
-
-The project utilizes an advanced **Microservices** architecture, decoupling business domains to ensure the system is highly durable, easily upgradable, and maintainable.
-
-> 📸 **System Architecture Diagram (High-level)**
->
-> ![DealWear Architecture](docs/assets/architecture.png)
 
 ### Core Technologies:
 - **Backend:** Java 21, Spring Boot 3.4, Spring Cloud Gateway

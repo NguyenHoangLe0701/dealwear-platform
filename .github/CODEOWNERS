@@ -1,0 +1,29 @@
+# ===================================================================
+# CODEOWNERS — DealWear Platform
+# ===================================================================
+# This file defines the default reviewers for code changes.
+# When a PR modifies files matching the patterns below,
+# GitHub will automatically request reviews from the listed owners.
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# ===================================================================
+
+# ─── Global (fallback owner for everything) ───
+*                                   @NguyenHoangLe0701
+
+# ─── Backend Microservices ───
+/service/auth-service/              @NguyenHoangLe0701
+/service/product-service/           @NguyenHoangLe0701
+/service/affiliate-service/         @NguyenHoangLe0701
+/service/notification-service/      @NguyenHoangLe0701
+/gateway/                           @NguyenHoangLe0701
+
+# ─── Frontend ───
+/frontend/                          @NguyenHoangLe0701
+
+# ─── Infrastructure & DevOps ───
+/infrastructure/                    @NguyenHoangLe0701
+/.github/workflows/                 @NguyenHoangLe0701
+/docker-compose*.yml                @NguyenHoangLe0701
+
+# ─── Shared Libraries ───
+/common-lib/                        @NguyenHoangLe0701

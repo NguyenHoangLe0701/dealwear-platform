@@ -8,24 +8,34 @@ scrape_configs:
     static_configs:
       # Nếu chạy Backend qua Docker Compose: dùng tên container 'api-gateway:8080'
       # Nếu chạy Backend bằng IDE (IntelliJ/Eclipse): dùng 'host.docker.internal:8080'
-      - targets: ['api-gateway:8080']
+      - targets: ['host.docker.internal:8080']
+        labels:
+          application: 'api-gateway'
 
   - job_name: 'dealwear-auth'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['auth-service:8082']
+      - targets: ['host.docker.internal:8082']
+        labels:
+          application: 'auth-service'
 
   - job_name: 'dealwear-product'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['product-service:8085']
+      - targets: ['host.docker.internal:8085']
+        labels:
+          application: 'product-service'
 
   - job_name: 'dealwear-notification'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['notification-service:8084']
+      - targets: ['host.docker.internal:8084']
+        labels:
+          application: 'notification-service'
 
   - job_name: 'dealwear-affiliate'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['affiliate-service:8086']
+      - targets: ['host.docker.internal:8086']
+        labels:
+          application: 'affiliate-service'

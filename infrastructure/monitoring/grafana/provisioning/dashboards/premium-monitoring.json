@@ -126,7 +126,7 @@
       "type": "gauge",
       "targets": [
         {
-          "expr": "sum(jvm_memory_used_bytes) by (application)",
+          "expr": "sum(jvm_memory_used_bytes{area=\"heap\"}) by (application)",
           "legendFormat": "{{application}}",
           "refId": "A"
         }
@@ -137,8 +137,8 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 30, "lineInterpolation": "smooth" },
-          "unit": "percentunit"
+          "custom": { "drawStyle": "line", "fillOpacity": 30, "lineInterpolation": "smooth", "stacking": { "group": "A", "mode": "none" } },
+          "unit": "percent"
         }
       },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
@@ -148,7 +148,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "system_cpu_usage",
+          "expr": "system_cpu_usage * 100",
           "legendFormat": "{{application}}",
           "refId": "A"
         }

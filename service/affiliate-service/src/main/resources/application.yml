@@ -135,7 +135,7 @@ affiliate:
     secret: ${AFFILIATE_LINK_SECRET:DummySecretKeyForDevOnly123!}
   shopee:
     # Key dùng để xác thực Webhook gửi từ Shopee (Bắt buộc phải cấu hình ở Production)
-    webhook-secret: ${SHOPEE_WEBHOOK_SECRET}
+    webhook-secret: ${SHOPEE_WEBHOOK_SECRET:}
 
 # Resilience4j - Circuit Breaker configuration
 resilience4j:
