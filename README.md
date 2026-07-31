@@ -98,9 +98,13 @@ All source code changes undergo rigorous checks via automated pipelines using **
 
 The system integrates Cloud-Native Observability through **Prometheus** and **Grafana**, automatically collecting and visualizing health metrics of all Microservices (CPU, RAM, HTTP Requests, JVM Metrics, Rate Limiting) in real-time. It also supports Distributed Tracing via **Zipkin**.
 
-> 📸 **Grafana Monitoring Dashboard**
+> 📸 **Grafana Monitoring Dashboards**
 > 
+> *System Infrastructure & API Gateway Monitoring:*
 > ![Grafana Dashboard](docs/assets/monitoring-dashboard.png)
+>
+> *Spring Boot Application Performance Monitoring (APM):*
+> ![SpringBoot APM Dashboard](docs/assets/APMDashboard.png)
 >
 > 👉 **[View Local Monitoring Configuration Guide](infrastructure/prometheus/LOCAL_MONITORING_GUIDE.md)**
 
