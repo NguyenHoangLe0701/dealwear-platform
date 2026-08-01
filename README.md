@@ -1,10 +1,6 @@
-# 🛍️ DealWear Platform
-
 <div align="center">
 
-<img src="frontend/my-app/src/assets/logo DW-03.png" alt="DealWear Logo" width="160" />
-
-**A next-generation fashion shopping platform integrated with a powerful Affiliate Marketing system, built on modern Microservices architecture.**
+<img src="frontend/my-app/src/assets/snapedit_1785575330433.jpeg" alt="DealWear Banner" width="70%" />
 
 ---
 
