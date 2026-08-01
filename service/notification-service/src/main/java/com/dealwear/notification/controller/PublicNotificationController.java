@@ -51,7 +51,8 @@ public class PublicNotificationController {
         String clientIp = getClientIp(request);
         String ipRateKey = "dealwear:notification:contact-rate-ip:" + clientIp;
         Long ipRequestCount = redisTemplate.opsForValue().increment(ipRateKey);
-        if (ipRequestCount != null && ipRequestCount == 1) {
+        Long ipTtl = redisTemplate.getExpire(ipRateKey);
+        if (ipTtl == null || ipTtl <= 0) {
             redisTemplate.expire(ipRateKey, Duration.ofMinutes(10));
         }
         if (ipRequestCount != null && ipRequestCount > 5) {
@@ -62,7 +63,8 @@ public class PublicNotificationController {
         // 3. Rate Limiting: Max 3 contact requests per 10 minutes per email
         String rateKey = RATE_LIMIT_PREFIX + email.toLowerCase();
         Long requestCount = redisTemplate.opsForValue().increment(rateKey);
-        if (requestCount != null && requestCount == 1) {
+        Long emailTtl = redisTemplate.getExpire(rateKey);
+        if (emailTtl == null || emailTtl <= 0) {
             redisTemplate.expire(rateKey, Duration.ofMinutes(10));
         }
         if (requestCount != null && requestCount > 3) {
