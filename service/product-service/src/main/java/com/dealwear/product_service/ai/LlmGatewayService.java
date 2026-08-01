@@ -57,7 +57,7 @@ public class LlmGatewayService {
                     .bodyValue(requestBody)
                     .retrieve()
                     .bodyToMono(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {})
-                    .block();
+                    .block(java.time.Duration.ofSeconds(10));
 
             if (response != null && response.containsKey("candidates")) {
                 List<Map<String, Object>> candidates = (List<Map<String, Object>>) response.get("candidates");
