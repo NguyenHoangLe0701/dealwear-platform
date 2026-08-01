@@ -50,6 +50,11 @@ public class WebhookLogService {
 
     @Transactional
     public ShopeeWebhookLog logWebhook(String orderSn, String eventType, String payload) {
+        if (orderSn != null && !orderSn.isBlank() && repository.existsByOrderSnAndEventType(orderSn, eventType)) {
+            log.info("Duplicate Webhook event ignored for orderSn: {}, eventType: {}", orderSn, eventType);
+            return repository.findByOrderSnAndEventType(orderSn, eventType).orElse(null);
+        }
+
         ShopeeWebhookLog logEntry = ShopeeWebhookLog.builder()
                 .orderSn(orderSn)
                 .eventType(eventType)
