@@ -28,11 +28,11 @@ public class OutboxRelay {
     @Scheduled(fixedDelay = 5000) // Quét mỗi 5 giây
     @Transactional
     public void processOutbox() {
-        List<Outbox> unprocessedEvents = outboxRepository.findByProcessedFalseOrderByCreatedAtAsc();
+        List<Outbox> unprocessedEvents = outboxRepository.findByProcessedFalseOrderByCreatedAtAsc(org.springframework.data.domain.PageRequest.of(0, 100));
         
         if (unprocessedEvents.isEmpty()) return;
 
-        log.info("Processing {} events from Outbox", unprocessedEvents.size());
+        log.info("Processing batch of {} events from Outbox", unprocessedEvents.size());
 
         for (Outbox outbox : unprocessedEvents) {
             try {
@@ -41,13 +41,15 @@ public class OutboxRelay {
                 // Gửi đồng bộ lên Redis
                 redisTemplate.convertAndSend(TOPIC, event);
 
-                // Đánh dấu đã xử lý (hoặc xóa đi để tiết kiệm dung lượng DB)
+                // Đánh dấu đã xử lý
                 outbox.setProcessed(true);
                 outboxRepository.save(outbox);
                 log.info("Successfully synced outbox event {} to Redis", outbox.getAggregateId());
 
             } catch (JsonProcessingException e) {
-                log.error("Failed to parse event payload from outbox ID: {}", outbox.getId(), e);
+                log.error("Failed to parse event payload from outbox ID: {}. Marking as processed to prevent poison pill loop.", outbox.getId(), e);
+                outbox.setProcessed(true);
+                outboxRepository.save(outbox);
             } catch (Exception e) {
                 log.error("Failed to send outbox event {} to Redis: {}", outbox.getAggregateId(), e.getMessage());
                 // Không set processed = true để giao dịch sau quét lại và retry
