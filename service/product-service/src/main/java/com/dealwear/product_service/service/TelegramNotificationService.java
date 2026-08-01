@@ -24,7 +24,14 @@ public class TelegramNotificationService {
     @Value("${telegram.bot.chat-id:}")
     private String chatId;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+
+    public TelegramNotificationService() {
+        org.springframework.http.client.SimpleClientHttpRequestFactory factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(3000); // 3s connect timeout
+        factory.setReadTimeout(5000);    // 5s read timeout
+        this.restTemplate = new RestTemplate(factory);
+    }
 
     public void sendLeadAlert(ContactLeadRequest request) {
         log.info("Preparing Telegram notification for product: {}", request.getProductName());

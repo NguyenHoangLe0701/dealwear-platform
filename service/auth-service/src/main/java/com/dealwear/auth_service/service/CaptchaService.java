@@ -38,7 +38,10 @@ public class CaptchaService {
 
     public CaptchaService(StringRedisTemplate redisTemplate) {
         this.redisTemplate = redisTemplate;
-        this.restTemplate = new RestTemplate();
+        org.springframework.http.client.SimpleClientHttpRequestFactory factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(3000); // 3s connect timeout
+        factory.setReadTimeout(5000);    // 5s read timeout
+        this.restTemplate = new RestTemplate(factory);
     }
 
     public void verifyCaptcha(String token) {

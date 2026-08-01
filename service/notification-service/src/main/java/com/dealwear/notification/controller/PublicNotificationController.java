@@ -27,6 +27,7 @@ public class PublicNotificationController {
 
     private final NotificationService notificationService;
     private final StringRedisTemplate redisTemplate;
+    private final java.util.concurrent.Executor notificationAsyncExecutor;
 
     @Value("${app.notification.admin-email:${spring.mail.username:dealwearaffiliate@gmail.com}}")
     private String adminEmail;
@@ -85,7 +86,7 @@ public class PublicNotificationController {
                 ))
                 .build();
 
-        // Send email to admin & auto-reply to customer asynchronously
+        // Send email to admin & auto-reply to customer asynchronously using dedicated thread pool
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {
                 notificationService.processNotification(adminNotification);
@@ -107,7 +108,7 @@ public class PublicNotificationController {
             } catch (Exception e) {
                 log.error("Async contact notification processing failed: {}", e.getMessage());
             }
-        });
+        }, notificationAsyncExecutor);
 
         return ApiResponse.success("Message sent successfully");
     }
