@@ -23,6 +23,7 @@ public class PublicNotificationController {
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$");
     private static final String RATE_LIMIT_PREFIX = "dealwear:notification:contact-rate:";
+    private static final String UNKNOWN = "unknown";
 
     private final NotificationService notificationService;
     private final StringRedisTemplate redisTemplate;
@@ -113,15 +114,15 @@ public class PublicNotificationController {
 
     private String getClientIp(jakarta.servlet.http.HttpServletRequest request) {
         String cfIp = request.getHeader("CF-Connecting-IP");
-        if (cfIp != null && !cfIp.isBlank() && !"unknown".equalsIgnoreCase(cfIp.trim())) {
+        if (cfIp != null && !cfIp.isBlank() && !UNKNOWN.equalsIgnoreCase(cfIp.trim())) {
             return cfIp.trim();
         }
         String xRealIp = request.getHeader("X-Real-IP");
-        if (xRealIp != null && !xRealIp.isBlank() && !"unknown".equalsIgnoreCase(xRealIp.trim())) {
+        if (xRealIp != null && !xRealIp.isBlank() && !UNKNOWN.equalsIgnoreCase(xRealIp.trim())) {
             return xRealIp.trim();
         }
         String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank() && !"unknown".equalsIgnoreCase(xForwardedFor.trim())) {
+        if (xForwardedFor != null && !xForwardedFor.isBlank() && !UNKNOWN.equalsIgnoreCase(xForwardedFor.trim())) {
             return xForwardedFor.split(",")[0].trim();
         }
         return request.getRemoteAddr();

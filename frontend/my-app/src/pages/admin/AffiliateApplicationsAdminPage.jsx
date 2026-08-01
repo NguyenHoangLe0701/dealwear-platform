@@ -67,34 +67,35 @@ const AffiliateApplicationsAdminPage = () => {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const reloadApplications = async () => {
+  const reloadApplications = () => {
     setLoading(true);
-    try {
-      const res = await apiGetApplications(statusFilter, page);
-      if (res.success && res.data) {
-        const list = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
-        const pages = res.data.totalPages ?? res.data.pagination?.totalPages ?? 1;
-        const elements = res.data.totalElements ?? res.data.pagination?.totalElements ?? list.length;
-        setApplications(list);
-        setTotalPages(pages);
-        setTotalElements(elements);
-      } else {
+    apiGetApplications(statusFilter, page)
+      .then((res) => {
+        if (res.success && res.data) {
+          const list = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
+          const pages = res.data.totalPages ?? res.data.pagination?.totalPages ?? 1;
+          const elements = res.data.totalElements ?? res.data.pagination?.totalElements ?? list.length;
+          setApplications(list);
+          setTotalPages(pages);
+          setTotalElements(elements);
+        } else {
+          toast.error('Lỗi khi tải danh sách đơn đăng ký');
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching affiliate applications:', err);
         toast.error('Lỗi khi tải danh sách đơn đăng ký');
-      }
-    } catch (err) {
-      console.error('Error fetching affiliate applications:', err);
-      toast.error('Lỗi khi tải danh sách đơn đăng ký');
-    } finally {
-      setLoading(false);
-    }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     let active = true;
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        const res = await apiGetApplications(statusFilter, page);
+    setLoading(true);
+    apiGetApplications(statusFilter, page)
+      .then((res) => {
         if (!active) return;
         if (res.success && res.data) {
           const list = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
@@ -106,14 +107,15 @@ const AffiliateApplicationsAdminPage = () => {
         } else {
           toast.error('Lỗi khi tải danh sách đơn đăng ký');
         }
-      } catch (err) {
+      })
+      .catch((err) => {
         console.error('Error fetching affiliate applications:', err);
         if (active) toast.error('Lỗi khi tải danh sách đơn đăng ký');
-      } finally {
+      })
+      .finally(() => {
         if (active) setLoading(false);
-      }
-    };
-    loadData();
+      });
+
     return () => { active = false; };
   }, [statusFilter, page]);
 

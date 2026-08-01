@@ -17,6 +17,10 @@ import org.springframework.cache.annotation.Cacheable;
 @Slf4j
 public class DashboardAnalyticsService {
 
+    private static final String KEY_LABEL = "label";
+    private static final String KEY_VALUE = "value";
+    private static final String KEY_FORMAT = "format";
+
     private final JdbcTemplate jdbcTemplate;
 
     @Cacheable(value = "dashboardAnalytics", key = "'admin_overview'")
@@ -40,15 +44,13 @@ public class DashboardAnalyticsService {
                 "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs", Integer.class);
         if (totalClicks == null) totalClicks = 0;
 
-        // Query Revenue & Commission
-        BigDecimal revenue = BigDecimal.ZERO;
+        // Query Commission
         BigDecimal commission = BigDecimal.ZERO;
         try {
             Map<String, Object> revComm = jdbcTemplate.queryForMap(
                     "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
                     "FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed')"
             );
-            revenue = new BigDecimal(revComm.get("totalrevenue").toString());
             commission = new BigDecimal(revComm.get("totalcommission").toString());
         } catch (Exception e) {
             log.warn("Không có dữ liệu đơn hàng (orders) để tính toán doanh thu.");
@@ -73,10 +75,10 @@ public class DashboardAnalyticsService {
         }
 
         return List.of(
-                Map.of("id", "clicks", "label", "Tổng lượt Click (Traffic)", "value", totalClicks, "format", "number"),
-                Map.of("id", "commission", "label", "Hoa hồng ước tính (VND)", "value", commission, "format", "currency"),
-                Map.of("id", "epc", "label", "EPC (Thu nhập/Click)", "value", epc, "format", "currency"),
-                Map.of("id", "conversion", "label", "Tỉ lệ chuyển đổi", "value", String.format("%.2f", conversionRate), "format", "percent")
+                Map.of("id", "clicks", KEY_LABEL, "Tổng lượt Click (Traffic)", KEY_VALUE, totalClicks, KEY_FORMAT, "number"),
+                Map.of("id", "commission", KEY_LABEL, "Hoa hồng ước tính (VND)", KEY_VALUE, commission, KEY_FORMAT, "currency"),
+                Map.of("id", "epc", KEY_LABEL, "EPC (Thu nhập/Click)", KEY_VALUE, epc, KEY_FORMAT, "currency"),
+                Map.of("id", "conversion", KEY_LABEL, "Tỉ lệ chuyển đổi", KEY_VALUE, String.format("%.2f", conversionRate), KEY_FORMAT, "percent")
         );
     }
 
