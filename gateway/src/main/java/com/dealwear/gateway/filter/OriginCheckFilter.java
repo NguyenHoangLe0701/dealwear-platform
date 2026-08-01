@@ -25,6 +25,13 @@ public class OriginCheckFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String path = exchange.getRequest().getURI().getPath();
+
+        // Bỏ qua kiểm tra Origin cho các webhook hoặc OAuth2 callback từ bên thứ 3
+        if (isExemptPath(path)) {
+            return chain.filter(exchange);
+        }
+
         String origin = exchange.getRequest().getHeaders().getOrigin();
         String referer = exchange.getRequest().getHeaders().getFirst("Referer");
 
@@ -53,6 +60,14 @@ public class OriginCheckFilter implements GlobalFilter, Ordered {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private boolean isExemptPath(String path) {
+        // Các đường dẫn callback từ bên ngoài (OAuth2, Webhook, Payment) không thể có Origin của frontend được
+        return path.startsWith("/api/login/oauth2/") || 
+               path.startsWith("/api/oauth2/") ||
+               path.startsWith("/api/v1/webhook") ||
+               path.startsWith("/api/v1/payment/callback");
     }
 
     private Mono<Void> handleError(ServerWebExchange exchange) {
