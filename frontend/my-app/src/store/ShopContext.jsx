@@ -141,7 +141,15 @@ export function ShopProvider({ children }) {
       const updateProductInShop = (s) => {
         if (s.id !== shopId && s.id?.toString() !== shopId?.toString()) return s;
         const newProducts = (s.products || []).map((p) =>
-          p.id === productId || p.id?.toString() === productId?.toString() ? { ...p, ...updatedProduct } : p
+          p.id === productId || p.id?.toString() === productId?.toString()
+            ? { 
+                ...p, 
+                ...updatedProduct, 
+                categories: (updatedProduct.categories && updatedProduct.categories.length > 0) 
+                  ? updatedProduct.categories 
+                  : (updates.categories || p.categories) 
+              } 
+            : p
         );
         return { ...s, products: newProducts };
       };

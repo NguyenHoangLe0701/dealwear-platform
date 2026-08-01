@@ -197,12 +197,12 @@ export function ThemeProvider({ children }) {
       const next = themeMode === 'dark' ? 'light' : 'dark';
       
       // If View Transitions API is supported and click event exists, trigger Circle Ripple animation
-      if (typeof document !== 'undefined' && document.startViewTransition && e && e.clientX !== undefined) {
+      if (typeof document !== 'undefined' && document.startViewTransition && e?.clientX !== undefined) {
         const x = e.clientX;
         const y = e.clientY;
         const endRadius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y)
+          Math.max(x, globalThis.innerWidth - x),
+          Math.max(y, globalThis.innerHeight - y)
         );
 
         const transition = document.startViewTransition(() => {
