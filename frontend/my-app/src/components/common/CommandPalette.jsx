@@ -8,6 +8,7 @@ import {
   Search, X, Package, Users, Settings, 
   TrendingUp, ArrowRight, Zap, ShoppingBag
 } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../../store/ProductContext';
