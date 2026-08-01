@@ -77,10 +77,10 @@ public class SecurityConfig {
                                 "/v1/auth/logout", "/v1/auth/forgot-password", "/v1/auth/reset-password",
                                 "/v1/auth/verify-reset-otp", "/v1/auth/verify-2fa", "/v1/auth/system-settings/**")
                         .permitAll()
-                        // Public: OAuth2, Swagger, Health check, Actuator
+                        // Public: OAuth2, Swagger, Health check, Actuator, Static files
                         .requestMatchers("/oauth2/**", "/login/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()
-                        .requestMatchers("/health", "/actuator/**").permitAll()
+                        .requestMatchers("/health", "/actuator/**", "/v1/users/public/avatars/**").permitAll()
                         // ADMIN only: quản lý người dùng
                         .requestMatchers("/v1/users", "/v1/auth/admin/**").hasRole("ADMIN")
                         // Tất cả endpoint còn lại: phải đăng nhập (auth/me, auth/profile, ...)
