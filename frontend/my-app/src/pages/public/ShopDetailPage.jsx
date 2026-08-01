@@ -32,6 +32,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { productCategories } from '../../constants/partnerShops';
 import LoadingOverlay from '../../components/common/LoadingOverlay';
 import Pagination from '../../components/ui/Pagination';
+import { showVoucherCopySuccess } from '../../utils/toastHelpers.jsx';
 
 const PRODUCTS_PER_PAGE = 12;
 
@@ -101,6 +102,7 @@ function ProductCard({ product, shop }) {
     e.preventDefault(); e.stopPropagation();
     navigator.clipboard.writeText(shop.discountCode);
     setCopied(true); setTimeout(() => setCopied(false), 2000);
+    showVoucherCopySuccess(shop.discountCode, shop.discountPercent);
   };
 
   const sizes = parseProductSizes(product.sizes);
@@ -403,6 +405,7 @@ export default function ShopDetailPage() {
     if (!shop?.discountCode) return;
     navigator.clipboard.writeText(shop.discountCode);
     setCopied(true); setTimeout(() => setCopied(false), 2000);
+    showVoucherCopySuccess(shop.discountCode, shop.discountPercent);
   };
 
   if (loadingShop) {

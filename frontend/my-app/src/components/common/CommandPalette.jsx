@@ -3,13 +3,12 @@
  * Searches across products, users, campaigns and settings.
  */
 import PropTypes from 'prop-types';
-import { useState, useEffect, useEffectEvent } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { 
   Search, X, Package, Users, Settings, 
   TrendingUp, ArrowRight, Zap, ShoppingBag
 } from 'lucide-react';
-// eslint-disable-next-line no-unused-vars
-import { m, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../../store/ProductContext';
 
@@ -77,34 +76,31 @@ export default function CommandPalette({ isOpen, onClose }) {
     return [...productItems, ...filteredStatic].slice(0, 8);
   })();
 
-  const handleSelect = (item) => {
+  const handleSelect = useCallback((item) => {
     navigate(item.path);
     onClose();
     setQuery('');
-  };
-
-  const onCloseEvent = useEffectEvent(() => onClose());
-  const handleSelectEvent = useEffectEvent((item) => handleSelect(item));
+  }, [navigate, onClose]);
 
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!isOpen) return;
       if (e.key === 'ArrowDown') {
-        setSelectedIndex(i => (i + 1) % results.length);
+        setSelectedIndex(i => (i + 1) % (results.length || 1));
         e.preventDefault();
       } else if (e.key === 'ArrowUp') {
-        setSelectedIndex(i => (i - 1 + results.length) % results.length);
+        setSelectedIndex(i => (i - 1 + (results.length || 1)) % (results.length || 1));
         e.preventDefault();
       } else if (e.key === 'Enter' && results?.[selectedIndex]) {
-        handleSelectEvent(results[selectedIndex]);
+        handleSelect(results[selectedIndex]);
       } else if (e.key === 'Escape') {
-        onCloseEvent();
+        onClose();
       }
     };
     globalThis.addEventListener('keydown', handleKeyDown);
     return () => globalThis.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, results, selectedIndex]);
+  }, [isOpen, results, selectedIndex, handleSelect, onClose]);
 
   if (!isOpen) return null;
 
@@ -112,7 +108,7 @@ export default function CommandPalette({ isOpen, onClose }) {
     <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] px-4">
         {/* Backdrop */}
-        <m.div
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -121,7 +117,7 @@ export default function CommandPalette({ isOpen, onClose }) {
         />
 
         {/* Modal */}
-        <m.div
+        <motion.div
           initial={{ opacity: 0, scale: 0.95, y: -20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: -20 }}
@@ -210,7 +206,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                 <span className="px-1.5 py-0.5 rounded bg-surface-800 border border-surface-700">ESC</span> Close
              </div>
           </div>
-        </m.div>
+        </motion.div>
       </div>
     </AnimatePresence>
   );

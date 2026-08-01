@@ -7,6 +7,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { useSavedProducts } from '../../store/SavedProductsContext';
 import { useProducts } from '../../store/ProductContext';
 import { AuthContext } from '../../store/AuthContext';
+import { prefetchProduct } from '../../services/productService';
 
 
 const calculateDiscount = (product, originalPrice) => {
@@ -284,7 +285,10 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
           handleCardClick();
         }
       }}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => {
+        setHovered(true);
+        prefetchProduct(id);
+      }}
       onMouseLeave={() => setHovered(false)}
     >
       <div className="relative overflow-hidden rounded-2xl bg-[#F0EDE8]" style={{ aspectRatio: '3/4' }}>

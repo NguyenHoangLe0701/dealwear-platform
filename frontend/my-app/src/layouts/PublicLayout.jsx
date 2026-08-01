@@ -14,11 +14,24 @@ import useAuth from '../hooks/useAuth';
 import api from '../services/api';
 
 import AiSupportWidget from '../components/common/AiSupportWidget';
+import CommandPalette from '../components/common/CommandPalette';
 import { usePageTracker } from '../hooks/usePageTracker';
 
 export default function PublicLayout() {
   usePageTracker();
   const { user, logout } = useAuth();
+  const [isCmdKOpen, setIsCmdKOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCmdKOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
   const [isMaintenance, setIsMaintenance] = useState(() => {
     const saved = localStorage.getItem('dealwear_maintenance_settings:v1');
     try {
@@ -120,6 +133,8 @@ export default function PublicLayout() {
       <PublicFooter />
       {/* Floating AI CSKH Widget 24/7 */}
       <AiSupportWidget />
+      {/* Global Spotlight Search Palette (Ctrl+K) */}
+      <CommandPalette isOpen={isCmdKOpen} onClose={() => setIsCmdKOpen(false)} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { Menu, X, Search, ChevronDown, Heart, LogOut, LayoutDashboard, User, ShieldCheck } from 'lucide-react';
+import { Menu, X, Search, ChevronDown, Heart, LogOut, LayoutDashboard, User, ShieldCheck, Sun, Moon } from 'lucide-react';
 import { AuthContext } from '../../store/AuthContext';
 import { SavedProductsContext } from '../../store/SavedProductsContext';
 import { useTheme } from '../../store/ThemeContext';
@@ -297,7 +297,7 @@ export default function PublicNavbar() {
 
   const { user, isAuthenticated, logout } = useContext(AuthContext);
   const { savedCount } = useContext(SavedProductsContext);
-  const { themeMode } = useTheme();
+  const { themeMode, toggleTheme } = useTheme();
 
   const isDark = themeMode === 'dark';
   const isHome = location.pathname === '/';
@@ -406,6 +406,20 @@ export default function PublicNavbar() {
 
             {/* Right actions */}
             <div className="flex items-center gap-1.5 shrink-0">
+
+              {/* Theme Circle Ripple Toggle */}
+              <button
+                type="button"
+                onClick={(e) => toggleTheme(e)}
+                title={isDark ? 'Chuyển sang Chế độ Sáng' : 'Chuyển sang Chế độ Tối'}
+                className={`p-2.5 rounded-xl transition-colors duration-200 ${styles.iconBtn}`}
+              >
+                {isDark ? (
+                  <Sun className="w-5 h-5 text-amber-400 hover:rotate-90 transition-transform duration-300" />
+                ) : (
+                  <Moon className="w-5 h-5 text-indigo-600 hover:-rotate-12 transition-transform duration-300" />
+                )}
+              </button>
 
               {/* Saved */}
               <Link to="/saved" className={`relative p-2.5 rounded-xl transition-colors duration-200 ${styles.iconBtn}`}>

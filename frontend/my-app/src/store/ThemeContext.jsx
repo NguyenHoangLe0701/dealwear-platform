@@ -193,10 +193,43 @@ export function ThemeProvider({ children }) {
     setBrandColor,
     saveSettings,
     resetSettings,
-    toggleTheme: () => {
+    toggleTheme: (e) => {
       const next = themeMode === 'dark' ? 'light' : 'dark';
-      setThemeMode(next);
-      localStorage.setItem('themeMode', next);
+      
+      // If View Transitions API is supported and click event exists, trigger Circle Ripple animation
+      if (typeof document !== 'undefined' && document.startViewTransition && e && e.clientX !== undefined) {
+        const x = e.clientX;
+        const y = e.clientY;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        const transition = document.startViewTransition(() => {
+          setThemeMode(next);
+          localStorage.setItem('themeMode', next);
+        });
+
+        transition.ready.then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`
+              ]
+            },
+            {
+              duration: 500,
+              easing: 'ease-in-out',
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+        });
+      } else {
+        // Fallback toggle for browsers without View Transitions API
+        setThemeMode(next);
+        localStorage.setItem('themeMode', next);
+      }
     },
     categoryColors: generateCategoryColors(brandColor, themeMode === 'dark'),
   }), [themeMode, brandColor, saveSettings, resetSettings]);

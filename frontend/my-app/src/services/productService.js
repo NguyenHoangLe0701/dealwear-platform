@@ -4,19 +4,45 @@
  */
 import api from './api';
 
+// In-memory prefetch cache for instant 0ms page transition
+const prefetchedCache = new Map();
+
 /**
  * Get all products (public, active only) with optional filters.
  */
 export async function getProducts(params = {}) {
-  const { data } = await api.get('/products', { params });
+  const { data } = await api.get('/affiliates/products/paged', { params });
   return data?.data || data; // handle typical ApiResponse wrapper
 }
 
 /**
- * Get a single product by ID.
+ * Prefetch a single product by ID when user hovers over a product card.
+ */
+export function prefetchProduct(id) {
+  if (!id || prefetchedCache.has(String(id))) return;
+  api.get(`/affiliates/products/${id}`)
+    .then(({ data }) => {
+      const result = data?.data || data;
+      if (result) {
+        prefetchedCache.set(String(id), result);
+      }
+    })
+    .catch(() => {
+      // Ignore background prefetch errors
+    });
+}
+
+/**
+ * Get a single product by ID (uses prefetched RAM cache if available for 0ms load).
  */
 export async function getProductById(id) {
-  const { data } = await api.get(`/products/${id}`);
+  const key = String(id);
+  if (prefetchedCache.has(key)) {
+    const cached = prefetchedCache.get(key);
+    prefetchedCache.delete(key); // consume once
+    return cached;
+  }
+  const { data } = await api.get(`/affiliates/products/${id}`);
   return data?.data || data;
 }
 
