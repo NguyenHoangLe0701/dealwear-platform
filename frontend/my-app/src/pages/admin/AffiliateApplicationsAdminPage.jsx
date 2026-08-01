@@ -93,7 +93,6 @@ const AffiliateApplicationsAdminPage = () => {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     apiGetApplications(statusFilter, page)
       .then((res) => {
         if (!active) return;

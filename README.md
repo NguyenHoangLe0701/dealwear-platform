@@ -84,9 +84,9 @@ The system provides a rich RESTful API ecosystem, automatically documented using
 > ![Swagger UI](docs/assets/swagger-ui.png)
 
 
-## ⚙️ Continuous Integration / Deployment (CI/CD)
+## ⚙️ DevSecOps Continuous Integration / Deployment (CI/CD)
 
-All source code changes undergo rigorous checks via automated pipelines using **GitHub Actions**. The system automatically Builds, Tests, generates SonarQube analysis reports, and deploys to staging/production environments.
+All source code changes undergo rigorous checks via automated DevSecOps pipelines using **GitHub Actions**. The pipeline automatically performs **Secret Scanning (Gitleaks)** to prevent API key leaks, Builds, Tests, executes **Container Vulnerability Scanning (Trivy)**, and deploys to Kubernetes via **GitOps (ArgoCD)** with real-time Telegram notifications.
 
 > 📸 **CI/CD Pipeline Flow**
 > 

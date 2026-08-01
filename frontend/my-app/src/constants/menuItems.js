@@ -61,12 +61,6 @@ const adminMenuGroups = [
       { id: 'notifications', label: 'Thông báo Push', icon: Bell, path: '/admin/notifications' },
     ],
   },
-  {
-    group: 'Hệ thống Cũ (Legacy)',
-    items: [
-      { id: 'orders', label: 'Đơn hàng (Truyền thống)', icon: ShoppingCart, path: '/admin/orders' },
-    ],
-  },
 ];
 
 export default adminMenuGroups;

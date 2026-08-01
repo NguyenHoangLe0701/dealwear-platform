@@ -113,7 +113,7 @@ const router = createBrowserRouter([
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <DashboardPage /> },
       { path: 'products', element: <ProductsPage /> },
-      { path: 'orders', element: <OrdersPage /> },
+      { path: 'orders', element: <Navigate to="/admin/commissions" replace /> },
       { path: 'commissions', element: <CommissionsPage /> },
       { path: 'users', element: <UsersPage /> },
       { path: 'affiliate-applications', element: <AffiliateApplicationsAdminPage /> },

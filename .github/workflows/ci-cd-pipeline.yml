@@ -195,13 +195,12 @@ jobs:
   # ═══════════════════════════════════════════════════════
   notify-status:
     name: 🔔 Telegram CI/CD Notification
-    needs: [deploy-to-k8s]
+    needs: [backend-build, frontend-build, docker-build, deploy-to-k8s]
     if: always() && github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Send Telegram Notification
         uses: appleboy/telegram-action@master
-        continue-on-error: true
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -213,5 +212,9 @@ jobs:
             👤 <b>Author:</b> ${{ github.actor }}
             🌿 <b>Branch:</b> <code>${{ github.ref_name }}</code>
             ━━━━━━━━━━━━━━━━━━━━━━
-            📊 <b>Status:</b> ${{ needs.deploy-to-k8s.result == 'success' && '✅ SUCCESS - Deployed to ArgoCD GitOps' || '❌ FAILED' }}
+            🛠 <b>Backend Build:</b> ${{ needs.backend-build.result == 'success' && '✅ PASSED' || '❌ FAILED' }}
+            🎨 <b>Frontend Build:</b> ${{ needs.frontend-build.result == 'success' && '✅ PASSED' || '❌ FAILED' }}
+            🐳 <b>Docker Build:</b> ${{ needs.docker-build.result == 'success' && '✅ PASSED' || (needs.docker-build.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
+            🚀 <b>GitOps Deploy:</b> ${{ needs.deploy-to-k8s.result == 'success' && '✅ DEPLOYED' || (needs.deploy-to-k8s.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
+            ━━━━━━━━━━━━━━━━━━━━━━
             🔗 <a href="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}">View Action Run Log</a>
