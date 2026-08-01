@@ -1,30 +1,30 @@
-# 🤖 Hệ Thống Cào Dữ Liệu Tự Động (n8n Automation)
+# 🤖 Automated Data Scraping System (n8n Automation)
 
-Tại DealWear, chúng tôi sử dụng **n8n** - nền tảng Workflow Automation mạnh mẽ để tự động hóa quá trình thu thập, xử lý và làm giàu dữ liệu sản phẩm và xu hướng thời trang từ **Instagram**.
+At DealWear, we leverage **n8n** — a powerful Workflow Automation platform — to automate the collection, processing, and enrichment of product data and fashion trends from **Instagram**.
 
-<img src="./assets/ShopDoi.png" alt="Cửa hàng đối tác Instagram" width="100%" style="border-radius: 8px; margin: 10px 0;" />
+<img src="./assets/ShopDoi.png" alt="Instagram Partner Shop" width="100%" style="border-radius: 8px; margin: 10px 0;" />
 
-## 🔄 Luồng Hoạt Động (Workflow)
+## 🔄 Workflow Architecture
 
-Hệ thống n8n được cấu hình với các luồng công việc (Workflows) tự động chạy định kỳ (Cron Jobs) hoặc kích hoạt qua Webhooks:
+The n8n automation engine is configured with workflows that execute periodically via scheduled Cron Jobs or trigger on-demand through Webhooks:
 
-1. **Thu Thập Dữ Liệu (Scraping):** 
-   - Tự động gọi API hoặc dùng webhook để cào dữ liệu bài viết, hình ảnh từ các Influencer và Brands trên Instagram.
-   - Trích xuất thông tin: Hình ảnh sản phẩm, xu hướng thời trang, lượt tương tác (likes/comments), và hashtag liên quan.
+1. **Data Ingestion & Scraping:** 
+   - Automatically invokes APIs or webhook triggers to scrape posts and media assets from fashion Influencers and partner Brands on Instagram.
+   - Extracts key metadata: Product images, fashion trends, engagement metrics (likes/comments), and associated hashtags.
 
-<img src="./assets/thuthapcao.png" alt="Bảng dữ liệu cào Instagram" width="100%" style="border-radius: 8px; margin: 10px 0;" />
+<img src="./assets/thuthapcao.png" alt="Instagram Data Scraping Table" width="100%" style="border-radius: 8px; margin: 10px 0;" />
 
-2. **Tiền Xử Lý & Làm Sạch (Data Processing):**
-   - Lọc bỏ các sản phẩm hết hàng hoặc không đạt tiêu chuẩn.
-   - Chuẩn hóa định dạng giá tiền, phân loại danh mục (Category).
+2. **Data Pre-processing & Cleaning:**
+   - Filters out out-of-stock items or non-compliant product records.
+   - Normalizes price currency formats and maps items to standardized system categories.
 
-3. **Lưu Trữ & Cập Nhật (Ingestion):**
-   - Đẩy dữ liệu đã làm sạch vào hệ thống thông qua API của `product-service` và `affiliate-service`.
-   - Tự động cập nhật trạng thái kho hàng và giá bán mới nhất.
+3. **System Ingestion & Synchronization:**
+   - Pushes cleaned data into the core microservices architecture via REST APIs provided by `product-service` and `affiliate-service`.
+   - Automatically updates real-time inventory statuses and latest promotional pricing.
 
-## 📸 Hình Ảnh N8N Workflow
+## 📸 N8N Workflow Diagram
 
 ![n8n Workflow](./assets/n8n.png)
 
 ---
-*Tài liệu này mô tả kiến trúc Data Ingestion tự động của hệ thống DealWear.*
+*This document outlines the automated Data Ingestion architecture of the DealWear Platform.*
