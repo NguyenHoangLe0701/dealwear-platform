@@ -11,12 +11,38 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> {
 
-    @Query(value = "SELECT * FROM product_schema.shop_products WHERE shop_id = :shopId AND " +
-           "(:keyword IS NULL OR name ILIKE '%' || CAST(:keyword AS text) || '%' OR description ILIKE '%' || CAST(:keyword AS text) || '%') AND " +
-           "(:category IS NULL OR category = CAST(:category AS text)) AND " +
-           "(:status IS NULL OR status = CAST(:status AS text)) " +
-           "ORDER BY created_at DESC", 
-           nativeQuery = true)
+    @Query(value = """
+        SELECT DISTINCT sp.* 
+        FROM product_schema.shop_products sp
+        LEFT JOIN product_schema.shop_product_categories spc ON spc.product_id = sp.id
+        LEFT JOIN product_schema.product_categories pc ON pc.id = spc.category_id
+        WHERE sp.shop_id = :shopId 
+        AND (:status IS NULL OR UPPER(sp.status) = UPPER(CAST(:status AS text)))
+        AND (:keyword IS NULL OR sp.name ILIKE '%' || CAST(:keyword AS text) || '%' OR sp.description ILIKE '%' || CAST(:keyword AS text) || '%')
+        AND (
+            :category IS NULL 
+            OR sp.category ILIKE '%' || CAST(:category AS text) || '%'
+            OR pc.name ILIKE '%' || CAST(:category AS text) || '%'
+            OR pc.slug ILIKE '%' || CAST(:category AS text) || '%'
+        )
+        ORDER BY sp.created_at DESC, sp.id DESC
+    """,
+    countQuery = """
+        SELECT COUNT(DISTINCT sp.id)
+        FROM product_schema.shop_products sp
+        LEFT JOIN product_schema.shop_product_categories spc ON spc.product_id = sp.id
+        LEFT JOIN product_schema.product_categories pc ON pc.id = spc.category_id
+        WHERE sp.shop_id = :shopId 
+        AND (:status IS NULL OR UPPER(sp.status) = UPPER(CAST(:status AS text)))
+        AND (:keyword IS NULL OR sp.name ILIKE '%' || CAST(:keyword AS text) || '%' OR sp.description ILIKE '%' || CAST(:keyword AS text) || '%')
+        AND (
+            :category IS NULL 
+            OR sp.category ILIKE '%' || CAST(:category AS text) || '%'
+            OR pc.name ILIKE '%' || CAST(:category AS text) || '%'
+            OR pc.slug ILIKE '%' || CAST(:category AS text) || '%'
+        )
+    """,
+    nativeQuery = true)
     Page<ShopProduct> searchProductsByShop(@Param("shopId") Long shopId,
                                            @Param("keyword") String keyword,
                                            @Param("category") String category,

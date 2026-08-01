@@ -1,6 +1,7 @@
 package com.dealwear.product_service.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 import java.io.Serializable;
@@ -35,7 +36,13 @@ public class CategoryResponse implements Serializable {
     /** Thứ tự hiển thị */
     private int displayOrder;
 
+    @JsonProperty("isActive")
     private boolean isActive;
+
+    @JsonProperty("active")
+    public boolean isActive() {
+        return isActive;
+    }
 
     /** Số sản phẩm APPROVED trong danh mục này */
     private long productCount;
