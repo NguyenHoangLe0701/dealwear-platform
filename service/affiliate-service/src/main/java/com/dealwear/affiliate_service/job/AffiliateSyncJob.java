@@ -50,7 +50,6 @@ public class AffiliateSyncJob {
      * 4. Nếu response = 404/410/timeout → đánh dấu sản phẩm INACTIVE.
      */
     @Scheduled(cron = "0 0 2 * * ?")
-    @Transactional
     public void syncAffiliateProducts() {
         log.info(">>> [CRON JOB] Bắt đầu kiểm tra Link Health Check...");
 
