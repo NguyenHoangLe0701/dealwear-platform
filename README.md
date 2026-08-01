@@ -1,12 +1,16 @@
 <div align="center">
 
-<img src="frontend/my-app/src/assets/snapedit_1785575330433.jpeg" alt="DealWear Banner" width="70%" />
+# 🛍️ DealWear Platform
+
+### **Next-Generation E-Commerce & Fashion Affiliate Marketing Ecosystem**
+
+<img src="frontend/my-app/src/assets/snapedit_1785575330433.jpeg" alt="DealWear Banner" width="85%" style="border-radius: 10px;" />
 
 ---
 
-[![CI/CD Pipeline](https://img.shields.io/github/actions/workflow/status/NguyenHoangLe0701/dealwear-platform/ci-cd-pipeline.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI/CD)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
-[![Last Commit](https://img.shields.io/github/last-commit/NguyenHoangLe0701/dealwear-platform?style=for-the-badge&logo=github)](https://github.com/NguyenHoangLe0701/dealwear-platform/commits/main)
-[![Quality Gate](https://img.shields.io/sonar/quality_gate/NguyenHoangLe0701_dealwear-platform?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&logo=sonarcloud&logoColor=white)](https://sonarcloud.io/summary/overall?id=NguyenHoangLe0701_dealwear-platform)
+![CI/CD Pipeline](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Quality Gate](https://img.shields.io/badge/Quality_Gate-SonarQube-4E9BCD?style=for-the-badge&logo=sonarqube&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-4169E1?style=for-the-badge)
 
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
