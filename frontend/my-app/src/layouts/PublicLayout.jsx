@@ -29,8 +29,8 @@ export default function PublicLayout() {
         setIsCmdKOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    globalThis.addEventListener('keydown', handleKeyDown);
+    return () => globalThis.removeEventListener('keydown', handleKeyDown);
   }, []);
   const [isMaintenance, setIsMaintenance] = useState(() => {
     const saved = localStorage.getItem('dealwear_maintenance_settings:v1');

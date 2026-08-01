@@ -20,7 +20,6 @@ import OAuth2RedirectHandler from '../pages/auth/OAuth2RedirectHandler';
 import DashboardPage from '../pages/admin/DashboardPage';
 import ProductsPage from '../pages/admin/ProductsPage';
 import AffiliateApplicationsAdminPage from '../pages/admin/AffiliateApplicationsAdminPage';
-import OrdersPage from '../pages/admin/OrdersPage';
 import CommissionsPage from '../pages/admin/CommissionsPage';
 import UsersPage from '../pages/admin/UsersPage';
 import CampaignsPage from '../pages/admin/CampaignsPage';
