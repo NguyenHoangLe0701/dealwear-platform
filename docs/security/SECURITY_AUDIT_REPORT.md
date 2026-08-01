@@ -16,6 +16,7 @@ Hệ thống DealWear Platform đã có **nền tảng bảo mật vững chắc
 - Refresh token rotation (phát hiện replay attack)
 - Brute-force protection (5 lần sai → khóa 15 phút)
 - Anti-scraping (rate limit 300 req/min)
+- Frontend Security: Cơ chế giấu mã nguồn sản phẩm (sourcemap masking & console stripping)
 - 2FA (Email OTP + TOTP)
 - Microservices isolation (Docker internal network)
 - Structured logging + distributed tracing

@@ -59,7 +59,7 @@ DealWear is not just an ordinary E-Commerce platform, but a comprehensive ecosys
 - **Affiliate Ecosystem:** Automatic generation of Affiliate Links (Tracking links), order tracking, and automated commission calculation for Publishers.
 - **Products & Promotions:** Specialized fashion inventory management (Vintage, Archive), supporting Flash Sales and exclusive Vouchers.
 - **Real-time Notifications:** Low-latency notification system via Email (SMTP) and Webhooks (Asynchronous via Kafka/Redis).
-- **Data Ingestion:** Automated n8n bots scrape fashion trends from Instagram to synchronize with our big data warehouse.
+- **Frontend Security:** Production code concealment (source map masking) and automated debug log stripping.
 
 ## 🤝 Partner Shops
 
