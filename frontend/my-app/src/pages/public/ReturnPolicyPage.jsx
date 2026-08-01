@@ -93,10 +93,10 @@ export default function ReturnPolicyPage() {
           </div>
           <div className="grid lg:grid-cols-2 gap-8">
             {/* Eligible */}
-            <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-emerald-100 shadow-lg shadow-emerald-500/5">
+            <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-emerald-100 dark:border-emerald-900/30 shadow-lg shadow-emerald-500/5">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-linear-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
-                  <CheckCircle className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <CheckCircle className="w-5 h-5" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">Được đổi trả</h3>
               </div>
@@ -110,10 +110,10 @@ export default function ReturnPolicyPage() {
               </div>
             </div>
             {/* Not Eligible */}
-            <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-red-100 shadow-lg shadow-red-500/5">
+            <div className="p-8 bg-white dark:bg-surface-900 rounded-3xl border border-rose-100 dark:border-rose-900/30 shadow-lg shadow-rose-500/5">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-linear-to-br from-red-500 to-rose-500 rounded-xl flex items-center justify-center">
-                  <XCircle className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/40 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+                  <XCircle className="w-5 h-5" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">Không được đổi trả</h3>
               </div>
@@ -150,8 +150,8 @@ export default function ReturnPolicyPage() {
                 const Icon = s.icon;
                 return (
                   <div key={s.step} className="relative flex items-start gap-6 lg:gap-8">
-                    <div className="relative z-10 w-12 h-12 lg:w-16 lg:h-16 bg-linear-to-br from-brand-500 to-brand-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25 shrink-0">
-                      <Icon className="w-6 h-6 lg:w-7 lg:h-7 text-white" />
+                    <div className="relative z-10 w-12 h-12 lg:w-14 lg:h-14 bg-brand-50 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-800/40 rounded-2xl flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
+                      <Icon className="w-6 h-6 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div className="pt-1 lg:pt-3">
                       <span className="text-xs font-bold text-brand-500 uppercase tracking-wider">Bước {s.step}</span>

@@ -17,7 +17,7 @@ public class DashboardAnalyticsController {
     private final DashboardAnalyticsService dashboardAnalyticsService;
 
     @GetMapping("/dashboard")
-    public ResponseEntity<Map<String, Object>> getDashboardOverview() {
-        return ResponseEntity.ok(dashboardAnalyticsService.getDashboardData());
+    public ResponseEntity<Map<String, Object>> getDashboardOverview(@org.springframework.web.bind.annotation.RequestParam(required = false, defaultValue = "30") Integer days) {
+        return ResponseEntity.ok(dashboardAnalyticsService.getDashboardData(days));
     }
 }

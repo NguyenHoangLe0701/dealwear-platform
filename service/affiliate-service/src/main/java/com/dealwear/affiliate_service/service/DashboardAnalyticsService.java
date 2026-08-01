@@ -23,14 +23,16 @@ public class DashboardAnalyticsService {
 
     private final JdbcTemplate jdbcTemplate;
 
-    @Cacheable(value = "dashboardAnalytics", key = "'admin_overview'")
-    public Map<String, Object> getDashboardData() {
+    @Cacheable(value = "dashboardAnalytics", key = "#days != null ? 'admin_overview_' + #days : 'admin_overview_all'")
+    public Map<String, Object> getDashboardData(Integer days) {
         Map<String, Object> response = new HashMap<>();
         try {
-            response.put("statsCards", getStatsCards());
-            response.put("revenueChartData", getRevenueChartData());
+            response.put("statsCards", getStatsCards(days));
+            response.put("revenueChartData", getRevenueChartData(days));
             response.put("commissionDistribution", getCommissionDistribution());
             response.put("topProducts", getTopProducts());
+            response.put("recentClicks", getRecentClicks());
+            response.put("referrerSources", getReferrerSources());
         } catch (Exception e) {
             log.error("Lỗi khi aggregate dữ liệu Dashboard: ", e);
             response.put("error", "Không thể lấy dữ liệu phân tích: " + e.getMessage());
@@ -38,20 +40,39 @@ public class DashboardAnalyticsService {
         return response;
     }
 
-    private List<Map<String, Object>> getStatsCards() {
+    public Map<String, Object> getDashboardData() {
+        return getDashboardData(30);
+    }
+
+    private List<Map<String, Object>> getStatsCards(Integer days) {
+        String timeCondition = (days != null && days > 0) ? " WHERE clicked_at >= NOW() - INTERVAL '" + days + " days'" : "";
+        String orderTimeCondition = (days != null && days > 0) ? " WHERE created_at >= NOW() - INTERVAL '" + days + " days'" : "";
+
         // Query Total Clicks
-        Integer totalClicks = jdbcTemplate.queryForObject(
-                "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs", Integer.class);
+        Integer totalClicks = 0;
+        try {
+            totalClicks = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs" + timeCondition, Integer.class);
+        } catch (Exception e) {
+            log.warn("Không thể query affiliate_click_logs: ", e);
+        }
         if (totalClicks == null) totalClicks = 0;
 
-        // Query Commission
+        // Query Revenue & Commission
         BigDecimal commission = BigDecimal.ZERO;
+        BigDecimal revenue = BigDecimal.ZERO;
         try {
+            String whereClause = orderTimeCondition.isEmpty() ? " WHERE status IN ('paid', 'completed')" : orderTimeCondition + " AND status IN ('paid', 'completed')";
             Map<String, Object> revComm = jdbcTemplate.queryForMap(
                     "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
-                    "FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed')"
+                    "FROM affiliate_schema.affiliate_orders" + whereClause
             );
-            commission = new BigDecimal(revComm.get("totalcommission").toString());
+            if (revComm.get("totalcommission") != null) {
+                commission = new BigDecimal(revComm.get("totalcommission").toString());
+            }
+            if (revComm.get("totalrevenue") != null) {
+                revenue = new BigDecimal(revComm.get("totalrevenue").toString());
+            }
         } catch (Exception e) {
             log.warn("Không có dữ liệu đơn hàng (orders) để tính toán doanh thu.");
         }
@@ -62,13 +83,14 @@ public class DashboardAnalyticsService {
             epc = commission.divide(new BigDecimal(totalClicks), 2, RoundingMode.HALF_UP);
         }
 
-        // Tính Tỉ lệ chuyển đổi (Conversion Rate) - Tính theo đơn hàng thành công / Tổng Clicks
+        // Tính Tỉ lệ chuyển đổi (Conversion Rate)
         Integer totalOrders = 0;
         try {
+            String whereClause = orderTimeCondition.isEmpty() ? " WHERE status IN ('paid', 'completed')" : orderTimeCondition + " AND status IN ('paid', 'completed')";
             totalOrders = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed')", Integer.class);
+                    "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders" + whereClause, Integer.class);
         } catch (Exception e) {}
-        
+
         double conversionRate = 0.0;
         if (totalClicks > 0 && totalOrders != null) {
             conversionRate = (totalOrders.doubleValue() / totalClicks.doubleValue()) * 100.0;
@@ -76,40 +98,78 @@ public class DashboardAnalyticsService {
 
         return List.of(
                 Map.of("id", "clicks", KEY_LABEL, "Tổng lượt Click (Traffic)", KEY_VALUE, totalClicks, KEY_FORMAT, "number"),
-                Map.of("id", "commission", KEY_LABEL, "Hoa hồng ước tính (VND)", KEY_VALUE, commission, KEY_FORMAT, "currency"),
+                Map.of("id", "revenue", KEY_LABEL, "Doanh số ước tính (VND)", KEY_VALUE, revenue, KEY_FORMAT, "currency"),
+                Map.of("id", "commission", KEY_LABEL, "Hoa hồng thực nhận (VND)", KEY_VALUE, commission, KEY_FORMAT, "currency"),
                 Map.of("id", "epc", KEY_LABEL, "EPC (Thu nhập/Click)", KEY_VALUE, epc, KEY_FORMAT, "currency"),
                 Map.of("id", "conversion", KEY_LABEL, "Tỉ lệ chuyển đổi", KEY_VALUE, String.format("%.2f", conversionRate), KEY_FORMAT, "percent")
         );
     }
 
-    private List<Map<String, Object>> getRevenueChartData() {
-        String sql = "SELECT TO_CHAR(created_at, 'MM') as month, " +
-                "COALESCE(SUM(order_value), 0) as revenue, " +
-                "COALESCE(SUM(commission), 0) as commission " +
-                "FROM affiliate_schema.affiliate_orders " +
-                "WHERE status IN ('paid', 'completed') " +
-                "GROUP BY TO_CHAR(created_at, 'MM') " +
-                "ORDER BY month ASC";
-        return jdbcTemplate.queryForList(sql);
+    private List<Map<String, Object>> getRevenueChartData(Integer days) {
+        try {
+            String sql = "SELECT TO_CHAR(created_at, 'YYYY-MM-DD') as date, " +
+                    "COALESCE(SUM(order_value), 0) as revenue, " +
+                    "COALESCE(SUM(commission), 0) as commission " +
+                    "FROM affiliate_schema.affiliate_orders " +
+                    "WHERE status IN ('paid', 'completed') " +
+                    "GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD') " +
+                    "ORDER BY date ASC LIMIT 30";
+            return jdbcTemplate.queryForList(sql);
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 
     private List<Map<String, Object>> getCommissionDistribution() {
-        String sql = "SELECT p.category as name, COALESCE(SUM(o.commission), 0) as value " +
-                "FROM affiliate_schema.affiliate_orders o " +
-                "JOIN affiliate_schema.affiliate_products p ON o.product_id = p.id " +
-                "WHERE o.status IN ('paid', 'completed') " +
-                "GROUP BY p.category";
-        return jdbcTemplate.queryForList(sql);
+        try {
+            String sql = "SELECT COALESCE(p.category, 'Thời trang') as name, COALESCE(SUM(o.commission), 0) as value " +
+                    "FROM affiliate_schema.affiliate_orders o " +
+                    "JOIN affiliate_schema.affiliate_products p ON o.product_id = p.id " +
+                    "WHERE o.status IN ('paid', 'completed') " +
+                    "GROUP BY p.category";
+            return jdbcTemplate.queryForList(sql);
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 
     private List<Map<String, Object>> getTopProducts() {
-        String sql = "SELECT p.id, p.name, p.category, p.click_count as clicks, " +
-                "COALESCE(SUM(o.order_value), 0) as revenue, " +
-                "COALESCE(SUM(o.commission), 0) as commission " +
-                "FROM affiliate_schema.affiliate_products p " +
-                "LEFT JOIN affiliate_schema.affiliate_orders o ON p.id = o.product_id AND o.status IN ('paid', 'completed') " +
-                "GROUP BY p.id, p.name, p.category, p.click_count " +
-                "ORDER BY commission DESC LIMIT 5";
-        return jdbcTemplate.queryForList(sql);
+        try {
+            String sql = "SELECT p.id, p.name, COALESCE(p.category, 'Archive Fashion') as category, " +
+                    "COALESCE(p.click_count, 0) as clicks, " +
+                    "COALESCE(SUM(o.order_value), 0) as revenue, " +
+                    "COALESCE(SUM(o.commission), 0) as commission " +
+                    "FROM affiliate_schema.affiliate_products p " +
+                    "LEFT JOIN affiliate_schema.affiliate_orders o ON p.id = o.product_id AND o.status IN ('paid', 'completed') " +
+                    "GROUP BY p.id, p.name, p.category, p.click_count " +
+                    "ORDER BY clicks DESC, commission DESC LIMIT 5";
+            return jdbcTemplate.queryForList(sql);
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private List<Map<String, Object>> getRecentClicks() {
+        try {
+            String sql = "SELECT id, ip_address as ipAddress, product_id as productId, " +
+                    "utm_source as utmSource, utm_campaign as utmCampaign, clicked_at as clickedAt " +
+                    "FROM affiliate_schema.affiliate_click_logs " +
+                    "ORDER BY clicked_at DESC LIMIT 10";
+            return jdbcTemplate.queryForList(sql);
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private List<Map<String, Object>> getReferrerSources() {
+        try {
+            String sql = "SELECT COALESCE(utm_source, 'Direct / Organic') as source, COUNT(id) as visitors " +
+                    "FROM affiliate_schema.affiliate_click_logs " +
+                    "GROUP BY utm_source " +
+                    "ORDER BY visitors DESC LIMIT 5";
+            return jdbcTemplate.queryForList(sql);
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 }

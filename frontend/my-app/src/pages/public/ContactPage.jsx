@@ -41,13 +41,27 @@ const SUPPORT_TOPICS = [
 const INPUT_CLS = 'w-full px-5 py-4 bg-gray-50/80 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-2xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition duration-300 shadow-sm';
 
 export default function ContactPage() {
-  const savedSettingsStr = localStorage.getItem('dealwear_general_settings:v1');
-  const gs = savedSettingsStr ? JSON.parse(savedSettingsStr) : {
-    email: 'support@dealwear.vn',
-    phone: '0969 581 049',
-    address: 'UTH Cơ sở 3, Quận 12, TP.HCM',
-    workingHours: '8:00 - 22:00',
-  };
+  const savedSettingsStr = localStorage.getItem('dealwear_general_settings:v1') || localStorage.getItem('dealwear_general_settings');
+  const gs = (() => {
+    const defaults = {
+      email: 'dealwearaffiliate@gmail.com',
+      phone: '0969 581 049',
+      address: 'UTH Cơ sở 3, Quận 12, TP.HCM',
+      workingHours: '8:00 - 22:00',
+    };
+    if (savedSettingsStr) {
+      try {
+        const parsed = JSON.parse(savedSettingsStr);
+        if (!parsed.email || parsed.email === 'support@dealwear.vn' || parsed.email === 'dealwearaffilate@gmail.com') {
+          parsed.email = 'dealwearaffiliate@gmail.com';
+        }
+        return { ...defaults, ...parsed };
+      } catch {
+        // ignore
+      }
+    }
+    return defaults;
+  })();
 
   const CONTACT_INFO = [
     { 
@@ -195,7 +209,7 @@ export default function ContactPage() {
               {/* Form Header */}
               <div className="px-8 py-6 lg:px-10 lg:py-8 border-b border-gray-100 dark:border-surface-700/80 bg-linear-to-r from-gray-50/50 to-white dark:from-surface-800 dark:to-surface-800/50">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-linear-to-br from-brand-500 via-brand-600 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/30 text-white shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-800/40 flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
                     <Send className="w-6 h-6" />
                   </div>
                   <div>

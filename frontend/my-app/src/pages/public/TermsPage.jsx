@@ -10,18 +10,33 @@ import logoLightUrl from '../../assets/logo DW-05.png';
 export default function TermsPage() {
   const { themeMode } = useTheme();
 
-  const savedSettingsStr = localStorage.getItem('dealwear_general_settings');
-  const generalSettings = savedSettingsStr ? JSON.parse(savedSettingsStr) : {
-    email: 'support@dealwear.vn',
-    phone: '0969581049',
-    address: 'UTH Cơ sở 3, Quận 12, TP.HCM',
-    workingHours: '8:00 - 22:00'
-  };
+  const savedSettingsStr = localStorage.getItem('dealwear_general_settings:v1') || localStorage.getItem('dealwear_general_settings');
+  const generalSettings = (() => {
+    const defaults = {
+      email: 'dealwearaffiliate@gmail.com',
+      phone: '0969581049',
+      address: 'UTH Cơ sở 3, Quận 12, TP.HCM',
+      workingHours: '8:00 - 22:00'
+    };
+    if (savedSettingsStr) {
+      try {
+        const parsed = JSON.parse(savedSettingsStr);
+        if (!parsed.email || parsed.email === 'support@dealwear.vn' || parsed.email === 'dealwearaffilate@gmail.com') {
+          parsed.email = 'dealwearaffiliate@gmail.com';
+        }
+        return { ...defaults, ...parsed };
+      } catch {
+        // ignore
+      }
+    }
+    return defaults;
+  })();
 
   const SECTIONS = [
     {
       id: 'gioi-thieu',
       icon: FileText,
+      color: 'bg-blue-50 dark:bg-blue-950/40 border-blue-200/80 dark:border-blue-800/40 text-blue-600 dark:text-blue-400',
       title: '1. Giới thiệu',
       content: [
         'Chào mừng bạn đến với DealWear ("Nền tảng"). Bằng việc truy cập và sử dụng Nền tảng, bạn đồng ý tuân thủ và chịu ràng buộc bởi các điều khoản và điều kiện sau đây.',
@@ -32,6 +47,7 @@ export default function TermsPage() {
     {
       id: 'tai-khoan',
       icon: Lock,
+      color: 'bg-purple-50 dark:bg-purple-950/40 border-purple-200/80 dark:border-purple-800/40 text-purple-600 dark:text-purple-400',
       title: '2. Tài khoản người dùng',
       content: [
         'Để sử dụng một số tính năng của Nền tảng, bạn có thể cần tạo tài khoản. Bạn chịu trách nhiệm bảo mật thông tin tài khoản.',
@@ -42,6 +58,7 @@ export default function TermsPage() {
     {
       id: 'su-dung',
       icon: Scale,
+      color: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200/80 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400',
       title: '3. Quy định sử dụng',
       content: [
         'Bạn đồng ý sử dụng Nền tảng chỉ cho các mục đích hợp pháp và không vi phạm quyền lợi của bên thứ ba.',
@@ -52,6 +69,7 @@ export default function TermsPage() {
     {
       id: 'quyen-rieng-tu',
       icon: Shield,
+      color: 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200/80 dark:border-cyan-800/40 text-cyan-600 dark:text-cyan-400',
       title: '4. Quyền riêng tư & Bảo mật',
       content: [
         'Chúng tôi cam kết bảo vệ thông tin cá nhân của bạn theo Chính sách Bảo mật của DealWear.',
@@ -62,6 +80,7 @@ export default function TermsPage() {
     {
       id: 'so-huu-tri-tue',
       icon: FileText,
+      color: 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200/80 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400',
       title: '5. Sở hữu trí tuệ',
       content: [
         'Toàn bộ nội dung trên Nền tảng bao gồm logo, thiết kế, văn bản, hình ảnh, mã nguồn đều thuộc quyền sở hữu trí tuệ của DealWear.',
@@ -71,6 +90,7 @@ export default function TermsPage() {
     {
       id: 'gioi-han',
       icon: AlertTriangle,
+      color: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-800/40 text-amber-600 dark:text-amber-400',
       title: '6. Giới hạn trách nhiệm',
       content: [
         'DealWear cung cấp Nền tảng "nguyên trạng" mà không đưa ra bất kỳ bảo đảm nào, dù rõ ràng hay ngụ ý.',
@@ -81,6 +101,7 @@ export default function TermsPage() {
     {
       id: 'lien-he',
       icon: Clock,
+      color: 'bg-teal-50 dark:bg-teal-950/40 border-teal-200/80 dark:border-teal-800/40 text-teal-600 dark:text-teal-400',
       title: '7. Liên hệ',
       content: [
         'Nếu bạn có bất kỳ câu hỏi nào về Điều khoản sử dụng, vui lòng liên hệ chúng tôi qua:',
@@ -134,8 +155,8 @@ export default function TermsPage() {
               return (
                 <div key={section.id} id={section.id} className="scroll-mt-24">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 bg-linear-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/20">
-                      <Icon className="w-5 h-5 text-white" />
+                    <div className={`w-10 h-10 rounded-xl ${section.color} border flex items-center justify-center shrink-0`}>
+                      <Icon className="w-5 h-5" />
                     </div>
                     <h2 className="text-xl lg:text-2xl font-bold text-gray-900 dark:text-white">{section.title}</h2>
                   </div>

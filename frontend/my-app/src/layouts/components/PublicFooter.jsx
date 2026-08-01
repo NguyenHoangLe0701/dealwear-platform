@@ -2,11 +2,12 @@
  * PublicFooter — Professional footer for the public site.
  * Features: site info, links, social icons, newsletter.
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import logoDark from '../../assets/logo DW-04.png';
+import api from '../../services/api';
 
 // Custom social icons (lucide-react doesn't ship brand icons)
 function FacebookIcon({ className }) {
@@ -54,7 +55,8 @@ XIcon.propTypes = {
 
 const FOOTER_LINKS = {
   'Sản phẩm': [
-    { label: 'Shops', path: '/shops' },
+    { label: 'Tất cả sản phẩm', path: '/products' },
+    { label: 'Thương hiệu & Shop', path: '/shops' },
     { label: 'Secondhand', path: '/secondhand' },
     { label: 'Thời trang', path: '/products?category=Thời+trang' },
     { label: 'Điện tử', path: '/products?category=Điện+tử' },
@@ -84,21 +86,63 @@ const SOCIAL_LINKS = [
 ];
 
 export default function PublicFooter() {
-  const [generalSettings] = useState(() => {
+  const [generalSettings, setGeneralSettings] = useState(() => {
     const defaults = {
       sitename: 'DealWear',
       bio: 'Sàn thương mại điện tử chuyên cung cấp thời trang chính hãng, đa dạng mẫu mã với chất lượng được đảm bảo.',
-      email: 'support@dealwear.vn',
+      email: 'dealwearaffiliate@gmail.com',
       phone: '0969581049'
     };
     try {
-      const saved = localStorage.getItem('dealwear_general_settings');
-      if (saved) return { ...defaults, ...JSON.parse(saved) };
+      const saved = localStorage.getItem('dealwear_general_settings:v1') || localStorage.getItem('dealwear_general_settings');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (!parsed.email || parsed.email === 'support@dealwear.vn' || parsed.email === 'dealwearaffilate@gmail.com') {
+          parsed.email = 'dealwearaffiliate@gmail.com';
+        }
+        return { ...defaults, ...parsed };
+      }
     } catch {
       // ignore
     }
     return defaults;
   });
+
+  useEffect(() => {
+    const fetchGeneral = async () => {
+      try {
+        const res = await api.get('/auth/system-settings/general');
+        if (res.data) {
+          const data = res.data;
+          if (!data.email || data.email === 'support@dealwear.vn' || data.email === 'dealwearaffilate@gmail.com') {
+            data.email = 'dealwearaffiliate@gmail.com';
+          }
+          setGeneralSettings(data);
+          localStorage.setItem('dealwear_general_settings:v1', JSON.stringify(data));
+        }
+      } catch {
+        // ignore
+      }
+    };
+    fetchGeneral();
+
+    const handleStorage = () => {
+      try {
+        const saved = localStorage.getItem('dealwear_general_settings:v1') || localStorage.getItem('dealwear_general_settings');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (!parsed.email || parsed.email === 'support@dealwear.vn' || parsed.email === 'dealwearaffilate@gmail.com') {
+            parsed.email = 'dealwearaffiliate@gmail.com';
+          }
+          setGeneralSettings((prev) => ({ ...prev, ...parsed }));
+        }
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   return (
     <footer className="bg-gray-900 text-white/70 border-t border-gray-200 dark:border-surface-800">
@@ -130,8 +174,10 @@ export default function PublicFooter() {
             </p>
             <div className="space-y-2.5 text-sm">
               <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-brand-400" />
-                <span>{generalSettings.email}</span>
+                <Mail className="w-4 h-4 text-brand-400 shrink-0" />
+                <a href={`mailto:${generalSettings.email}`} className="hover:text-brand-400 transition-colors">
+                  {generalSettings.email}
+                </a>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-brand-400" />
