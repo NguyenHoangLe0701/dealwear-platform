@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { 
@@ -45,6 +45,53 @@ const getTabButtonClass = (tabId, activeTabId) => {
   }
   return 'bg-surface-800 text-white shadow-xl ring-1 ring-surface-700';
 };
+
+/** Helper lấy danh sách tên danh mục từ mảng id đã chọn */
+function getCategoryNamesFromIds(tree, ids) {
+  if (!tree || !ids || ids.length === 0) return [];
+  const idSet = new Set(ids.map(String));
+  const names = [];
+
+  function traverse(nodes) {
+    if (!Array.isArray(nodes)) return;
+    for (const node of nodes) {
+      if (idSet.has(String(node.id))) {
+        names.push(node.name);
+      }
+      if (node.children && node.children.length > 0) {
+        traverse(node.children);
+      }
+    }
+  }
+
+  traverse(tree);
+  return names;
+}
+
+function getCategoryObjectsFromIds(tree, ids) {
+  if (!tree || !ids || ids.length === 0) return [];
+  const idSet = new Set(ids.map(String));
+  const objects = [];
+
+  function traverse(nodes) {
+    if (!Array.isArray(nodes)) return;
+    for (const node of nodes) {
+      if (idSet.has(String(node.id))) {
+        objects.push({
+          id: node.id,
+          name: node.name,
+          slug: node.slug,
+        });
+      }
+      if (node.children && node.children.length > 0) {
+        traverse(node.children);
+      }
+    }
+  }
+
+  traverse(tree);
+  return objects;
+}
 
 /** Component checkbox danh mục phân cấp */
 function CategoryCheckboxTree({ categories, selected, onChange, level = 0 }) {
@@ -221,6 +268,10 @@ function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete,
   const isRejected = status === 'rejected';
   const isVlog = (prod.category || '').toUpperCase() === 'VLOG';
 
+  const displayCategory = (prod.categories && prod.categories.length > 0)
+    ? prod.categories.map(c => c.name).join(', ')
+    : (prod.category || 'THỜI TRANG');
+
   return (
     <Card className={`group overflow-hidden transition duration-500 flex flex-col h-full hover:shadow-2xl ${
       isVlog 
@@ -255,7 +306,7 @@ function ProductCardGridItem({ prod, onApprove, onEditClick, onReject, onDelete,
         <div className="flex items-center justify-between gap-2">
           <p className={`text-[10px] uppercase tracking-widest font-bold ${
             isVlog ? 'text-purple-400' : 'text-surface-500'
-          }`}>{prod.category}</p>
+          }`}>{displayCategory}</p>
           <span className="text-[10px] text-surface-400 font-mono">#{prod.id.toString().slice(-4)}</span>
         </div>
         <h4 className="font-semibold text-surface-200 line-clamp-1 group-hover:text-brand-400 transition-colors">{prod.name}</h4>
@@ -341,6 +392,10 @@ function ProductListItem({ prod, onApprove, onEditClick, onReject, onDelete, onT
   const isRejected = status === 'rejected';
   const isVlog = (prod.category || '').toUpperCase() === 'VLOG';
 
+  const displayCategory = (prod.categories && prod.categories.length > 0)
+    ? prod.categories.map(c => c.name).join(', ')
+    : (prod.category || 'THỜI TRANG');
+
   return (
     <div className={`p-3 border rounded-xl transition-colors flex items-center gap-4 ${
       isVlog 
@@ -358,7 +413,13 @@ function ProductListItem({ prod, onApprove, onEditClick, onReject, onDelete, onT
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <h4 className="text-sm font-medium text-surface-200 truncate">{prod.name}</h4>
-          {isVlog && <span className="text-[9px] bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded-full font-bold uppercase">Vlog</span>}
+          {isVlog ? (
+            <span className="text-[9px] bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded-full font-bold uppercase">Vlog</span>
+          ) : (
+            <span className="text-[9px] bg-surface-800 text-surface-400 border border-surface-700 px-1.5 py-0.5 rounded-full font-medium">
+              {displayCategory}
+            </span>
+          )}
         </div>
         <p className="text-xs text-surface-500 truncate">{prod.description}</p>
       </div>
@@ -408,6 +469,9 @@ function EditProductModal({
   editingProduct,
   editFormData,
   setEditFormData,
+  categoryTree,
+  selectedCategories,
+  setSelectedCategories,
   onClose,
   onApprove,
   onSaveOnly
@@ -509,6 +573,26 @@ function EditProductModal({
                 </span>
               </div>
             </div>
+
+            {/* Danh mục sản phẩm — dùng cùng hệ thống category tree */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-sm font-medium text-surface-300">
+                <Tag className="w-4 h-4 text-brand-400" />
+                Chọn danh mục sản phẩm
+              </div>
+              <div className="rounded-xl border border-surface-700 bg-surface-900/60 p-3 max-h-48 overflow-y-auto">
+                {categoryTree.length === 0 ? (
+                  <p className="text-xs text-surface-500 py-2">Không có danh mục nào. Kiểm tra kết nối.</p>
+                ) : (
+                  <CategoryCheckboxTree
+                    categories={categoryTree}
+                    selected={selectedCategories}
+                    onChange={setSelectedCategories}
+                  />
+                )}
+              </div>
+              <p className="text-[10px] text-surface-500">Có thể chọn nhiều danh mục. Bỏ qua nếu chưa muốn phân loại.</p>
+            </div>
             
             <div className="bg-success-500/10 border border-success-500/20 rounded-xl p-3 flex items-center justify-between mt-2">
               <span className="text-sm font-medium text-success-400/80 flex items-center gap-1.5">
@@ -535,10 +619,10 @@ function EditProductModal({
 
         <div className="flex flex-wrap gap-3 justify-end pt-4 border-t border-surface-800">
           <Button variant="ghost" onClick={onClose}>Hủy bỏ</Button>
-          <Button variant="outline" icon={Save} onClick={() => onSaveOnly(editingProduct, editFormData)}>
+          <Button variant="outline" icon={Save} onClick={() => onSaveOnly(editingProduct, editFormData, selectedCategories)}>
             Chỉ lưu thay đổi
           </Button>
-          <Button variant="brand" icon={CheckCircle2} onClick={() => onApprove(editingProduct, editFormData)}>
+          <Button variant="brand" icon={CheckCircle2} onClick={() => onApprove(editingProduct, editFormData, selectedCategories)}>
             Lưu & Xuất bản lên kệ
           </Button>
         </div>
@@ -551,6 +635,9 @@ EditProductModal.propTypes = {
   editingProduct: PropTypes.object,
   editFormData: PropTypes.object.isRequired,
   setEditFormData: PropTypes.func.isRequired,
+  categoryTree: PropTypes.array.isRequired,
+  selectedCategories: PropTypes.array.isRequired,
+  setSelectedCategories: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
   onApprove: PropTypes.func.isRequired,
   onSaveOnly: PropTypes.func.isRequired,
@@ -681,12 +768,18 @@ export default function ShopConsolePage() {
 
   const shop = shops.find(s => s.id.toString() === id);
 
-  // Tải cây danh mục
-  useEffect(() => {
+  const fetchLatestCategories = useCallback(() => {
     getCategoryTree()
       .then(tree => setCategoryTree(Array.isArray(tree) ? tree : []))
       .catch(() => {});
   }, []);
+
+  // Tải cây danh mục ban đầu & khi tab/cửa sổ được focus lại
+  useEffect(() => {
+    fetchLatestCategories();
+    window.addEventListener('focus', fetchLatestCategories);
+    return () => window.removeEventListener('focus', fetchLatestCategories);
+  }, [fetchLatestCategories]);
 
   // Sync data on load
   useEffect(() => {
@@ -699,7 +792,6 @@ export default function ShopConsolePage() {
 
   // Reset to page 1 on filter/search/sort change
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentPage(1);
   }, [activeTab, search, sortBy]);
 
@@ -735,6 +827,7 @@ export default function ShopConsolePage() {
   };
 
   const handleApprove = (prod, updatedData = {}) => {
+    fetchLatestCategories();
     setApproveTarget({ prod, updatedData });
     const existingCats = prod.categories?.map(c => String(c.id)) || [];
     setSelectedCategories(existingCats);
@@ -748,13 +841,18 @@ export default function ShopConsolePage() {
       const sizes = parseArrayValue(updatedData.sizes, prod.sizes);
       const colors = parseArrayValue(updatedData.colors, prod.colors);
 
+      const catNames = getCategoryNamesFromIds(categoryTree, selectedCategories);
+      const primaryCategory = catNames.length > 0 ? catNames.join(', ') : prod.category;
+      const categoryObjects = getCategoryObjectsFromIds(categoryTree, selectedCategories);
+
       const payload = {
         name: prod.name,
         description: prod.description,
         imageUrl: prod.imageUrl,
         gallery: prod.gallery || [],
-        category: prod.category,
         ...updatedData,
+        category: primaryCategory,
+        categories: categoryObjects,
         sizes,
         colors,
         shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
@@ -769,7 +867,7 @@ export default function ShopConsolePage() {
           console.warn('Invalid date format:', e);
         }
       }
-      await updateShopProduct(shop.id, prod.id, payload);
+
       if (selectedCategories.length > 0) {
         try {
           await assignProductCategories(prod.id, selectedCategories.map(Number));
@@ -777,11 +875,15 @@ export default function ShopConsolePage() {
           console.warn('Assign categories error:', catErr);
         }
       }
+
+      await updateShopProduct(shop.id, prod.id, payload);
       toast.success('Đã duyệt và đưa sản phẩm lên kệ!');
       setApproveTarget(null);
       setSelectedCategories([]);
       setEditingProduct(null);
       setIsApprovingSaving(false);
+      fetchLatestCategories();
+      refreshShops();
     } catch (err) {
       console.error('Approve Error:', err);
       toast.error('Có lỗi xảy ra khi duyệt');
@@ -789,19 +891,80 @@ export default function ShopConsolePage() {
     }
   };
 
-  const handleSaveOnly = async (prod, updatedData = {}) => {
+  const handleApproveDirectly = async (prod, updatedData = {}, categories = []) => {
     if (!prod) return;
+    setIsApprovingSaving(true);
     try {
       const sizes = parseArrayValue(updatedData.sizes, prod.sizes);
       const colors = parseArrayValue(updatedData.colors, prod.colors);
+
+      const catNames = getCategoryNamesFromIds(categoryTree, categories);
+      const primaryCategory = catNames.length > 0 ? catNames.join(', ') : (updatedData.category || prod.category);
+      const categoryObjects = getCategoryObjectsFromIds(categoryTree, categories);
 
       const payload = {
         name: prod.name,
         description: prod.description,
         imageUrl: prod.imageUrl,
         gallery: prod.gallery || [],
-        category: prod.category,
         ...updatedData,
+        category: primaryCategory,
+        categories: categoryObjects,
+        sizes,
+        colors,
+        shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
+        dealwearPrice: Number.parseFloat(updatedData.dealwearPrice ?? prod.dealwearPrice) || 0,
+        status: 'APPROVED',
+      };
+
+      if (updatedData.createdAt) {
+        try {
+          payload.createdAt = new Date(updatedData.createdAt).toISOString();
+        } catch (e) {
+          console.warn('Invalid date format:', e);
+        }
+      }
+
+      if (categories.length > 0) {
+        try {
+          await assignProductCategories(prod.id, categories.map(Number));
+        } catch (catErr) {
+          console.warn('Assign categories error:', catErr);
+        }
+      }
+
+      await updateShopProduct(shop.id, prod.id, payload);
+      toast.success('Đã duyệt và xuất bản lên kệ!');
+      setEditingProduct(null);
+      setSelectedCategories([]);
+      fetchLatestCategories();
+      refreshShops();
+    } catch (err) {
+      console.error('Approve Error:', err);
+      toast.error('Có lỗi xảy ra khi duyệt');
+    } finally {
+      setIsApprovingSaving(false);
+    }
+  };
+
+  const handleSaveOnly = async (prod, updatedData = {}, categories = []) => {
+    if (!prod) return;
+    try {
+      const sizes = parseArrayValue(updatedData.sizes, prod.sizes);
+      const colors = parseArrayValue(updatedData.colors, prod.colors);
+
+      const catNames = getCategoryNamesFromIds(categoryTree, categories);
+      const primaryCategory = catNames.length > 0 ? catNames.join(', ') : (updatedData.category || prod.category);
+      const categoryObjects = getCategoryObjectsFromIds(categoryTree, categories);
+
+      const payload = {
+        name: prod.name,
+        description: prod.description,
+        imageUrl: prod.imageUrl,
+        gallery: prod.gallery || [],
+        ...updatedData,
+        category: primaryCategory,
+        categories: categoryObjects,
         sizes,
         colors,
         shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
@@ -817,16 +980,22 @@ export default function ShopConsolePage() {
         }
       }
 
-      toast.promise(
-        updateShopProduct(shop.id, prod.id, payload),
-        {
-          loading: 'Đang lưu...',
-          success: 'Đã lưu thay đổi thành công!',
-          error: 'Có lỗi xảy ra khi lưu'
+      if (categories.length > 0) {
+        try {
+          await assignProductCategories(prod.id, categories.map(Number));
+        } catch (catErr) {
+          console.warn('Assign categories error (save only):', catErr);
         }
-      );
+      }
+
+      await updateShopProduct(shop.id, prod.id, payload);
+      toast.success('Đã lưu thay đổi thành công!');
       setEditingProduct(null);
+      setSelectedCategories([]);
+      fetchLatestCategories();
+      refreshShops();
     } catch (err) {
+      toast.error('Có lỗi xảy ra khi lưu');
       console.error('Save Only Error:', err);
     }
   };
@@ -908,7 +1077,11 @@ export default function ShopConsolePage() {
   };
 
   const handleEditClick = (prod) => {
+    fetchLatestCategories();
     setEditingProduct(prod);
+    // Pre-load existing assigned taxonomy categories
+    const existingCats = prod.categories?.map(c => String(c.id)) || [];
+    setSelectedCategories(existingCats);
     setEditFormData({
       name: prod.name,
       description: prod.description || '',
@@ -1219,8 +1392,11 @@ export default function ShopConsolePage() {
         editingProduct={editingProduct}
         editFormData={editFormData}
         setEditFormData={setEditFormData}
-        onClose={() => setEditingProduct(null)}
-        onApprove={handleApprove}
+        categoryTree={categoryTree}
+        selectedCategories={selectedCategories}
+        setSelectedCategories={setSelectedCategories}
+        onClose={() => { setEditingProduct(null); setSelectedCategories([]); }}
+        onApprove={handleApproveDirectly}
         onSaveOnly={handleSaveOnly}
       />
 

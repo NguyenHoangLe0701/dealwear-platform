@@ -24,7 +24,7 @@ const EMPTY_FORM = {
   imageUrl: '',
   parentId: null,
   displayOrder: 0,
-  isActive: true,
+  isActive: false,
 };
 
 /** Tự tạo slug từ tên */
@@ -70,8 +70,15 @@ function getSubmitButtonClass(saving) {
   return `flex-1 ${saving ? 'animate-pulse' : ''}`;
 }
 
+function isCatActive(c) {
+  if (!c) return false;
+  if (typeof c.isActive === 'boolean') return c.isActive;
+  if (typeof c.active === 'boolean') return c.active;
+  return false;
+}
+
 /** Row đệ quy hiển thị cây */
-function CategoryRow({ cat, level = 0, onEdit, onDelete }) {
+function CategoryRow({ cat, level = 0, onEdit, onDelete, onToggleVisibility }) {
   const [expanded, setExpanded] = useState(true);
   const hasChildren = cat.children && cat.children.length > 0;
   const indent = level * 20;
@@ -79,7 +86,7 @@ function CategoryRow({ cat, level = 0, onEdit, onDelete }) {
   return (
     <>
       <tr className="border-b border-surface-700/30 hover:bg-surface-800/30 transition-colors">
-        <td className="py-3 px-4">
+        <td className="py-3 px-4 whitespace-nowrap">
           <div className="flex items-center gap-2" style={{ paddingLeft: indent }}>
             {hasChildren ? (
               <button
@@ -96,20 +103,41 @@ function CategoryRow({ cat, level = 0, onEdit, onDelete }) {
               <span style={{ width: 16, display: 'inline-block' }} />
             )}
             <span className="text-white font-medium text-sm">{cat.name}</span>
-            {!cat.isActive && (
+            {!isCatActive(cat) && (
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-700 text-surface-400">Ẩn</span>
             )}
           </div>
         </td>
-        <td className="py-3 px-4 text-surface-400 text-xs font-mono">{cat.slug}</td>
-        <td className="py-3 px-4 text-center">
+        <td className="py-3 px-4 text-surface-400 text-xs font-mono whitespace-nowrap">{cat.slug}</td>
+        <td className="py-3 px-4 text-center whitespace-nowrap">
           <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-400">
             <Package className="w-3.5 h-3.5" />
             {cat.productCount ?? 0}
           </span>
         </td>
-        <td className="py-3 px-4 text-center text-surface-400 text-sm">{cat.displayOrder}</td>
-        <td className="py-3 px-4">
+        <td className="py-3 px-4 text-center text-surface-400 text-sm whitespace-nowrap">{cat.displayOrder}</td>
+        <td className="py-3 px-4 text-center whitespace-nowrap">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isCatActive(cat)}
+            onClick={() => onToggleVisibility(cat)}
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all duration-200 cursor-pointer ${
+              isCatActive(cat)
+                ? 'bg-success-500/20 border-success-500/50 text-success-300 shadow-sm shadow-success-500/20'
+                : 'bg-surface-800 border-surface-700 text-surface-400 hover:border-surface-600 hover:text-surface-200'
+            }`}
+            title={isCatActive(cat) ? 'Bấm để TẮT hiển thị trên Web' : 'Bấm để BẬT hiển thị trên Web'}
+          >
+            <div className={`relative w-8 h-4.5 rounded-full transition-colors duration-200 ${isCatActive(cat) ? 'bg-success-500' : 'bg-surface-600'}`}>
+              <div className={`absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-200 ${isCatActive(cat) ? 'translate-x-4' : 'translate-x-0.5'}`} />
+            </div>
+            <span className="text-xs font-bold whitespace-nowrap">
+              {isCatActive(cat) ? 'Hiện ở Web' : 'Ẩn khỏi Web'}
+            </span>
+          </button>
+        </td>
+        <td className="py-3 px-4 whitespace-nowrap">
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
@@ -131,7 +159,7 @@ function CategoryRow({ cat, level = 0, onEdit, onDelete }) {
         </td>
       </tr>
       {hasChildren && expanded && cat.children.map(child => (
-        <CategoryRow key={child.id} cat={child} level={level + 1} onEdit={onEdit} onDelete={onDelete} />
+        <CategoryRow key={child.id} cat={child} level={level + 1} onEdit={onEdit} onDelete={onDelete} onToggleVisibility={onToggleVisibility} />
       ))}
     </>
   );
@@ -150,6 +178,7 @@ CategoryRow.propTypes = {
   level: PropTypes.number,
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
+  onToggleVisibility: PropTypes.func.isRequired,
 };
 
 export default function CategoryManagementPage() {
@@ -211,7 +240,7 @@ export default function CategoryManagementPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.name.trim()) { toast.error('Vui lòng nhập tên danh mục trước khi lưu!'); return; }
+    if (!form.name?.trim()) { toast.error('Vui lòng nhập tên danh mục trước khi lưu!'); return; }
     setSaving(true);
     try {
       const payload = {
@@ -245,7 +274,7 @@ export default function CategoryManagementPage() {
       imageUrl: cat.imageUrl || '',
       parentId: cat.parentId || null,
       displayOrder: cat.displayOrder || 0,
-      isActive: cat.isActive ?? true,
+      isActive: isCatActive(cat),
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -253,6 +282,32 @@ export default function CategoryManagementPage() {
   const handleCancelEdit = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
+  };
+
+  const handleToggleVisibility = async (cat) => {
+    const currentStatus = isCatActive(cat);
+    const updatedStatus = !currentStatus;
+    try {
+      await updateCategory(cat.id, {
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description || '',
+        imageUrl: cat.imageUrl || '',
+        parentId: cat.parentId || null,
+        displayOrder: cat.displayOrder || 0,
+        isActive: updatedStatus,
+        active: updatedStatus,
+      });
+      if (updatedStatus) {
+        toast.success(`Đã bật hiển thị "${cat.name}" trên Web bán hàng`);
+      } else {
+        toast.success(`Đã ẩn danh mục "${cat.name}" khỏi Web bán hàng`);
+      }
+      await loadCategories();
+    } catch (err) {
+      console.error('Toggle category error:', err);
+      toast.error('Không thể thay đổi trạng thái xuất hiện');
+    }
   };
 
   const handleDeleteConfirm = async () => {
@@ -281,7 +336,7 @@ export default function CategoryManagementPage() {
             Quản lý Danh mục
           </h1>
           <p className="text-surface-400 text-sm mt-1">
-            Phân loại sản phẩm theo danh mục — kiểu WooCommerce
+            Phân loại sản phẩm theo danh mục & Quản lý hiển thị trên Web bán hàng của các Shop
           </p>
         </div>
         <Button variant="ghost" icon={RefreshCw} onClick={loadCategories} disabled={loading}>
@@ -289,10 +344,10 @@ export default function CategoryManagementPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        {/* ─── Form thêm / sửa (trái — 2 cột) ─── */}
-        <Card className="lg:col-span-2 border-surface-700/50 bg-surface-900/50">
+        {/* ─── Form thêm / sửa (trái — 4 cột / 12) ─── */}
+        <Card className="lg:col-span-4 border-surface-700/50 bg-surface-900/50">
           <div className="p-6">
             <h2 className="text-base font-bold text-white mb-5 flex items-center gap-2">
               {editingId ? (
@@ -406,12 +461,14 @@ export default function CategoryManagementPage() {
                       id="cat-active"
                       role="switch"
                       aria-checked={form.isActive}
-                      className={`relative w-10 h-5 rounded-full transition-colors ${form.isActive ? 'bg-brand-500' : 'bg-surface-600'}`}
+                      className={`relative w-11 h-6 rounded-full transition-colors ${form.isActive ? 'bg-success-500' : 'bg-surface-600'}`}
                       onClick={() => setForm(f => ({ ...f, isActive: !f.isActive }))}
                     >
-                      <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${form.isActive ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                      <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${form.isActive ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
-                    <span className="text-xs text-surface-300">Hiển thị</span>
+                    <span className="text-xs font-bold text-surface-200">
+                      {form.isActive ? '✓ Cho xuất hiện trên Web' : 'Ẩn khỏi Web'}
+                    </span>
                   </label>
                 </div>
               </div>
@@ -437,8 +494,8 @@ export default function CategoryManagementPage() {
           </div>
         </Card>
 
-        {/* ─── Bảng danh sách (phải — 3 cột) ─── */}
-        <Card className="lg:col-span-3 border-surface-700/50 bg-surface-900/50 overflow-hidden">
+        {/* ─── Bảng danh sách (phải — 8 cột / 12) ─── */}
+        <Card className="lg:col-span-8 border-surface-700/50 bg-surface-900/50 overflow-hidden">
           <div className="p-5 border-b border-surface-700/30">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -470,19 +527,22 @@ export default function CategoryManagementPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-surface-700/50 bg-surface-800/30">
-                    <th className="text-left py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400">
+                    <th className="text-left py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400 whitespace-nowrap">
                       Tên danh mục
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400">
+                    <th className="text-left py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400 whitespace-nowrap">
                       Slug
                     </th>
-                    <th className="text-center py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400">
+                    <th className="text-center py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400 whitespace-nowrap">
                       SP
                     </th>
-                    <th className="text-center py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400">
+                    <th className="text-center py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400 whitespace-nowrap">
                       Thứ tự
                     </th>
-                    <th className="text-right py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400">
+                    <th className="text-center py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400 whitespace-nowrap">
+                      Hiển thị Web
+                    </th>
+                    <th className="text-right py-3 px-4 text-xs font-bold uppercase tracking-wider text-surface-400 whitespace-nowrap">
                       Hành động
                     </th>
                   </tr>
@@ -495,6 +555,7 @@ export default function CategoryManagementPage() {
                       level={0}
                       onEdit={handleEdit}
                       onDelete={setDeleteTarget}
+                      onToggleVisibility={handleToggleVisibility}
                     />
                   ))}
                 </tbody>
@@ -503,6 +564,8 @@ export default function CategoryManagementPage() {
           )}
         </Card>
       </div>
+
+
 
       {/* Modal xác nhận xóa */}
       <Modal
