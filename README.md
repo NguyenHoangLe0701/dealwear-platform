@@ -1,16 +1,25 @@
-# 🛍️ DealWear Platform: Comprehensive E-Commerce & Affiliate System
+# 🛍️ DealWear Platform
 
 <div align="center">
 
-[![CI/CD Pipeline](https://img.shields.io/github/actions/workflow/status/NguyenHoangLe0701/dealwear-platform/ci-cd-pipeline.yml?branch=main&style=for-the-badge&logo=github)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
+<img src="frontend/my-app/src/assets/logo DW-03.png" alt="DealWear Logo" width="160" />
+
+**A next-generation fashion shopping platform integrated with a powerful Affiliate Marketing system, built on modern Microservices architecture.**
+
+---
+
+[![CI/CD Pipeline](https://img.shields.io/github/actions/workflow/status/NguyenHoangLe0701/dealwear-platform/ci-cd-pipeline.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI/CD)](https://github.com/NguyenHoangLe0701/dealwear-platform/actions)
 [![Last Commit](https://img.shields.io/github/last-commit/NguyenHoangLe0701/dealwear-platform?style=for-the-badge&logo=github)](https://github.com/NguyenHoangLe0701/dealwear-platform/commits/main)
+[![Quality Gate](https://img.shields.io/sonar/quality_gate/NguyenHoangLe0701_dealwear-platform?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&logo=sonarcloud&logoColor=white)](https://sonarcloud.io/summary/overall?id=NguyenHoangLe0701_dealwear-platform)
 
-![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=java&logoColor=white)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
-![React 18](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Microservices](https://img.shields.io/badge/Architecture-Microservices-0052CC?style=for-the-badge)
-
-*A next-generation fashion shopping platform integrated with a powerful Affiliate Marketing system, built on a modern Microservices architecture, optimizing scalability, performance, and user experience.*
+![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Stack-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-ArgoCD-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-Prometheus-F46800?style=for-the-badge&logo=grafana&logoColor=white)
 
 ### 🏗️ High-Level System Architecture
 
@@ -86,7 +95,7 @@ The system provides a rich RESTful API ecosystem, automatically documented using
 
 ## ⚙️ DevSecOps Continuous Integration / Deployment (CI/CD)
 
-All source code changes undergo rigorous checks via automated DevSecOps pipelines using **GitHub Actions**. The pipeline automatically performs **Secret Scanning (Gitleaks)** to prevent API key leaks, Builds, Tests, executes **Container Vulnerability Scanning (Trivy)**, and deploys to Kubernetes via **GitOps (ArgoCD)** with real-time Telegram notifications.
+All source code changes undergo a rigorous **6-stage DevSecOps pipeline** powered by **GitHub Actions**. The pipeline automatically performs **Secret Scanning (Gitleaks)**, compiles and tests both **Backend (Maven)** and **Frontend (ESLint + Vite)** in parallel, builds Docker container images with **Vulnerability Scanning (Trivy)**, deploys to Kubernetes via **GitOps (ArgoCD)**, and sends real-time status notifications to the Dev Team via **Telegram**.
 
 > 📸 **CI/CD Pipeline Flow**
 > 
