@@ -102,7 +102,12 @@ public class UserController {
     }
 
     @PostMapping("/upload-avatar")
-    public ApiResponse<String> uploadAvatar(@RequestParam("file") MultipartFile file) {
+    public ApiResponse<String> uploadAvatar(
+            @RequestParam("file") MultipartFile file,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        if (userId == null) {
+            throw new com.dealwear.common_lib.exception.AppException(com.dealwear.common_lib.exception.CommonErrorCode.UNAUTHENTICATED);
+        }
         if (file.isEmpty()) {
             throw new com.dealwear.common_lib.exception.AppException(com.dealwear.common_lib.exception.CommonErrorCode.BAD_REQUEST);
         }
@@ -121,13 +126,14 @@ public class UserController {
                 extension = originalFilename.substring(originalFilename.lastIndexOf("."));
             }
             
-            String filename = TSID.fast().toString() + extension;
+            // Đặt tên file theo ID người dùng để ghi đè (ví dụ: avatar_1.png), giúp tiết kiệm dung lượng ổ cứng
+            String filename = "avatar_" + userId + extension;
             Path filePath = uploadDir.resolve(filename);
             
             file.transferTo(filePath.toFile());
 
-            // URL trả về sẽ trỏ đến endpoint static file (sẽ cấu hình WebMvcConfigurer)
-            String fileUrl = "/api/v1/users/public/avatars/" + filename;
+            // Thêm query parameter t (timestamp) vào URL để báo cho trình duyệt biết đây là ảnh mới và không dùng cache cũ
+            String fileUrl = "/api/v1/users/public/avatars/" + filename + "?t=" + System.currentTimeMillis();
             return ApiResponse.success(fileUrl);
         } catch (IOException e) {
             log.error("Failed to upload avatar", e);
