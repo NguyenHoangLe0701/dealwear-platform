@@ -7,13 +7,14 @@
   width: 100%;
   /* Parent has pt-[50px] so we subtract that to fill exactly the remaining viewport */
   height: calc(100vh - 50px);
-  background-color: #0a0a0c;
-  color: #fff;
+  background: var(--hero-bg, #0a0a0c);
+  color: var(--hero-color, #fff);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  transition: background 0.4s ease, color 0.3s ease;
 }
 
 
@@ -24,12 +25,14 @@
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--hero-mono, rgba(255, 255, 255, 0.85));
   white-space: nowrap;
+  transition: color 0.3s ease;
 }
 
 .shero_muted {
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--hero-muted, rgba(255, 255, 255, 0.45));
+  transition: color 0.3s ease;
 }
 
 /* ── Top nav bar ──
@@ -98,8 +101,10 @@
   width: auto;
   max-width: 90vw;
   display: block;
-  color: #e4e4e4;
+  color: var(--hero-svg, currentColor);
+  transition: color 0.3s ease, filter 0.3s ease;
   flex-shrink: 0;
+  filter: var(--hero-logo-filter, none);
 }
 
 /* ── Bottom bar ── */

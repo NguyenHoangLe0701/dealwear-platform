@@ -33,8 +33,8 @@ export default function PageIntro({ onComplete = () => {} }) {
         >
           {/* ── Top panel ── */}
           <MotionDiv
-            className="absolute top-0 left-0 right-0"
-            style={{ height: '50%', background: '#0a0a0c' }}
+            className="absolute top-0 left-0 right-0 bg-slate-100 dark:bg-[#0a0a0c] transition-colors duration-300"
+            style={{ height: '50%' }}
             variants={{
               visible: { y: 0 },
               exit: {
@@ -46,8 +46,8 @@ export default function PageIntro({ onComplete = () => {} }) {
 
           {/* ── Bottom panel ── */}
           <MotionDiv
-            className="absolute bottom-0 left-0 right-0"
-            style={{ height: '50%', background: '#0a0a0c' }}
+            className="absolute bottom-0 left-0 right-0 bg-slate-100 dark:bg-[#0a0a0c] transition-colors duration-300"
+            style={{ height: '50%' }}
             variants={{
               visible: { y: 0 },
               exit: {
@@ -59,8 +59,8 @@ export default function PageIntro({ onComplete = () => {} }) {
 
           {/* ── Horizontal seam line ── */}
           <MotionDiv
-            className="absolute left-0 right-0"
-            style={{ top: '50%', height: '1px', background: 'rgba(255,255,255,0.08)' }}
+            className="absolute left-0 right-0 bg-gray-300/80 dark:bg-white/10"
+            style={{ top: '50%', height: '1px' }}
             variants={{
               visible: { scaleX: 1 },
               exit: { scaleX: 0, transition: { duration: 0.3 } },
@@ -77,10 +77,9 @@ export default function PageIntro({ onComplete = () => {} }) {
           >
             {/* Brand name */}
             <MotionSpan
-              className="font-black tracking-[0.5em] text-[clamp(2rem,6vw,4.5rem)] leading-none"
+              className="font-black tracking-[0.5em] text-[clamp(2rem,6vw,4.5rem)] leading-none text-brand-600 dark:text-brand-400"
               style={{
                 fontFamily: "'Impact','Arial Black',sans-serif",
-                color: 'var(--color-brand-400)',
               }}
               variants={{
                 visible: {
@@ -96,8 +95,7 @@ export default function PageIntro({ onComplete = () => {} }) {
 
             {/* Tagline */}
             <MotionSpan
-              className="text-[10px] font-bold tracking-[0.4em] uppercase"
-              style={{ color: 'var(--color-brand-600)' }}
+              className="text-[10px] font-bold tracking-[0.4em] uppercase text-brand-700 dark:text-brand-500"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.9 }}

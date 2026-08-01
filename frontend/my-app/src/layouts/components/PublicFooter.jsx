@@ -140,8 +140,8 @@ export default function PublicFooter() {
         // ignore
       }
     };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    globalThis.addEventListener('storage', handleStorage);
+    return () => globalThis.removeEventListener('storage', handleStorage);
   }, []);
 
   return (

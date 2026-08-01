@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import { m, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+import { useTheme } from '../../store/ThemeContext';
+
 import auagptImg from '../../image/auagpt.jpg';
 import beyondImg from '../../image/beyond.jpg';
 
@@ -22,20 +24,25 @@ const FASHION_BRANDS = [
 ];
 
 export default function AristideGallery() {
+  const { themeMode } = useTheme();
+  const isDark = themeMode === 'dark';
+  // Only brands with real images can be opened in detail view
+  const PARTNER_BRANDS = FASHION_BRANDS.filter((b) => b.isPartner);
   const [activeIndex, setActiveIndex] = useState(null);
   const isDetailView = activeIndex !== null;
 
+  // activeIndex now refers to PARTNER_BRANDS index (0, 1, ...)
   const handleNext = (e) => {
     e.stopPropagation();
-    setActiveIndex((prev) => (prev === FASHION_BRANDS.length - 1 ? 0 : prev + 1));
+    setActiveIndex((prev) => (prev === PARTNER_BRANDS.length - 1 ? 0 : prev + 1));
   };
 
   const handlePrev = (e) => {
     e.stopPropagation();
-    setActiveIndex((prev) => (prev === 0 ? FASHION_BRANDS.length - 1 : prev - 1));
+    setActiveIndex((prev) => (prev === 0 ? PARTNER_BRANDS.length - 1 : prev - 1));
   };
 
-  const currentProject = isDetailView ? FASHION_BRANDS[activeIndex] : null;
+  const currentProject = isDetailView ? PARTNER_BRANDS[activeIndex] : null;
 
   // Scroll-to-exit: lăn chuột xuống → thoát detail → thoát gallery (Aristide style)
   const containerRef = useRef(null);
@@ -71,7 +78,14 @@ export default function AristideGallery() {
   }, []);
 
   return (
-    <div ref={containerRef} className="relative w-full flex-1 bg-[#0a0a0c] text-white overflow-hidden font-sans">
+    <div 
+      ref={containerRef} 
+      className="relative w-full flex-1 transition-colors duration-300 overflow-hidden font-sans"
+      style={{
+        background: isDark ? '#0a0a0c' : '#ededeb',
+        color: isDark ? '#ffffff' : '#0d0d0d'
+      }}
+    >
       {/* Header - hidden on mobile (app navbar is enough), visible on desktop */}
       <header className="hidden md:flex absolute top-0 left-0 right-0 px-8 py-8 justify-center items-center z-50 pointer-events-none">
         {isDetailView && (
@@ -86,7 +100,15 @@ export default function AristideGallery() {
       {/* Grid View — Desktop: accordion strips | Mobile: snap carousel */}
       <AnimatePresence>
         {!isDetailView && (
-          <GalleryGridView brands={FASHION_BRANDS} setActiveIndex={setActiveIndex} />
+          <GalleryGridView
+            brands={FASHION_BRANDS}
+            setActiveIndex={(globalIdx) => {
+              // Map global brand index to partner brand index
+              const partnerIdx = PARTNER_BRANDS.findIndex((b) => b.id === FASHION_BRANDS[globalIdx].id);
+              if (partnerIdx !== -1) setActiveIndex(partnerIdx);
+            }}
+            isDark={isDark}
+          />
         )}
       </AnimatePresence>
 
@@ -94,11 +116,12 @@ export default function AristideGallery() {
       <AnimatePresence>
         {isDetailView && (
           <GalleryDetailView
-            brands={FASHION_BRANDS}
+            brands={PARTNER_BRANDS}
             activeIndex={activeIndex}
             currentProject={currentProject}
             handlePrev={handlePrev}
             handleNext={handleNext}
+            isDark={isDark}
           />
         )}
       </AnimatePresence>
@@ -106,7 +129,7 @@ export default function AristideGallery() {
   );
 }
 
-function GalleryGridView({ brands, setActiveIndex }) {
+function GalleryGridView({ brands, setActiveIndex, isDark }) {
   return (
     <MotionDiv
       initial={{ opacity: 0 }}
@@ -123,13 +146,14 @@ function GalleryGridView({ brands, setActiveIndex }) {
               layoutId={`image-container-${project.id}`}
               onClick={() => !project.isComingSoon && setActiveIndex(index)}
               onKeyDown={(e) => { if (!project.isComingSoon && (e.key === 'Enter' || e.key === ' ')) setActiveIndex(index); }}
-              className={`relative h-full transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group overflow-hidden bg-[#111] border-none p-0 ${project.isComingSoon ? 'cursor-default' : 'cursor-pointer'} ${project.isPartner ? 'flex-[1.8] hover:flex-[2.2]' : 'flex-[1] hover:flex-[1.5]'}`}
+              className={`relative h-full transition-[flex] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group overflow-hidden border-none p-0 ${isDark ? 'bg-[#111]' : 'bg-[#d6d4d0]'} ${project.isComingSoon ? 'cursor-default' : 'cursor-pointer'} ${project.isPartner ? 'flex-[1.8] hover:flex-[2.2]' : 'flex-[1] hover:flex-[1.5]'}`}
+              style={isDark ? {} : { boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }}
             >
               {project.isComingSoon ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-[#0d0d0f] border-x border-[#1a1a1c]">
-                   <div className="flex flex-col items-center gap-4 opacity-30 group-hover:opacity-60 transition-opacity">
-                     <span className="text-[9px] font-black uppercase tracking-[0.4em] text-white rotate-90 whitespace-nowrap">COMING SOON</span>
-                     <div className="h-12 w-px bg-white/20" />
+                <div className={`absolute inset-0 flex items-center justify-center border-x transition-colors duration-300 ${isDark ? 'bg-[#0d0d0f] border-[#1a1a1c]' : 'bg-[#cac8c4] border-[#b5b3af]'}`}>
+                   <div className="flex flex-col items-center gap-4 opacity-50 group-hover:opacity-90 transition-opacity">
+                     <span className={`text-[9px] font-black uppercase tracking-[0.4em] rotate-90 whitespace-nowrap ${isDark ? 'text-white' : 'text-[#1a1a1a]'}`}>COMING SOON</span>
+                     <div className={`h-12 w-px ${isDark ? 'bg-white/20' : 'bg-black/30'}`} />
                    </div>
                 </div>
               ) : (
@@ -167,7 +191,7 @@ function GalleryGridView({ brands, setActiveIndex }) {
           </p>
           <h2
             className="text-3xl font-black uppercase tracking-tighter leading-none"
-            style={{ color: '#ffffff' }}
+            style={{ color: isDark ? '#ffffff' : '#111111' }}
           >
             DEALWEAR
           </h2>
@@ -265,7 +289,13 @@ function GalleryGridView({ brands, setActiveIndex }) {
   );
 }
 
-function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, handleNext }) {
+function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, handleNext, isDark }) {
+  const metaMuted = isDark ? 'rgba(156,163,175,1)' : 'rgba(80,80,80,1)';
+  const metaBright = isDark ? '#ffffff' : '#0d0d0d';
+  const bottomGradient = isDark
+    ? 'linear-gradient(to top, #0a0a0c 0%, transparent 100%)'
+    : 'linear-gradient(to top, rgba(237,237,235,0.98) 0%, rgba(237,237,235,0) 100%)';
+
   return (
     <MotionDiv
       initial={{ opacity: 0 }}
@@ -281,7 +311,7 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: -50, opacity: 0, scale: 1.1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-[12vw] md:text-[15vw] font-black tracking-[0.2em] text-white whitespace-nowrap opacity-90 drop-shadow-2xl"
+          className={`text-[12vw] md:text-[15vw] font-black tracking-[0.2em] whitespace-nowrap drop-shadow-2xl ${isDark ? 'text-white opacity-90' : 'text-black opacity-[0.07]'}`}
           style={{ fontFamily: "'Impact', 'Arial Black', sans-serif" }}
         >
           {currentProject.title.split('').join(' ')}
@@ -330,10 +360,10 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
         </button>
 
         {/* Mobile Navigation Controls */}
-        <button type="button" aria-label="Ảnh trước" onClick={handlePrev} className="absolute left-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
+        <button type="button" aria-label="Ảnh trước" onClick={handlePrev} className={`absolute left-4 md:hidden p-2 rounded-full z-20 border-none ${isDark ? 'bg-black/50 text-white' : 'bg-black/10 text-black'}`}>
           <ChevronLeft size={24} />
         </button>
-        <button type="button" aria-label="Ảnh tiếp theo" onClick={handleNext} className="absolute right-4 md:hidden p-2 bg-black/50 rounded-full text-white z-20">
+        <button type="button" aria-label="Ảnh tiếp theo" onClick={handleNext} className={`absolute right-4 md:hidden p-2 rounded-full z-20 border-none ${isDark ? 'bg-black/50 text-white' : 'bg-black/10 text-black'}`}>
           <ChevronRight size={24} />
         </button>
       </div>
@@ -343,7 +373,8 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.6 }}
-        className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex flex-col md:flex-row justify-between items-end md:items-start text-[10px] md:text-xs tracking-widest text-gray-400 gap-4 z-20 bg-linear-to-t from-[#0a0a0c] to-transparent pt-12"
+        className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex flex-col md:flex-row justify-between items-end md:items-start text-[10px] md:text-xs tracking-widest gap-4 z-20 pt-12"
+        style={{ background: bottomGradient, color: metaMuted }}
       >
         <div className="hidden md:block w-1/4 leading-relaxed">
           THƯƠNG HIỆU NỔI BẬT <br />
@@ -351,17 +382,17 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
         </div>
 
         <div className="w-full md:w-1/4 flex gap-4">
-          <div className="flex flex-col gap-1 text-gray-600 dark:text-surface-300">
+          <div className="flex flex-col gap-1" style={{ color: metaMuted }}>
             <span>A</span>
             <span>B</span>
             <span>C</span>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1" style={{ color: metaMuted }}>
             <span>NGÀY</span>
             <span>LOẠI</span>
             <span>PHÂN KHÚC</span>
           </div>
-          <div className="flex flex-col gap-1 text-white">
+          <div className="flex flex-col gap-1" style={{ color: metaBright }}>
             <span>{currentProject.date}</span>
             <span>{currentProject.type}</span>
             <span>{currentProject.role}</span>
@@ -383,14 +414,14 @@ function GalleryDetailView({ brands, activeIndex, currentProject, handlePrev, ha
           </div>
         </button>
 
-        <div className="hidden md:flex w-1/4 leading-relaxed pl-10 text-gray-500 dark:text-surface-400">
+        <div className="hidden md:flex w-1/4 leading-relaxed pl-10" style={{ color: metaMuted }}>
           {currentProject.desc}
         </div>
 
-        <div className="w-full md:w-auto flex justify-center md:flex-col md:justify-between md:text-right gap-4 md:gap-1 text-white">
-          <a href="/explore" className="hover:text-gray-300">KHÁM PHÁ</a>
-          <a href="/shop" className="hover:text-gray-300">MUA NGAY</a>
-          <a href="/products" className="hover:text-gray-300">SẢN PHẨM</a>
+        <div className="w-full md:w-auto flex justify-center md:flex-col md:justify-between md:text-right gap-4 md:gap-1" style={{ color: metaBright }}>
+          <a href="/explore" className="hover:opacity-60 transition-opacity">KHÁM PHÁ</a>
+          <a href="/shop" className="hover:opacity-60 transition-opacity">MUA NGAY</a>
+          <a href="/products" className="hover:opacity-60 transition-opacity">SẢN PHẨM</a>
         </div>
       </MotionDiv>
     </MotionDiv>
@@ -412,6 +443,7 @@ const BrandPropType = PropTypes.shape({
 GalleryGridView.propTypes = {
   brands: PropTypes.arrayOf(BrandPropType).isRequired,
   setActiveIndex: PropTypes.func.isRequired,
+  isDark: PropTypes.bool.isRequired,
 };
 
 GalleryDetailView.propTypes = {
@@ -420,4 +452,5 @@ GalleryDetailView.propTypes = {
   currentProject: BrandPropType.isRequired,
   handlePrev: PropTypes.func.isRequired,
   handleNext: PropTypes.func.isRequired,
+  isDark: PropTypes.bool.isRequired,
 };
