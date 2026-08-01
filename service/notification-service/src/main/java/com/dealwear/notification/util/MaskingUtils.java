@@ -2,6 +2,10 @@ package com.dealwear.notification.util;
 
 public class MaskingUtils {
 
+    private MaskingUtils() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+
     public static String maskEmail(String email) {
         if (email == null || !email.contains("@")) {
             return email;

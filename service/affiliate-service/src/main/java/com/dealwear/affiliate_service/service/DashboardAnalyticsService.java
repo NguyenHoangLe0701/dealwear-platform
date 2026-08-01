@@ -20,6 +20,7 @@ public class DashboardAnalyticsService {
     private static final String KEY_LABEL = "label";
     private static final String KEY_VALUE = "value";
     private static final String KEY_FORMAT = "format";
+    private static final String FORMAT_CURRENCY = "currency";
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -89,7 +90,9 @@ public class DashboardAnalyticsService {
             String whereClause = orderTimeCondition.isEmpty() ? " WHERE status IN ('paid', 'completed')" : orderTimeCondition + " AND status IN ('paid', 'completed')";
             totalOrders = jdbcTemplate.queryForObject(
                     "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders" + whereClause, Integer.class);
-        } catch (Exception e) {}
+        } catch (Exception e) {
+            log.warn("Không thể query tổng đơn hàng cho Dashboard: ", e);
+        }
 
         double conversionRate = 0.0;
         if (totalClicks > 0 && totalOrders != null) {
@@ -98,20 +101,21 @@ public class DashboardAnalyticsService {
 
         return List.of(
                 Map.of("id", "clicks", KEY_LABEL, "Tổng lượt Click (Traffic)", KEY_VALUE, totalClicks, KEY_FORMAT, "number"),
-                Map.of("id", "revenue", KEY_LABEL, "Doanh số ước tính (VND)", KEY_VALUE, revenue, KEY_FORMAT, "currency"),
-                Map.of("id", "commission", KEY_LABEL, "Hoa hồng thực nhận (VND)", KEY_VALUE, commission, KEY_FORMAT, "currency"),
-                Map.of("id", "epc", KEY_LABEL, "EPC (Thu nhập/Click)", KEY_VALUE, epc, KEY_FORMAT, "currency"),
+                Map.of("id", "revenue", KEY_LABEL, "Doanh số ước tính (VND)", KEY_VALUE, revenue, KEY_FORMAT, FORMAT_CURRENCY),
+                Map.of("id", "commission", KEY_LABEL, "Hoa hồng thực nhận (VND)", KEY_VALUE, commission, KEY_FORMAT, FORMAT_CURRENCY),
+                Map.of("id", "epc", KEY_LABEL, "EPC (Thu nhập/Click)", KEY_VALUE, epc, KEY_FORMAT, FORMAT_CURRENCY),
                 Map.of("id", "conversion", KEY_LABEL, "Tỉ lệ chuyển đổi", KEY_VALUE, String.format("%.2f", conversionRate), KEY_FORMAT, "percent")
         );
     }
 
     private List<Map<String, Object>> getRevenueChartData(Integer days) {
         try {
+            String timeFilter = (days != null && days > 0) ? " AND created_at >= NOW() - INTERVAL '" + days + " days' " : " ";
             String sql = "SELECT TO_CHAR(created_at, 'YYYY-MM-DD') as date, " +
                     "COALESCE(SUM(order_value), 0) as revenue, " +
                     "COALESCE(SUM(commission), 0) as commission " +
                     "FROM affiliate_schema.affiliate_orders " +
-                    "WHERE status IN ('paid', 'completed') " +
+                    "WHERE status IN ('paid', 'completed')" + timeFilter +
                     "GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD') " +
                     "ORDER BY date ASC LIMIT 30";
             return jdbcTemplate.queryForList(sql);

@@ -181,10 +181,10 @@ public class ReconciliationService {
         return Map.of("processed", processed, "success", success);
     }
 
-    private String getColumnValue(CSVRecord record, String... possibleNames) {
+    private String getColumnValue(CSVRecord csvRecord, String... possibleNames) {
         for (String name : possibleNames) {
-            if (record.isMapped(name)) {
-                return record.get(name);
+            if (csvRecord.isMapped(name)) {
+                return csvRecord.get(name);
             }
         }
         return null;
