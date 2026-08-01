@@ -68,7 +68,8 @@ public class CaptchaValidationFilter implements Filter {
     private void sendRateLimitError(HttpServletResponse response) throws IOException {
         response.setStatus(429);
         response.setHeader("Retry-After", "60");
-        response.setContentType("application/json");
+        response.setContentType("application/json;charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
         response.getWriter().write(
                 "{\"success\":false,\"code\":429,\"message\":\"Quá nhiều lần thử. Vui lòng thử lại sau 1 phút.\"}"
         );
