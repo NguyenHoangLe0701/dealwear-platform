@@ -51,16 +51,18 @@ export default function AffiliateApplyPage() {
       }
     };
 
+    let timerId = null;
     if (isAuthenticated) {
       checkApplicationStatus();
     } else {
-      setTimeout(() => {
+      timerId = setTimeout(() => {
         if (isMounted) setLoading(false);
       }, 0);
     }
 
     return () => {
       isMounted = false;
+      if (timerId) clearTimeout(timerId);
     };
   }, [isAuthenticated, user?.role, navigate]);
 

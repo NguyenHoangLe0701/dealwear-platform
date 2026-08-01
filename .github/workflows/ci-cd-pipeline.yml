@@ -13,10 +13,29 @@ env:
 
 jobs:
   # ═══════════════════════════════════════════════════════
+  # Stage 0: Security & Secret Scan (Gitleaks)
+  # ═══════════════════════════════════════════════════════
+  secret-scan:
+    name: 🛡️ Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks Secret Scanner
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ═══════════════════════════════════════════════════════
   # Stage 1: Backend Build & Test
   # ═══════════════════════════════════════════════════════
   backend-build:
     name: 🔧 Backend Build & Test
+    needs: [secret-scan]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -51,6 +70,8 @@ jobs:
   # ═══════════════════════════════════════════════════════
   frontend-build:
     name: 🎨 Frontend Build & Lint
+    needs: [secret-scan]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -80,10 +101,10 @@ jobs:
           retention-days: 1
 
   # ═══════════════════════════════════════════════════════
-  # Stage 3: Docker Build (chỉ trên main branch)
+  # Stage 3: Docker Build & Vulnerability Scan (chỉ trên main branch)
   # ═══════════════════════════════════════════════════════
   docker-build:
-    name: 🐳 Docker Build
+    name: 🐳 Docker Build & Trivy Scan
     needs: [backend-build, frontend-build]
     permissions:
       contents: read
@@ -132,6 +153,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: 🛡️ Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        continue-on-error: true
+        with:
+          image-ref: 'ghcr.io/${{ env.REPO_LC }}/${{ matrix.service.name }}:${{ github.sha }}'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
   # ═══════════════════════════════════════════════════════
   # Stage 4: Deploy to Kubernetes (GitOps via ArgoCD)
   # ═══════════════════════════════════════════════════════
@@ -157,3 +189,29 @@ jobs:
           # Skip CI trigger để tránh infinite loop
           git commit -m "chore(gitops): update image tags to ${{ github.sha }} [skip ci]" || echo "No changes to commit"
           git push origin HEAD:main || echo "Failed to push"
+
+  # ═══════════════════════════════════════════════════════
+  # Stage 5: Notify Dev Team via Telegram
+  # ═══════════════════════════════════════════════════════
+  notify-status:
+    name: 🔔 Telegram CI/CD Notification
+    needs: [deploy-to-k8s]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram Notification
+        uses: appleboy/telegram-action@master
+        continue-on-error: true
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          format: html
+          message: |
+            <b>🚀 [DEALWEAR CI/CD PIPELINE STATUS]</b>
+            ━━━━━━━━━━━━━━━━━━━━━━
+            📌 <b>Commit:</b> <code>${{ github.sha }}</code>
+            👤 <b>Author:</b> ${{ github.actor }}
+            🌿 <b>Branch:</b> <code>${{ github.ref_name }}</code>
+            ━━━━━━━━━━━━━━━━━━━━━━
+            📊 <b>Status:</b> ${{ needs.deploy-to-k8s.result == 'success' && '✅ SUCCESS - Deployed to ArgoCD GitOps' || '❌ FAILED' }}
+            🔗 <a href="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}">View Action Run Log</a>

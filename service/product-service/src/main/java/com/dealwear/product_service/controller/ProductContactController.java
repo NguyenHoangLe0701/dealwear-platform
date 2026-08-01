@@ -35,6 +35,7 @@ public class ProductContactController {
     private static final long TIME_WINDOW_MS = 10 * 60 * 1000L; // 10 minutes
     private static final String KEY_SUCCESS = "success";
     private static final String KEY_MESSAGE = "message";
+    private static final String UNKNOWN = "unknown";
 
     @PostMapping("/contact-lead")
     public ResponseEntity<Map<String, Object>> submitContactLead(
@@ -117,15 +118,15 @@ public class ProductContactController {
 
     private String getClientIp(HttpServletRequest request) {
         String cfIp = request.getHeader("CF-Connecting-IP");
-        if (cfIp != null && !cfIp.isBlank() && !"unknown".equalsIgnoreCase(cfIp.trim())) {
+        if (cfIp != null && !cfIp.isBlank() && !UNKNOWN.equalsIgnoreCase(cfIp.trim())) {
             return cfIp.trim();
         }
         String xRealIp = request.getHeader("X-Real-IP");
-        if (xRealIp != null && !xRealIp.isBlank() && !"unknown".equalsIgnoreCase(xRealIp.trim())) {
+        if (xRealIp != null && !xRealIp.isBlank() && !UNKNOWN.equalsIgnoreCase(xRealIp.trim())) {
             return xRealIp.trim();
         }
         String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank() && !"unknown".equalsIgnoreCase(xForwardedFor.trim())) {
+        if (xForwardedFor != null && !xForwardedFor.isBlank() && !UNKNOWN.equalsIgnoreCase(xForwardedFor.trim())) {
             return xForwardedFor.split(",")[0].trim();
         }
         return request.getRemoteAddr();
