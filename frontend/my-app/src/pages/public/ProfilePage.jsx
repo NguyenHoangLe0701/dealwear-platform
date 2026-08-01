@@ -140,7 +140,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#f3f4f6] dark:bg-surface-900 pt-[72px] pb-20">
+    <div className="min-h-dvh bg-[#f3f4f6] dark:bg-surface-900 pt-0 pb-20">
       <div className="max-w-6xl mx-auto px-4 py-10 lg:py-16">
         
         {/* Header Title Section */}

@@ -145,7 +145,7 @@ export default function SavedProductsPage() {
 
   const handleBulkRemove = () => {
     if (selectedIds.size === 0) return;
-    if (confirm(`Bạn có chắc muốn bỏ lưu ${selectedIds.size} sản phẩm đã chọn?`)) {
+    if (globalThis.confirm(`Bạn có chắc muốn bỏ lưu ${selectedIds.size} sản phẩm đã chọn?`)) {
       const productsToRemove = savedProducts.filter(p => selectedIds.has(p.id));
       productsToRemove.forEach(p => toggleSaveProduct(p));
       setSelectedIds(new Set());
@@ -170,9 +170,109 @@ export default function SavedProductsPage() {
     fetchSuggestions();
   }, [user, savedProducts.length]);
 
+  const getShareButtonText = () => {
+    if (copySuccess) return 'Đã sao chép!';
+    if (isSelectMode && selectedIds.size > 0) return `Chia sẻ (${selectedIds.size})`;
+    return 'Chia sẻ tất cả';
+  };
+
+  const renderMainContent = () => {
+    if (isFetchingShared) {
+      return (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-10">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <div key={i} className="animate-pulse bg-gray-100 dark:bg-surface-800 rounded-[2rem] aspect-[3/4]" />
+          ))}
+        </div>
+      );
+    }
+
+    if (baseProducts.length === 0) {
+      return (
+        <MotionDiv
+          key="empty"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.05 }}
+          className="bg-white dark:bg-surface-900 rounded-[2.5rem] border border-gray-100 dark:border-surface-800 p-16 text-center shadow-sm"
+        >
+          <PackageSearch className="w-14 h-14 text-gray-300 mx-auto mb-6" />
+          <h2 className="text-3xl font-black mb-4">{isViewingShared ? 'Danh sách trống' : 'Chưa có sản phẩm nào'}</h2>
+          <p className="text-gray-500 mb-8 max-w-sm mx-auto font-medium">Khám phá DealWear và lưu lại những món đồ bạn yêu thích nhé.</p>
+          <Link to="/products" className="inline-flex items-center gap-3 px-8 py-4 bg-gray-900 text-white font-black uppercase rounded-2xl hover:bg-brand-600 transition">
+            Khám phá ngay
+          </Link>
+        </MotionDiv>
+      );
+    }
+
+    if (processedProducts.length === 0) {
+      return (
+        <div className="text-center py-20">
+          <p className="text-lg font-bold text-gray-500">Không tìm thấy sản phẩm phù hợp với bộ lọc.</p>
+          <button type="button" onClick={() => { setSearch(''); setCategoryFilter(''); }} className="mt-4 text-brand-600 font-bold hover:underline">Xóa bộ lọc</button>
+        </div>
+      );
+    }
+
+    const isSavedPage = !isViewingShared;
+    const handleRemoveProduct = isSavedPage ? (p) => setProductToRemove(p) : undefined;
+
+    return (
+      <>
+        <MotionDiv
+          key="grid"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-10"
+        >
+          {displayProducts.map((product, i) => (
+            <MotionDiv key={product.id} variants={itemVariants} layout className="relative group">
+              {isSelectMode && (
+                <button
+                  type="button"
+                  aria-label="Chọn sản phẩm"
+                  className="absolute inset-0 w-full h-full z-20 cursor-pointer rounded-[2rem] border-[3px] transition-colors bg-black/5"
+                  style={{ borderColor: selectedIds.has(product.id) ? '#3b82f6' : 'transparent' }}
+                  onClick={() => handleToggleSelect(product.id)}
+                >
+                  <div className="absolute top-4 left-4">
+                    {selectedIds.has(product.id) ? (
+                      <CheckSquare className="w-8 h-8 text-blue-500 fill-white" />
+                    ) : (
+                      <Square className="w-8 h-8 text-gray-400 bg-white/80 rounded-lg backdrop-blur-sm" />
+                    )}
+                  </div>
+                </button>
+              )}
+
+              <div className={isSelectMode ? 'pointer-events-none opacity-90 scale-[0.98] transition-transform' : 'transition-transform'}>
+                <ProductCard
+                  product={product}
+                  index={i}
+                  isSavedPage={isSavedPage}
+                  onRemoveClick={handleRemoveProduct}
+                />
+              </div>
+            </MotionDiv>
+          ))}
+        </MotionDiv>
+
+        {hasMore && (
+          <div className="mt-16 flex justify-center">
+            <Button variant="outline" size="lg" onClick={() => setPage((p) => p + 1)} className="rounded-full px-12 font-black uppercase tracking-widest border-2 hover:bg-gray-50">
+              Tải thêm sản phẩm ({processedProducts.length - displayProducts.length})
+            </Button>
+          </div>
+        )}
+      </>
+    );
+  };
+
   return (
-    <div className="min-h-dvh bg-[#FDFDFD] dark:bg-surface-900 pt-[140px] pb-20">
-      <div className="bg-gray-50/50 dark:bg-surface-800/50 border-b border-gray-100 dark:border-surface-800">
+    <div className="min-h-dvh bg-[#FDFDFD] dark:bg-surface-900 pb-20">
+      <div className="bg-gray-50/50 dark:bg-surface-800/50 border-b border-gray-100 dark:border-surface-800 pt-[62px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <nav className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">
             <Link to="/" className="hover:text-brand-600 transition-colors flex items-center gap-1">
@@ -198,11 +298,11 @@ export default function SavedProductsPage() {
             <div className="flex flex-wrap items-center gap-3">
               {isViewingShared && (
                 <Button variant="outline" size="sm" onClick={() => navigate('/saved')} className="font-bold">
-                  Xem danh sách của tôi
+                  Quay lại danh sách cá nhân
                 </Button>
               )}
               
-              {!isViewingShared && baseProducts.length > 0 && (
+              {baseProducts.length > 0 && (
                 <>
                   <button type="button"
                     onClick={() => {
@@ -225,7 +325,7 @@ export default function SavedProductsPage() {
                     className="flex items-center gap-2 px-5 py-2 text-xs font-black uppercase tracking-widest text-gray-600 bg-white border border-gray-200 rounded-xl hover:border-brand-500 hover:text-brand-600 transition"
                   >
                     <Share2 className="w-4 h-4" />
-                    {copySuccess ? 'Đã sao chép!' : (isSelectMode && selectedIds.size > 0 ? `Chia sẻ (${selectedIds.size})` : 'Chia sẻ tất cả')}
+                    {getShareButtonText()}
                   </button>
 
                   {!isSelectMode && (
@@ -290,82 +390,7 @@ export default function SavedProductsPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <AnimatePresence mode="popLayout">
-          {isFetchingShared ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-10">
-              {[1,2,3,4,5,6,7,8].map(i => (
-                <div key={i} className="animate-pulse bg-gray-100 dark:bg-surface-800 rounded-[2rem] aspect-[3/4]" />
-              ))}
-            </div>
-          ) : baseProducts.length === 0 ? (
-            <MotionDiv 
-              key="empty"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.05 }}
-              className="bg-white dark:bg-surface-900 rounded-[2.5rem] border border-gray-100 dark:border-surface-800 p-16 text-center shadow-sm"
-            >
-              <PackageSearch className="w-14 h-14 text-gray-300 mx-auto mb-6" />
-              <h2 className="text-3xl font-black mb-4">{isViewingShared ? 'Danh sách trống' : 'Chưa có sản phẩm nào'}</h2>
-              <p className="text-gray-500 mb-8 max-w-sm mx-auto font-medium">Khám phá DealWear và lưu lại những món đồ bạn yêu thích nhé.</p>
-              <Link to="/products" className="inline-flex items-center gap-3 px-8 py-4 bg-gray-900 text-white font-black uppercase rounded-2xl hover:bg-brand-600 transition">
-                Khám phá ngay
-              </Link>
-            </MotionDiv>
-          ) : processedProducts.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-lg font-bold text-gray-500">Không tìm thấy sản phẩm phù hợp với bộ lọc.</p>
-              <button onClick={() => { setSearch(''); setCategoryFilter(''); }} className="mt-4 text-brand-600 font-bold hover:underline">Xóa bộ lọc</button>
-            </div>
-          ) : (
-            <>
-              <MotionDiv 
-                key="grid"
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-10"
-              >
-                {displayProducts.map((product, i) => (
-                  <MotionDiv key={product.id} variants={itemVariants} layout className="relative group">
-                    {isSelectMode && (
-                      <button 
-                        type="button"
-                        aria-label="Chọn sản phẩm"
-                        className="absolute inset-0 w-full h-full z-20 cursor-pointer rounded-[2rem] border-[3px] transition-colors bg-black/5"
-                        style={{ borderColor: selectedIds.has(product.id) ? '#3b82f6' : 'transparent' }}
-                        onClick={() => handleToggleSelect(product.id)}
-                      >
-                        <div className="absolute top-4 left-4">
-                          {selectedIds.has(product.id) ? (
-                            <CheckSquare className="w-8 h-8 text-blue-500 fill-white" />
-                          ) : (
-                            <Square className="w-8 h-8 text-gray-400 bg-white/80 rounded-lg backdrop-blur-sm" />
-                          )}
-                        </div>
-                      </button>
-                    )}
-                    
-                    <div className={isSelectMode ? 'pointer-events-none opacity-90 scale-[0.98] transition-transform' : 'transition-transform'}>
-                      <ProductCard 
-                        product={product} 
-                        index={i} 
-                        isSavedPage={!isViewingShared} 
-                        onRemoveClick={!isViewingShared ? (p) => setProductToRemove(p) : undefined}
-                      />
-                    </div>
-                  </MotionDiv>
-                ))}
-              </MotionDiv>
-
-              {hasMore && (
-                <div className="mt-16 flex justify-center">
-                  <Button variant="outline" size="lg" onClick={() => setPage(p => p + 1)} className="rounded-full px-12 font-black uppercase tracking-widest border-2 hover:bg-gray-50">
-                    Tải thêm sản phẩm ({processedProducts.length - displayProducts.length})
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
+          {renderMainContent()}
         </AnimatePresence>
 
         {user && suggestions.length > 0 && !isViewingShared && (

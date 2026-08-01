@@ -9,7 +9,7 @@ import PropTypes from 'prop-types';
 import {
   ArrowLeft, Globe, MapPin, Phone, MessageSquare, Tag, Copy,
   CheckCheck, Search, Sparkles, ShoppingBag, Star,
-  ChevronRight
+  ChevronRight, ChevronDown, Clock, ArrowUp, ArrowDown, Check
 } from 'lucide-react';
 
 // Instagram SVG icon (lucide-react older versions may not include it)
@@ -29,7 +29,7 @@ InstagramIcon.propTypes = {
 
 import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
-import { productCategories } from '../../constants/partnerShops';
+import { getCategories } from '../../services/categoryService';
 import LoadingOverlay from '../../components/common/LoadingOverlay';
 import Pagination from '../../components/ui/Pagination';
 import { showVoucherCopySuccess } from '../../utils/toastHelpers.jsx';
@@ -315,6 +315,13 @@ function ProductSkeleton() {
   );
 }
 
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Mới nhất', icon: Clock },
+  { value: 'oldest', label: 'Cũ nhất', icon: Clock },
+  { value: 'price-desc', label: 'Giá: Cao → Thấp', icon: ArrowDown },
+  { value: 'price-asc', label: 'Giá: Thấp → Cao', icon: ArrowUp },
+];
+
 export default function ShopDetailPage() {
   const { slug } = useParams();
 
@@ -329,11 +336,54 @@ export default function ShopDetailPage() {
 
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('Tất cả');
+  const [categoryTree, setCategoryTree] = useState([]);
+  const [activeParentCat, setActiveParentCat] = useState('Tất cả');
+  const [activeChildCat, setActiveChildCat] = useState(null);
   const [sortBy, setSortBy] = useState('newest'); // 'newest' | 'oldest' | 'price-desc' | 'price-asc'
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (sortRef.current && !sortRef.current.contains(e.target)) {
+        setSortOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const [copied, setCopied] = useState(false);
 
   const productsSectionRef = useRef(null);
+
+  useEffect(() => {
+    getCategories()
+      .then(data => {
+        if (Array.isArray(data)) {
+          const activeOnly = data.filter(c => c.isActive === true || c.active === true);
+          const map = {};
+          const tree = [];
+          
+          activeOnly.forEach(cat => {
+            map[cat.id] = { ...cat, children: [] };
+          });
+          
+          activeOnly.forEach(cat => {
+            if (cat.parentId && map[cat.parentId]) {
+              map[cat.parentId].children.push(map[cat.id]);
+            } else {
+              tree.push(map[cat.id]);
+            }
+          });
+          
+          setCategoryTree(tree);
+        }
+      })
+      .catch(err => {
+        console.warn('Could not load dynamic categories for shop detail page:', err);
+      });
+  }, []);
 
   const [debouncedSearch, setDebouncedSearch] = useState('');
   useEffect(() => {
@@ -380,7 +430,7 @@ export default function ShopDetailPage() {
     });
 
     return () => { active = false; };
-  }, [shop, debouncedSearch, activeCategory]);
+  }, [shop, debouncedSearch, activeCategory, sortBy]);
 
   const handlePageChange = (newPage) => {
     if (!shop) return;
@@ -468,29 +518,29 @@ export default function ShopDetailPage() {
       `}</style>
 
       {/* ===== HERO: DYNAMIC MESH GRADIENT + KINETIC MARQUEE ===== */}
-      <div className="relative w-full overflow-hidden bg-[#0A0D14] min-h-[460px] lg:min-h-[500px] flex flex-col justify-between pt-24 pb-8">
+      <div className="relative w-full overflow-hidden bg-gradient-to-b from-slate-100 via-white to-gray-50 dark:from-[#0A0D14] dark:via-[#0D111A] dark:to-[#0A0D14] min-h-[460px] lg:min-h-[500px] flex flex-col justify-between pt-24 pb-8 transition-colors duration-300 border-b border-gray-200/80 dark:border-surface-800/80">
         
         {/* Animated Mesh Gradient Glowing Orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-          <div className="animate-mesh-1 absolute -top-24 -left-20 w-[450px] h-[450px] rounded-full bg-gradient-to-r from-violet-600/30 via-fuchsia-600/25 to-pink-500/20 blur-[100px]" />
-          <div className="animate-mesh-2 absolute top-1/2 -right-20 w-[500px] h-[500px] rounded-full bg-gradient-to-l from-emerald-500/25 via-teal-600/20 to-cyan-500/15 blur-[120px]" />
-          <div className="animate-mesh-1 absolute -bottom-32 left-1/3 w-[400px] h-[400px] rounded-full bg-gradient-to-t from-indigo-600/20 via-purple-600/20 to-transparent blur-[90px]" />
+          <div className="animate-mesh-1 absolute -top-24 -left-20 w-[450px] h-[450px] rounded-full bg-gradient-to-r from-violet-400/25 via-fuchsia-400/25 to-pink-400/20 dark:from-violet-600/30 dark:via-fuchsia-600/25 dark:to-pink-500/20 blur-[100px]" />
+          <div className="animate-mesh-2 absolute top-1/2 -right-20 w-[500px] h-[500px] rounded-full bg-gradient-to-l from-emerald-400/25 via-teal-400/20 to-cyan-400/15 dark:from-emerald-500/25 dark:via-teal-600/20 dark:to-cyan-500/15 blur-[120px]" />
+          <div className="animate-mesh-1 absolute -bottom-32 left-1/3 w-[400px] h-[400px] rounded-full bg-gradient-to-t from-indigo-400/20 via-purple-400/20 to-transparent dark:from-indigo-600/20 dark:via-purple-600/20 blur-[90px]" />
           
           {/* Subtle Grid Lines Overlay */}
           <div 
-            className="absolute inset-0 opacity-[0.07]" 
+            className="absolute inset-0 opacity-[0.05] dark:opacity-[0.07]" 
             style={{
-              backgroundImage: `linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)`,
+              backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)`,
               backgroundSize: '4rem 4rem'
             }} 
           />
           {/* Vignette Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0A0D14]/60 via-transparent to-[#0A0D14]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-gray-50/80 dark:from-[#0A0D14]/60 dark:via-transparent dark:to-[#0A0D14]" />
         </div>
 
         {/* Kinetic Running Text Marquee Background Layer */}
-        <div className="absolute top-28 left-0 right-0 overflow-hidden pointer-events-none select-none opacity-[0.06] z-0">
-          <div className="animate-marquee-slow whitespace-nowrap text-[8rem] sm:text-[10rem] lg:text-[12rem] font-black uppercase tracking-tighter text-white leading-none">
+        <div className="absolute top-28 left-0 right-0 overflow-hidden pointer-events-none select-none opacity-[0.05] dark:opacity-[0.06] z-0">
+          <div className="animate-marquee-slow whitespace-nowrap text-[8rem] sm:text-[10rem] lg:text-[12rem] font-black uppercase tracking-tighter text-gray-900 dark:text-white leading-none">
             <span>{stripEmoji(shop.name)} • DEALWEAR PARTNER • HIGH-END STREETWEAR • SPECIAL DISCOUNTS • &nbsp;</span>
             <span>{stripEmoji(shop.name)} • DEALWEAR PARTNER • HIGH-END STREETWEAR • SPECIAL DISCOUNTS • &nbsp;</span>
           </div>
@@ -501,12 +551,12 @@ export default function ShopDetailPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Link
               to="/shops"
-              className="inline-flex items-center gap-2 text-white/50 hover:text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all group py-1.5 px-3 rounded-full bg-white/5 backdrop-blur-md border border-white/10"
+              className="inline-flex items-center gap-2 text-gray-600 dark:text-white/50 hover:text-gray-900 dark:hover:text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all group py-1.5 px-3.5 rounded-full bg-white/80 dark:bg-white/5 backdrop-blur-md border border-gray-200 dark:border-white/10 shadow-xs"
             >
-              <ArrowLeft className="w-3 h-3 transition-transform group-hover:-translate-x-1" />
+              <ArrowLeft className="w-3 h-3 transition-transform group-hover:-translate-x-1 text-gray-500 dark:text-white/50" />
               <span>Shops</span>
-              <ChevronRight className="w-3 h-3 text-white/20" />
-              <span className="text-white/80">{stripEmoji(shop.name)}</span>
+              <ChevronRight className="w-3 h-3 text-gray-400 dark:text-white/20" />
+              <span className="text-gray-900 dark:text-white/80 font-extrabold">{stripEmoji(shop.name)}</span>
             </Link>
           </div>
         </div>
@@ -518,25 +568,25 @@ export default function ShopDetailPage() {
             {/* Badges row */}
             <div className="flex flex-wrap items-center gap-2.5 mb-4">
               {shop.category && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9px] font-black uppercase tracking-[0.2em] rounded-full text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 backdrop-blur-md">
-                  <Star className="w-3 h-3 fill-emerald-400/40 text-emerald-400" />
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] rounded-full text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 backdrop-blur-md shadow-xs">
+                  <Star className="w-3 h-3 fill-emerald-500/40 text-emerald-600 dark:text-emerald-400" />
                   {shop.category}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9px] font-black uppercase tracking-[0.2em] rounded-full text-white/80 bg-white/10 border border-white/15 backdrop-blur-md">
-                <Sparkles className="w-3 h-3 text-amber-400" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] rounded-full text-gray-700 dark:text-white/80 bg-gray-200/70 dark:bg-white/10 border border-gray-300/80 dark:border-white/15 backdrop-blur-md shadow-xs">
+                <Sparkles className="w-3 h-3 text-amber-500 dark:text-amber-400" />
                 Đối tác chính thức
               </span>
             </div>
 
             {/* Shop Name */}
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-white/95 to-white/70 uppercase tracking-tighter leading-[0.92] mb-5">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black text-gray-900 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-white dark:via-white/95 dark:to-white/70 uppercase tracking-tighter leading-[0.92] mb-5">
               {stripEmoji(shop.name)}
             </h1>
 
             {/* Shop Description */}
             {shop.description && (
-              <p className="text-white/60 text-sm sm:text-base max-w-2xl mb-6 leading-relaxed font-normal">
+              <p className="text-gray-600 dark:text-white/60 text-sm sm:text-base max-w-2xl mb-6 leading-relaxed font-normal">
                 {shop.description}
               </p>
             )}
@@ -547,12 +597,12 @@ export default function ShopDetailPage() {
                 <button
                   type="button"
                   onClick={copyCode}
-                  className="group relative inline-flex items-center gap-2.5 px-5 py-3 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 backdrop-blur-md border border-emerald-400/40 rounded-full text-emerald-300 text-xs font-bold transition-all duration-300 hover:scale-[1.03] shadow-lg shadow-emerald-500/10"
+                  className="group relative inline-flex items-center gap-2.5 px-5 py-3 bg-emerald-500/15 dark:bg-gradient-to-r dark:from-emerald-500/20 dark:to-teal-500/20 hover:bg-emerald-500/25 dark:hover:from-emerald-500/30 dark:hover:to-teal-500/30 backdrop-blur-md border border-emerald-500/30 dark:border-emerald-400/40 rounded-full text-emerald-800 dark:text-emerald-300 text-xs font-extrabold transition-all duration-300 hover:scale-[1.03] shadow-md shadow-emerald-500/10"
                 >
-                  <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                  <Tag className="w-4 h-4 text-emerald-400" />
+                  <span className="flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
+                  <Tag className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   {copied ? '✓ Đã copy mã!' : `Mã giảm giá: ${shop.discountCode} (−${shop.discountPercent}%)`}
-                  {!copied && <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />}
+                  {!copied && <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity text-emerald-700 dark:text-emerald-300" />}
                 </button>
               )}
 
@@ -561,9 +611,9 @@ export default function ShopDetailPage() {
                   href={shop.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 rounded-full text-white text-xs font-bold transition-all hover:scale-[1.03]"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 backdrop-blur-md border border-gray-300 dark:border-white/20 rounded-full text-gray-900 dark:text-white text-xs font-bold transition-all hover:scale-[1.03] shadow-sm"
                 >
-                  {isInstagram ? <InstagramIcon className="w-4 h-4 text-pink-400" /> : <Globe className="w-4 h-4 text-cyan-400" />}
+                  {isInstagram ? <InstagramIcon className="w-4 h-4 text-pink-500 dark:text-pink-400" /> : <Globe className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />}
                   {isInstagram ? 'Ghé thăm Instagram' : 'Website Cửa Hàng'}
                 </a>
               )}
@@ -616,7 +666,7 @@ export default function ShopDetailPage() {
       </div>
 
       {/* ===== PRODUCTS SECTION ===== */}
-      <section ref={productsSectionRef} className="bg-[#F5F1EC] dark:bg-surface-950 pt-6 pb-12 lg:pt-8 lg:pb-16 min-h-[60vh]">
+      <section ref={productsSectionRef} className="bg-gradient-to-b from-slate-50 via-gray-50 to-slate-100 dark:from-surface-950 dark:via-surface-950 dark:to-surface-950 pt-6 pb-12 lg:pt-8 lg:pb-16 min-h-[60vh] transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Section Header */}
@@ -642,7 +692,7 @@ export default function ShopDetailPage() {
           </div>
 
           {/* Sticky Search + Filter */}
-          <div className="sticky top-[49px] z-10 bg-[#F5F1EC]/90 dark:bg-surface-950/90 backdrop-blur-md pb-3 pt-1 space-y-3">
+          <div className="sticky top-[49px] z-10 bg-slate-50/90 dark:bg-surface-950/90 backdrop-blur-md pb-3 pt-1 space-y-3">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-surface-400" />
               <input
@@ -655,23 +705,107 @@ export default function ShopDetailPage() {
               />
             </div>
 
-            {/* Category pills */}
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 pt-0.5">
-              {productCategories.map(cat => (
-                <button
-                  type="button"
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`shrink-0 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-200
-                    ${activeCategory === cat
-                      ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-md shadow-black/10 scale-[1.02]'
-                      : 'bg-white dark:bg-surface-800/90 text-gray-600 dark:text-surface-300 border border-gray-200/80 dark:border-surface-700/60 hover:bg-gray-50 dark:hover:bg-surface-750 hover:text-gray-900 dark:hover:text-white'
+            {/* Parent Category Pills */}
+            <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-1 pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveParentCat('Tất cả');
+                  setActiveChildCat(null);
+                  setActiveCategory('Tất cả');
+                }}
+                className={`shrink-0 px-5 py-2.5 text-sm font-extrabold uppercase tracking-wider rounded-full transition-all duration-200 ${
+                  activeParentCat === 'Tất cả'
+                    ? 'bg-gray-900 text-white shadow-md scale-[1.02] dark:bg-brand-500 dark:text-white dark:shadow-brand-500/25'
+                    : 'bg-white/90 dark:bg-surface-800/80 text-gray-700 dark:text-surface-300 border border-gray-200/90 dark:border-surface-750 hover:bg-gray-100 dark:hover:bg-surface-700 shadow-xs'
+                }`}
+              >
+                Tất cả
+              </button>
+
+              {categoryTree.map(parentCat => {
+                const isParentSelected = activeParentCat?.id === parentCat.id;
+                const hasChildren = parentCat.children && parentCat.children.length > 0;
+
+                return (
+                  <button
+                    key={parentCat.id}
+                    type="button"
+                    onClick={() => {
+                      if (isParentSelected) {
+                        // Đóng danh mục con lại (Thu gọn)
+                        setActiveParentCat('Tất cả');
+                        setActiveChildCat(null);
+                        setActiveCategory('Tất cả');
+                      } else {
+                        // Mở danh mục con ra
+                        setActiveParentCat(parentCat);
+                        setActiveChildCat(null);
+                        setActiveCategory(parentCat.name);
+                      }
+                    }}
+                    className={`shrink-0 px-5 py-2.5 text-sm font-extrabold uppercase tracking-wider rounded-full transition-all duration-200 flex items-center gap-2 ${
+                      isParentSelected
+                        ? 'bg-gray-900 text-white shadow-md scale-[1.02] dark:bg-brand-500 dark:text-white dark:shadow-brand-500/25'
+                        : 'bg-white/90 dark:bg-surface-800/80 text-gray-700 dark:text-surface-300 border border-gray-200/90 dark:border-surface-750 hover:bg-gray-100 dark:hover:bg-surface-700 shadow-xs'
                     }`}
-                >
-                  {cat}
-                </button>
-              ))}
+                  >
+                    <span>{parentCat.name}</span>
+                    {hasChildren && (
+                      <ChevronDown className={`w-4 h-4 opacity-75 transition-transform duration-300 ${isParentSelected ? 'rotate-180 text-white' : 'text-gray-400 dark:text-gray-400'}`} />
+                    )}
+                  </button>
+                );
+              })}
             </div>
+
+            {/* Sub-category Pill Bar */}
+            {activeParentCat !== 'Tất cả' && activeParentCat?.children?.length > 0 && (
+              <div className="pt-2.5 border-t border-gray-200/60 dark:border-surface-800/60 animate-fade-in">
+                <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
+                  {/* All Items under Active Parent */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveChildCat(null);
+                      setActiveCategory(activeParentCat.name);
+                    }}
+                    className={`shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-full transition-all duration-200 ${
+                      activeChildCat === null
+                        ? 'bg-gray-900 text-white shadow-xs font-extrabold dark:bg-brand-500/20 dark:text-brand-300 dark:border dark:border-brand-500/40'
+                        : 'bg-white/90 dark:bg-surface-800/60 text-gray-700 dark:text-surface-300 border border-gray-200 dark:border-surface-700/50 hover:bg-gray-100 dark:hover:bg-surface-750 hover:text-gray-900 dark:hover:text-white shadow-xs'
+                    }`}
+                  >
+                    Tất cả {activeParentCat.name}
+                  </button>
+
+                  {/* Children Pills */}
+                  {activeParentCat.children.map(child => {
+                    const isChildSelected = activeChildCat?.id === child.id;
+                    return (
+                      <button
+                        key={child.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveChildCat(child);
+                          setActiveCategory(child.name);
+                        }}
+                        className={`shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-full transition-all duration-200 flex items-center gap-1.5 ${
+                          isChildSelected
+                            ? 'bg-gray-900 text-white shadow-md scale-[1.02] dark:bg-brand-500 dark:text-white dark:shadow-brand-500/20 font-extrabold'
+                            : 'bg-white/90 dark:bg-surface-800/60 text-gray-700 dark:text-surface-300 border border-gray-200 dark:border-surface-700/50 hover:bg-gray-100 dark:hover:bg-surface-750 hover:text-gray-900 dark:hover:text-white shadow-xs'
+                        }`}
+                      >
+                        <span>{child.name}</span>
+                        {child.productCount > 0 && (
+                          <span className="text-[11px] opacity-80 font-mono">({child.productCount})</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Results count & Sort */}
@@ -682,17 +816,52 @@ export default function ShopDetailPage() {
 
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-surface-400 font-medium">Sắp xếp:</span>
-              <select
-                aria-label="Sắp xếp sản phẩm"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-800 dark:text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 cursor-pointer shadow-xs"
-              >
-                <option value="newest">🕒 Mới nhất</option>
-                <option value="oldest">⏳ Cũ nhất</option>
-                <option value="price-desc">💲 Giá: Cao ➔ Thấp</option>
-                <option value="price-asc">💲 Giá: Thấp ➔ Cao</option>
-              </select>
+              
+              {/* Custom Luxury Sort Dropdown */}
+              <div className="relative" ref={sortRef}>
+                <button
+                  type="button"
+                  onClick={() => setSortOpen(prev => !prev)}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-700 text-xs font-bold text-gray-800 dark:text-surface-200 hover:border-brand-500/50 transition-all shadow-xs cursor-pointer"
+                >
+                  {sortBy === 'newest' && <Clock className="w-3.5 h-3.5 text-brand-400" />}
+                  {sortBy === 'oldest' && <Clock className="w-3.5 h-3.5 text-surface-400 rotate-180" />}
+                  {sortBy === 'price-desc' && <ArrowDown className="w-3.5 h-3.5 text-emerald-400" />}
+                  {sortBy === 'price-asc' && <ArrowUp className="w-3.5 h-3.5 text-emerald-400" />}
+                  <span>{SORT_OPTIONS.find(o => o.value === sortBy)?.label}</span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-surface-400 transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {sortOpen && (
+                  <div className="absolute right-0 mt-2 w-48 py-1.5 rounded-2xl bg-white dark:bg-surface-850 border border-gray-200 dark:border-surface-700/80 shadow-xl z-30 animate-fade-in backdrop-blur-xl">
+                    {SORT_OPTIONS.map(opt => {
+                      const isSelected = sortBy === opt.value;
+                      const Icon = opt.icon;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setSortBy(opt.value);
+                            setSortOpen(false);
+                          }}
+                          className={`w-full px-3.5 py-2 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-brand-500/10 text-brand-400 font-bold'
+                              : 'text-gray-700 dark:text-surface-300 hover:bg-gray-100 dark:hover:bg-surface-800'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-brand-400' : 'text-surface-400'}`} />
+                            <span>{opt.label}</span>
+                          </div>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-brand-400" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -731,14 +900,26 @@ export default function ShopDetailPage() {
                     const getTimestamp = (item) => {
                       if (item.createdAt) {
                         const t = new Date(item.createdAt).getTime();
-                        if (!Number.isNaN(t)) return t;
+                        if (!Number.isNaN(t) && t > 0) return t;
                       }
-                      return item.id ? Number(String(item.id).slice(0, 13)) : 0;
+                      if (item.created_at) {
+                        const t = new Date(item.created_at).getTime();
+                        if (!Number.isNaN(t) && t > 0) return t;
+                      }
+                      return typeof item.id === 'number' ? item.id : (Number(item.id) || 0);
                     };
                     if (sortBy === 'newest') return getTimestamp(b) - getTimestamp(a);
                     if (sortBy === 'oldest') return getTimestamp(a) - getTimestamp(b);
-                    if (sortBy === 'price-desc') return (b.dealwearPrice || 0) - (a.dealwearPrice || 0);
-                    if (sortBy === 'price-asc') return (a.dealwearPrice || 0) - (b.dealwearPrice || 0);
+                    if (sortBy === 'price-desc') {
+                      const pA = a.dealwearPrice || a.salePrice || a.originalPrice || a.price || 0;
+                      const pB = b.dealwearPrice || b.salePrice || b.originalPrice || b.price || 0;
+                      return pB - pA;
+                    }
+                    if (sortBy === 'price-asc') {
+                      const pA = a.dealwearPrice || a.salePrice || a.originalPrice || a.price || 0;
+                      const pB = b.dealwearPrice || b.salePrice || b.originalPrice || b.price || 0;
+                      return pA - pB;
+                    }
                     return 0;
                   }).map(product => (
                     <ProductCard key={product.id} product={product} shop={shop} />

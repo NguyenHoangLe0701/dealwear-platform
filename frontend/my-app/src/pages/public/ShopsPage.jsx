@@ -3,9 +3,10 @@
  * Uses REST API for server-side search and filtering.
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { Search, ExternalLink, MessageSquare, Tag, Copy, CheckCheck, ArrowRight, Store } from 'lucide-react';
+import { Search, ArrowUpRight, MessageSquare, Tag, Copy, CheckCheck, ArrowRight, Store } from 'lucide-react';
+import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 function getSecondaryProductImage(product, primaryImage) {
   if (!product.gallery) return null;
@@ -23,7 +24,6 @@ function getSecondaryProductImage(product, primaryImage) {
 }
 
 
-import { shopCategories } from '../../constants/partnerShops';
 import AristideGallery from '../../components/public/AristideGallery';
 import ShopsHero from '../../components/public/ShopsHero';
 import PageIntro from '../../components/public/PageIntro';
@@ -398,29 +398,30 @@ ShopGrid.propTypes = {
 };
 
 /* ── Shop Filters ── */
-function ShopFilters({ search, setSearch, activeCategory, setActiveCategory, isDark, textPrimary, textMuted, borderColor, bgSurface }) {
+function ShopFilters({ search, setSearch, isDark, textPrimary, textMuted, borderColor, bgSurface }) {
   return (
-    <div className="sticky top-[64px] z-20" style={{ background: bgSurface, borderBottom: `1px solid ${borderColor}` }}>
+    <div className="sticky top-[64px] z-20 transition-all duration-300 shadow-sm" style={{ background: bgSurface, borderBottom: `1px solid ${borderColor}` }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between pt-8 pb-4">
-          <div>
-            <p className="text-[9px] font-black uppercase tracking-[0.25em] mb-1" style={{ color: textMuted }}>Cửa hàng đối tác</p>
-            <h1 className="text-3xl lg:text-4xl font-black uppercase tracking-tighter" style={{ color: textPrimary }}>Thương hiệu</h1>
+        <div className="flex flex-wrap items-center justify-between gap-4 py-5">
+          <div className="flex items-center gap-3">
+            <span className="w-1.5 h-6 bg-brand-500 rounded-full inline-block"></span>
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-[0.25em] leading-none mb-1" style={{ color: textMuted }}>Cửa hàng & Đối tác</p>
+              <h1 className="text-2xl lg:text-3xl font-black uppercase tracking-tight leading-none" style={{ color: textPrimary }}>Thương Hiệu</h1>
+            </div>
           </div>
-          <div className="relative hidden sm:block">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: textMuted }} />
-            <input type="text" aria-label="Tìm cửa hàng" placeholder="Tìm cửa hàng..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 pr-4 py-2.5 text-[11px] font-semibold rounded-full transition w-56 outline-none" style={{ background: isDark ? '#1c1c1e' : '#fff', border: `1px solid ${borderColor}`, color: textPrimary }} />
+          <div className="relative flex-1 sm:flex-initial sm:w-80">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: textMuted }} />
+            <input 
+              type="text" 
+              aria-label="Tìm cửa hàng hoặc thương hiệu" 
+              placeholder="Tìm thương hiệu, cửa hàng..." 
+              value={search} 
+              onChange={e => setSearch(e.target.value)} 
+              className="w-full pl-10 pr-4 py-2 text-[11px] font-semibold rounded-full transition outline-none shadow-inner focus:ring-1 focus:ring-brand-500" 
+              style={{ background: isDark ? '#1a1a1d' : '#fff', border: `1px solid ${borderColor}`, color: textPrimary }} 
+            />
           </div>
-        </div>
-        <div className="flex items-center gap-1.5 pb-0 overflow-x-auto scrollbar-none">
-          {shopCategories.map(cat => {
-            const isActive = activeCategory === cat;
-            return (
-              <button type="button" key={cat} onClick={() => setActiveCategory(cat)} className="shrink-0 px-4 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] border-b-2 transition duration-200" style={{ borderColor: isActive ? 'var(--color-brand-500)' : 'transparent', color: isActive ? 'var(--color-brand-500)' : textMuted }}>
-                {cat}
-              </button>
-            );
-          })}
         </div>
       </div>
     </div>
@@ -430,8 +431,6 @@ function ShopFilters({ search, setSearch, activeCategory, setActiveCategory, isD
 ShopFilters.propTypes = {
   search: PropTypes.string.isRequired,
   setSearch: PropTypes.func.isRequired,
-  activeCategory: PropTypes.string.isRequired,
-  setActiveCategory: PropTypes.func.isRequired,
   isDark: PropTypes.bool.isRequired,
   textPrimary: PropTypes.string.isRequired,
   textMuted: PropTypes.string.isRequired,
@@ -440,29 +439,63 @@ ShopFilters.propTypes = {
 };
 
 /* ── Bottom CTA ── */
-function BottomCTA({ isDark, brandColor, borderColor, textPrimary, textMuted }) {
-  const bgCta = isDark ? `linear-gradient(135deg, #0a0a0c 0%, ${brandColor}22 100%)` : `linear-gradient(135deg, #f9f9f9 0%, ${brandColor}15 100%)`;
+function BottomCTA() {
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const navigate = useNavigate();
+
+  const handleContactClick = (e) => {
+    e.preventDefault();
+    setIsTransitioning(true);
+    setTimeout(() => {
+      navigate('/contact');
+    }, 2500);
+  };
+
   return (
-    <section className="py-6 px-4" style={{ background: bgCta, borderTop: `1px solid ${borderColor}` }}>
-      <div className="max-w-2xl mx-auto text-center">
-        <p className="text-[9px] font-black uppercase tracking-[0.25em] mb-4" style={{ color: 'var(--color-brand-400)' }}>Đối tác cửa hàng</p>
-        <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tighter mb-4" style={{ color: textPrimary }}>Muốn hợp tác với DealWear?</h2>
-        <p className="text-sm leading-relaxed mb-8" style={{ color: textMuted }}>Chúng tôi đang tìm kiếm các cửa hàng chất lượng để mang đến những deal tốt nhất cho cộng đồng mua sắm thông minh.</p>
-        <Link to="/contact" className="inline-flex items-center gap-3 px-8 py-4 text-[11px] font-black uppercase tracking-[0.2em] transition duration-300 hover:gap-4" style={{ background: 'var(--color-brand-500)', color: '#fff' }}>
-          Liên hệ hợp tác <ExternalLink className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-    </section>
+    <>
+      {/* Lottie Transition Overlay */}
+      {isTransitioning && (
+        <div className="fixed inset-0 z-[99999] bg-white/95 dark:bg-surface-950/95 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in select-none">
+          <div className="w-72 h-72 sm:w-96 sm:h-96">
+            <DotLottieReact
+              src="https://lottie.host/e855f614-bb23-4d79-8f98-f255809a6a31/l0cdKBqcBX.lottie"
+              loop
+              autoplay
+            />
+          </div>
+          <p className="mt-3 text-base sm:text-lg font-black uppercase tracking-tight text-gray-900 dark:text-white">
+            Chúng ta có thể hợp tác với nhau không?
+          </p>
+          <p className="mt-1.5 text-xs font-bold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400">
+            Đang mở trang liên hệ & kết nối đối tác...
+          </p>
+        </div>
+      )}
+
+      <section className="py-16 lg:py-20 px-4 border-t border-gray-200 dark:border-surface-800 bg-white dark:bg-surface-950">
+        <div className="max-w-2xl mx-auto text-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-brand-500 dark:text-brand-400 mb-4">
+            Đối tác cửa hàng
+          </p>
+          <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tighter mb-4 text-gray-900 dark:text-white">
+            Muốn hợp tác với DealWear?
+          </h2>
+          <p className="text-sm leading-relaxed mb-8 max-w-md mx-auto text-gray-500 dark:text-surface-400">
+            Chúng tôi tìm kiếm các cửa hàng chất lượng để mang đến những deal tốt nhất cho cộng đồng mua sắm.
+          </p>
+          <button
+            type="button"
+            onClick={handleContactClick}
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gray-900 hover:bg-gray-800 dark:bg-brand-500 dark:hover:bg-brand-600 text-white font-bold text-xs uppercase tracking-widest transition-all duration-200 group cursor-pointer"
+          >
+            Liên hệ hợp tác
+            <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </button>
+        </div>
+      </section>
+    </>
   );
 }
-
-BottomCTA.propTypes = {
-  isDark: PropTypes.bool.isRequired,
-  brandColor: PropTypes.string.isRequired,
-  borderColor: PropTypes.string.isRequired,
-  textPrimary: PropTypes.string.isRequired,
-  textMuted: PropTypes.string.isRequired,
-};
 
 /* ── Main Page ── */
 export default function ShopsPage() {
@@ -476,7 +509,6 @@ export default function ShopsPage() {
   const [loading, setLoading] = useState(false);
   
   const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState('Tất cả');
   const [introVisible, setIntroVisible] = useState(true);
 
   // Debounce search string
@@ -497,7 +529,6 @@ export default function ShopsPage() {
         status: 'active'
       };
       if (debouncedSearch) params.keyword = debouncedSearch;
-      if (activeCategory !== 'Tất cả') params.category = activeCategory;
 
       const res = await partnerShopService.searchShops(params);
       
@@ -511,7 +542,7 @@ export default function ShopsPage() {
     }
       setLoading(false);
     
-  }, [debouncedSearch, activeCategory]);
+  }, [debouncedSearch]);
 
   // Initial load and filter changes
   useEffect(() => {
@@ -525,22 +556,38 @@ export default function ShopsPage() {
     }
   };
 
-  const bg = isDark ? '#0a0a0c' : '#ffffff';
-  const bgSurface = isDark ? '#111113' : '#f9f9f9';
-  const textPrimary = isDark ? '#fff' : '#111';
-  const textMuted = isDark ? '#666' : '#9ca3af';
-  const borderColor = isDark ? '#222' : '#f0f0f0';
+  const bg = isDark ? '#0a0a0c' : '#f5f5f3';
+  const heroBg = isDark ? '#0a0a0c' : 'linear-gradient(160deg, #efefed 0%, #f8f8f6 40%, #f0eeec 100%)';
+  const bgSurface = isDark ? '#111113' : '#f0f0ee';
+  const textPrimary = isDark ? '#fff' : '#0d0d0d';
+  const textMuted = isDark ? '#666' : '#6b7280';
+  const borderColor = isDark ? '#222' : '#e2e0dd';
 
   return (
     <div className="min-h-dvh" style={{ background: bg }}>
       {introVisible && <PageIntro onComplete={() => setIntroVisible(false)} />}
 
-      <div className="w-full flex flex-col pt-[50px]" style={{ background: '#0a0a0c' }}>
+      <div 
+        className="w-full flex flex-col pt-[50px] transition-colors duration-300" 
+        style={{ 
+          background: heroBg,
+          color: textPrimary,
+          '--hero-bg': isDark ? '#0a0a0c' : '#f5f5f3',
+          '--hero-color': textPrimary,
+          '--hero-mono': isDark ? 'rgba(255, 255, 255, 0.85)' : 'rgba(13, 13, 13, 0.9)',
+          '--hero-muted': isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(13, 13, 13, 0.5)',
+          '--hero-svg': isDark ? '#e4e4e4' : '#0d0d0d',
+          '--hero-logo-filter': isDark ? 'none' : 'drop-shadow(0 4px 24px rgba(0,0,0,0.18))'
+        }}
+      >
         <ShopsHero />
       </div>
 
 
-      <div className="w-full h-[70vh] flex flex-col" style={{ background: '#0a0a0c' }}>
+      <div 
+        className="w-full h-[70vh] flex flex-col transition-colors duration-300" 
+        style={{ background: isDark ? '#0a0a0c' : '#ededeb' }}
+      >
         <AristideGallery />
       </div>
 
@@ -548,8 +595,6 @@ export default function ShopsPage() {
       <ShopFilters 
         search={search}
         setSearch={setSearch}
-        activeCategory={activeCategory}
-        setActiveCategory={setActiveCategory}
         isDark={isDark}
         textPrimary={textPrimary}
         textMuted={textMuted}
