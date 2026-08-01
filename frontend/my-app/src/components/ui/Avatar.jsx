@@ -17,12 +17,7 @@ const statusColors = {
 const getFullSrc = (url) => {
   if (!url) return null;
   const cleanUrl = url.trim();
-  if (cleanUrl.startsWith('/api')) {
-    const baseUrl = import.meta.env.VITE_API_URL 
-      ? import.meta.env.VITE_API_URL.replace('/api/v1', '') 
-      : 'http://localhost:8080';
-    return baseUrl + cleanUrl;
-  }
+  // Giữ nguyên đường dẫn relative để proxy tự động xử lý, tránh lỗi localhost trên LAN
   return cleanUrl;
 };
 

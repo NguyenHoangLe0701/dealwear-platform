@@ -133,12 +133,9 @@ export default function ProfilePage() {
   const getFullSrc = (url) => {
     if (!url) return defaultAvatar;
     const cleanUrl = url.trim();
-    if (cleanUrl.startsWith('/api')) {
-      const baseUrl = import.meta.env.VITE_API_URL 
-        ? import.meta.env.VITE_API_URL.replace('/api/v1', '') 
-        : 'http://localhost:8080';
-      return baseUrl + cleanUrl;
-    }
+    // Bỏ việc nối baseUrl (localhost:8080) vào đường dẫn ảnh.
+    // Dùng đường dẫn tương đối (/api/v1/...) sẽ giúp Vite Proxy tự động chuyển hướng request.
+    // Nhờ vậy, khi truy cập từ máy tính khác trong cùng mạng LAN, ảnh vẫn load được thông qua proxy của Frontend.
     return cleanUrl;
   };
 
