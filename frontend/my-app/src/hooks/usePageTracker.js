@@ -128,142 +128,64 @@ export function usePageTracker() {
     }
     trackPageviewEvent(location.pathname, accountId);
 
-    // Heartbeat every 10 seconds to continuously record presence & calculate live duration
+    // Heartbeat every 60 seconds for presence tracking (Backend dedup window = 30s)
     const heartbeat = setInterval(() => {
       trackPageviewEvent(location.pathname, accountId);
-    }, 10000);
+    }, 60000);
 
     return () => clearInterval(heartbeat);
   }, [location.pathname]);
 }
 
-// Compute live real metrics from recorded events
-export const getComputedAnalytics = () => {
-  let events = [];
-  try {
-    const stored = localStorage.getItem(ANALYTICS_STORAGE_KEY);
-    if (stored) events = JSON.parse(stored);
-  } catch (err) {
-    console.warn('Failed to parse analytics storage:', err);
-  }
-
-  // If no real events recorded yet, generate initial real session
-  if (events.length === 0) {
-    trackPageviewEvent(globalThis.location.pathname);
-    const stored = localStorage.getItem(ANALYTICS_STORAGE_KEY);
-    if (stored) events = JSON.parse(stored);
-  }
-
-  const now = Date.now();
-  const fiveMinAgo = now - 5 * 60 * 1000;
-
-  // Active Users Right Now (last 5 mins)
-  const activeNowCount = new Set(
-    events.filter(e => e.timestamp >= fiveMinAgo).map(e => e.visitorId)
-  ).size || 1;
-
-  // Total Pageviews & Visitors
-  const totalPageviews = events.length;
-  const totalVisitors = new Set(events.map(e => e.visitorId)).size;
-  const totalSessions = new Set(events.map(e => e.sessionId)).size;
-
-  // Real Average Time On Page Calculation
-  const sessionStart = Number.parseInt(sessionStorage.getItem(SESSION_START_KEY) || `${now}`, 10);
-  const elapsedSec = Math.max(Math.floor((now - sessionStart) / 1000), 5);
-  const avgSec = Math.floor(elapsedSec / Math.max(totalPageviews, 1));
-  const mm = String(Math.floor(avgSec / 60)).padStart(2, '0');
-  const ss = String(avgSec % 60).padStart(2, '0');
-  const avgTimeOnPage = `${mm}:${ss}`;
-
-  // Device Breakdown
-  const deviceCounts = { Desktop: 0, Mobile: 0, Tablet: 0 };
-  events.forEach(e => {
-    if (deviceCounts[e.device] === undefined) {
-      deviceCounts.Desktop++;
-    } else {
-      deviceCounts[e.device]++;
-    }
-  });
-
-  const desktopPct = totalPageviews ? ((deviceCounts.Desktop / totalPageviews) * 100).toFixed(1) : '100.0';
-  const mobilePct = totalPageviews ? ((deviceCounts.Mobile / totalPageviews) * 100).toFixed(1) : '0.0';
-  const tabletPct = totalPageviews ? ((deviceCounts.Tablet / totalPageviews) * 100).toFixed(1) : '0.0';
-
-  // Top Pages
-  const pageMap = {};
-  events.forEach(e => {
-    if (!pageMap[e.path]) {
-      pageMap[e.path] = { path: e.path, pageviews: 0, visitors: new Set() };
-    }
-    pageMap[e.path].pageviews++;
-    pageMap[e.path].visitors.add(e.visitorId);
-  });
-
-  const topPages = Object.values(pageMap)
-    .map(p => ({
-      path: p.path,
-      pageviews: p.pageviews,
-      visitors: p.visitors.size,
-      bounceRate: '0%'
-    }))
-    .sort((a, b) => b.pageviews - a.pageviews)
-    .slice(0, 5);
-
-  // Referrer Sources
-  const refMap = {};
-  events.forEach(e => {
-    const ref = e.referrer || 'Direct / None';
-    if (!refMap[ref]) {
-      refMap[ref] = { source: ref, visitors: new Set(), goal: 0 };
-    }
-    refMap[ref].visitors.add(e.visitorId);
-  });
-
-  const referrerSources = Object.values(refMap)
-    .map(r => ({
-      source: r.source,
-      visitors: r.visitors.size,
-      bounceRate: '0%',
-      goal: 0
-    }))
-    .sort((a, b) => b.visitors - a.visitors);
-
-  // Hourly Traffic Breakdown (Last 24h into 6 hour buckets)
-  const hourlyBuckets = [
+/**
+ * Fetch computed analytics from Backend API (Redis-backed, production-grade).
+ * Falls back to empty defaults if API is unreachable.
+ */
+const EMPTY_STATS = {
+  activeNowCount: 0,
+  totalPageviews: 0,
+  totalVisitors: 0,
+  totalSessions: 0,
+  devices: { desktop: '0.0%', mobile: '0.0%', tablet: '0.0%' },
+  topPages: [],
+  referrerSources: [],
+  hourlyBuckets: [
     { time: '07:00', visitors: 0, pageviews: 0 },
     { time: '11:00', visitors: 0, pageviews: 0 },
     { time: '15:00', visitors: 0, pageviews: 0 },
     { time: '19:00', visitors: 0, pageviews: 0 },
     { time: '22:00', visitors: 0, pageviews: 0 },
     { time: '02:00', visitors: 0, pageviews: 0 }
-  ];
+  ],
+  avgTimeOnPage: '00:00'
+};
 
-  events.forEach(e => {
-    const hour = new Date(e.timestamp).getHours();
-    let bucketIdx = 5;
-    if (hour >= 7 && hour < 11) bucketIdx = 0;
-    else if (hour >= 11 && hour < 15) bucketIdx = 1;
-    else if (hour >= 15 && hour < 19) bucketIdx = 2;
-    else if (hour >= 19 && hour < 22) bucketIdx = 3;
-    else if (hour >= 22 || hour < 2) bucketIdx = 4;
+let _cachedStats = { ...EMPTY_STATS };
+let _lastFetchTs = 0;
+const FETCH_COOLDOWN_MS = 5000; // Don't fetch more than once every 5 seconds
 
-    hourlyBuckets[bucketIdx].pageviews++;
-    hourlyBuckets[bucketIdx].visitors++;
-  });
-
-  return {
-    activeNowCount,
-    totalPageviews,
-    totalVisitors,
-    totalSessions,
-    devices: {
-      desktop: `${desktopPct}%`,
-      mobile: `${mobilePct}%`,
-      tablet: `${tabletPct}%`
-    },
-    topPages,
-    referrerSources,
-    hourlyBuckets,
-    avgTimeOnPage
-  };
+/**
+ * Returns the latest analytics stats.
+ * Triggers a background fetch from the backend API if data is stale.
+ * Always returns synchronously with cached data (non-blocking for UI).
+ */
+export const getComputedAnalytics = () => {
+  const now = Date.now();
+  if (now - _lastFetchTs > FETCH_COOLDOWN_MS) {
+    _lastFetchTs = now;
+    fetch('/api/analytics/stats')
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(data => {
+        if (data && typeof data === 'object') {
+          _cachedStats = { ...EMPTY_STATS, ...data };
+        }
+      })
+      .catch(() => {
+        // API unreachable — keep showing cached or empty stats
+      });
+  }
+  return _cachedStats;
 };

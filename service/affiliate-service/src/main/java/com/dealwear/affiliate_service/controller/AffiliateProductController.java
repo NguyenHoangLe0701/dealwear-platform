@@ -173,8 +173,10 @@ public class AffiliateProductController {
 
     @GetMapping("/analytics/recent-clicks")
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<java.util.List<com.dealwear.affiliate_service.entity.AffiliateClickLog>> getRecentClicks() {
-        return ApiResponse.success(affiliateProductService.getRecentClicks());
+    public ApiResponse<Object> getRecentClicks(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ApiResponse.success(affiliateProductService.getRecentClicks(page, size));
     }
 
     @GetMapping("/analytics/recent-orders")

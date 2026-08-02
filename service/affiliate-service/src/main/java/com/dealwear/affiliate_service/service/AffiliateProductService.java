@@ -330,6 +330,19 @@ public class AffiliateProductService {
         return result;
     }
 
+    public Object getRecentClicks(int page, int size) {
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(
+                page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "clickedAt"));
+        org.springframework.data.domain.Page<AffiliateClickLog> result = clickLogRepository.findAll(pageable);
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", result.getContent());
+        response.put("totalPages", result.getTotalPages());
+        response.put("totalElements", result.getTotalElements());
+        response.put("page", result.getNumber());
+        response.put("size", result.getSize());
+        return response;
+    }
+
     public List<AffiliateClickLog> getRecentClicks() {
         return clickLogRepository.findAll(org.springframework.data.domain.PageRequest.of(0, 10, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "clickedAt"))).getContent();
     }

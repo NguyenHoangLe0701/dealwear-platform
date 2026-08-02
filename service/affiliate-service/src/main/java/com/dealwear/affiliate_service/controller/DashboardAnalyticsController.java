@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/v1/admin/analytics")
+@RequestMapping({"/api/v1/admin/analytics", "/v1/admin/analytics"})
 @RequiredArgsConstructor
 public class DashboardAnalyticsController {
 

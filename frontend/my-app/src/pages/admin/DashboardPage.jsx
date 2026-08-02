@@ -12,6 +12,7 @@ import Badge from '../../components/ui/Badge';
 import Table from '../../components/ui/Table';
 import Button from '../../components/ui/Button';
 import Dropdown from '../../components/ui/Dropdown';
+import Pagination from '../../components/ui/Pagination';
 import { RevenueChart, CommissionPieChart } from '../../components/charts/DashboardCharts';
 import {
   statsCards as mockStatsCards,
@@ -149,6 +150,11 @@ export default function DashboardPage() {
     return localStorage.getItem('dealwear_dashboard_mode') || 'live';
   });
 
+  const [clicksPage, setClicksPage] = useState(1);
+  const [clicksPageSize, setClicksPageSize] = useState(10);
+  const [clicksTotalPages, setClicksTotalPages] = useState(1);
+  const [clicksTotalElements, setClicksTotalElements] = useState(0);
+
   const handleModeChange = (mode) => {
     setDataMode(mode);
     localStorage.setItem('dealwear_dashboard_mode', mode);
@@ -169,6 +175,27 @@ export default function DashboardPage() {
   const displayTopProducts = isDemo ? mockTopProducts : liveTopProducts;
   const displayClicks = isDemo ? mockRecentClicks : liveClicks;
 
+  const fetchRecentClicks = useCallback(async (page = 1, size = 10) => {
+    try {
+      const { data: recentJson } = await api.get(`/affiliates/products/analytics/recent-clicks?page=${page - 1}&size=${size}`);
+      if (recentJson.code === 1000) {
+        const rawData = recentJson.data;
+        if (Array.isArray(rawData)) {
+          setLiveClicks(rawData.map(parseRecentClick));
+          setClicksTotalPages(1);
+          setClicksTotalElements(rawData.length);
+        } else if (rawData && typeof rawData === 'object') {
+          const list = rawData.content || [];
+          setLiveClicks(list.map(parseRecentClick));
+          setClicksTotalPages(rawData.totalPages || 1);
+          setClicksTotalElements(rawData.totalElements || list.length);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch recent clicks:', err);
+    }
+  }, []);
+
   const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
@@ -183,10 +210,7 @@ export default function DashboardPage() {
         setIsLive(true);
       }
 
-      const { data: recentJson } = await api.get('/affiliates/products/analytics/recent-clicks');
-      if (recentJson.code === 1000 && Array.isArray(recentJson.data)) {
-        setLiveClicks(recentJson.data.map(parseRecentClick));
-      }
+      await fetchRecentClicks(clicksPage, clicksPageSize);
 
       const { data: topJson } = await api.get('/affiliates/products/analytics/top-clicked');
       if (topJson.code === 1000 && Array.isArray(topJson.data)) {
@@ -212,7 +236,7 @@ export default function DashboardPage() {
       setIsLive(false);
       setLoading(false);
     }
-  }, [dateRange]);
+  }, [dateRange, clicksPage, clicksPageSize, fetchRecentClicks]);
 
   const handleExportCSV = () => {
     // 1. Prepare header
@@ -497,7 +521,24 @@ export default function DashboardPage() {
              <p className="text-surface-500 text-sm">Chưa ghi nhận Traffic thực tế từ User</p>
           </div>
         ) : (
-          <Table columns={clickColumns} data={displayClicks} />
+          <div>
+            <Table columns={clickColumns} data={displayClicks} />
+            <Pagination
+              currentPage={clicksPage}
+              totalPages={clicksTotalPages}
+              totalElements={clicksTotalElements}
+              pageSize={clicksPageSize}
+              onPageChange={(newPage) => {
+                setClicksPage(newPage);
+                fetchRecentClicks(newPage, clicksPageSize);
+              }}
+              onPageSizeChange={(newSize) => {
+                setClicksPageSize(newSize);
+                setClicksPage(1);
+                fetchRecentClicks(1, newSize);
+              }}
+            />
+          </div>
         )}
       </Card>
 
