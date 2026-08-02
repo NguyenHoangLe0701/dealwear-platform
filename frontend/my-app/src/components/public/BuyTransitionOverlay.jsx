@@ -12,6 +12,8 @@ export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' })
   useEffect(() => {
     const startTime = performance.now();
     const duration = 2500; // 2.5 seconds — premium UX standard
+    let animFrameId = null;
+    let timerId = null;
 
     const updateProgress = (currentTime) => {
       const elapsed = currentTime - startTime;
@@ -19,15 +21,15 @@ export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' })
       setProgress(pct);
 
       if (elapsed < duration) {
-        requestAnimationFrame(updateProgress);
+        animFrameId = requestAnimationFrame(updateProgress);
       } else {
-        setTimeout(() => {
+        timerId = setTimeout(() => {
           onDone?.();
         }, 150);
       }
     };
 
-    const animFrame = requestAnimationFrame(updateProgress);
+    animFrameId = requestAnimationFrame(updateProgress);
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -37,7 +39,8 @@ export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' })
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      cancelAnimationFrame(animFrame);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      if (timerId) clearTimeout(timerId);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [onDone]);

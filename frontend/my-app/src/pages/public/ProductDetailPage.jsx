@@ -603,20 +603,35 @@ export default function ProductDetailPage() {
   const handleTransitionDone = useCallback(() => {
     setShowTransition(false);
 
-    const link = pendingLinkRef.current;
-    if (link) {
-      // Use window.location.assign on a new window to navigate
+    const executeRedirect = (targetUrl) => {
+      const finalUrl = targetUrl || product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn';
       const newTab = globalThis.open('', '_blank');
       if (newTab) {
         newTab.opener = null;
-        newTab.location.href = link;
+        newTab.location.href = finalUrl;
       } else {
-        // Fallback if popup blocked
-        globalThis.location.href = link;
+        globalThis.location.href = finalUrl;
       }
       pendingLinkRef.current = null;
+    };
+
+    if (pendingLinkRef.current) {
+      executeRedirect(pendingLinkRef.current);
+    } else {
+      // If API response is still pending after 2.5s animation (slow 3G network), poll for up to 2.5s more
+      let attempts = 0;
+      const pollInterval = setInterval(() => {
+        attempts += 1;
+        if (pendingLinkRef.current) {
+          clearInterval(pollInterval);
+          executeRedirect(pendingLinkRef.current);
+        } else if (attempts >= 25) {
+          clearInterval(pollInterval);
+          executeRedirect(product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn');
+        }
+      }, 100);
     }
-  }, []);
+  }, [product]);
 
   /* ── Conditional Renders ── */
   if (!isLoading && !product) return <ProductNotFound />;
