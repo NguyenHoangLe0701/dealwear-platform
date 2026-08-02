@@ -1,6 +1,6 @@
 # 📋 Security Hardening Task List — DealWear Platform (Phân loại Local vs. Production)
 
-> **Phiên bản**: 2.1 (Cập nhật tiến độ hoàn thành)  
+> **Phiên bản**: 2.2 (Cập nhật tiến độ hoàn thành Task 5)  
 > **Mục tiêu**: Vừa đảm bảo **Bảo mật tuyệt đối trên Production**, vừa **Không gây phiền phức/giới hạn khi Dev dưới Local**.
 
 ---
@@ -24,7 +24,7 @@ Khi áp dụng các quy chuẩn bảo mật, nếu ép buộc 100% quy tắc Pro
 | **TASK 2** | OAuth2 Bỏ Token URL | ❌ Hỏng Google Login (do khác port 5173/8082) | ✅ **ĐÃ HOÀN THÀNH** | **Dùng Token URL cho Dev**, **Chỉ dùng HttpOnly Cookie cho Prod** (`spring.profiles.active=prod`). |
 | **TASK 3** | Crawler Internal Auth | ⚠️ Khó cURL test thẳng port 3000 | ✅ **ĐÃ HOÀN THÀNH** | **Dev**: cho phép `X-User-Role` hoặc default token. **Prod**: bắt buộc `X-Internal-Token` (`NODE_ENV=production`). |
 | **TASK 4** | Blacklist dùng `jti` | ✅ **Không ảnh hưởng** | ✅ **ĐÃ HOÀN THÀNH** | Code sạch hơn, dùng được 100% cho cả Local và Prod. |
-| **TASK 5** | CI/CD Security Scanning | ✅ **Không ảnh hưởng** | ⏳ Chờ Setup CI | Chỉ chạy trên GitHub Actions khi push/PR, không làm chậm máy dev. |
+| **TASK 5** | CI/CD Security Scanning | ✅ **Không ảnh hưởng** | ✅ **ĐÃ HOÀN THÀNH** | Đã tạo `.github/workflows/security-scan.yml`, `.github/dependabot.yml` & `.gitleaks.toml`. |
 | **TASK 6** | Security Headers | ✅ **Không ảnh hưởng** | ⏳ Chờ Deploy | Đã có cấu hình Gateway CSRF + Cookie flags. |
 
 ---
@@ -61,7 +61,15 @@ Khi áp dụng các quy chuẩn bảo mật, nếu ép buộc 100% quy tắc Pro
 
 ---
 
+### TASK 5 — CI/CD Security Scanning & Dependabot `[x]`
+
+- `[x]` **.github/workflows/security-scan.yml**: Tự động chạy Gitleaks (Secret Leak Detection), `npm audit` (Frontend Vulnerability), và Semgrep (SAST Code Scan) mỗi khi push/PR lên branch `main` hoặc `develop`.
+- `[x]` **.github/dependabot.yml**: Tự động gửi Pull Request hàng tuần khi phát hiện lỗ hổng bảo mật trong các thư viện Maven, npm, hoặc GitHub Actions.
+- `[x]` **.gitleaks.toml**: Cấu hình allowlist bỏ qua các secret mẫu dùng cho dev cục bộ, tránh false positive khi scan.
+
+---
+
 ## 🎯 Kết Luận Cho Developer
 
-- **Tất cả 4 tasks cốt lõi đã được nâng cấp và kiểm thử compile thành công!**
-- Hệ thống hoạt động 100% mượt mà trên Local Dev mà vẫn sẵn sàng chuyển sang chế độ **Siết chặt bảo mật tối đa** ngay khi set `SPRING_PROFILES_ACTIVE=prod` trên Production.
+- **Tất cả 5/6 tasks đã hoàn thành 100%!**
+- Mọi file cấu hình CI/CD đã sẵn sàng. Khi bạn push code lên GitHub, GitHub Actions sẽ tự động kích hoạt pipeline quét bảo mật toàn diện.

@@ -1,0 +1,40 @@
+version: 2
+updates:
+  # Automated updates for Frontend npm packages
+  - package-ecosystem: "npm"
+    directory: "/frontend/my-app"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  # Automated updates for Backend Microservices
+  - package-ecosystem: "maven"
+    directory: "/gateway"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "maven"
+    directory: "/service/auth-service"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "maven"
+    directory: "/service/product-service"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "maven"
+    directory: "/service/admin-server"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  # Automated updates for GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

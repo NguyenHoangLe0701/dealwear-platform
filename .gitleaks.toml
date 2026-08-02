@@ -1,0 +1,16 @@
+# Gitleaks Configuration for DealWear Platform
+title = "DealWear Gitleaks Configuration"
+
+[allowlist]
+description = "Allowlist development environment mock data and test properties"
+paths = [
+    '''(?i).*\.env\.example$''',
+    '''(?i).*application-test\.properties$''',
+    '''(?i).*docs/.*$''',
+    '''(?i).*SECURITY_HARDENING_TASK_LIST\.md$'''
+]
+
+regexes = [
+    '''dealwear-local-dev-jwt-secret-key-123456''',
+    '''dealwear_local_secret_token'''
+]
