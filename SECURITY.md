@@ -40,16 +40,6 @@ Our **Spring Cloud Gateway** acts as the single entry point and is fortified wit
 
 ---
 
-## 🧪 End-to-End Security Testing
-
-We continuously validate our security posture using automated API testing tools (Postman & K6). The following reports demonstrate the successful execution of our E2E Security Test Suites.
-
-> 📸 **Postman E2E Security Test Results**
-> 
-> ![Postman Security Tests](docs/assets/postman-security-tests.jpg)
-
----
-
 ## 🔍 Continuous Code Quality & Security Audit (SonarCloud)
 
 We enforce strict **SonarWay Clean Code** and **Security Rating A** standards across all microservices using **SonarCloud** (SAST). Every push and Pull Request undergoes automated static analysis to detect potential security vulnerabilities, bugs, and code smells, ensuring 100% Quality Gate compliance before deployment.
@@ -57,6 +47,16 @@ We enforce strict **SonarWay Clean Code** and **Security Rating A** standards ac
 > 📸 **SonarCloud Security Audit & Quality Gate Passed**
 > 
 > ![SonarCloud Analysis](docs/assets/SonarCloud.png)
+
+---
+
+## 🧪 End-to-End Security Testing
+
+We continuously validate our security posture using automated API testing tools (Postman & K6). The following reports demonstrate the successful execution of our E2E Security Test Suites.
+
+> 📸 **Postman E2E Security Test Results**
+> 
+> ![Postman Security Tests](docs/assets/postman-security-tests.jpg)
 
 ---
 
@@ -74,9 +74,6 @@ The **DealWear Platform** implements a multi-layered security and link obfuscati
 2. **DevTools F12 Protection Shield**: Configured with `sourcemap: false` and `esbuild: { drop: ['console', 'debugger'] }` to completely remove `src/` source code trees and debug logs from browser F12 DevTools.
 3. **HMAC-SHA256 Signed Short-Lived Links (Backend)**: Generates short-lived 5-minute single-use redirection URLs signed with HMAC-SHA256 based on `productId + exp + clientIp + secret`, eliminating tampering and replay attacks.
 4. **Anti-Bot Filtering & Dynamic SubID Injection**: Restricts automated crawler bots via User-Agent inspection, enforces Redis Rate Limiting (15 clicks/min per IP), and injects 64-bit TSID tokens into `sub_id_1` to prevent commission hijacking.
-
-👉 **Read Full Detailed Security Audit & Technical Breakdown**:  
-🔗 **[Full Affiliate Security & Source Code Obfuscation Audit (AFFILIATE_SECURITY_AND_SOURCE_MASKING_AUDIT.md)](file:///d:/Workspace/dealwear-platform/docs/AFFILIATE_SECURITY_AND_SOURCE_MASKING_AUDIT.md)**
 
 ---
 
