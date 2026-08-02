@@ -584,18 +584,24 @@ export default function ProductDetailPage() {
   };
 
   const pendingLinkRef = useRef(null);
+  const pollIntervalRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+      }
+    };
+  }, []);
 
   const handleBuyNow = useCallback(async () => {
     pendingLinkRef.current = null;
     setShowTransition(true);
 
-    // Fetch secure link in background while animation plays
     try {
-      const fallback = product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn';
-      const secureLink = await getAffiliateUrl(id, fallback);
-      pendingLinkRef.current = secureLink || fallback;
-    } catch (err) {
-      console.error("Error in handleBuyNow:", err);
+      const url = await getAffiliateUrl(id, product);
+      pendingLinkRef.current = url;
+    } catch {
       pendingLinkRef.current = product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn';
     }
   }, [id, product, getAffiliateUrl]);
@@ -618,15 +624,19 @@ export default function ProductDetailPage() {
     if (pendingLinkRef.current) {
       executeRedirect(pendingLinkRef.current);
     } else {
-      // If API response is still pending after 2.5s animation (slow 3G network), poll for up to 2.5s more
       let attempts = 0;
-      const pollInterval = setInterval(() => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+      }
+      pollIntervalRef.current = setInterval(() => {
         attempts += 1;
         if (pendingLinkRef.current) {
-          clearInterval(pollInterval);
+          if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+          pollIntervalRef.current = null;
           executeRedirect(pendingLinkRef.current);
         } else if (attempts >= 25) {
-          clearInterval(pollInterval);
+          if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+          pollIntervalRef.current = null;
           executeRedirect(product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn');
         }
       }, 100);
