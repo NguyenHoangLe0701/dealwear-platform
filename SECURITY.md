@@ -40,6 +40,31 @@ Our **Spring Cloud Gateway** acts as the single entry point and is fortified wit
 
 ---
 
+## 🛡️ End-to-End Affiliate Security & Link Masking Architecture
+
+The **DealWear Platform** implements a multi-layered security and link obfuscation strategy spanning from the **Frontend (React Client)** across the **Spring Cloud Gateway**, downstream **Affiliate Microservices**, to external **E-Commerce Affiliate Networks (Shopee / Lazada)**.
+
+> 📸 **End-to-End Affiliate Security & Link Masking Architecture**
+> 
+> ![Affiliate Link Security Architecture](docs/assets/Affiliate%20link%20security%20architecture.png)
+
+> 📸 **Sequence Flow: 4-Layer Link Masking & Redirect Sequence**
+> 
+> ![Affiliate Security Sequence Flow](docs/assets/Affiliate%20Security%20Sequence%20Flow.png)
+
+### 📋 Key Security Architecture Principles:
+
+1. **DOM & Transition Animation Link Masking (Frontend)**: Raw affiliate tracking URLs are never rendered directly inside HTML DOM `<a href>` tags. The 3D Glassmorphic `BuyTransitionOverlay` (1.8s) acts as a visual shield while short-lived HMAC links are requested asynchronously.
+2. **DevTools F12 Protection Shield**: Configured with `sourcemap: false` and `esbuild: { drop: ['console', 'debugger'] }` to completely remove `src/` source code trees and debug logs from browser F12 DevTools.
+3. **HMAC-SHA256 Signed Short-Lived Links (Backend)**: Generates short-lived 5-minute single-use redirection URLs signed with HMAC-SHA256 based on `productId + exp + clientIp + secret`, eliminating tampering and replay attacks.
+4. **Anti-Bot Filtering & Dynamic SubID Injection**: Restricts automated crawler bots via User-Agent inspection, enforces Redis Rate Limiting (15 clicks/min per IP), and injects 64-bit TSID tokens into `sub_id_1` to prevent commission hijacking.
+
+👉 **Read Full Detailed Security Audit & Technical Breakdown**:  
+🔗 **[Full Affiliate Security & Source Code Obfuscation Audit (AFFILIATE_SECURITY_AND_SOURCE_MASKING_AUDIT.md)](file:///d:/Workspace/dealwear-platform/docs/AFFILIATE_SECURITY_AND_SOURCE_MASKING_AUDIT.md)**  
+🎨 **[Eraser.io Visual Architecture Diagram Syntax (ERASER_IO_SECURITY_ARCHITECTURE_PROMPT.md)](file:///d:/Workspace/dealwear-platform/docs/ERASER_IO_SECURITY_ARCHITECTURE_PROMPT.md)**
+
+---
+
 ## 🧪 End-to-End Security Testing
 
 We continuously validate our security posture using automated API testing tools (Postman & K6). The following reports demonstrate the successful execution of our E2E Security Test Suites.
