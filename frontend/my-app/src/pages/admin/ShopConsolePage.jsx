@@ -36,6 +36,25 @@ import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import { getCategoryTree, assignProductCategories } from '../../services/categoryService';
 
+function safeIsoDate(dateString) {
+  if (!dateString) return undefined;
+  try {
+    return new Date(dateString).toISOString();
+  } catch (e) {
+    console.warn('Invalid date format:', e);
+    return undefined;
+  }
+}
+
+async function safeAssignCategories(prodId, categoryIds) {
+  if (!categoryIds || categoryIds.length === 0) return;
+  try {
+    await assignProductCategories(prodId, categoryIds.map(Number));
+  } catch (catErr) {
+    console.warn('Assign categories error:', catErr);
+  }
+}
+
 const getTabButtonClass = (tabId, activeTabId) => {
   if (activeTabId !== tabId) {
     return 'text-surface-500 hover:text-surface-300';
@@ -744,6 +763,7 @@ ApproveCategoryModal.propTypes = {
 };
 
 export default function ShopConsolePage() {
+  'use no memo';
   const { id } = useParams();
   const navigate = useNavigate();
   const { shops, loading, updateShopProduct, deleteShopProduct, refreshShops } = useShops();
@@ -845,6 +865,8 @@ export default function ShopConsolePage() {
       const primaryCategory = catNames.length > 0 ? catNames.join(', ') : prod.category;
       const categoryObjects = getCategoryObjectsFromIds(categoryTree, selectedCategories);
 
+      const formattedCreatedAt = safeIsoDate(updatedData.createdAt);
+
       const payload = {
         name: prod.name,
         description: prod.description,
@@ -858,24 +880,10 @@ export default function ShopConsolePage() {
         shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
         dealwearPrice: Number.parseFloat(updatedData.dealwearPrice ?? prod.dealwearPrice) || 0,
         status: 'APPROVED',
+        ...(formattedCreatedAt ? { createdAt: formattedCreatedAt } : {})
       };
 
-      if (updatedData.createdAt) {
-        try {
-          payload.createdAt = new Date(updatedData.createdAt).toISOString();
-        } catch (e) {
-          console.warn('Invalid date format:', e);
-        }
-      }
-
-      if (selectedCategories.length > 0) {
-        try {
-          await assignProductCategories(prod.id, selectedCategories.map(Number));
-        } catch (catErr) {
-          console.warn('Assign categories error:', catErr);
-        }
-      }
-
+      await safeAssignCategories(prod.id, selectedCategories);
       await updateShopProduct(shop.id, prod.id, payload);
       toast.success('Đã duyệt và đưa sản phẩm lên kệ!');
       setApproveTarget(null);
@@ -902,6 +910,8 @@ export default function ShopConsolePage() {
       const primaryCategory = catNames.length > 0 ? catNames.join(', ') : (updatedData.category || prod.category);
       const categoryObjects = getCategoryObjectsFromIds(categoryTree, categories);
 
+      const formattedCreatedAt = safeIsoDate(updatedData.createdAt);
+
       const payload = {
         name: prod.name,
         description: prod.description,
@@ -915,24 +925,10 @@ export default function ShopConsolePage() {
         shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
         dealwearPrice: Number.parseFloat(updatedData.dealwearPrice ?? prod.dealwearPrice) || 0,
         status: 'APPROVED',
+        ...(formattedCreatedAt ? { createdAt: formattedCreatedAt } : {})
       };
 
-      if (updatedData.createdAt) {
-        try {
-          payload.createdAt = new Date(updatedData.createdAt).toISOString();
-        } catch (e) {
-          console.warn('Invalid date format:', e);
-        }
-      }
-
-      if (categories.length > 0) {
-        try {
-          await assignProductCategories(prod.id, categories.map(Number));
-        } catch (catErr) {
-          console.warn('Assign categories error:', catErr);
-        }
-      }
-
+      await safeAssignCategories(prod.id, categories);
       await updateShopProduct(shop.id, prod.id, payload);
       toast.success('Đã duyệt và xuất bản lên kệ!');
       setEditingProduct(null);
@@ -957,6 +953,8 @@ export default function ShopConsolePage() {
       const primaryCategory = catNames.length > 0 ? catNames.join(', ') : (updatedData.category || prod.category);
       const categoryObjects = getCategoryObjectsFromIds(categoryTree, categories);
 
+      const formattedCreatedAt = safeIsoDate(updatedData.createdAt);
+
       const payload = {
         name: prod.name,
         description: prod.description,
@@ -970,24 +968,10 @@ export default function ShopConsolePage() {
         shopPrice: Number.parseFloat(updatedData.shopPrice ?? prod.shopPrice) || 0,
         dealwearPrice: Number.parseFloat(updatedData.dealwearPrice ?? prod.dealwearPrice) || 0,
         status: prod.status || 'PENDING',
+        ...(formattedCreatedAt ? { createdAt: formattedCreatedAt } : {})
       };
 
-      if (updatedData.createdAt) {
-        try {
-          payload.createdAt = new Date(updatedData.createdAt).toISOString();
-        } catch (e) {
-          console.warn('Invalid date format:', e);
-        }
-      }
-
-      if (categories.length > 0) {
-        try {
-          await assignProductCategories(prod.id, categories.map(Number));
-        } catch (catErr) {
-          console.warn('Assign categories error (save only):', catErr);
-        }
-      }
-
+      await safeAssignCategories(prod.id, categories);
       await updateShopProduct(shop.id, prod.id, payload);
       toast.success('Đã lưu thay đổi thành công!');
       setEditingProduct(null);
