@@ -41,6 +41,10 @@ public class JwtService {
         return generateToken(extraClaims, userDetails);
     }
 
+    public String extractJti(String token) {
+        return extractClaim(token, Claims::getId);
+    }
+
     public String generateToken(
             Map<String, Object> extraClaims,
             UserDetails userDetails
@@ -58,6 +62,7 @@ public class JwtService {
         }
 
         return Jwts.builder()
+                .id(java.util.UUID.randomUUID().toString())
                 .claims(safeClaims)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))

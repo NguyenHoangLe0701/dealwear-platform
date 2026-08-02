@@ -51,16 +51,27 @@ public class AuthServiceApplication {
         SpringApplication.run(AuthServiceApplication.class, args);
     }
 
+    @Value("${spring.profiles.active:dev}")
+    private String activeProfile;
+
     @Bean
     @SuppressWarnings("java:S6418") // Fallback key for local development
     public SecretKey jwtSecretKey() {
         String secret = jwtSecret == null ? "" : jwtSecret.trim();
+        boolean isProd = "prod".equalsIgnoreCase(activeProfile) || "production".equalsIgnoreCase(activeProfile);
+
         if (secret.isEmpty()) {
+            if (isProd) {
+                throw new IllegalStateException("CRITICAL: JWT_SECRET environment variable is missing on PRODUCTION!");
+            }
             secret = Base64.getEncoder().encodeToString("dealwear-local-dev-jwt-secret-key-123456".getBytes());
-            log.warn("JWT secret not configured, using fallback development key");
+            log.warn("[DEV MODE] JWT secret not configured in auth-service, using fallback development key.");
         }
 
         byte[] decodedKey = Base64.getDecoder().decode(secret);
+        if (isProd && decodedKey.length < 32) {
+            throw new IllegalStateException("CRITICAL: JWT_SECRET must be at least 256 bits (32 bytes) on PRODUCTION!");
+        }
         return Keys.hmacShaKeyFor(decodedKey);
     }
 

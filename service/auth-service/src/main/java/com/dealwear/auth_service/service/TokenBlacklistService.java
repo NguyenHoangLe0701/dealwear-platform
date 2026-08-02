@@ -27,7 +27,7 @@ public class TokenBlacklistService {
     private static final String BLACKLIST_PREFIX = "dealwear:auth-service:blacklist:";
 
     public void blacklistToken(String token, long expirationTimeInMillis) {
-        // Lưu token vào Redis, tự động xóa (TTL) khi token gốc hết hạn
+        if (token == null || token.isBlank()) return;
         redisTemplate.opsForValue().set(
                 BLACKLIST_PREFIX + token, 
                 "blacklisted", 
@@ -36,7 +36,23 @@ public class TokenBlacklistService {
         log.debug("Token blacklisted, TTL={}ms", expirationTimeInMillis);
     }
 
+    public void blacklistByJti(String jti, long expirationTimeInMillis) {
+        if (jti == null || jti.isBlank()) return;
+        redisTemplate.opsForValue().set(
+                BLACKLIST_PREFIX + jti,
+                "blacklisted",
+                Duration.ofMillis(expirationTimeInMillis)
+        );
+        log.debug("Token jti={} blacklisted, TTL={}ms", jti, expirationTimeInMillis);
+    }
+
     public boolean isBlacklisted(String token) {
+        if (token == null || token.isBlank()) return false;
         return Boolean.TRUE.equals(redisTemplate.hasKey(BLACKLIST_PREFIX + token));
+    }
+
+    public boolean isBlacklistedJti(String jti) {
+        if (jti == null || jti.isBlank()) return false;
+        return Boolean.TRUE.equals(redisTemplate.hasKey(BLACKLIST_PREFIX + jti));
     }
 }

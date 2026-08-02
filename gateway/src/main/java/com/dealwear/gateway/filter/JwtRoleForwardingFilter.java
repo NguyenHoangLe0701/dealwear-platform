@@ -64,6 +64,21 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
 
 
     private Mono<Boolean> checkBlacklist(String jwt) {
+        try {
+            Claims claims = parseJwt(jwt);
+            String jti = claims.getId();
+            if (jti != null && !jti.isBlank()) {
+                return redisTemplate.hasKey(BLACKLIST_PREFIX + jti)
+                        .flatMap(isJtiBlacklisted -> {
+                            if (Boolean.TRUE.equals(isJtiBlacklisted)) {
+                                return Mono.just(true);
+                            }
+                            return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt);
+                        });
+            }
+        } catch (Exception e) {
+            // Ignore parse errors here; processJwt will handle invalid tokens
+        }
         return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt);
     }
 

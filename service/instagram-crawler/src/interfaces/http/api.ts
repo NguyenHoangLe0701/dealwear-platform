@@ -30,6 +30,16 @@ app.use(cors({
 app.use(express.json());
 
 const adminAuthMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const isProd = process.env.NODE_ENV === 'production';
+  const internalToken = req.header('X-Internal-Token');
+  const expectedToken = process.env.INTERNAL_TOKEN || 'dealwear_local_secret_token';
+
+  if (isProd) {
+    if (!internalToken || internalToken !== expectedToken) {
+      return res.status(401).json({ error: 'Unauthorized: Invalid internal service token' });
+    }
+  }
+
   const role = req.header('X-User-Role');
   if (role !== 'ROLE_ADMIN') {
     return res.status(403).json({ error: 'Forbidden: Admin access required' });

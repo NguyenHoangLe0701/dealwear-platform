@@ -171,6 +171,14 @@ public class AuthController {
             }
             long remainingTime = jwtService.getRemainingTime(token);
             if (remainingTime > 0) {
+                try {
+                    String jti = jwtService.extractJti(token);
+                    if (jti != null && !jti.isBlank()) {
+                        tokenBlacklistService.ifPresent(s -> s.blacklistByJti(jti, remainingTime));
+                    }
+                } catch (Exception e) {
+                    // Ignore if no jti claim
+                }
                 tokenBlacklistService.ifPresent(s -> s.blacklistToken(token, remainingTime));
             }
         }
