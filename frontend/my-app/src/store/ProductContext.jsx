@@ -158,18 +158,21 @@ export function ProductProvider({ children }) {
   }, []);
 
   // ──── Affiliate Redirector Logic ────
-  const getAffiliateUrl = useCallback(async (productId) => {
+  const getAffiliateUrl = useCallback(async (productId, fallbackUrl) => {
     try {
       const response = await api.get(`/affiliates/products/${productId}/generate-secure-link`);
       const result = response.data;
-      if (result.code === 1000) {
-        const baseUrl = new URL(api.defaults.baseURL);
-        return `${baseUrl.origin}${result.data}`;
+      if (result.code === 1000 && result.data) {
+        const rawBase = api.defaults.baseURL || '/api/v1';
+        const origin = rawBase.startsWith('http')
+          ? new URL(rawBase).origin
+          : window.location.origin;
+        return `${origin}${result.data}`;
       }
-      return null;
+      return fallbackUrl || 'https://shopee.vn';
     } catch (err) {
-      console.error('Error generating secure link', err);
-      return null;
+      console.warn('Backend secure link unavailable, falling back to affiliate URL:', err);
+      return fallbackUrl || 'https://shopee.vn';
     }
   }, []);
 

@@ -1,7 +1,7 @@
 /**
  * ProductDetailPage — Allbirds-inspired product detail.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -515,7 +515,6 @@ export default function ProductDetailPage() {
 
   const [copied, setCopied]       = useState(false);
   const [showTransition, setShowTransition] = useState(false);
-  const [pendingLink, setPendingLink]       = useState(null);
   const [showHeartAnim, setShowHeartAnim]   = useState(false);
   
   const [product, setProduct] = useState(null);
@@ -584,24 +583,40 @@ export default function ProductDetailPage() {
     });
   };
 
+  const pendingLinkRef = useRef(null);
+
   const handleBuyNow = useCallback(async () => {
+    pendingLinkRef.current = null;
     setShowTransition(true);
-    const secureLink = await getAffiliateUrl(id);
-    if (secureLink) {
-      setPendingLink(secureLink);
-    } else {
-      setShowTransition(false);
-      alert("Đã có lỗi xảy ra khi tạo link bảo mật!");
+
+    // Fetch secure link in background while animation plays
+    try {
+      const fallback = product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn';
+      const secureLink = await getAffiliateUrl(id, fallback);
+      pendingLinkRef.current = secureLink || fallback;
+    } catch (err) {
+      console.error("Error in handleBuyNow:", err);
+      pendingLinkRef.current = product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn';
     }
-  }, [id, getAffiliateUrl]);
+  }, [id, product, getAffiliateUrl]);
 
   const handleTransitionDone = useCallback(() => {
     setShowTransition(false);
-    if (pendingLink) {
-      globalThis.open(pendingLink, '_blank', 'noopener,noreferrer');
-      setPendingLink(null);
+
+    const link = pendingLinkRef.current;
+    if (link) {
+      // Use window.location.assign on a new window to navigate
+      const newTab = globalThis.open('', '_blank');
+      if (newTab) {
+        newTab.opener = null;
+        newTab.location.href = link;
+      } else {
+        // Fallback if popup blocked
+        globalThis.location.href = link;
+      }
+      pendingLinkRef.current = null;
     }
-  }, [pendingLink]);
+  }, []);
 
   /* ── Conditional Renders ── */
   if (!isLoading && !product) return <ProductNotFound />;

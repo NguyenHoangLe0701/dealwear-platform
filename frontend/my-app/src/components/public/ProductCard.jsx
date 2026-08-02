@@ -249,13 +249,9 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
     e.stopPropagation();
     e.preventDefault();
     const newTab = globalThis.open('about:blank', '_blank');
-    const secureLink = await getAffiliateUrl(id);
-    if (secureLink) {
-      newTab.location.href = secureLink;
-    } else {
-      newTab.close();
-      alert("Đã có lỗi xảy ra khi tạo link bảo mật!");
-    }
+    const fallback = product?.affiliateUrl || product?.shopeeUrl || 'https://shopee.vn';
+    const secureLink = await getAffiliateUrl(id, fallback);
+    newTab.location.href = secureLink || fallback;
   };
 
   const wishlistTitle = getWishlistTitle(isSavedPage, saved);

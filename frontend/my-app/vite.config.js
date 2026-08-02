@@ -12,6 +12,9 @@ export default defineConfig({
   define: {
     global: 'window',
   },
+  esbuild: {
+    drop: ['console', 'debugger'],
+  },
   build: {
     sourcemap: false,
     cssCodeSplit: true,
