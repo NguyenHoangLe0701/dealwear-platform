@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import DateRangePickerModal from '../../components/ui/DateRangePickerModal';
 import { getComputedAnalytics } from '../../hooks/usePageTracker';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
@@ -56,12 +57,25 @@ const formatVND = (amount) => {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
 };
 
+const getDateRangeLabel = (range) => {
+  if (range?.type === 'custom') {
+    return `${range.start} - ${range.end}`;
+  }
+  if (range?.value === 1) return `Hôm nay (${new Date().toLocaleDateString('vi-VN')})`;
+  if (range?.value === 7) return '7 ngày qua';
+  if (range?.value === 30) return '30 ngày qua';
+  if (range?.value === 0) return 'Toàn thời gian';
+  return `${range.value || 1} ngày qua`;
+};
+
 export default function AnalyticsPage() {
   const [activeTab, setActiveTab] = useState('details'); // 'overview' | 'details' | 'sources' | 'engagement' | 'revenue' | 'reports'
   const [stats, setStats] = useState(() => getComputedAnalytics());
   const [revenueData, setRevenueData] = useState(null);
   const [isLoadingRevenue, setIsLoadingRevenue] = useState(true);
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [dateRange, setDateRange] = useState({ type: 'days', value: 1 });
+  const [isDateModalOpen, setIsDateModalOpen] = useState(false);
 
   useEffect(() => {
     // Refresh web traffic stats every 10s from Redis Gateway
@@ -72,9 +86,16 @@ export default function AnalyticsPage() {
   }, []);
 
   useEffect(() => {
-    // Fetch real affiliate revenue & click stats from backend DB
+    // Fetch real affiliate revenue & click stats from backend DB with date filter
     let isMounted = true;
-    api.get('/admin/analytics/dashboard')
+    let query = '';
+    if (dateRange?.type === 'custom') {
+      query = `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
+    } else if (dateRange?.value > 0) {
+      query = `?days=${dateRange.value}`;
+    }
+
+    api.get(`/admin/analytics/dashboard${query}`)
       .then(res => {
         if (isMounted && res.data) {
           setRevenueData(res.data);
@@ -88,7 +109,7 @@ export default function AnalyticsPage() {
       });
 
     return () => { isMounted = false; };
-  }, []);
+  }, [dateRange]);
 
   const handleExportCSV = () => {
     const csvRows = [
@@ -135,10 +156,14 @@ export default function AnalyticsPage() {
             <Filter className="w-3.5 h-3.5" />
             + Thêm bộ lọc
           </Button>
-          <div className="px-3 py-2 bg-gray-100 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-xl text-xs flex items-center gap-2 text-gray-700 dark:text-neutral-300">
-            <Calendar className="w-3.5 h-3.5 text-gray-500 dark:text-neutral-400" />
-            <span>Hôm nay ({new Date().toLocaleDateString('vi-VN')})</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsDateModalOpen(true)}
+            className="px-3 py-2 bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 border border-gray-200 dark:border-neutral-700 rounded-xl text-xs flex items-center gap-2 text-gray-700 dark:text-neutral-300 cursor-pointer transition shadow-sm"
+          >
+            <Calendar className="w-3.5 h-3.5 text-emerald-500" />
+            <span>{getDateRangeLabel(dateRange)}</span>
+          </button>
           <Button
             onClick={handleExportCSV}
             className="text-xs flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
@@ -571,6 +596,14 @@ export default function AnalyticsPage() {
           </div>
         </div>
       )}
+
+      {/* Date Range Picker Modal */}
+      <DateRangePickerModal
+        isOpen={isDateModalOpen}
+        onClose={() => setIsDateModalOpen(false)}
+        onApply={(range) => setDateRange(range)}
+        currentRange={dateRange}
+      />
     </div>
   );
 }
