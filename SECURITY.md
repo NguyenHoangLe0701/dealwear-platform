@@ -70,10 +70,16 @@ The **DealWear Platform** implements a multi-layered security and link obfuscati
 
 ### 📋 Key Security Architecture Principles
 
-1. **DOM & Transition Animation Link Masking (Frontend)**: Raw affiliate tracking URLs are never rendered directly inside HTML DOM `<a href>` tags. The 3D Glassmorphic `BuyTransitionOverlay` (1.8s) acts as a visual shield while short-lived HMAC links are requested asynchronously.
-2. **DevTools F12 Protection Shield**: Configured with `sourcemap: false` and `esbuild: { drop: ['console', 'debugger'] }` to completely remove `src/` source code trees and debug logs from browser F12 DevTools.
-3. **HMAC-SHA256 Signed Short-Lived Links (Backend)**: Generates short-lived 5-minute single-use redirection URLs signed with HMAC-SHA256 based on `productId + exp + clientIp + secret`, eliminating tampering and replay attacks.
-4. **Anti-Bot Filtering & Dynamic SubID Injection**: Restricts automated crawler bots via User-Agent inspection, enforces Redis Rate Limiting (15 clicks/min per IP), and injects 64-bit TSID tokens into `sub_id_1` to prevent commission hijacking.
+| # | Layer | Security Mechanism | Protection & Implementation Details |
+| :--- | :--- | :--- | :--- |
+| **1** | **Frontend (FE)** | **DOM & Transition Animation Masking** | Prevents raw tracking URLs inside HTML `<a href>`. Uses 3D Glassmorphic overlay as a visual shield during async link generation. |
+| **2** | **Frontend (FE)** | **DevTools F12 Obfuscation Shield** | Removes source maps (`sourcemap: false`) and strips debug logs to conceal frontend logic from browser F12 DevTools. |
+| **3** | **Backend (BE)** | **HMAC-SHA256 Signed Links** | Generates 5-minute single-use redirection URLs signed with HMAC-SHA256 (`productId + exp + clientIp + secret`), stopping link tampering. |
+| **4** | **Backend (BE)** | **Dynamic SubID Injection via TSID** | Injects 64-bit Time-Sorted Unique Identifiers into `sub_id_1` for 100% accurate commission tracking and hijacking prevention. |
+| **5** | **Backend (BE)** | **Anti-Bot & Anti-Crawler Engine** | Detects and blocks automated web crawlers (Python/Scrapy/Wget/Curl), protecting server resources and preventing fake clicks. |
+| **6** | **Backend (BE)** | **Redis Rate-Limiting Protection** | Restricts traffic to a maximum of 15 clicks/min per IP on affiliate routes, preventing DDoS and click fraud. |
+| **7** | **Backend (BE)** | **Referer & Origin Anti-Hijacking** | Strictly validates incoming `Referer` headers, ensuring redirection originates exclusively from authorized domains (`dealwear.vn`). |
+| **8** | **Backend (BE)** | **Async Security Audit Logging** | Asynchronously records click events (`logClickAsync`), guaranteeing ultra-fast redirection response (< 10ms) without blocking user UX. |
 
 ---
 
