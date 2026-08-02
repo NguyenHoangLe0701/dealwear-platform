@@ -39,7 +39,7 @@ jobs:
           echo "Báo cáo đã được tạo thành công."
 
       - name: 📦 Upload Performance Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: k6-performance-report
           path: |
