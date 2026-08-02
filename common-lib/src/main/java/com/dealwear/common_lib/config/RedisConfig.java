@@ -144,7 +144,7 @@ public class RedisConfig implements CachingConfigurer {
      * Custom CacheErrorHandler — Fallback down to DB query when Redis is unavailable or deserialization fails
      */
     @Override
-    @Bean
+    @Bean(name = "redisCacheErrorHandler")
     public CacheErrorHandler errorHandler() {
         return new CustomCacheErrorHandler();
     }
