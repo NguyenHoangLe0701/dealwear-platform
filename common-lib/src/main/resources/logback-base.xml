@@ -14,6 +14,7 @@
                         {
                         "severity": "%level",
                         "service": "${spring.application.name:-unknown}",
+                        "requestId": "%X{requestId:-}",
                         "traceId": "%X{traceId:-}",
                         "spanId": "%X{spanId:-}",
                         "pid": "${PID:-}",
