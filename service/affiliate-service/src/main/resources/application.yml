@@ -80,6 +80,10 @@ server:
 management:
   tracing:
     enabled: false
+  zipkin:
+    tracing:
+      export:
+        enabled: false
   endpoints:
     web:
       exposure:
