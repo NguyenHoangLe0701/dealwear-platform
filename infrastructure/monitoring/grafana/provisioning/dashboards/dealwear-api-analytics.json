@@ -4,18 +4,22 @@
   "tags": ["dealwear", "api", "prometheus", "analytics"],
   "timezone": "browser",
   "schemaVersion": 36,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
   "refresh": "5s",
   "panels": [
     {
       "id": 1,
       "type": "timeseries",
       "title": "API Response Status",
-      "gridPos": { "h": 10, "w": 16, "x": 0, "y": 0 },
+      "gridPos": { "h": 11, "w": 16, "x": 0, "y": 0 },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (status) (rate(http_server_requests_seconds_count{application!=\"\"}[5m]))",
-          "legendFormat": "HTTP {{status}}",
+          "legendFormat": "{{status}}",
           "refId": "A"
         }
       ],
@@ -23,32 +27,36 @@
         "defaults": {
           "color": { "mode": "palette-classic" },
           "custom": {
-            "fillOpacity": 35,
+            "fillOpacity": 45,
             "gradientMode": "opacity",
-            "lineWidth": 2,
-            "spanNulls": false,
+            "lineWidth": 1.5,
+            "spanNulls": true,
             "stacking": { "group": "A", "mode": "normal" },
             "axisPlacement": "left"
           },
-          "unit": "reqps",
+          "unit": "short",
           "min": 0
         },
         "overrides": [
           {
-            "matcher": { "id": "byRegexp", "options": ".*200.*" },
-            "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }]
+            "matcher": { "id": "byName", "options": "200" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
           },
           {
-            "matcher": { "id": "byRegexp", "options": ".*30.*" },
-            "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }]
+            "matcher": { "id": "byName", "options": "301" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#FF9800", "mode": "fixed" } }]
           },
           {
-            "matcher": { "id": "byRegexp", "options": ".*404.*" },
-            "properties": [{ "id": "color", "value": { "fixedColor": "purple", "mode": "fixed" } }]
+            "matcher": { "id": "byName", "options": "302" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F57C00", "mode": "fixed" } }]
           },
           {
-            "matcher": { "id": "byRegexp", "options": ".*5..*" },
-            "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }]
+            "matcher": { "id": "byName", "options": "404" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#AB47BC", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "500" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F44336", "mode": "fixed" } }]
           }
         ]
       },
@@ -71,14 +79,9 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "blue", "value": null },
-              { "color": "green", "value": 10 },
-              { "color": "orange", "value": 100 }
-            ]
+          "color": { "fixedColor": "#00C3FF", "mode": "fixed" },
+          "custom": {
+            "hideFrom": { "tooltip": false, "viz": false, "legend": false }
           },
           "unit": "short",
           "decimals": 2
@@ -86,8 +89,11 @@
       },
       "options": {
         "reduceOptions": { "values": false, "calcs": ["lastNotNull"] },
-        "orientation": "auto",
-        "textMode": "auto"
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
       }
     },
     {
@@ -104,40 +110,35 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 1 },
-              { "color": "red", "value": 5 }
-            ]
-          },
-          "unit": "percent",
+          "color": { "fixedColor": "#56B4E9", "mode": "fixed" },
+          "unit": "short",
           "decimals": 3
         }
       },
       "options": {
         "reduceOptions": { "values": false, "calcs": ["lastNotNull"] },
-        "orientation": "auto",
-        "textMode": "auto"
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
       }
     },
     {
       "id": 4,
       "type": "text",
-      "title": "Resources & Shortcuts",
-      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 5 },
+      "title": "Resources",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 5 },
       "options": {
         "mode": "markdown",
-        "content": "### 🚀 DealWear System Quick Navigation\n- [Spring Boot Actuator Admin](/admin/actuator)\n- [Prometheus Targets](http://localhost:9090/targets)\n- [Microservices Health Checks](/api/v1/health)\n"
+        "content": "<div style=\"font-size: 13px; line-height: 1.8;\">\n<a href=\"#\" style=\"color: #56B4E9; text-decoration: underline; font-weight: bold;\">Tech Registry</a><br/>\n| <a href=\"#\" style=\"color: #56B4E9;\">Grafana Dashboard</a> | <a href=\"#\" style=\"color: #56B4E9;\">Logic Monitor Dashboard</a> |\n</div>"
       }
     },
     {
       "id": 5,
       "type": "timeseries",
-      "title": "API Request Verbs (HTTP Methods)",
-      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 10 },
+      "title": "API Request Verbs",
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 11 },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -152,10 +153,24 @@
           "custom": {
             "fillOpacity": 10,
             "lineWidth": 2,
-            "spanNulls": false
+            "spanNulls": true
           },
-          "unit": "reqps"
-        }
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "GET" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#56B4E9", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "OPTIONS" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "POST" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#00C3FF", "mode": "fixed" } }]
+          }
+        ]
       },
       "options": {
         "legend": { "displayMode": "list", "placement": "right", "showLegend": true },
@@ -166,12 +181,12 @@
       "id": 6,
       "type": "timeseries",
       "title": "API Request Duration (MS)",
-      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 10 },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 11 },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (method) (rate(http_server_requests_seconds_sum{application!=\"\"}[5m]) / rate(http_server_requests_seconds_count{application!=\"\"}[5m])) * 1000",
-          "legendFormat": "{{method}} (avg)",
+          "legendFormat": "{{method}}",
           "refId": "A"
         }
       ],
@@ -179,12 +194,26 @@
         "defaults": {
           "color": { "mode": "palette-classic" },
           "custom": {
-            "fillOpacity": 20,
+            "fillOpacity": 35,
             "gradientMode": "opacity",
-            "lineWidth": 2
+            "lineWidth": 1.5
           },
           "unit": "ms"
-        }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "GET" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "OPTIONS" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#FF9800", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "POST" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F57C00", "mode": "fixed" } }]
+          }
+        ]
       },
       "options": {
         "legend": { "displayMode": "list", "placement": "right", "showLegend": true },
@@ -193,49 +222,70 @@
     },
     {
       "id": 7,
-      "type": "barchart",
+      "type": "timeseries",
       "title": "API Response Non-200 Status",
-      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 20 },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 21 },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (status) (increase(http_server_requests_seconds_count{status!~\"2..\", application!=\"\"}[5m]))",
-          "legendFormat": "Status {{status}}",
+          "expr": "sum by (status) (rate(http_server_requests_seconds_count{status!~\"2..\", application!=\"\"}[5m]))",
+          "legendFormat": "{{status}}",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 100,
+            "lineWidth": 1
+          },
           "unit": "short"
-        }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "301" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#AB47BC", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "302" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F44336", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "404" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#E91E63", "mode": "fixed" } }]
+          }
+        ]
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }
+        "legend": { "displayMode": "list", "placement": "right", "showLegend": true }
       }
     },
     {
       "id": 8,
-      "type": "barchart",
+      "type": "bargauge",
       "title": "Top Endpoints",
-      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 20 },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 21 },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "topk(10, sum by (uri, method) (rate(http_server_requests_seconds_count{application!=\"\"}[5m])))",
+          "expr": "topk(10, sum by (method, uri) (rate(http_server_requests_seconds_count{application!=\"\"}[5m])))",
           "legendFormat": "{{method}} {{uri}}",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "fixed", "fixedColor": "green" },
+          "color": { "fixedColor": "#73BF69", "mode": "fixed" },
           "unit": "reqps"
         }
       },
       "options": {
         "orientation": "horizontal",
-        "legend": { "displayMode": "hidden", "showLegend": false }
+        "displayMode": "basic",
+        "showUnfilled": false,
+        "reduceOptions": { "values": false, "calcs": ["lastNotNull"] }
       }
     }
   ]

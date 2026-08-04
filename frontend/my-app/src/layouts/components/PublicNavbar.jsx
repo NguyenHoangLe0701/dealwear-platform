@@ -1,10 +1,12 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { Menu, X, Search, ChevronDown, Heart, LogOut, LayoutDashboard, User, ShieldCheck, Sun, Moon } from 'lucide-react';
+import { Menu, X, Search, ChevronDown, Heart, LogOut, LayoutDashboard, User, ShieldCheck, Sun, Moon, Package } from 'lucide-react';
 import { AuthContext } from '../../store/AuthContext';
 import { SavedProductsContext } from '../../store/SavedProductsContext';
 import { useTheme } from '../../store/ThemeContext';
+import { useProducts } from '../../store/ProductContext';
+import SearchDropdown from '../../components/common/SearchDropdown';
 import logoLight from '../../assets/logo DW-05.png';
 import logoDark from '../../assets/logo DW-04.png';
 
@@ -291,16 +293,57 @@ export default function PublicNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showDropdown, setShowDropdown] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
+  const searchRef = useRef(null);
 
   const { user, isAuthenticated, logout } = useContext(AuthContext);
   const { savedCount } = useContext(SavedProductsContext);
   const { themeMode, toggleTheme } = useTheme();
+  const { fetchProductsApi } = useProducts();
 
   const isDark = themeMode === 'dark';
   const isHome = location.pathname === '/';
+
+  // Live product search debounced handler
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(async () => {
+      if (!searchQuery || !searchQuery.trim()) {
+        setSearchResults([]);
+        setShowDropdown(false);
+        return;
+      }
+      try {
+        const res = await fetchProductsApi({ keyword: searchQuery.trim(), page: 0, size: 6 });
+        if (active && res && res.success && res.data && Array.isArray(res.data.content)) {
+          const items = res.data.content.map(p => ({
+            id: `prod-${p.id}`,
+            label: p.name,
+            category: p.category || 'Sản phẩm',
+            icon: Package,
+            image: p.imageUrl || p.image || p.thumbnail || (Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery[0] : null),
+            price: p.dealwearPrice || p.price || p.shopPrice || 0,
+            path: `/products/${p.id}`,
+            meta: p.category ? `SẢN PHẨM • ${p.category}` : 'SẢN PHẨM'
+          }));
+          setSearchResults(items);
+          setShowDropdown(true);
+        }
+      } catch (err) {
+        console.warn('Navbar live search error:', err);
+      }
+    }, 300);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchQuery, fetchProductsApi]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -315,6 +358,7 @@ export default function PublicNavbar() {
       setIsHovered(false);
       setMobileOpen(false);
       setDropdownOpen(false);
+      setShowDropdown(false);
     }, 0);
     return () => clearTimeout(timer);
   }, [location]);
@@ -323,6 +367,9 @@ export default function PublicNavbar() {
     function handleOutside(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowDropdown(false);
       }
     }
     document.addEventListener('mousedown', handleOutside);
@@ -340,6 +387,7 @@ export default function PublicNavbar() {
       navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery('');
       setMobileOpen(false);
+      setShowDropdown(false);
     }
   };
 
@@ -383,7 +431,7 @@ export default function PublicNavbar() {
 
             {/* Search */}
             <form onSubmit={handleSearch} className="hidden lg:flex flex-1 max-w-xl">
-              <div className="relative w-full">
+              <div className="relative w-full" ref={searchRef}>
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Search className={`w-4 h-4 transition-colors duration-200 ${styles.searchIcon}`} />
                 </div>
@@ -392,6 +440,7 @@ export default function PublicNavbar() {
                   value={searchQuery}
                   aria-label="Tìm kiếm deal hot, sản phẩm, thương hiệu"
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => { if (searchResults.length > 0) setShowDropdown(true); }}
                   placeholder="Tìm kiếm deal hot, sản phẩm, thương hiệu..."
                   className={`w-full pl-11 pr-2 py-2 text-sm rounded-xl border outline-none transition-colors duration-200 ${styles.searchWrap}`}
                 />
@@ -401,6 +450,19 @@ export default function PublicNavbar() {
                 >
                   Tìm kiếm
                 </button>
+                {showDropdown && (
+                  <SearchDropdown
+                    results={searchResults}
+                    selectedIndex={selectedIndex}
+                    query={searchQuery}
+                    onSelect={(item) => {
+                      navigate(item.path);
+                      setShowDropdown(false);
+                      setSearchQuery('');
+                    }}
+                    onHover={(idx) => setSelectedIndex(idx)}
+                  />
+                )}
               </div>
             </form>
 

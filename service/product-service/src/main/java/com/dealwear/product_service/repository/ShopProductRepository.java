@@ -68,7 +68,7 @@ public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> 
         FROM product_schema.shop_products sp
         LEFT JOIN product_schema.shop_product_categories spc ON spc.product_id = sp.id
         LEFT JOIN product_schema.product_categories pc ON pc.id = spc.category_id
-        WHERE sp.status = 'APPROVED'
+        WHERE (sp.status IS NULL OR UPPER(sp.status) != 'REJECTED')
         AND (:keyword IS NULL OR sp.name ILIKE '%' || :keyword || '%')
         AND (:categorySlug IS NULL OR pc.slug = :categorySlug)
         ORDER BY sp.featured DESC, sp.display_order ASC, sp.created_at DESC

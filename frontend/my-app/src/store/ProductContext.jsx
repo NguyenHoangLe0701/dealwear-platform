@@ -11,12 +11,49 @@ export function ProductProvider({ children }) {
   
   const fetchProductsApi = useCallback(async (params = {}) => {
     try {
-      // params can include: page, size, keyword, categoryId, status, type, condition, sort
+      // 1. Fetch products from affiliate campaign service
       const response = await api.get('/affiliates/products/paged', { params });
-      if (response.data.code === 1000) {
-        return { success: true, data: response.data.data }; // This should be a Page object (content, totalElements, etc.)
+      let affiliateItems = [];
+      let pageData = { content: [], totalElements: 0, totalPages: 0 };
+
+      if (response.data.code === 1000 && response.data.data) {
+        pageData = response.data.data;
+        affiliateItems = pageData.content || [];
       }
-      return { success: false, message: response.data.message || 'Failed to fetch products' };
+
+      // 2. If searching with a keyword, also fetch matching products from Partner Shop service
+      if (params.keyword && params.keyword.trim()) {
+        try {
+          const partnerRes = await api.get('/products/partner-shops/public/products', {
+            params: { keyword: params.keyword.trim(), size: params.size || 10, page: 0 }
+          });
+          if (partnerRes?.data?.content && Array.isArray(partnerRes.data.content)) {
+            const partnerItems = partnerRes.data.content.map(item => ({
+              ...item,
+              image: item.imageUrl || item.image,
+              price: item.dealwearPrice || item.price || item.shopPrice
+            }));
+            
+            // Merge partner shop items with affiliate items, avoiding duplicate IDs
+            const existingIds = new Set(affiliateItems.map(i => String(i.id)));
+            const uniquePartnerItems = partnerItems.filter(i => !existingIds.has(String(i.id)));
+            const combinedContent = [...uniquePartnerItems, ...affiliateItems];
+
+            return {
+              success: true,
+              data: {
+                ...pageData,
+                content: combinedContent,
+                totalElements: (pageData.totalElements || 0) + uniquePartnerItems.length
+              }
+            };
+          }
+        } catch (partnerErr) {
+          console.warn('Could not fetch partner shop products for search:', partnerErr);
+        }
+      }
+
+      return { success: true, data: pageData };
     } catch (err) {
       console.error('Error fetching products:', err);
       return { success: false, message: err.response?.data?.message || err.message };

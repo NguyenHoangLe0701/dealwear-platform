@@ -275,9 +275,9 @@ ProductCard.propTypes = {
 function ShopRow({ shop }) {
   const [logoErr, setLogoErr] = useState(false);
 
-  // Filter approved products and limit to displayLimit (default 8)
+  // Filter active products and limit to displayLimit (default 8)
   const approvedProducts = (shop.products || [])
-    .filter(p => p.status === 'APPROVED')
+    .filter(p => !p.status || p.status.toUpperCase() !== 'REJECTED')
     .slice(0, shop.displayLimit || 8);
 
   return (

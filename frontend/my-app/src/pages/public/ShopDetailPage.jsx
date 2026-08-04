@@ -413,7 +413,7 @@ export default function ShopDetailPage() {
       if (active) setLoadingProducts(true);
     });
 
-    const params = { size: PRODUCTS_PER_PAGE, page: 0, status: 'APPROVED' };
+    const params = { size: PRODUCTS_PER_PAGE, page: 0 };
     if (debouncedSearch) params.keyword = debouncedSearch;
     if (activeCategory !== 'Tất cả') params.category = activeCategory;
 
@@ -435,7 +435,7 @@ export default function ShopDetailPage() {
   const handlePageChange = (newPage) => {
     if (!shop) return;
     setLoadingProducts(true);
-    const params = { size: PRODUCTS_PER_PAGE, page: newPage - 1, status: 'APPROVED' };
+    const params = { size: PRODUCTS_PER_PAGE, page: newPage - 1 };
     if (debouncedSearch) params.keyword = debouncedSearch;
     if (activeCategory !== 'Tất cả') params.category = activeCategory;
 
