@@ -303,57 +303,152 @@ RelatedProductsSection.propTypes = {
   shopSlug: PropTypes.string,
 };
 
+/* Sub-component: Shop Brand Badge */
+function ShopBrandBadge({ shopLogo, shopName, shopSlug }) {
+  return (
+    <div className="flex items-center justify-between border-b border-gray-100 dark:border-surface-800/80 pb-4">
+      <div className="flex items-center gap-3">
+        {shopLogo ? (
+          <img 
+            src={shopLogo} 
+            alt={shopName} 
+            className="w-10 h-10 rounded-full object-cover shadow-md border border-purple-500/30 shrink-0" 
+          />
+        ) : (
+          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md shrink-0">
+            {shopName.charAt(0).toUpperCase()}
+          </div>
+        )}
+        <div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white">{shopName}</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-brand-500" />
+          </div>
+          <span className="text-[10px] text-gray-500 dark:text-surface-400">Đối tác xác thực trên DealWear</span>
+        </div>
+      </div>
+      {shopSlug && (
+        <Link 
+          to={`/shops/${shopSlug}`}
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand-500 hover:text-brand-400 bg-brand-500/10 px-3 py-1.5 rounded-full transition"
+        >
+          <span>Ghé Shop</span>
+          <ExternalLink className="w-3 h-3" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+ShopBrandBadge.propTypes = {
+  shopLogo: PropTypes.string,
+  shopName: PropTypes.string.isRequired,
+  shopSlug: PropTypes.string,
+};
+
+/* Sub-component: Voucher Discount Card */
+function VoucherDiscountCard({ discountCode, discountPercent, copyDiscountCode, copiedCode }) {
+  if (!discountCode) return null;
+  return (
+    <div className="bg-gradient-to-r from-brand-500/10 via-purple-500/10 to-transparent border border-brand-500/20 dark:border-brand-500/30 rounded-2xl p-4 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-xl bg-brand-500/20 flex items-center justify-center text-brand-500 shrink-0">
+          <Tag className="w-4 h-4" />
+        </div>
+        <div>
+          <span className="text-xs font-bold text-gray-900 dark:text-white block">
+            Ưu đãi độc quyền giảm {discountPercent}%
+          </span>
+          <span className="text-[11px] text-gray-500 dark:text-surface-400 block">
+            Mã: <code className="font-mono font-bold text-brand-500">{discountCode}</code>
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={copyDiscountCode}
+        className="px-3.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition shadow-md shrink-0"
+      >
+        {copiedCode ? 'Đã sao chép!' : 'Sao chép mã'}
+      </button>
+    </div>
+  );
+}
+
+VoucherDiscountCard.propTypes = {
+  discountCode: PropTypes.string,
+  discountPercent: PropTypes.number,
+  copyDiscountCode: PropTypes.func.isRequired,
+  copiedCode: PropTypes.bool.isRequired,
+};
+
 /* Main Component */
 const JdmProductDetailPage = () => {
   const { id } = useParams();
   const { shops } = useShops();
+
+  // All States (Must be declared unconditionally at top)
   const [fetchedProduct, setFetchedProduct] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [mainImage, setMainImage] = useState(null);
+  const [prevProductImage, setPrevProductImage] = useState(null);
+  const [selectedSize, setSelectedSize] = useState('');
+  const [fetchedRelatedProducts, setFetchedRelatedProducts] = useState([]);
+
+  // Find product across all partner shops
+  const contextData = findProductInShops(shops, id);
+  const product = contextData?.product || fetchedProduct;
+  const currentShop = contextData?.shop || null;
 
   // Force scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  // Find product across all partner shops
-  const contextData = findProductInShops(shops, id);
-
-  const product = contextData?.product || fetchedProduct;
-  const currentShop = contextData?.shop || null;
-
+  // Fallback product fetch
   useEffect(() => {
     let ignore = false;
     if (!contextData?.product && id) {
-      api.get('/products/partner-shops/public/products', { params: { size: 100 } })
+      api.get('/products/partner-shops/public/products', { params: { size: 100, status: 'APPROVED' } })
         .then(res => {
           if (ignore) return;
           const content = res.data?.content || res.data?.data?.content || [];
           const found = content.find(p => p.id?.toString() === id);
-          if (found) {
-            setFetchedProduct(found);
-          }
+          if (found) setFetchedProduct(found);
         })
         .catch(err => console.error('Error fetching fallback product:', err));
     }
     return () => { ignore = true; };
   }, [id, contextData]);
 
-  // Gallery State
-  const [mainImage, setMainImage] = useState(null);
-  const [prevProductImage, setPrevProductImage] = useState(null);
+  // Related products fetch
+  useEffect(() => {
+    let ignore = false;
+    const shopId = currentShop?.id || product?.shopId || product?.shop?.id;
+    if (shopId) {
+      api.get(`/products/partner-shops/${shopId}/products`, { params: { size: 24, status: 'APPROVED' } })
+        .then(res => {
+          if (ignore) return;
+          const content = res.data?.content || res.data?.data?.content || (Array.isArray(res.data) ? res.data : []);
+          setFetchedRelatedProducts(content);
+        })
+        .catch(() => {});
+    }
+    return () => { ignore = true; };
+  }, [currentShop, product]);
 
+  // Sync image state when product updates
   if (product && (product.imageUrl || product.image) !== prevProductImage) {
     const img = product.imageUrl || product.image;
     setMainImage(img);
     setPrevProductImage(img);
   }
 
-  const [selectedSize, setSelectedSize] = useState('');
-
+  // Early return for loading state (After all hooks have been declared)
   if (!product) {
     return (
       <div className="min-h-dvh bg-white dark:bg-surface-950 pt-28 pb-10 flex items-center justify-center">
@@ -367,7 +462,6 @@ const JdmProductDetailPage = () => {
     : [mainImage || product.imageUrl];
 
   const sizes = parseProductSizesList(product.sizes);
-
   if (!selectedSize && sizes.length > 0) {
     setSelectedSize(sizes[0]);
   }
@@ -390,8 +484,11 @@ const JdmProductDetailPage = () => {
 
   const isVlog = (product.category || '').toUpperCase() === 'VLOG';
 
-  const shopProducts = currentShop?.products || [];
-  const relatedProducts = shopProducts.filter(p => p.id?.toString() !== id).slice(0, 4);
+  const rawShopProducts = fetchedRelatedProducts.length > 0 ? fetchedRelatedProducts : (currentShop?.products || []);
+  const relatedProducts = rawShopProducts
+    .filter(p => p.id?.toString() !== id)
+    .filter(p => isVlog ? (p.category || '').toUpperCase() === 'VLOG' : (p.category || '').toUpperCase() !== 'VLOG')
+    .slice(0, 4);
 
   return (
     <div className="min-h-dvh bg-white dark:bg-surface-950 text-gray-900 dark:text-white pt-24 pb-16">
@@ -418,7 +515,7 @@ const JdmProductDetailPage = () => {
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           
-          {/* Left: Gallery (Extracted Sub-components) */}
+          {/* Left: Gallery */}
           <MotionDiv 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -452,38 +549,7 @@ const JdmProductDetailPage = () => {
             transition={{ delay: 0.1 }}
             className="lg:col-span-6 flex flex-col gap-6"
           >
-            {/* Shop Brand Badge */}
-            <div className="flex items-center justify-between border-b border-gray-100 dark:border-surface-800/80 pb-4">
-              <div className="flex items-center gap-3">
-                {shopLogo ? (
-                  <img 
-                    src={shopLogo} 
-                    alt={shopName} 
-                    className="w-10 h-10 rounded-full object-cover shadow-md border border-purple-500/30 shrink-0" 
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md shrink-0">
-                    {shopName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white">{shopName}</span>
-                    <ShieldCheck className="w-3.5 h-3.5 text-brand-500" />
-                  </div>
-                  <span className="text-[10px] text-gray-500 dark:text-surface-400">Đối tác xác thực trên DealWear</span>
-                </div>
-              </div>
-              {shopSlug && (
-                <Link 
-                  to={`/shops/${shopSlug}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-brand-500 hover:text-brand-400 bg-brand-500/10 px-3 py-1.5 rounded-full transition"
-                >
-                  <span>Ghé Shop</span>
-                  <ExternalLink className="w-3 h-3" />
-                </Link>
-              )}
-            </div>
+            <ShopBrandBadge shopLogo={shopLogo} shopName={shopName} shopSlug={shopSlug} />
 
             {/* Title */}
             <div>
@@ -497,7 +563,7 @@ const JdmProductDetailPage = () => {
               </h1>
             </div>
 
-            {/* Price section - Only for normal products */}
+            {/* Price section */}
             {!isVlog && (
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl font-black text-brand-500 tracking-tight">
@@ -511,31 +577,12 @@ const JdmProductDetailPage = () => {
               </div>
             )}
 
-            {/* Voucher Card */}
-            {discountCode && (
-              <div className="bg-gradient-to-r from-brand-500/10 via-purple-500/10 to-transparent border border-brand-500/20 dark:border-brand-500/30 rounded-2xl p-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-brand-500/20 flex items-center justify-center text-brand-500 shrink-0">
-                    <Tag className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-gray-900 dark:text-white block">
-                      Ưu đãi độc quyền giảm {discountPercent}%
-                    </span>
-                    <span className="text-[11px] text-gray-500 dark:text-surface-400 block">
-                      Mã: <code className="font-mono font-bold text-brand-500">{discountCode}</code>
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={copyDiscountCode}
-                  className="px-3.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition shadow-md shrink-0"
-                >
-                  {copiedCode ? 'Đã sao chép!' : 'Sao chép mã'}
-                </button>
-              </div>
-            )}
+            <VoucherDiscountCard 
+              discountCode={discountCode} 
+              discountPercent={discountPercent} 
+              copyDiscountCode={copyDiscountCode} 
+              copiedCode={copiedCode} 
+            />
 
             {/* Lookbook Description Card */}
             {isVlog && (
@@ -549,7 +596,7 @@ const JdmProductDetailPage = () => {
               </div>
             )}
 
-            {/* Size Selector - Only for normal products */}
+            {/* Size Selector */}
             {!isVlog && sizes.length > 0 && (
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-surface-400 block">
@@ -600,7 +647,7 @@ const JdmProductDetailPage = () => {
               )}
             </div>
 
-            {/* Collapsible Description Accordion — Only for Normal Products */}
+            {/* Collapsible Description Accordion */}
             {!isVlog && (
               <div className="border border-gray-200 dark:border-surface-800 rounded-2xl overflow-hidden transition-all duration-300">
                 <button
