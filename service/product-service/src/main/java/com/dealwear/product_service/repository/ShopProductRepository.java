@@ -17,7 +17,12 @@ public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> 
         LEFT JOIN product_schema.shop_product_categories spc ON spc.product_id = sp.id
         LEFT JOIN product_schema.product_categories pc ON pc.id = spc.category_id
         WHERE sp.shop_id = :shopId 
-        AND (:status IS NULL OR UPPER(sp.status) = UPPER(CAST(:status AS text)))
+        AND (
+            :status IS NULL 
+            OR UPPER(CAST(:status AS text)) = 'ALL'
+            OR UPPER(sp.status) = UPPER(CAST(:status AS text))
+            OR (UPPER(CAST(:status AS text)) = 'APPROVED' AND UPPER(sp.status) = 'ACTIVE')
+        )
         AND (:keyword IS NULL OR sp.name ILIKE '%' || CAST(:keyword AS text) || '%' OR sp.description ILIKE '%' || CAST(:keyword AS text) || '%')
         AND (
             :category IS NULL 
@@ -33,7 +38,12 @@ public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> 
         LEFT JOIN product_schema.shop_product_categories spc ON spc.product_id = sp.id
         LEFT JOIN product_schema.product_categories pc ON pc.id = spc.category_id
         WHERE sp.shop_id = :shopId 
-        AND (:status IS NULL OR UPPER(sp.status) = UPPER(CAST(:status AS text)))
+        AND (
+            :status IS NULL 
+            OR UPPER(CAST(:status AS text)) = 'ALL'
+            OR UPPER(sp.status) = UPPER(CAST(:status AS text))
+            OR (UPPER(CAST(:status AS text)) = 'APPROVED' AND UPPER(sp.status) = 'ACTIVE')
+        )
         AND (:keyword IS NULL OR sp.name ILIKE '%' || CAST(:keyword AS text) || '%' OR sp.description ILIKE '%' || CAST(:keyword AS text) || '%')
         AND (
             :category IS NULL 
@@ -68,7 +78,7 @@ public interface ShopProductRepository extends JpaRepository<ShopProduct, Long> 
         FROM product_schema.shop_products sp
         LEFT JOIN product_schema.shop_product_categories spc ON spc.product_id = sp.id
         LEFT JOIN product_schema.product_categories pc ON pc.id = spc.category_id
-        WHERE (sp.status IS NULL OR UPPER(sp.status) != 'REJECTED')
+        WHERE UPPER(sp.status) IN ('APPROVED', 'ACTIVE')
         AND (:keyword IS NULL OR sp.name ILIKE '%' || :keyword || '%')
         AND (:categorySlug IS NULL OR pc.slug = :categorySlug)
         ORDER BY sp.featured DESC, sp.display_order ASC, sp.created_at DESC
