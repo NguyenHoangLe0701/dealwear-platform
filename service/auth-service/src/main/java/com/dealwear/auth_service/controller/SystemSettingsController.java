@@ -1,5 +1,7 @@
 package com.dealwear.auth_service.controller;
 
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
@@ -9,8 +11,18 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequestMapping("/v1/auth/system-settings")
 public class SystemSettingsController {
 
+    private static final String MAINTENANCE_REDIS_KEY = "system:maintenance_mode";
     private static final Map<String, Object> maintenanceSettings = new ConcurrentHashMap<>();
     private static final Map<String, Object> generalSettings = new ConcurrentHashMap<>();
+
+    private final StringRedisTemplate redisTemplate;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    public SystemSettingsController(ObjectProvider<StringRedisTemplate> redisTemplateProvider,
+                                    ObjectProvider<org.springframework.jdbc.core.JdbcTemplate> jdbcTemplateProvider) {
+        this.redisTemplate = redisTemplateProvider.getIfAvailable();
+        this.jdbcTemplate = jdbcTemplateProvider.getIfAvailable();
+    }
 
     public static boolean isMaintenanceActive() {
         if (isImmediateMaintenance()) {
@@ -73,12 +85,36 @@ public class SystemSettingsController {
 
     @GetMapping("/maintenance")
     public ResponseEntity<Map<String, Object>> getMaintenanceSettings() {
+        if (redisTemplate != null) {
+            boolean active = isMaintenanceActive();
+            redisTemplate.opsForValue().set(MAINTENANCE_REDIS_KEY, String.valueOf(active));
+        }
         return ResponseEntity.ok(maintenanceSettings);
     }
 
     @PostMapping("/maintenance")
     public ResponseEntity<Map<String, Object>> updateMaintenanceSettings(@RequestBody Map<String, Object> settings) {
         maintenanceSettings.putAll(settings);
+        boolean active = isMaintenanceActive();
+        if (redisTemplate != null) {
+            redisTemplate.opsForValue().set(MAINTENANCE_REDIS_KEY, String.valueOf(active));
+        }
+        if (jdbcTemplate != null) {
+            try {
+                String performedBy = String.valueOf(settings.getOrDefault("enabledBy", "Quản trị viên (Admin)"));
+                String statusStr = active ? "BẬT" : "TẮT";
+                jdbcTemplate.update(
+                    "INSERT INTO auth_schema.maintenance_audit_logs (id, action, status, performed_by, note) VALUES (?, ?, ?, ?, ?)",
+                    java.util.UUID.randomUUID().toString(),
+                    "TOGGLE_MAINTENANCE",
+                    statusStr,
+                    performedBy,
+                    "Cập nhật cấu hình bảo trì hệ thống"
+                );
+            } catch (Exception e) {
+                // Ignore if db table is not yet migrated in test env
+            }
+        }
         return ResponseEntity.ok(maintenanceSettings);
     }
 
