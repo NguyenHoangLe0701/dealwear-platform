@@ -2,7 +2,6 @@ package com.dealwear.gateway.filter;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -17,6 +16,8 @@ import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * GlobalFilter kiểm tra Chế độ Bảo trì Hệ thống (System Maintenance Mode).
  * <p>
@@ -25,20 +26,20 @@ import java.nio.charset.StandardCharsets;
  * </p>
  */
 @Component
+@RequiredArgsConstructor
 public class MaintenanceModeFilter implements GlobalFilter, Ordered {
 
     private static final Logger log = LoggerFactory.getLogger(MaintenanceModeFilter.class);
     public static final String MAINTENANCE_REDIS_KEY = "system:maintenance_mode";
 
-    @Autowired(required = false)
-    private ReactiveStringRedisTemplate redisTemplate;
+    private final ReactiveStringRedisTemplate redisTemplate;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
 
-        // Bỏ qua các API Admin, Actuator và Health check để Admin có thể duy trì thao tác
-        if (path.startsWith("/api/admin") || path.startsWith("/actuator") || path.startsWith("/nginx-health")) {
+        // Bỏ qua các API Admin, Actuator và Health check để Admin có thể duy trì thao tác và tắt chế độ bảo trì
+        if (path.startsWith("/api/admin") || path.startsWith("/api/v1/admin") || path.contains("/admin/") || path.startsWith("/actuator") || path.startsWith("/nginx-health")) {
             return chain.filter(exchange);
         }
 
@@ -62,6 +63,8 @@ public class MaintenanceModeFilter implements GlobalFilter, Ordered {
         response.setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
         response.getHeaders().add("Retry-After", "900"); // Gợi ý thử lại sau 15 phút
+        response.getHeaders().add("Cache-Control", "no-store, no-cache, must-revalidate");
+        response.getHeaders().add("Pragma", "no-cache");
 
         String jsonResponse = """
                 {
