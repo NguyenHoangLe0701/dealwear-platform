@@ -24,7 +24,8 @@ public class SearchController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         log.info("Searching products with query: {}", query);
-        return repository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(query, query, PageRequest.of(page, size));
+        int safeSize = Math.clamp(size, 1, 100);
+        return repository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(query, query, PageRequest.of(page, safeSize));
     }
 
     @GetMapping("/category/{category}")

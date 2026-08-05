@@ -76,6 +76,14 @@ public class FavoriteController {
     public ResponseEntity<ApiResponse<String>> syncFavorites(
             @RequestHeader(value = "X-User-Id", required = true) String userId,
             @RequestBody List<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return ResponseEntity.ok(ApiResponse.success("Không có sản phẩm nào để đồng bộ."));
+        }
+        if (productIds.size() > 200) {
+            return ResponseEntity.badRequest().body(ApiResponse.<String>builder()
+                    .message("Tối đa 200 sản phẩm mỗi lần đồng bộ")
+                    .build());
+        }
         log.info("POST /favorites/sync for user {}. Syncing {} items from LocalStorage", userId, productIds.size());
         int added = 0;
         for (Long productId : productIds) {

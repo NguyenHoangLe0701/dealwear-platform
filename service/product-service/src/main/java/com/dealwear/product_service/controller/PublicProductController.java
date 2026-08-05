@@ -21,6 +21,11 @@ public class PublicProductController {
 
     private final ProductRepository productRepository;
 
+    // Whitelist các field được phép sort để tránh Sort Injection
+    private static final java.util.Set<String> ALLOWED_SORT_FIELDS = java.util.Set.of(
+            "createdAt", "name", "price", "id", "category"
+    );
+
     @GetMapping
     public ResponseEntity<Page<Product>> getPublicProducts(
             @RequestParam(required = false) String keyword,
@@ -32,8 +37,13 @@ public class PublicProductController {
         String[] sortParams = sort.split(",");
         Sort.Direction direction = sortParams.length > 1 && sortParams[1].equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
         String property = sortParams[0];
+
+        // Validate sort field against whitelist to prevent injection
+        if (!ALLOWED_SORT_FIELDS.contains(property)) {
+            property = "createdAt";
+        }
         
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, property));
+        Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(direction, property));
         
         Specification<Product> spec = (root, query, cb) -> {
             var predicate = cb.conjunction();
@@ -64,6 +74,9 @@ public class PublicProductController {
     @GetMapping("/bulk")
     public ResponseEntity<List<Product>> getProductsByIds(@RequestParam List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        if (ids.size() > 100) {
             return ResponseEntity.badRequest().build();
         }
         List<Product> products = productRepository.findAllById(ids);
