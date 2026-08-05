@@ -120,7 +120,7 @@ export default function PublicProductsPage() {
     const fetchProducts = async () => {
       setIsLoadingServer(true);
       try {
-        const params = { page, size: 24, status: 'active' };
+        const params = { page, size: 24, status: 'active' }; // 'active' is the correct status for affiliate products
         if (debouncedSearch) params.keyword = debouncedSearch;
         if (categorySlug) {
           const matchedCat = categoryTree.find(c => c.slug === categorySlug || c.name === categorySlug || String(c.id) === String(categorySlug));

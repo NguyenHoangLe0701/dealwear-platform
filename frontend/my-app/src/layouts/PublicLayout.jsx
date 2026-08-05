@@ -17,6 +17,27 @@ import AiSupportWidget from '../components/common/AiSupportWidget';
 import CommandPalette from '../components/common/CommandPalette';
 import { usePageTracker } from '../hooks/usePageTracker';
 
+function evaluateMaintenanceState(data) {
+  if (!data) return { active: false, warningInfo: null };
+  if (data.isMaintenanceMode) return { active: true, warningInfo: null };
+  
+  if (data.isScheduledEnable && data.scheduledDate) {
+    const sched = new Date(data.scheduledDate).getTime();
+    if (!Number.isNaN(sched)) {
+      if (Date.now() >= sched) {
+        return { active: true, warningInfo: null };
+      }
+      const diffMs = sched - Date.now();
+      if (diffMs > 0 && diffMs <= 60 * 60 * 1000) {
+        const mins = Math.ceil(diffMs / (60 * 1000));
+        const timeStr = new Date(sched).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        return { active: false, warningInfo: { minutes: mins, timeStr } };
+      }
+    }
+  }
+  return { active: false, warningInfo: null };
+}
+
 export default function PublicLayout() {
   usePageTracker();
   const { user, logout } = useAuth();
@@ -32,6 +53,8 @@ export default function PublicLayout() {
     globalThis.addEventListener('keydown', handleKeyDown);
     return () => globalThis.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  const [warningInfo, setWarningInfo] = useState(null);
   const [isMaintenance, setIsMaintenance] = useState(() => {
     const saved = localStorage.getItem('dealwear_maintenance_settings:v1');
     try {
@@ -46,14 +69,8 @@ export default function PublicLayout() {
         }));
         return false;
       }
-      if (parsed) {
-        if (parsed.isMaintenanceMode) return true;
-        if (parsed.isScheduledEnable && parsed.scheduledDate) {
-          const sched = new Date(parsed.scheduledDate).getTime();
-          if (!Number.isNaN(sched) && Date.now() >= sched) return true;
-        }
-      }
-      return false;
+      const state = evaluateMaintenanceState(parsed);
+      return state.active;
     } catch (e) {
       globalThis.console.error('Error parsing maintenance settings:', e);
       return false;
@@ -65,12 +82,9 @@ export default function PublicLayout() {
       try {
         const res = await api.get('/auth/system-settings/maintenance');
         if (res.data) {
-          let active = !!res.data.isMaintenanceMode;
-          if (!active && res.data.isScheduledEnable && res.data.scheduledDate) {
-            const sched = new Date(res.data.scheduledDate).getTime();
-            if (!Number.isNaN(sched) && Date.now() >= sched) active = true;
-          }
-          setIsMaintenance(active);
+          const state = evaluateMaintenanceState(res.data);
+          setIsMaintenance(state.active);
+          setWarningInfo(state.warningInfo);
           localStorage.setItem('dealwear_maintenance_settings:v1', JSON.stringify(res.data));
         }
       } catch (err) {
@@ -84,14 +98,9 @@ export default function PublicLayout() {
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (parsed) {
-            let active = !!parsed.isMaintenanceMode;
-            if (!active && parsed.isScheduledEnable && parsed.scheduledDate) {
-              const sched = new Date(parsed.scheduledDate).getTime();
-              if (!Number.isNaN(sched) && Date.now() >= sched) active = true;
-            }
-            setIsMaintenance(active);
-          }
+          const state = evaluateMaintenanceState(parsed);
+          setIsMaintenance(state.active);
+          setWarningInfo(state.warningInfo);
         } catch (e) {
           globalThis.console.error('Error handling storage parse:', e);
         }
@@ -123,6 +132,11 @@ export default function PublicLayout() {
       <CustomCursor />
       <InitialLoader />
       <ScrollRestoration />
+      {warningInfo && (
+        <div className="bg-amber-500 text-black px-4 py-2 text-center text-xs font-bold flex items-center justify-center gap-2 z-[99999] shadow-md animate-pulse">
+          <span>⚠️ HỆ THỐNG SẼ BẢO TRÌ NÂNG CẤP TRONG {warningInfo.minutes} PHÚT NỮA (LÚC {warningInfo.timeStr}). VUI LÒNG HOÀN TẤT CÁC THAO TÁC!</span>
+        </div>
+      )}
       {/* Live Deals Ticker — fixed at very top */}
       <LiveTickerBar />
       <PublicNavbar />

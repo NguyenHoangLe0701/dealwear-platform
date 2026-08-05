@@ -275,9 +275,9 @@ ProductCard.propTypes = {
 function ShopRow({ shop }) {
   const [logoErr, setLogoErr] = useState(false);
 
-  // Filter active products and limit to displayLimit (default 8)
+  // Filter approved/active products and limit to displayLimit (default 8)
   const approvedProducts = (shop.products || [])
-    .filter(p => !p.status || p.status.toUpperCase() !== 'REJECTED')
+    .filter(p => p.status && (p.status.toUpperCase() === 'APPROVED' || p.status.toUpperCase() === 'ACTIVE'))
     .slice(0, shop.displayLimit || 8);
 
   return (
@@ -526,7 +526,7 @@ export default function ShopsPage() {
       const params = {
         size: 12,
         page: currentPage,
-        status: 'active'
+        status: 'ACTIVE' // Backend enforces this for public — kept for cache key clarity
       };
       if (debouncedSearch) params.keyword = debouncedSearch;
 

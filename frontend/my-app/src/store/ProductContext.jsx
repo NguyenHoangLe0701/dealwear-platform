@@ -5,6 +5,28 @@ import { MOCK_PRODUCTS as MOCK_SECONDHAND_PRODUCTS } from '../constants/mockSeco
 
 const ProductContext = createContext(null);
 
+function findSecondhandItemLocally(id) {
+  try {
+    const stored = localStorage.getItem('dealwear_secondhand_items:v3');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      const found = parsed.find(i => String(i.id) === String(id));
+      if (found) {
+        return { success: true, data: { ...found, isSecondhand: true } };
+      }
+    }
+  } catch (err) {
+    console.warn('Local secondhand cache parse failed:', err);
+  }
+
+  const mockFound = MOCK_SECONDHAND_PRODUCTS.find(i => String(i.id) === String(id));
+  if (mockFound) {
+    return { success: true, data: { ...mockFound, isSecondhand: true } };
+  }
+
+  return null;
+}
+
 export function ProductProvider({ children }) {
   
   // ──── Helper API Functions (Async) ────
@@ -22,12 +44,12 @@ export function ProductProvider({ children }) {
       }
 
       // 2. If searching with a keyword, also fetch matching products from Partner Shop service
-      if (params.keyword && params.keyword.trim()) {
+      if (params?.keyword?.trim()) {
         try {
           const partnerRes = await api.get('/products/partner-shops/public/products', {
-            params: { keyword: params.keyword.trim(), size: params.size || 10, page: 0 }
+            params: { keyword: params.keyword.trim(), size: params.size || 10, page: 0, status: 'APPROVED' }
           });
-          if (partnerRes?.data?.content && Array.isArray(partnerRes.data.content)) {
+          if (Array.isArray(partnerRes?.data?.content)) {
             const partnerItems = partnerRes.data.content.map(item => ({
               ...item,
               image: item.imageUrl || item.image,
@@ -64,39 +86,18 @@ export function ProductProvider({ children }) {
     try {
       // 1. Kiểm tra nếu là sản phẩm Secondhand (Mã bắt đầu bằng SH- hoặc secondhand)
       if (String(id).startsWith('SH-') || String(id).includes('secondhand')) {
-        // Thử lấy từ Live Backend trước
         try {
           const res = await api.get(`/products/secondhand/${id}`);
-          if (res?.data) {
-            const item = res.data?.data || res.data;
-            if (item && item.id) {
-              return { success: true, data: { ...item, isSecondhand: true } };
-            }
+          const item = res?.data?.data || res?.data;
+          if (item?.id) {
+            return { success: true, data: { ...item, isSecondhand: true } };
           }
         } catch (err) {
-          // Fallback sang cache / mock nếu Live BE chưa có endpoint hoặc chưa start
           console.warn('Live BE secondhand fetch failed, trying local cache:', err);
         }
 
-        // Tìm trong bộ nhớ đệm localStorage v3
-        try {
-          const stored = localStorage.getItem('dealwear_secondhand_items:v3');
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            const found = parsed.find(i => String(i.id) === String(id));
-            if (found) {
-              return { success: true, data: { ...found, isSecondhand: true } };
-            }
-          }
-        } catch (err) {
-          console.warn('Local secondhand cache parse failed:', err);
-        }
-
-        // Tìm trong dữ liệu mẫu chuẩn của SecondhandPage
-        const mockFound = MOCK_SECONDHAND_PRODUCTS.find(i => String(i.id) === String(id));
-        if (mockFound) {
-          return { success: true, data: { ...mockFound, isSecondhand: true } };
-        }
+        const localData = findSecondhandItemLocally(id);
+        if (localData) return localData;
       }
 
       // 2. Mặc định lấy sản phẩm Affiliate
@@ -106,23 +107,9 @@ export function ProductProvider({ children }) {
       }
       return { success: false, message: response.data.message || 'Product not found' };
     } catch (err) {
-      // 3. Fallback: Nếu lỗi 404, thử kiểm tra lần cuối trong Secondhand storage phòng trường hợp ID không bắt đầu bằng SH-
-      try {
-        const stored = localStorage.getItem('dealwear_secondhand_items:v3');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          const found = parsed.find(i => String(i.id) === String(id));
-          if (found) {
-            return { success: true, data: { ...found, isSecondhand: true } };
-          }
-        }
-        const mockFound = MOCK_SECONDHAND_PRODUCTS.find(i => String(i.id) === String(id));
-        if (mockFound) {
-          return { success: true, data: { ...mockFound, isSecondhand: true } };
-        }
-      } catch (e) {
-        console.warn('Fallback secondhand check failed:', e);
-      }
+      // 3. Fallback: Nếu lỗi 404, thử kiểm tra trong Secondhand storage
+      const localData = findSecondhandItemLocally(id);
+      if (localData) return localData;
 
       console.error('Error fetching product by id:', err);
       return { success: false, message: err.response?.data?.message || err.message };
@@ -132,7 +119,7 @@ export function ProductProvider({ children }) {
   const getCategoriesApi = useCallback(async () => {
     try {
       const response = await api.get('/products/categories');
-      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+      if (Array.isArray(response.data) && response.data.length > 0) {
         return { success: true, data: response.data };
       }
     } catch (err) {
@@ -203,7 +190,7 @@ export function ProductProvider({ children }) {
         const rawBase = api.defaults.baseURL || '/api/v1';
         const origin = rawBase.startsWith('http')
           ? new URL(rawBase).origin
-          : window.location.origin;
+          : (globalThis.window?.location?.origin || globalThis.location?.origin);
         return `${origin}${result.data}`;
       }
       return fallbackUrl || 'https://shopee.vn';

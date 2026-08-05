@@ -12,7 +12,7 @@ export default defineConfig({
   define: {
     global: 'window',
   },
-  esbuild: {
+  oxc: {
     drop: ['console', 'debugger'],
   },
   build: {
