@@ -174,13 +174,34 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                path.equals("/api/auth/refresh") || path.equals("/api/v1/auth/refresh") ||
                path.startsWith("/api/auth/public/") || path.startsWith("/api/v1/auth/public/") ||
                path.startsWith("/api/auth/system-settings/") || path.startsWith("/api/v1/auth/system-settings/") ||
-               path.startsWith("/api/products/") || path.startsWith("/api/v1/products/") ||
+               isPublicProductPath(path) ||
                path.startsWith("/api/oauth2/") || path.startsWith("/api/v1/oauth2/") ||
                path.startsWith("/api/login/") || path.startsWith("/api/v1/login/") ||
                path.startsWith("/api/campaigns/") || path.startsWith("/api/v1/campaigns") ||
                path.startsWith("/api/affiliates/products") || path.startsWith("/api/v1/affiliates/products") ||
                path.startsWith("/ws-notifications/") ||
                path.startsWith("/fallback/");
+    }
+
+    /**
+     * Public product endpoints: chỉ cho phép GET.
+     * Partner-shops WRITE (POST/PUT/DELETE) và sync-ai cần xác thực.
+     * Để an toàn, kiểm tra path pattern thay vì HTTP method ở đây;
+     * RbacFilter sẽ kiểm tra method sau.
+     */
+    private boolean isPublicProductPath(String path) {
+        // Affiliate products (GET only - public catalogue)
+        if (path.startsWith("/api/products/affiliates") || path.startsWith("/api/v1/products/affiliates")) {
+            return true;
+        }
+        // Partner shop public browsing endpoints
+        if (path.startsWith("/api/products/partner-shops") || path.startsWith("/api/v1/products/partner-shops") ||
+            path.startsWith("/api/partner-shops") || path.startsWith("/api/v1/partner-shops")) {
+            // sync-ai webhook — NOT public, requires internal token
+            return !path.contains("/sync-ai");
+        }
+        // Other product catalogue endpoints (secondhand, categories, etc.)
+        return path.startsWith("/api/products/") || path.startsWith("/api/v1/products/");
     }
 
     @Override

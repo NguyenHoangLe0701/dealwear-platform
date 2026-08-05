@@ -56,7 +56,20 @@ public class RbacFilter implements GlobalFilter, Ordered {
         boolean isAffiliateWrite = isAffiliateManagement && 
                                  (method.equals("POST") || method.equals("PUT") || method.equals("DELETE"));
 
-        if (isAdminPath || isAffiliateWrite) {
+        // 3. Bảo vệ Partner Shop WRITE endpoints (POST/PUT/DELETE)
+        // GET vẫn public để cho phép xem shop/sản phẩm
+        boolean isPartnerShopPath = path.startsWith("/api/v1/products/partner-shops") ||
+                                    path.startsWith("/api/products/partner-shops") ||
+                                    path.startsWith("/api/v1/partner-shops") ||
+                                    path.startsWith("/api/partner-shops");
+        boolean isPartnerShopWrite = isPartnerShopPath &&
+                                     (method.equals("POST") || method.equals("PUT") || method.equals("DELETE"));
+
+        // 4. Bảo vệ sync-ai webhook — chỉ nội bộ (Internal Token check ở controller)
+        // Gateway vẫn yêu cầu xác thực để không ai gọi thẳng từ ngoài
+        boolean isSyncAiEndpoint = path.contains("/sync-ai");
+
+        if (isAdminPath || isAffiliateWrite || isPartnerShopWrite || isSyncAiEndpoint) {
             boolean hasAdminRole = userRole != null && (userRole.equals("ROLE_ADMIN") || userRole.equals("ADMIN"));
             if (!hasAdminRole) {
                 log.warn(">>> [RBAC] Unauthorized {} attempt to {}. UserRole: {}", method, path, userRole);
