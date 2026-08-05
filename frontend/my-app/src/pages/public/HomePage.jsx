@@ -44,6 +44,7 @@ export default function HomePage() {
       const content = raw.content || raw.data?.content || (Array.isArray(raw) ? raw : []);
       return content.slice(0, 8).map(p => ({
         ...p,
+        isPartner,
         price: Number(isPartner ? (p.dealwearPrice || p.price || 0) : (p.price || p.dealwearPrice || 0)),
         originalPrice: Number(isPartner ? (p.shopPrice || p.originalPrice || 0) : (p.originalPrice || p.shopPrice || 0)),
         imageUrl: p.imageUrl || p.image || '',
@@ -66,7 +67,7 @@ export default function HomePage() {
 
       const [shopeeRes, partnerRes, categoriesResult] = await Promise.allSettled([
         api.get('/affiliates/products/paged', { params: { page: 0, size: 8, status: 'active' } }),
-        api.get('/products/partner-shops/public/products', { params: { page: 0, size: 8 } }),
+        api.get('/products/partner-shops/public/products', { params: { page: 0, size: 8, status: 'APPROVED' } }),
         getCategoriesApi()
       ]);
       

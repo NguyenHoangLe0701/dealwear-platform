@@ -241,8 +241,11 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
   const isNew = index % 7 === 0;
   const saved = isSaved(id);
 
+  const isPartnerProduct = product.isPartner || Boolean(product.shopId) || Boolean(product.shop) || (Boolean(product.dealwearPrice) && !product.shopeeUrl);
+  const detailPath = isPartnerProduct ? `/jdm-prints/${id}` : `/products/${id}`;
+
   const handleCardClick = () => {
-    navigate(`/products/${id}`);
+    navigate(detailPath);
   };
 
   const handleQuickShop = async (e) => {
@@ -330,27 +333,31 @@ export default function ProductCard({ product, index = 0, isSavedPage = false, o
           )}
         </div>
 
-        <QuickShopButton 
-          opacity={qsOpacity} 
-          transform={qsTransform} 
-          onClick={handleQuickShop} 
-        />
+        {!isPartnerProduct && (
+          <QuickShopButton 
+            opacity={qsOpacity} 
+            transform={qsTransform} 
+            onClick={handleQuickShop} 
+          />
+        )}
       </div>
 
-      <div className="mt-3.5 flex flex-col gap-1 px-0.5">
+      <div className="mt-3.5 flex flex-col flex-1 px-0.5">
         <p className="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400 dark:text-surface-400">
           {displayCategory}
         </p>
 
         <Link
-          to={`/products/${id}`}
+          to={detailPath}
           onClick={(e) => e.stopPropagation()}
-          className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-snug line-clamp-2 hover:text-brand-600 dark:hover:text-brand-300 transition-colors duration-200"
+          className="mt-1 text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wide leading-snug line-clamp-2 hover:text-brand-600 dark:hover:text-brand-300 transition-colors duration-200"
         >
           {name}
         </Link>
 
-        <ProductPrice price={price} originalPrice={originalPrice} discount={discount} />
+        <div className="mt-auto">
+          <ProductPrice price={price} originalPrice={originalPrice} discount={discount} />
+        </div>
       </div>
     </div>
   );
@@ -364,6 +371,12 @@ ProductCard.propTypes = {
     originalPrice: PropTypes.number,
     category: PropTypes.string,
     imageUrl: PropTypes.string,
+    affiliateUrl: PropTypes.string,
+    shopeeUrl: PropTypes.string,
+    isPartner: PropTypes.bool,
+    shopId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    shop: PropTypes.object,
+    dealwearPrice: PropTypes.number,
     discount: PropTypes.number,
     stock: PropTypes.number,
     status: PropTypes.string,
