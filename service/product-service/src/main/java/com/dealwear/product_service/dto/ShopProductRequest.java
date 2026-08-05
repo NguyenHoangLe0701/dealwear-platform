@@ -17,6 +17,7 @@ import java.util.List;
 @AllArgsConstructor
 public class ShopProductRequest {
 
+    @NotBlank(message = "Tên sản phẩm không được để trống")
     @Size(max = 255)
     private String name;
 

@@ -10,7 +10,6 @@ import com.dealwear.product_service.service.PartnerShopService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -34,9 +33,15 @@ public class PartnerShopController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String status,
+            @RequestHeader(value = "X-User-Role", required = false) String userRole,
             @PageableDefault(size = 12) Pageable pageable) {
-        log.info("GET /partner-shops - keyword: {}, category: {}, status: {}", keyword, category, status);
-        return ResponseEntity.ok(partnerShopService.searchShops(keyword, category, status, pageable));
+        boolean isAdmin = "ROLE_ADMIN".equals(userRole) || "ADMIN".equals(userRole);
+        String effectiveStatus = "ACTIVE";
+        if (isAdmin) {
+            effectiveStatus = (status != null && !status.isBlank()) ? status.toUpperCase() : "ALL";
+        }
+        log.info("GET /partner-shops - keyword: {}, category: {}, status: {} (admin: {})", keyword, category, effectiveStatus, isAdmin);
+        return ResponseEntity.ok(partnerShopService.searchShops(keyword, category, effectiveStatus, pageable));
     }
 
     /**
@@ -89,9 +94,15 @@ public class PartnerShopController {
             @PathVariable Long shopId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String status,
+            @RequestParam(required = false, defaultValue = "APPROVED") String status,
+            @RequestHeader(value = "X-User-Role", required = false) String userRole,
             @PageableDefault(size = 12) Pageable pageable) {
-        return ResponseEntity.ok(partnerShopService.searchShopProducts(shopId, keyword, category, status, pageable));
+        boolean isAdmin = "ROLE_ADMIN".equals(userRole) || "ADMIN".equals(userRole);
+        String effectiveStatus = "APPROVED";
+        if (isAdmin) {
+            effectiveStatus = (status != null && !status.isBlank()) ? status.toUpperCase() : "ALL";
+        }
+        return ResponseEntity.ok(partnerShopService.searchShopProducts(shopId, keyword, category, effectiveStatus, pageable));
     }
 
     @PostMapping("/{shopId}/products")

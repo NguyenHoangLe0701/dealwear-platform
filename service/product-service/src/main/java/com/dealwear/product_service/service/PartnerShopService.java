@@ -51,6 +51,19 @@ public class PartnerShopService {
     private static final String SHOP_NOT_FOUND_MSG = "Không tìm thấy shop ID: ";
     private static final String PRODUCT_NOT_FOUND_MSG = "Không tìm thấy sản phẩm ID: ";
 
+    @jakarta.annotation.PostConstruct
+    public void clearHotCachesOnStartup() {
+        try {
+            Cache hotCache = cacheManager.getCache(RedisConfig.CACHE_HOT_PRODUCTS);
+            if (hotCache != null) hotCache.clear();
+            Cache prodCache = cacheManager.getCache(RedisConfig.CACHE_PRODUCTS);
+            if (prodCache != null) prodCache.clear();
+            log.info("[CACHE] Cleared hot products and shop caches on startup");
+        } catch (Exception e) {
+            log.warn("[CACHE] Failed to clear caches on startup: {}", e.getMessage());
+        }
+    }
+
     // ==========================================
     // PARTNER SHOP METHODS
     // ==========================================
