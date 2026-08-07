@@ -47,7 +47,10 @@ export default function HomeDifferent() {
 
     return () => {
       clearTimeout(timer);
-      if (anim) anim.destroy();
+      if (anim) {
+        anim.removeEventListener('DOMLoaded', handleLoaded);
+        anim.destroy();
+      }
       ScrollTrigger.getAll().forEach(t => t.kill());
     };
   }, []);

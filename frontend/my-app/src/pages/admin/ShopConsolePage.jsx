@@ -937,10 +937,10 @@ export default function ShopConsolePage() {
       setSelectedCategories([]);
       fetchLatestCategories();
       refreshShops();
+      setIsApprovingSaving(false);
     } catch (err) {
       console.error('Approve Error:', err);
       toast.error('Có lỗi xảy ra khi duyệt');
-    } finally {
       setIsApprovingSaving(false);
     }
   };

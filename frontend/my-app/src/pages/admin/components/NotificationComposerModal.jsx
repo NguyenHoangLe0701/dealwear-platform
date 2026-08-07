@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { AnimatePresence, motion as Motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+const MotionDiv = motion.div;
+const MotionInput = motion.input;
 import {
   X, Send, Shield, Mail, Target, Megaphone,
   Trash2, Image, Search, Loader2, Box
@@ -73,8 +75,9 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
 
   // Reset state when closed
   useEffect(() => {
+    let timer;
     if (!isOpen) {
-      setTimeout(() => {
+      timer = setTimeout(() => {
         setNotiType('system');
         setTargetAudience('all');
         setSpecificEmails('');
@@ -86,6 +89,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
         setSelectedCampaignId('');
       }, 300);
     }
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   const validateInputs = () => {
@@ -197,10 +201,10 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
         toast.success('Đã gửi thông báo/chiến dịch thành công!');
         onClose();
       }
+      setSending(false);
     } catch (error) {
       console.error('Lỗi khi gửi:', error);
       toast.error('Gửi thất bại. Vui lòng kiểm tra lại thông tin.');
-    } finally {
       setSending(false);
     }
   };
@@ -226,10 +230,10 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
       else if (Array.isArray(responseData?.data?.data)) items = responseData.data.data;
 
       setSearchResults(items);
+      setIsSearching(false);
     } catch (err) {
       console.error('Lỗi tìm kiếm sản phẩm:', err);
       toast.error('Lỗi khi tải danh sách sản phẩm');
-    } finally {
       setIsSearching(false);
     }
   };
@@ -262,7 +266,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm">
-        <Motion.div
+        <MotionDiv
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -272,7 +276,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
           {/* Product Picker Overlay */}
           <AnimatePresence>
             {showProductPicker && (
-              <Motion.div
+              <MotionDiv
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -331,7 +335,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
                     )}
                   </div>
                 </div>
-              </Motion.div>
+              </MotionDiv>
             )}
           </AnimatePresence>
 
@@ -391,7 +395,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
                   </div>
                   <AnimatePresence>
                     {targetAudience === 'specific' && (
-                      <Motion.input
+                      <MotionInput
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
@@ -660,7 +664,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
               </Button>
             </div>
           </div>
-        </Motion.div>
+        </MotionDiv>
       </div>
     </AnimatePresence>
   );

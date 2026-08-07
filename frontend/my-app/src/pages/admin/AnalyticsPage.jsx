@@ -145,9 +145,9 @@ export default function AnalyticsPage() {
         setRevenueData(revRes.value.data);
       }
       toast.success('Đã cập nhật dữ liệu mới nhất!');
+      setTimeout(() => setIsRefreshingManual(false), 500);
     } catch {
       toast.error('Không thể làm mới dữ liệu!');
-    } finally {
       setTimeout(() => setIsRefreshingManual(false), 500);
     }
   };
