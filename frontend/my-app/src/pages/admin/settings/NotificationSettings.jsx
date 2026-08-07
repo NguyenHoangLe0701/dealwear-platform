@@ -1,16 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
-  Bell, Save, Send, ShoppingCart, CreditCard, Shield,
+  Bell, Save, ShoppingCart, CreditCard, Shield,
   Mail, Smartphone, AlertTriangle, RefreshCw, CheckCircle2,
-  Package, DollarSign, Users, Megaphone
+  Package, DollarSign
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Card from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button';
 import Badge from '../../../components/ui/Badge';
-import api from '../../../services/api';
-
 /* ── Toggle Switch ───────────────────────────────────────── */
 function ToggleSwitch({ checked, onChange, id, label }) {
   return (
@@ -90,33 +88,8 @@ SectionHeader.propTypes = {
   count: PropTypes.number,
 };
 
-/* ── Main Component ──────────────────────────────────────── */
-const channelLabel = {
-  all: 'Tất cả kênh',
-  push: 'Push Notification (App)',
-  email: 'Email',
-};
-
 export default function NotificationSettings() {
   const [saving, setSaving] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [bulkMessage, setBulkMessage] = useState('');
-  const [bulkChannel, setBulkChannel] = useState('all');
-  const [userCount, setUserCount] = useState(0);
-
-  useEffect(() => {
-    const fetchUserCount = async () => {
-      try {
-        const res = await api.get('/users', { params: { page: 0, size: 1 } });
-        if (res.data?.totalElements !== undefined) {
-          setUserCount(res.data.totalElements);
-        }
-      } catch (err) {
-        console.error('Lỗi khi lấy số lượng user:', err);
-      }
-    };
-    fetchUserCount();
-  }, []);
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem('dealwear_notification_settings:v1');
@@ -151,58 +124,6 @@ export default function NotificationSettings() {
     await new Promise((r) => setTimeout(r, 600));
     setSaving(false);
     toast.success('Đã lưu cài đặt thông báo thành công!');
-  };
-
-  const handleBulkSend = async () => {
-    if (!bulkMessage || !bulkMessage.trim()) {
-      toast.error('Vui lòng nhập nội dung thông báo trước khi gửi!');
-      return;
-    }
-    setSending(true);
-    try {
-      // For Push or All: Broadcast via WebSocket (SYSTEM type)
-      if (bulkChannel === 'push' || bulkChannel === 'all') {
-        await api.post('/admin/notifications/send', {
-          eventId: `BULK-PUSH-${Date.now()}`,
-          recipient: 'ALL_USERS',
-          type: 'SYSTEM',
-          subject: 'Thông báo từ Quản trị viên',
-          message: bulkMessage,
-          metadata: { channel: bulkChannel }
-        });
-      }
-
-      // For Email or All: Fetch users and send via Campaign endpoint
-      if (bulkChannel === 'email' || bulkChannel === 'all') {
-        const userRes = await api.get('/users', { params: { size: 5000 } });
-        const fetchedUsers = userRes.data?.data || [];
-        const activeUsers = fetchedUsers.filter(u => {
-          if (u.deletedAt) return false;
-          const s = (u.status || '').toUpperCase();
-          return s !== 'DELETED' && s !== 'SUSPENDED' && s !== 'BANNED';
-        });
-
-        const recipients = activeUsers.map(u => ({ userId: String(u.id), email: u.email }));
-
-        if (recipients.length > 0) {
-          await api.post('/admin/notifications/campaign', {
-            subject: 'Thông báo từ Quản trị viên',
-            message: bulkMessage,
-            campaignUrl: 'https://dealwear.vn',
-            products: [],
-            recipients: recipients
-          });
-        }
-      }
-
-      setBulkMessage('');
-      toast.success('Đã gửi thông báo hàng loạt thành công!');
-      setSending(false);
-    } catch (error) {
-      console.error('Lỗi khi gửi thông báo hàng loạt:', error);
-      toast.error('Gửi thông báo thất bại. Vui lòng thử lại.');
-      setSending(false);
-    }
   };
 
   return (
@@ -328,8 +249,7 @@ export default function NotificationSettings() {
         </Card>
       </div>
 
-      {/* ─── Save ─── */}
-      <div className="flex justify-end">
+      <div className="flex justify-end mt-5">
         <Button
           variant="primary"
           icon={Save}
@@ -340,80 +260,6 @@ export default function NotificationSettings() {
           Lưu cài đặt thông báo
         </Button>
       </div>
-
-      {/* ─── Bulk Notification ─── */}
-      <Card className="p-6 border-surface-700/40 shadow-xl">
-        <div className="flex items-center gap-2.5 mb-5">
-          <Megaphone className="w-6 h-6 text-warning-400 shrink-0" />
-          <div>
-            <h3 className="font-bold text-surface-100">Gửi thông báo hàng loạt</h3>
-            <p className="text-[10px] text-surface-500 mt-0.5">Gửi thông báo đến tất cả người dùng trong hệ thống</p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          {/* Channel select */}
-          <div>
-            <label htmlFor="bulk-channel-select" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">
-              Kênh gửi
-            </label>
-            <div id="bulk-channel-select" className="flex gap-2">
-              {Object.entries(channelLabel).map(([key, label]) => (
-                <button type="button"
-                  key={key}
-                  onClick={() => setBulkChannel(key)}
-                  className={`
-                    px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer
-                    ${bulkChannel === key
-                      ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/20'
-                      : 'bg-surface-700/50 text-surface-400 hover:bg-surface-700 hover:text-surface-200'}
-                  `}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Message */}
-          <div>
-            <label htmlFor="bulk-message-input" className="text-[11px] font-bold text-surface-400 mb-1.5 block uppercase tracking-wider">
-              Nội dung thông báo *
-            </label>
-            <textarea
-              id="bulk-message-input"
-              rows={4}
-              value={bulkMessage}
-              onChange={(e) => setBulkMessage(e.target.value)}
-              placeholder="Nhập nội dung thông báo gửi đến người dùng..."
-              className="w-full rounded-xl border border-surface-700 bg-surface-800/60 text-sm text-surface-100 p-3.5 focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition outline-none resize-none placeholder:text-surface-500"
-            />
-            <p className="text-[10px] text-surface-500 mt-1.5">
-              {bulkMessage.length} ký tự • Gửi qua: {channelLabel[bulkChannel]}
-            </p>
-          </div>
-
-          {/* Send */}
-          <div className="flex items-center justify-between pt-2">
-            <div className="flex items-center gap-2">
-              <Users className="w-3.5 h-3.5 text-surface-500" />
-              <span className="text-[11px] text-surface-500">
-                Sẽ gửi đến <span className="font-bold text-surface-300">{userCount.toLocaleString()}</span> người dùng
-              </span>
-            </div>
-            <Button
-              variant="primary"
-              icon={Send}
-              onClick={handleBulkSend}
-              loading={sending}
-              disabled={sending}
-              className="px-6"
-            >
-              Gửi thông báo
-            </Button>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }
