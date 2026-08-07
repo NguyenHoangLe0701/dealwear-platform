@@ -20,6 +20,12 @@ Our platform is engineered with production-grade security patterns at both the A
 | **10** | **Password Hashing** | ✅ 100% Active | BCrypt Hashing Algorithm with Work Factor = 10. |
 | **11** | **Database Schema Isolation** | ✅ 100% Active | 5 Schemas: `auth`, `product`, `affiliate`, `notification`, `instagram`. |
 | **12** | **Continuous Code Quality Audits** | ✅ 100% Active | Automated SAST testing via **SonarQube / SonarCloud**. |
+| **13** | **Global Exception Sanitization** | ✅ 100% Active | Custom `@Order(-2)` `GlobalErrorWebExceptionHandler.java` prevents stack trace leaks. |
+| **14** | **Maintenance Mode Locking** | ✅ 100% Active | Redis-backed `MaintenanceModeFilter.java` with admin IP whitelist. |
+| **15** | **Actuator IP Isolation** | ✅ 100% Active | Subnet check restricts `/actuator/**` probes strictly to internal network calls. |
+| **16** | **Anti-User Enumeration** | ✅ 100% Active | Generic responses on OTP/Forgot-password flows prevent account harvesting. |
+| **17** | **Brute-Force Lockout** | ✅ 100% Active | 5 failed login attempts trigger 15-minute Redis account lockout. |
+| **18** | **Circuit Breaker & Bulkhead** | ✅ 100% Active | Resilience4j protections (`@CircuitBreaker`, `@Bulkhead`) on third-party APIs. |
 
 ---
 
