@@ -3,7 +3,23 @@ package com.dealwear.gateway;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootApplication(scanBasePackages = "com.dealwear")
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+
+@SpringBootApplication(
+		exclude = {
+				org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration.class
+		}
+)
+@ComponentScan(
+		basePackages = "com.dealwear",
+		excludeFilters = {
+				@ComponentScan.Filter(
+						type = FilterType.ASSIGNABLE_TYPE,
+						classes = com.dealwear.common_lib.exception.GlobalExceptionHandler.class
+				)
+		}
+)
 public class GatewayApplication {
 
 	public static void main(String[] args) {
@@ -25,7 +41,8 @@ public class GatewayApplication {
 			}
 		});
 		
-		reactor.core.publisher.Hooks.onOperatorDebug();
+		// NOTE: onOperatorDebug() produces very verbose assembly traces in logs.
+		// Disabled in production - re-enable temporarily for debugging only.
 		SpringApplication.run(GatewayApplication.class, args);
 	}
 
