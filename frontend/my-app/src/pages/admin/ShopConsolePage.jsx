@@ -812,10 +812,6 @@ export default function ShopConsolePage() {
 
   const filteredProducts = getFilteredAndSortedProducts(shop, activeTab, search, sortBy);
 
-  // Reset to page 1 on filter/search/sort change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, search, sortBy]);
 
   // Scroll smoothly to products section when page changes
   useEffect(() => {
@@ -1237,7 +1233,7 @@ export default function ShopConsolePage() {
             ].map(tab => (
               <button type="button"
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => { setActiveTab(tab.id); setCurrentPage(1); }}
                 className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition duration-300 ${getTabButtonClass(tab.id, activeTab)}`}
               >
                 <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? tab.color : ''}`} />
@@ -1256,7 +1252,7 @@ export default function ShopConsolePage() {
                 type="text" 
                 value={search}
                 aria-label="Tìm kiếm sản phẩm"
-                onChange={e => setSearch(e.target.value)}
+                onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
                 placeholder="Tìm sản phẩm..." 
                 className="w-full bg-surface-900/60 border border-surface-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
               />
@@ -1265,7 +1261,7 @@ export default function ShopConsolePage() {
             <select
               aria-label="Sắp xếp sản phẩm"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
               className="bg-surface-900/60 border border-surface-700/50 rounded-xl px-3 py-2.5 text-xs font-semibold text-surface-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition cursor-pointer"
             >
               <option value="newest">🕒 Mới nhất (Mới đăng trước)</option>
