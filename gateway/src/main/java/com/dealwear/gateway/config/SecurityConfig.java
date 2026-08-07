@@ -81,7 +81,8 @@ public class SecurityConfig {
                         "/api/v1/auth/login",
                         "/api/v1/auth/register",
                         "/api/v1/auth/refresh",
-                        "/api/analytics/**"
+                        "/api/analytics/**",
+                        "/api/v1/analytics/**"
                 )
         );
 
@@ -116,8 +117,11 @@ public class SecurityConfig {
             Mono<org.springframework.security.web.server.csrf.CsrfToken> csrfTokenMono = 
                 (Mono<org.springframework.security.web.server.csrf.CsrfToken>) exchange.getAttribute(org.springframework.security.web.server.csrf.CsrfToken.class.getName());
             if (csrfTokenMono != null) {
-                // Subscription trigger token generation
-                return csrfTokenMono.doOnSuccess(token -> {}).then(chain.filter(exchange));
+                // Subscription trigger token generation and continue chain safely
+                return csrfTokenMono
+                        .flatMap(token -> chain.filter(exchange))
+                        .switchIfEmpty(chain.filter(exchange))
+                        .onErrorResume(e -> chain.filter(exchange));
             }
             return chain.filter(exchange);
         };

@@ -25,6 +25,7 @@ public class GatewayApplication {
 			}
 		});
 		
+		reactor.core.publisher.Hooks.onOperatorDebug();
 		SpringApplication.run(GatewayApplication.class, args);
 	}
 

@@ -74,12 +74,14 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                                 return Mono.just(true);
                             }
                             return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt);
-                        });
+                        })
+                        .onErrorReturn(false);
             }
         } catch (Exception e) {
             // Ignore parse errors here; processJwt will handle invalid tokens
         }
-        return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt);
+        return redisTemplate.hasKey(BLACKLIST_PREFIX + jwt)
+                .onErrorReturn(false);
     }
 
     private Mono<Void> processJwt(ServerWebExchange exchange, GatewayFilterChain chain, String jwt, String path) {
@@ -114,7 +116,8 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
 
     private Mono<Boolean> checkSession(String sessionId) {
         if (sessionId == null) return Mono.just(false);
-        return redisTemplate.hasKey(SESSION_PREFIX + sessionId);
+        return redisTemplate.hasKey(SESSION_PREFIX + sessionId)
+                .onErrorReturn(false);
     }
 
     private Mono<Void> forwardRequest(ServerWebExchange exchange, GatewayFilterChain chain, Claims claims, String sessionId) {

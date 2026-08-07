@@ -49,6 +49,7 @@ public class MaintenanceModeFilter implements GlobalFilter, Ordered {
 
         return redisTemplate.opsForValue().get(MAINTENANCE_REDIS_KEY)
                 .defaultIfEmpty("false")
+                .onErrorReturn("false")
                 .flatMap(isMaintenance -> {
                     if ("true".equalsIgnoreCase(isMaintenance)) {
                         log.warn("[MAINTENANCE MODE] Intercepted user request to path: {}", path);
