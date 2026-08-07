@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 import {
   X, Send, Shield, Mail, Target, Megaphone,
   Trash2, Image, Search, Loader2, Box
@@ -262,7 +262,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm">
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -272,7 +272,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
           {/* Product Picker Overlay */}
           <AnimatePresence>
             {showProductPicker && (
-              <motion.div
+              <Motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -331,7 +331,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </Motion.div>
             )}
           </AnimatePresence>
 
@@ -391,7 +391,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
                   </div>
                   <AnimatePresence>
                     {targetAudience === 'specific' && (
-                      <motion.input
+                      <Motion.input
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
@@ -660,7 +660,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
               </Button>
             </div>
           </div>
-        </motion.div>
+        </Motion.div>
       </div>
     </AnimatePresence>
   );
