@@ -166,7 +166,7 @@ function CampaignCard({ campaign }) {
                 if (campaign.platform === 'TikTok') {
                   return (
                     <LottiePlayer
-                      src="https://lottie.host/06c2da1b-a4f2-4a67-ae95-e46e25aa8e58/jW9TPImGem.lottie"
+                      src="/assets/lottie/tiktok.lottie"
                       loop
                       autoplay
                       defer={true}
@@ -177,7 +177,7 @@ function CampaignCard({ campaign }) {
                 if (campaign.platform === 'Facebook') {
                   return (
                     <LottiePlayer
-                      src="https://lottie.host/7406b13a-06c0-4b61-8139-40e39369b96d/D6fC4iAhjU.lottie"
+                      src="/assets/lottie/facebook.lottie"
                       loop
                       autoplay
                       defer={true}

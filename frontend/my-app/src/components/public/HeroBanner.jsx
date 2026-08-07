@@ -318,7 +318,7 @@ export default function HeroBanner() {
           {/* Lottie Mascot */}
           <div className="relative z-10 flex items-center justify-center w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] lg:w-[380px] lg:h-[380px]">
             <LottiePlayer
-              src="https://lottie.host/e536b1ce-418c-4294-a725-fb567b5847f7/syoUNuoEBA.lottie"
+              src="/assets/lottie/mascot.lottie"
               style={{ width: '100%', height: '100%' }}
             />
           </div>

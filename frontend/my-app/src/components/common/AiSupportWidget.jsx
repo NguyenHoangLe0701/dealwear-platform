@@ -169,7 +169,7 @@ export default function AiSupportWidget() {
                 <div className="relative">
                   <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center overflow-hidden shadow-sm">
                     <DotLottieReact
-                      src="https://lottie.host/a1b7b407-2fdc-4f06-8c9a-eaca74b2b205/jktMcpnipV.lottie"
+                      src="/assets/lottie/ai-assistant.lottie"
                       loop
                       autoplay
                       className="w-9 h-9"
@@ -239,7 +239,7 @@ export default function AiSupportWidget() {
                       {msg.sender === 'support' && (
                         <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5 shadow-xs overflow-hidden">
                           <DotLottieReact
-                            src="https://lottie.host/a1b7b407-2fdc-4f06-8c9a-eaca74b2b205/jktMcpnipV.lottie"
+                            src="/assets/lottie/ai-assistant.lottie"
                             loop
                             autoplay
                             className="w-7 h-7"
@@ -313,7 +313,7 @@ export default function AiSupportWidget() {
                     <div className="flex gap-2 items-center text-slate-400 text-xs py-1">
                       <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center shrink-0 overflow-hidden">
                         <DotLottieReact
-                          src="https://lottie.host/a1b7b407-2fdc-4f06-8c9a-eaca74b2b205/jktMcpnipV.lottie"
+                          src="/assets/lottie/ai-assistant.lottie"
                           loop
                           autoplay
                           className="w-7 h-7"
@@ -456,7 +456,7 @@ export default function AiSupportWidget() {
         >
           <div className="w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center">
             <DotLottieReact
-              src="https://lottie.host/a1b7b407-2fdc-4f06-8c9a-eaca74b2b205/jktMcpnipV.lottie"
+              src="/assets/lottie/ai-assistant.lottie"
               loop
               autoplay
               className="w-12 h-12 scale-110"

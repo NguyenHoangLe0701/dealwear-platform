@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react';
 import { ShieldCheck, ShoppingBag, Zap, CheckCircle2 } from 'lucide-react';
 import PropTypes from 'prop-types';
+import dwLogo from '../../assets/logo DW-03.png';
+import shopeeLogo from '../../assets/Shopee.png';
 
 export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' }) {
   const [progress, setProgress] = useState(0);
@@ -94,8 +96,8 @@ export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' })
           {/* DealWear Brand Node */}
           <div className="flex flex-col items-center gap-2">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 p-0.5 shadow-lg shadow-emerald-500/30">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center font-black text-white text-lg tracking-tighter">
-                DW
+              <div className="w-full h-full bg-slate-950 rounded-[14px] overflow-hidden flex items-center justify-center">
+                <img src={dwLogo} alt="DealWear" className="w-full h-full object-cover" />
               </div>
             </div>
             <span className="text-xs font-black tracking-wide text-white uppercase">DealWear</span>
@@ -105,7 +107,7 @@ export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' })
           <div className="flex-1 mx-4 relative flex items-center justify-center">
             <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden relative">
               <div 
-                className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-orange-500 rounded-full transition-all duration-75"
+                className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-slate-500 rounded-full transition-all duration-75"
                 style={{ width: `${progress}%` }}
               />
               <div 
@@ -122,12 +124,16 @@ export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' })
 
           {/* Partner Brand Node (Shopee/Lazada) */}
           <div className="flex flex-col items-center gap-2">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 p-0.5 shadow-lg shadow-orange-500/30">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-orange-400">
-                <ShoppingBag className="w-7 h-7" />
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-600 to-slate-700 p-0.5 shadow-lg shadow-slate-800/30">
+              <div className="w-full h-full bg-slate-950 rounded-[14px] overflow-hidden flex items-center justify-center">
+                {partnerName.toLowerCase() === 'shopee' ? (
+                  <img src={shopeeLogo} alt="Shopee" className="w-full h-full object-cover opacity-90 grayscale-[10%]" />
+                ) : (
+                  <ShoppingBag className="w-7 h-7 text-slate-400" />
+                )}
               </div>
             </div>
-            <span className="text-xs font-black tracking-wide text-orange-400 uppercase">{partnerName}</span>
+            <span className="text-xs font-black tracking-wide text-slate-300 uppercase">{partnerName}</span>
           </div>
 
         </div>
@@ -141,7 +147,7 @@ export default function BuyTransitionOverlay({ onDone, partnerName = 'Shopee' })
 
           <div className="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
             <div 
-              className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-orange-400 rounded-full transition-all duration-75 shadow-sm shadow-emerald-500/50"
+              className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-slate-500 rounded-full transition-all duration-75 shadow-sm shadow-emerald-500/50"
               style={{ width: `${progress}%` }}
             />
           </div>

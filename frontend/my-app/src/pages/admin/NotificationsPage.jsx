@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import api from '../../services/api';
+import NotificationComposerModal from './components/NotificationComposerModal';
 
 const formatTime = (dateString) => {
   if (!dateString) return 'Vừa xong';
@@ -52,6 +53,7 @@ export default function NotificationsPage() {
   const [filter, setFilter] = useState('ALL'); // ALL, UNREAD, READ
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const [user] = useState(() => {
     const userDataStr = localStorage.getItem('dealwear_user');
@@ -178,7 +180,14 @@ export default function NotificationsPage() {
             </p>
           </div>
         </div>
-        <div className="flex gap-3 relative z-10">
+        <div className="flex flex-wrap items-center gap-3 relative z-10">
+          <button type="button" 
+            onClick={() => setComposerOpen(true)}
+            className="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-brand-500 text-white hover:bg-brand-600 shadow-lg shadow-brand-500/25"
+          >
+            <Megaphone className="w-4 h-4" />
+            Soạn Thông báo
+          </button>
           <button type="button" 
             onClick={handleMarkAllAsRead}
             disabled={unreadCount === 0}
@@ -346,6 +355,12 @@ export default function NotificationsPage() {
           </p>
         </div>
       </Modal>
+
+      {/* ──── Notification Composer Modal ──── */}
+      <NotificationComposerModal 
+        isOpen={composerOpen} 
+        onClose={() => setComposerOpen(false)} 
+      />
     </div>
   );
 }
