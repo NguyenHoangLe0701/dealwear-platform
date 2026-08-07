@@ -5,7 +5,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { 
   Eye, Users, Clock, Filter, Calendar, Monitor, Smartphone, Tablet, Globe, 
-  Activity, Download, Zap, MousePointerClick, TrendingUp
+  Activity, Download, Zap, MousePointerClick, TrendingUp, RefreshCw
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -78,11 +78,21 @@ export default function AnalyticsPage() {
   const [isDateModalOpen, setIsDateModalOpen] = useState(false);
 
   useEffect(() => {
-    // Refresh web traffic stats every 10s from Redis Gateway
-    const interval = setInterval(() => {
-      setStats(getComputedAnalytics());
-    }, 10000);
-    return () => clearInterval(interval);
+    let isMounted = true;
+    const fetchTrafficStats = async () => {
+      try {
+        const res = await api.get('/analytics/stats');
+        if (isMounted && res.data && typeof res.data === 'object') {
+          setStats(prev => ({ ...prev, ...res.data }));
+        }
+      } catch {
+        if (isMounted) setStats(getComputedAnalytics());
+      }
+    };
+
+    fetchTrafficStats();
+    const interval = setInterval(fetchTrafficStats, 5000);
+    return () => { isMounted = false; clearInterval(interval); };
   }, []);
 
   useEffect(() => {
@@ -110,6 +120,37 @@ export default function AnalyticsPage() {
 
     return () => { isMounted = false; };
   }, [dateRange]);
+
+  const [isRefreshingManual, setIsRefreshingManual] = useState(false);
+
+  const handleManualRefresh = async () => {
+    setIsRefreshingManual(true);
+    let query = '';
+    if (dateRange?.type === 'custom') {
+      query = `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
+    } else if (dateRange?.value > 0) {
+      query = `?days=${dateRange.value}`;
+    }
+
+    try {
+      const [trafficRes, revRes] = await Promise.allSettled([
+        api.get('/analytics/stats'),
+        api.get(`/admin/analytics/dashboard${query}`)
+      ]);
+
+      if (trafficRes.status === 'fulfilled' && trafficRes.value?.data) {
+        setStats(prev => ({ ...prev, ...trafficRes.value.data }));
+      }
+      if (revRes.status === 'fulfilled' && revRes.value?.data) {
+        setRevenueData(revRes.value.data);
+      }
+      toast.success('Đã cập nhật dữ liệu mới nhất!');
+    } catch {
+      toast.error('Không thể làm mới dữ liệu!');
+    } finally {
+      setTimeout(() => setIsRefreshingManual(false), 500);
+    }
+  };
 
   const handleExportCSV = () => {
     const csvRows = [
@@ -163,6 +204,16 @@ export default function AnalyticsPage() {
           >
             <Calendar className="w-3.5 h-3.5 text-emerald-500" />
             <span>{getDateRangeLabel(dateRange)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleManualRefresh}
+            disabled={isRefreshingManual}
+            title="Làm mới dữ liệu ngay lập tức"
+            className="px-3 py-2 bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 border border-gray-200 dark:border-neutral-700 rounded-xl text-xs flex items-center gap-1.5 text-gray-700 dark:text-neutral-300 cursor-pointer transition shadow-sm"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-emerald-500 ${isRefreshingManual ? 'animate-spin' : ''}`} />
+            <span>Làm mới</span>
           </button>
           <Button
             onClick={handleExportCSV}

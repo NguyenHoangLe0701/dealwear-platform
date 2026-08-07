@@ -9,8 +9,10 @@ import Sidebar from './components/Sidebar';
 import AdminHeader from './components/AdminHeader';
 import AdminFooter from './components/AdminFooter';
 import useAuth from '../hooks/useAuth';
+import { usePageTracker } from '../hooks/usePageTracker';
 
 export default function AdminLayout() {
+  usePageTracker();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, loading } = useAuth();

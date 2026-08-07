@@ -97,9 +97,10 @@ export const trackPageviewEvent = (path, accountId = null) => {
   try {
     const payload = JSON.stringify(event);
     if (navigator.sendBeacon) {
-      navigator.sendBeacon('/api/analytics/track', payload);
+      const blob = new Blob([payload], { type: 'application/json' });
+      navigator.sendBeacon('/api/v1/analytics/track', blob);
     } else {
-      fetch('/api/analytics/track', {
+      fetch('/api/v1/analytics/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: payload,
@@ -173,7 +174,7 @@ export const getComputedAnalytics = () => {
   const now = Date.now();
   if (now - _lastFetchTs > FETCH_COOLDOWN_MS) {
     _lastFetchTs = now;
-    fetch('/api/analytics/stats')
+    fetch('/api/v1/analytics/stats')
       .then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
