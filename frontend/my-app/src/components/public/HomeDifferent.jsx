@@ -11,6 +11,7 @@ export default function HomeDifferent() {
 
   useEffect(() => {
     let anim;
+    let st;
 
     const handleUpdate = (self) => {
       if (anim) {
@@ -20,7 +21,7 @@ export default function HomeDifferent() {
     };
 
     const handleLoaded = () => {
-      ScrollTrigger.create({
+      st = ScrollTrigger.create({
         trigger: containerRef.current,
         start: 'top bottom',
         end: 'bottom top',
@@ -51,7 +52,7 @@ export default function HomeDifferent() {
         anim.removeEventListener('DOMLoaded', handleLoaded);
         anim.destroy();
       }
-      ScrollTrigger.getAll().forEach(t => t.kill());
+      if (st) st.kill();
     };
   }, []);
 
