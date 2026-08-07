@@ -18,7 +18,7 @@ export default function Logo({ collapsed = false, className = '', role = 'Affili
       <img loading="lazy" 
         src={logoSrc} 
         alt="DealWear Logo" 
-        className={`object-contain transition duration-300 ${collapsed ? 'h-10' : 'h-[60px]'}`}
+        className={`object-contain rounded-full transition duration-300 ${collapsed ? 'h-10 w-10' : 'h-[60px] w-[60px]'}`}
       />
       {!collapsed && (
         <div className="flex flex-col justify-center pt-1">
