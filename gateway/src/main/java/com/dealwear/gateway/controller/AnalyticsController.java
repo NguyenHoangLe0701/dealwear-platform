@@ -20,7 +20,7 @@ import java.util.*;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/analytics")
+@RequestMapping({"/api/analytics", "/api/v1/analytics"})
 @RequiredArgsConstructor
 public class AnalyticsController {
 
