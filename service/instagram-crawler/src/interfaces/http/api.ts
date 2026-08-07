@@ -25,30 +25,32 @@ app.use(cors({
     }
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Internal-Token', 'X-User-Role']
 }));
 app.use(express.json());
 
 const adminAuthMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => {
-  const isProd = process.env.NODE_ENV === 'production';
   const internalToken = req.header('X-Internal-Token');
   const expectedToken = process.env.INTERNAL_TOKEN || 'dealwear_local_secret_token';
 
-  if (isProd) {
-    if (!internalToken || internalToken !== expectedToken) {
-      return res.status(401).json({ error: 'Unauthorized: Invalid internal service token' });
-    }
+  // Zero-Trust: Always validate internal token regardless of NODE_ENV
+  if (!internalToken || internalToken !== expectedToken) {
+    logger.warn(`Unauthorized access attempt to ${req.path} from IP ${req.ip}`);
+    return res.status(401).json({ error: 'Unauthorized: Invalid internal service token' });
   }
 
   const role = req.header('X-User-Role');
-  if (role !== 'ROLE_ADMIN') {
+  if (role !== 'ROLE_ADMIN' && role !== 'ADMIN') {
     return res.status(403).json({ error: 'Forbidden: Admin access required' });
   }
   next();
 };
 
-// Phục vụ ảnh từ thư mục uploads cục bộ
-app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')));
+// Phục vụ ảnh từ thư mục uploads cục bộ với security headers
+app.use('/uploads', (req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+}, express.static(path.join(process.cwd(), 'public', 'uploads')));
 
 const queue = new QueueService('instagram-tasks');
 

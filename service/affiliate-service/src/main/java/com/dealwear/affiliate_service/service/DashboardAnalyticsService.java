@@ -46,14 +46,18 @@ public class DashboardAnalyticsService {
     }
 
     private List<Map<String, Object>> getStatsCards(Integer days) {
-        String timeCondition = (days != null && days > 0) ? " WHERE clicked_at >= NOW() - INTERVAL '" + days + " days'" : "";
-        String orderTimeCondition = (days != null && days > 0) ? " WHERE created_at >= NOW() - INTERVAL '" + days + " days'" : "";
+        boolean hasDays = days != null && days > 0;
 
         // Query Total Clicks
         Integer totalClicks = 0;
         try {
-            totalClicks = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs" + timeCondition, Integer.class);
+            if (hasDays) {
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs WHERE clicked_at >= NOW() - (? * INTERVAL '1 day')";
+                totalClicks = jdbcTemplate.queryForObject(sql, Integer.class, days);
+            } else {
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs";
+                totalClicks = jdbcTemplate.queryForObject(sql, Integer.class);
+            }
         } catch (Exception e) {
             log.warn("Không thể query affiliate_click_logs: ", e);
         }
@@ -63,11 +67,16 @@ public class DashboardAnalyticsService {
         BigDecimal commission = BigDecimal.ZERO;
         BigDecimal revenue = BigDecimal.ZERO;
         try {
-            String whereClause = orderTimeCondition.isEmpty() ? " WHERE status IN ('paid', 'completed')" : orderTimeCondition + " AND status IN ('paid', 'completed')";
-            Map<String, Object> revComm = jdbcTemplate.queryForMap(
-                    "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
-                    "FROM affiliate_schema.affiliate_orders" + whereClause
-            );
+            Map<String, Object> revComm;
+            if (hasDays) {
+                String sql = "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
+                             "FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed') AND created_at >= NOW() - (? * INTERVAL '1 day')";
+                revComm = jdbcTemplate.queryForMap(sql, days);
+            } else {
+                String sql = "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
+                             "FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed')";
+                revComm = jdbcTemplate.queryForMap(sql);
+            }
             if (revComm.get("totalcommission") != null) {
                 commission = new BigDecimal(revComm.get("totalcommission").toString());
             }
@@ -87,9 +96,13 @@ public class DashboardAnalyticsService {
         // Tính Tỉ lệ chuyển đổi (Conversion Rate)
         Integer totalOrders = 0;
         try {
-            String whereClause = orderTimeCondition.isEmpty() ? " WHERE status IN ('paid', 'completed')" : orderTimeCondition + " AND status IN ('paid', 'completed')";
-            totalOrders = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders" + whereClause, Integer.class);
+            if (hasDays) {
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed') AND created_at >= NOW() - (? * INTERVAL '1 day')";
+                totalOrders = jdbcTemplate.queryForObject(sql, Integer.class, days);
+            } else {
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed')";
+                totalOrders = jdbcTemplate.queryForObject(sql, Integer.class);
+            }
         } catch (Exception e) {
             log.warn("Không thể query tổng đơn hàng cho Dashboard: ", e);
         }
@@ -110,15 +123,25 @@ public class DashboardAnalyticsService {
 
     private List<Map<String, Object>> getRevenueChartData(Integer days) {
         try {
-            String timeFilter = (days != null && days > 0) ? " AND created_at >= NOW() - INTERVAL '" + days + " days' " : " ";
-            String sql = "SELECT TO_CHAR(created_at, 'YYYY-MM-DD') as date, " +
-                    "COALESCE(SUM(order_value), 0) as revenue, " +
-                    "COALESCE(SUM(commission), 0) as commission " +
-                    "FROM affiliate_schema.affiliate_orders " +
-                    "WHERE status IN ('paid', 'completed')" + timeFilter +
-                    "GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD') " +
-                    "ORDER BY date ASC LIMIT 30";
-            return jdbcTemplate.queryForList(sql);
+            if (days != null && days > 0) {
+                String sql = "SELECT TO_CHAR(created_at, 'YYYY-MM-DD') as date, " +
+                        "COALESCE(SUM(order_value), 0) as revenue, " +
+                        "COALESCE(SUM(commission), 0) as commission " +
+                        "FROM affiliate_schema.affiliate_orders " +
+                        "WHERE status IN ('paid', 'completed') AND created_at >= NOW() - (? * INTERVAL '1 day') " +
+                        "GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD') " +
+                        "ORDER BY date ASC LIMIT 30";
+                return jdbcTemplate.queryForList(sql, days);
+            } else {
+                String sql = "SELECT TO_CHAR(created_at, 'YYYY-MM-DD') as date, " +
+                        "COALESCE(SUM(order_value), 0) as revenue, " +
+                        "COALESCE(SUM(commission), 0) as commission " +
+                        "FROM affiliate_schema.affiliate_orders " +
+                        "WHERE status IN ('paid', 'completed') " +
+                        "GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD') " +
+                        "ORDER BY date ASC LIMIT 30";
+                return jdbcTemplate.queryForList(sql);
+            }
         } catch (Exception e) {
             return List.of();
         }
