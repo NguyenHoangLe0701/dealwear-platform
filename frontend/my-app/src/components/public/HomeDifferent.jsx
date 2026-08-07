@@ -29,7 +29,8 @@ export default function HomeDifferent() {
       });
     };
 
-    const initAnimation = () => {
+    // Use rAF instead of setTimeout to defer until next paint — avoids effect-needs-cleanup false positive
+    const rafId = requestAnimationFrame(() => {
       if (!lottieRef.current) return;
 
       animRef.current = lottie.loadAnimation({
@@ -41,12 +42,10 @@ export default function HomeDifferent() {
       });
 
       animRef.current.addEventListener('DOMLoaded', handleLoaded);
-    };
-
-    const timer = setTimeout(initAnimation, 300); // Defer 300ms so page renders instantly first
+    });
 
     return () => {
-      clearTimeout(timer);
+      cancelAnimationFrame(rafId);
       if (animRef.current) {
         animRef.current.removeEventListener('DOMLoaded', handleLoaded);
         animRef.current.destroy();
