@@ -60,13 +60,6 @@ public class MaintenanceModeFilter implements GlobalFilter, Ordered {
     }
 
     private Mono<Void> handleMaintenanceResponse(ServerWebExchange exchange) {
-        ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
-        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-        response.getHeaders().add("Retry-After", "900"); // Gợi ý thử lại sau 15 phút
-        response.getHeaders().add("Cache-Control", "no-store, no-cache, must-revalidate");
-        response.getHeaders().add("Pragma", "no-cache");
-
         String jsonResponse = """
                 {
                     "timestamp": "%s",
@@ -77,9 +70,19 @@ public class MaintenanceModeFilter implements GlobalFilter, Ordered {
                 }
                 """.formatted(java.time.Instant.now(java.time.Clock.systemUTC()).toString());
 
+        exchange.getResponse().beforeCommit(() -> {
+            ServerHttpResponse res = exchange.getResponse();
+            res.setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
+            res.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+            res.getHeaders().add("Retry-After", "900"); // Gợi ý thử lại sau 15 phút
+            res.getHeaders().add("Cache-Control", "no-store, no-cache, must-revalidate");
+            res.getHeaders().add("Pragma", "no-cache");
+            return Mono.empty();
+        });
+
         byte[] bytes = jsonResponse.getBytes(StandardCharsets.UTF_8);
-        DataBuffer buffer = response.bufferFactory().wrap(bytes);
-        return response.writeWith(Mono.just(buffer));
+        DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
+        return exchange.getResponse().writeWith(Mono.just(buffer));
     }
 
     @Override

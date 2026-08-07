@@ -73,8 +73,11 @@ public class RbacFilter implements GlobalFilter, Ordered {
             boolean hasAdminRole = userRole != null && (userRole.equals("ROLE_ADMIN") || userRole.equals("ADMIN"));
             if (!hasAdminRole) {
                 log.warn(">>> [RBAC] Unauthorized {} attempt to {}. UserRole: {}", method, path, userRole);
-                exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
-                exchange.getResponse().getHeaders().setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+                exchange.getResponse().beforeCommit(() -> {
+                    exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+                    exchange.getResponse().getHeaders().setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+                    return reactor.core.publisher.Mono.empty();
+                });
                 
                 String body = "{\"code\": 1007, \"message\": \"Bạn không có quyền thực hiện thao tác này (Yêu cầu Admin)\"}";
                 byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);

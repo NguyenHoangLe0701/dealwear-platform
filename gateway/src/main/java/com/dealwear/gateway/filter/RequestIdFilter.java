@@ -29,7 +29,7 @@ public class RequestIdFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
-        
+
         // 1. Extract or generate Request ID
         String requestId = request.getHeaders().getFirst(REQUEST_ID_HEADER);
         if (!StringUtils.hasText(requestId)) {
@@ -43,8 +43,15 @@ public class RequestIdFilter implements GlobalFilter, Ordered {
                 .header(REQUEST_ID_HEADER, finalRequestId)
                 .build();
 
-        // 3. Attach X-Request-ID to HTTP response headers for client/frontend
-        exchange.getResponse().getHeaders().add(REQUEST_ID_HEADER, finalRequestId);
+        // 3. Attach X-Request-ID to HTTP response headers via beforeCommit() to
+        //    safely guard against UnsupportedOperationException when the Circuit
+        //    Breaker resets a response that is already committed/ReadOnly.
+        exchange.getResponse().beforeCommit(() -> {
+            if (!exchange.getResponse().isCommitted()) {
+                exchange.getResponse().getHeaders().set(REQUEST_ID_HEADER, finalRequestId);
+            }
+            return Mono.empty();
+        });
 
         // 4. Inject into MDC for Gateway logging
         MDC.put(MDC_REQUEST_ID_KEY, finalRequestId);
