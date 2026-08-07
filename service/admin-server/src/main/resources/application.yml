@@ -20,3 +20,5 @@ logging:
   level:
     root: INFO
     de.codecentric: INFO
+
+spring.thymeleaf.check-template-location: false

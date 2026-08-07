@@ -5,6 +5,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Role;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -36,6 +38,7 @@ import java.util.Map;
 @EnableCaching
 @ConditionalOnClass(RedisTemplate.class)
 @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "spring.cache.type", havingValue = "redis", matchIfMissing = true)
+@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 public class RedisConfig implements CachingConfigurer {
 
     // ═══ Cache Names — dùng constants tránh typo ═══
@@ -145,6 +148,7 @@ public class RedisConfig implements CachingConfigurer {
      */
     @Override
     @Bean(name = "redisCacheErrorHandler")
+    @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
     public CacheErrorHandler errorHandler() {
         return new CustomCacheErrorHandler();
     }
