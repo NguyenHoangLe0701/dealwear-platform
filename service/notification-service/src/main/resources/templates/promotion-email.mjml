@@ -113,12 +113,12 @@
                         </tr>
                         <tr>
                           <td align="left" style="font-size:0px;padding:0 10px;word-break:break-word;">
-                            <div style="font-family:Inter, sans-serif;font-size:16px;font-weight:700;line-height:24px;text-align:left;color:#0f172a;height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;" th:text="${product.name}">Product Name</div>
+                            <div style="font-family:Inter, sans-serif;font-size:16px;font-weight:700;line-height:24px;text-align:left;color:#0f172a;height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;" th:text="${#strings.abbreviate(product.name, 45)}">Product Name</div>
                           </td>
                         </tr>
                         <tr>
                           <td align="left" style="font-size:0px;padding:4px 10px;word-break:break-word;">
-                            <div style="font-family:Inter, sans-serif;font-size:14px;font-weight:400;line-height:20px;text-align:left;color:#64748b;height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" th:text="${product.description}">Short description of the product...</div>
+                            <div style="font-family:Inter, sans-serif;font-size:14px;font-weight:400;line-height:20px;text-align:left;color:#64748b;height:40px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:ellipsis;" th:text="${#strings.abbreviate(product.description, 75)}">Short description of the product...</div>
                           </td>
                         </tr>
                         <tr>
