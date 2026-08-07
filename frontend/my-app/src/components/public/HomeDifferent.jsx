@@ -8,20 +8,19 @@ gsap.registerPlugin(ScrollTrigger);
 export default function HomeDifferent() {
   const containerRef = useRef(null);
   const lottieRef = useRef(null);
+  const animRef = useRef(null);
+  const stRef = useRef(null);
 
   useEffect(() => {
-    let anim;
-    let st;
-
     const handleUpdate = (self) => {
-      if (anim) {
-        const frame = anim.totalFrames * self.progress;
-        anim.goToAndStop(frame, true);
+      if (animRef.current) {
+        const frame = animRef.current.totalFrames * self.progress;
+        animRef.current.goToAndStop(frame, true);
       }
     };
 
     const handleLoaded = () => {
-      st = ScrollTrigger.create({
+      stRef.current = ScrollTrigger.create({
         trigger: containerRef.current,
         start: 'top bottom',
         end: 'bottom top',
@@ -32,8 +31,8 @@ export default function HomeDifferent() {
 
     const initAnimation = () => {
       if (!lottieRef.current) return;
-      
-      anim = lottie.loadAnimation({
+
+      animRef.current = lottie.loadAnimation({
         container: lottieRef.current,
         renderer: 'svg',
         loop: false,
@@ -41,18 +40,22 @@ export default function HomeDifferent() {
         path: 'https://cdn.prod.website-files.com/690c7f4a1e4d9a32677b7808/6969dfb6a981c70b42237a9b_Different%20Ribbon.json',
       });
 
-      anim.addEventListener('DOMLoaded', handleLoaded);
+      animRef.current.addEventListener('DOMLoaded', handleLoaded);
     };
 
-    const timer = setTimeout(initAnimation, 300); // Defer loading by 300ms to ensure page renders instantly first
+    const timer = setTimeout(initAnimation, 300); // Defer 300ms so page renders instantly first
 
     return () => {
       clearTimeout(timer);
-      if (anim) {
-        anim.removeEventListener('DOMLoaded', handleLoaded);
-        anim.destroy();
+      if (animRef.current) {
+        animRef.current.removeEventListener('DOMLoaded', handleLoaded);
+        animRef.current.destroy();
+        animRef.current = null;
       }
-      if (st) st.kill();
+      if (stRef.current) {
+        stRef.current.kill();
+        stRef.current = null;
+      }
     };
   }, []);
 
