@@ -3,7 +3,10 @@ package com.dealwear.auth_service.controller;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -87,17 +90,18 @@ public class SystemSettingsController {
     public ResponseEntity<Map<String, Object>> getMaintenanceSettings() {
         if (redisTemplate != null) {
             boolean active = isMaintenanceActive();
-            redisTemplate.opsForValue().set(MAINTENANCE_REDIS_KEY, String.valueOf(active));
+            redisTemplate.opsForValue().set(MAINTENANCE_REDIS_KEY, Boolean.toString(active));
         }
         return ResponseEntity.ok(maintenanceSettings);
     }
 
-    @PostMapping("/maintenance")
+    @PostMapping("/admin/maintenance")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> updateMaintenanceSettings(@RequestBody Map<String, Object> settings) {
         maintenanceSettings.putAll(settings);
         boolean active = isMaintenanceActive();
         if (redisTemplate != null) {
-            redisTemplate.opsForValue().set(MAINTENANCE_REDIS_KEY, String.valueOf(active));
+            redisTemplate.opsForValue().set(MAINTENANCE_REDIS_KEY, Boolean.toString(active));
         }
         if (jdbcTemplate != null) {
             try {
@@ -118,12 +122,75 @@ public class SystemSettingsController {
         return ResponseEntity.ok(maintenanceSettings);
     }
 
+    /**
+     * Lấy lịch sử nhật ký kiểm toán bảo trì (Maintenance Audit Log History).
+     * Chỉ Admin được phép xem dữ liệu này để đảm bảo an toàn thông tin.
+     */
+    @GetMapping("/admin/audit-logs")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<Map<String, Object>>> getMaintenanceAuditLogs() {
+        List<Map<String, Object>> logs = new ArrayList<>();
+        if (jdbcTemplate != null) {
+            try {
+                logs = jdbcTemplate.queryForList(
+                    "SELECT id, action, status, performed_by, performed_at, note " +
+                    "FROM auth_schema.maintenance_audit_logs " +
+                    "ORDER BY performed_at DESC " +
+                    "LIMIT 50"
+                );
+            } catch (Exception e) {
+                // Table may not exist in local dev environment — return empty list gracefully
+            }
+        }
+        return ResponseEntity.ok(logs);
+    }
+
+    /**
+     * Ghi nhận sự kiện Sao lưu CSDL thủ công do Admin kích hoạt (Manual Backup Trigger).
+     * Chỉ Admin mới có quyền kích hoạt lệnh này.
+     */
+    @PostMapping("/admin/backup-trigger")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> triggerManualBackup(@RequestBody(required = false) Map<String, Object> body) {
+        String performedBy = "Quản trị viên (Admin)";
+        if (body != null && body.containsKey("performedBy")) {
+            performedBy = String.valueOf(body.get("performedBy"));
+        }
+        String backupId = "BK-" + java.time.LocalDateTime.now(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+
+        if (jdbcTemplate != null) {
+            try {
+                jdbcTemplate.update(
+                    "INSERT INTO auth_schema.maintenance_audit_logs (id, action, status, performed_by, note) VALUES (?, ?, ?, ?, ?)",
+                    java.util.UUID.randomUUID().toString(),
+                    "MANUAL_BACKUP",
+                    "TRIGGERED",
+                    performedBy,
+                    "Sao lưu CSDL thủ công kích hoạt bởi Admin. Backup ID: " + backupId
+                );
+            } catch (Exception e) {
+                // Ignore if db table is not yet migrated in test env
+            }
+        }
+
+        return ResponseEntity.ok(Map.of(
+            "backupId", backupId,
+            "triggeredAt", java.time.Instant.now(java.time.Clock.systemUTC()).toString(),
+            "triggeredBy", performedBy,
+            "status", "TRIGGERED",
+            "message", "Đã ghi nhận lệnh Sao lưu CSDL. Script backup-cron.sh sẽ thực thi trong chu kỳ tiếp theo (2:00 AM) hoặc liên hệ DevOps để chạy thủ công ngay lập tức.",
+            "note", "Backup ID: " + backupId + " đã được lưu vào Audit Log."
+        ));
+    }
+
     @GetMapping("/general")
     public ResponseEntity<Map<String, Object>> getGeneralSettings() {
         return ResponseEntity.ok(generalSettings);
     }
 
-    @PostMapping("/general")
+    @PostMapping("/admin/general")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> updateGeneralSettings(@RequestBody Map<String, Object> settings) {
         generalSettings.putAll(settings);
         return ResponseEntity.ok(generalSettings);

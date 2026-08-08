@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -75,14 +76,14 @@ public class SecurityConfig {
                         // system settings
                         .requestMatchers("/v1/auth/login", "/v1/auth/register", "/v1/auth/send-otp", "/v1/auth/refresh",
                                 "/v1/auth/logout", "/v1/auth/forgot-password", "/v1/auth/reset-password",
-                                "/v1/auth/verify-reset-otp", "/v1/auth/verify-2fa", "/v1/auth/system-settings/**")
-                        .permitAll()
+                                "/v1/auth/verify-reset-otp", "/v1/auth/verify-2fa").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/auth/system-settings/maintenance", "/v1/auth/system-settings/general").permitAll()
                         // Public: OAuth2, Swagger, Health check, Actuator, Static files
                         .requestMatchers("/oauth2/**", "/login/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs/**").permitAll()
                         .requestMatchers("/health", "/actuator/**", "/v1/users/public/avatars/**").permitAll()
-                        // ADMIN only: quản lý người dùng
-                        .requestMatchers("/v1/users", "/v1/auth/admin/**").hasRole("ADMIN")
+                        // ADMIN only: quản lý người dùng và cài đặt hệ thống admin
+                        .requestMatchers("/v1/users", "/v1/auth/admin/**", "/v1/auth/system-settings/admin/**").hasRole("ADMIN")
                         // Tất cả endpoint còn lại: phải đăng nhập (auth/me, auth/profile, ...)
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
