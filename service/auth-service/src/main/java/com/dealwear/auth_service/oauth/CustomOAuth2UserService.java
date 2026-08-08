@@ -17,6 +17,7 @@ import java.util.Optional;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private final UserRepository userRepository;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
@@ -107,7 +108,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         user.setAvatarUrl(picture);
         user.setRole("ROLE_AFFILIATE"); // Default role
         user.setStatus("ACTIVE"); // Auto-active for Google users
-        user.setPassword(io.hypersistence.tsid.TSID.fast().toString()); // Dummy password for OAuth2
+        user.setPassword(passwordEncoder.encode(io.hypersistence.tsid.TSID.fast().toString())); // Băm mật khẩu giả cho OAuth2
         return userRepository.save(user);
     }
 }
