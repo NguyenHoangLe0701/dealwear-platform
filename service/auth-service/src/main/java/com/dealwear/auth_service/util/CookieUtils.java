@@ -28,6 +28,19 @@ public class CookieUtils {
         updateSameSiteConfig(sameSiteConfig);
     }
 
+    @org.springframework.beans.factory.annotation.Value("${spring.profiles.active:dev}")
+    private String activeProfile;
+
+    @jakarta.annotation.PostConstruct
+    public void validateProductionCookieSettings() {
+        boolean isProd = "prod".equalsIgnoreCase(activeProfile) || "production".equalsIgnoreCase(activeProfile);
+        if (isProd && !secureCookie) {
+            throw new IllegalStateException(
+                    "NGHIÊM TRỌNG: COOKIE_SECURE phải là true trên môi trường Production (HTTPS)! " +
+                    "Hãy đặt biến môi trường COOKIE_SECURE=true.");
+        }
+    }
+
     private static synchronized void updateSameSiteConfig(String sameSiteConfig) {
         CookieUtils.sameSiteConfig = sameSiteConfig;
     }
