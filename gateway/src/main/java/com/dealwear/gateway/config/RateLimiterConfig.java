@@ -24,7 +24,6 @@ import java.net.InetSocketAddress;
 public class RateLimiterConfig {
 
     private static final String UNKNOWN_IP = "unknown";
-    private static final String X_FORWARDED_FOR = "X-Forwarded-For";
 
     /**
      * KeyResolver theo IP address.
@@ -36,20 +35,14 @@ public class RateLimiterConfig {
     @Bean
     public KeyResolver ipKeyResolver() {
         return exchange -> {
-            String forwardedFor = exchange.getRequest().getHeaders().getFirst(X_FORWARDED_FOR);
-
-            if (forwardedFor != null && !forwardedFor.isEmpty()) {
-                // X-Forwarded-For có thể chứa nhiều IP (client, proxy1, proxy2)
-                // Lấy cái đầu tiên = IP thật của client
-                return Mono.just(forwardedFor.split(",")[0].trim());
-            }
-
             return Mono.just(resolveRemoteIp(exchange.getRequest().getRemoteAddress()));
         };
     }
 
     /**
      * Trích xuất IP từ remote address, xử lý an toàn null pointer.
+     * Lưu ý: Spring Boot sẽ tự động parse X-Forwarded-For một cách an toàn
+     * khi bật server.forward-headers-strategy=framework trong application.properties.
      */
     private String resolveRemoteIp(InetSocketAddress remoteAddress) {
         if (remoteAddress == null || remoteAddress.getAddress() == null) {
