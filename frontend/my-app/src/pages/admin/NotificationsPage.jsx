@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, m } from 'framer-motion';
 import { 
@@ -61,10 +61,13 @@ export default function NotificationsPage() {
     return userDataStr ? JSON.parse(userDataStr) : { id: 'guest' };
   });
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
+    if (!user || user.id === 'guest') {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
-      // Using large size for admin view
       const response = await api.get(`/notifications/${user.id}?page=0&size=100`);
       const notificationList = response.data?.data?.content || [];
       setNotifications(notificationList.map(n => ({
@@ -74,9 +77,10 @@ export default function NotificationsPage() {
       })));
     } catch (error) {
       console.error('Lỗi khi tải thông báo:', error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
+  }, [user]);
 
   const handleReload = async () => {
     setIsRefreshing(true);
@@ -91,7 +95,7 @@ export default function NotificationsPage() {
     }
     
     fetchNotifications();
-  }, [user]);
+  }, [user, fetchNotifications]);
 
   const handleMarkAsRead = async (id) => {
     try {

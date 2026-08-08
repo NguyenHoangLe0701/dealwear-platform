@@ -2,7 +2,7 @@
  * ProductsPage — Professional product management with full CRUD,
  * image thumbnails, preview, search, filter, and data flows to public site.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
@@ -314,7 +314,7 @@ export default function ProductsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // ──── Fetch Analytics & Pagination ────
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       const [statsRes, topRes] = await Promise.all([
         api.get('/affiliates/products/analytics/stats'),
@@ -325,7 +325,7 @@ export default function ProductsPage() {
     } catch (err) {
       console.error('Failed to load stats', err);
     }
-  };
+  }, []);
 
   const handleReload = async () => {
     setIsRefreshing(true);
@@ -343,7 +343,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [fetchDashboardData]);
 
   useEffect(() => {
     let active = true;

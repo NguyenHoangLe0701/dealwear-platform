@@ -52,7 +52,31 @@ public class DashboardAnalyticsService {
         boolean hasDateRange = startDate != null && !startDate.isBlank() && endDate != null && !endDate.isBlank();
         boolean hasDays = !hasDateRange && days != null && days > 0;
 
-        // Query Total Clicks
+        Integer totalClicks = queryTotalClicks(hasDateRange, hasDays, startDate, endDate, days);
+        Map<String, BigDecimal> revCommMap = queryRevenueAndCommission(hasDateRange, hasDays, startDate, endDate, days);
+        BigDecimal revenue = revCommMap.getOrDefault("revenue", BigDecimal.ZERO);
+        BigDecimal commission = revCommMap.getOrDefault("commission", BigDecimal.ZERO);
+
+        BigDecimal epc = BigDecimal.ZERO;
+        if (totalClicks > 0) {
+            epc = commission.divide(new BigDecimal(totalClicks), 2, RoundingMode.HALF_UP);
+        }
+
+        Integer totalOrders = queryTotalOrders(hasDateRange, hasDays, startDate, endDate, days);
+        double conversionRate = (totalClicks > 0 && totalOrders != null)
+                ? (totalOrders.doubleValue() / totalClicks.doubleValue()) * 100.0
+                : 0.0;
+
+        return List.of(
+                Map.of("id", "clicks", KEY_LABEL, "Tổng lượt Click (Traffic)", KEY_VALUE, totalClicks, KEY_FORMAT, "number"),
+                Map.of("id", "revenue", KEY_LABEL, "Doanh số ước tính (VND)", KEY_VALUE, revenue, KEY_FORMAT, FORMAT_CURRENCY),
+                Map.of("id", "commission", KEY_LABEL, "Hoa hồng thực nhận (VND)", KEY_VALUE, commission, KEY_FORMAT, FORMAT_CURRENCY),
+                Map.of("id", "epc", KEY_LABEL, "EPC (Thu nhập/Click)", KEY_VALUE, epc, KEY_FORMAT, FORMAT_CURRENCY),
+                Map.of("id", "conversion", KEY_LABEL, "Tỉ lệ chuyển đổi", KEY_VALUE, String.format("%.2f", conversionRate), KEY_FORMAT, "percent")
+        );
+    }
+
+    private Integer queryTotalClicks(boolean hasDateRange, boolean hasDays, String startDate, String endDate, Integer days) {
         Integer totalClicks = 0;
         try {
             if (hasDateRange) {
@@ -68,9 +92,10 @@ public class DashboardAnalyticsService {
         } catch (Exception e) {
             log.warn("Không thể query affiliate_click_logs: ", e);
         }
-        if (totalClicks == null) totalClicks = 0;
+        return totalClicks != null ? totalClicks : 0;
+    }
 
-        // Query Revenue & Commission (Case-insensitive status match for COMPLETED / PAID / completed / paid)
+    private Map<String, BigDecimal> queryRevenueAndCommission(boolean hasDateRange, boolean hasDays, String startDate, String endDate, Integer days) {
         BigDecimal commission = BigDecimal.ZERO;
         BigDecimal revenue = BigDecimal.ZERO;
         try {
@@ -97,14 +122,10 @@ public class DashboardAnalyticsService {
         } catch (Exception e) {
             log.warn("Không có dữ liệu đơn hàng (orders) để tính toán doanh thu.");
         }
+        return Map.of("revenue", revenue, "commission", commission);
+    }
 
-        // Tính EPC (Earnings Per Click)
-        BigDecimal epc = BigDecimal.ZERO;
-        if (totalClicks > 0) {
-            epc = commission.divide(new BigDecimal(totalClicks), 2, RoundingMode.HALF_UP);
-        }
-
-        // Tính Tỉ lệ chuyển đổi (Conversion Rate)
+    private Integer queryTotalOrders(boolean hasDateRange, boolean hasDays, String startDate, String endDate, Integer days) {
         Integer totalOrders = 0;
         try {
             if (hasDateRange) {
@@ -120,19 +141,7 @@ public class DashboardAnalyticsService {
         } catch (Exception e) {
             log.warn("Không thể query tổng đơn hàng cho Dashboard: ", e);
         }
-
-        double conversionRate = 0.0;
-        if (totalClicks > 0 && totalOrders != null) {
-            conversionRate = (totalOrders.doubleValue() / totalClicks.doubleValue()) * 100.0;
-        }
-
-        return List.of(
-                Map.of("id", "clicks", KEY_LABEL, "Tổng lượt Click (Traffic)", KEY_VALUE, totalClicks, KEY_FORMAT, "number"),
-                Map.of("id", "revenue", KEY_LABEL, "Doanh số ước tính (VND)", KEY_VALUE, revenue, KEY_FORMAT, FORMAT_CURRENCY),
-                Map.of("id", "commission", KEY_LABEL, "Hoa hồng thực nhận (VND)", KEY_VALUE, commission, KEY_FORMAT, FORMAT_CURRENCY),
-                Map.of("id", "epc", KEY_LABEL, "EPC (Thu nhập/Click)", KEY_VALUE, epc, KEY_FORMAT, FORMAT_CURRENCY),
-                Map.of("id", "conversion", KEY_LABEL, "Tỉ lệ chuyển đổi", KEY_VALUE, String.format("%.2f", conversionRate), KEY_FORMAT, "percent")
-        );
+        return totalOrders != null ? totalOrders : 0;
     }
 
     private List<Map<String, Object>> getRevenueChartData(Integer days, String startDate, String endDate) {

@@ -21,6 +21,9 @@ import java.net.InetSocketAddress;
 @Component
 public class AccessLogFilter implements GlobalFilter, Ordered {
 
+    private static final String WIDE_EVENT_LOG_FORMAT =
+            "WIDE_EVENT | requestId={} | method={} | path={} | status={} | durationMs={} | clientIp={}";
+
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         long startTime = System.currentTimeMillis();
@@ -41,14 +44,11 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
             // Emit single structured Wide Event log line
             if (status >= 500) {
-                log.error("WIDE_EVENT | requestId={} | method={} | path={} | status={} | durationMs={} | clientIp={}",
-                        requestId, method, path, status, durationMs, clientIp);
+                log.error(WIDE_EVENT_LOG_FORMAT, requestId, method, path, status, durationMs, clientIp);
             } else if (status >= 400) {
-                log.warn("WIDE_EVENT | requestId={} | method={} | path={} | status={} | durationMs={} | clientIp={}",
-                        requestId, method, path, status, durationMs, clientIp);
+                log.warn(WIDE_EVENT_LOG_FORMAT, requestId, method, path, status, durationMs, clientIp);
             } else {
-                log.info("WIDE_EVENT | requestId={} | method={} | path={} | status={} | durationMs={} | clientIp={}",
-                        requestId, method, path, status, durationMs, clientIp);
+                log.info(WIDE_EVENT_LOG_FORMAT, requestId, method, path, status, durationMs, clientIp);
             }
         });
     }

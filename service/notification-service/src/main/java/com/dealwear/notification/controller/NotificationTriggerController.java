@@ -53,48 +53,50 @@ public class NotificationTriggerController {
         notificationService.processNotification(systemReq);
 
         // 2. Loop and send EMAIL to all recipients asynchronously with batch progress tracking
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
-            java.util.List<CampaignRequest.Recipient> recipients = request.getRecipients();
-            if (recipients == null || recipients.isEmpty()) return;
-
-            log.info(">>> [PROD BATCH] START CAMPAIGN DISPATCH: Total recipients = {}", recipients.size());
-            int processedCount = 0;
-            int successCount = 0;
-
-            for (CampaignRequest.Recipient recipient : recipients) {
-                if (recipient.getEmail() == null || recipient.getEmail().isBlank()) continue;
-                
-                Map<String, Object> metadata = new HashMap<>();
-                metadata.put("template", "promotion-email");
-                metadata.put("campaignTitle", request.getSubject());
-                metadata.put("campaignDescription", request.getMessage());
-                metadata.put("campaignUrl", request.getCampaignUrl() != null ? request.getCampaignUrl() : "#");
-                metadata.put("products", request.getProducts() != null ? request.getProducts() : java.util.List.of());
-
-                NotificationRequest emailReq = NotificationRequest.builder()
-                        .eventId(eventIdPrefix + "-EMAIL-" + recipient.getUserId())
-                        .recipient(recipient.getEmail())
-                        .type(NotificationRequest.Type.EMAIL)
-                        .subject(request.getSubject())
-                        .message(request.getMessage())
-                        .metadata(metadata)
-                        .build();
-                
-                try {
-                    notificationService.processNotification(emailReq);
-                    successCount++;
-                } catch (Exception e) {
-                    log.warn("Campaign email dispatch error for recipient {}: {}", recipient.getEmail(), e.getMessage());
-                }
-
-                processedCount++;
-                if (processedCount % 50 == 0 || processedCount == recipients.size()) {
-                    log.info(">>> [PROD BATCH] Progress: {}/{} emails dispatched (Success: {})", processedCount, recipients.size(), successCount);
-                }
-            }
-            log.info(">>> [PROD BATCH] COMPLETED CAMPAIGN DISPATCH: Total Success = {}/{}", successCount, recipients.size());
-        });
+        java.util.concurrent.CompletableFuture.runAsync(() -> dispatchCampaignEmails(eventIdPrefix, request));
 
         return ApiResponse.success("Campaign sent successfully");
+    }
+
+    private void dispatchCampaignEmails(String eventIdPrefix, CampaignRequest request) {
+        java.util.List<CampaignRequest.Recipient> recipients = request.getRecipients();
+        if (recipients == null || recipients.isEmpty()) return;
+
+        log.info(">>> [PROD BATCH] START CAMPAIGN DISPATCH: Total recipients = {}", recipients.size());
+        int processedCount = 0;
+        int successCount = 0;
+
+        for (CampaignRequest.Recipient recipient : recipients) {
+            if (recipient.getEmail() == null || recipient.getEmail().isBlank()) continue;
+            
+            Map<String, Object> metadata = new HashMap<>();
+            metadata.put("template", "promotion-email");
+            metadata.put("campaignTitle", request.getSubject());
+            metadata.put("campaignDescription", request.getMessage());
+            metadata.put("campaignUrl", request.getCampaignUrl() != null ? request.getCampaignUrl() : "#");
+            metadata.put("products", request.getProducts() != null ? request.getProducts() : java.util.List.of());
+
+            NotificationRequest emailReq = NotificationRequest.builder()
+                    .eventId(eventIdPrefix + "-EMAIL-" + recipient.getUserId())
+                    .recipient(recipient.getEmail())
+                    .type(NotificationRequest.Type.EMAIL)
+                    .subject(request.getSubject())
+                    .message(request.getMessage())
+                    .metadata(metadata)
+                    .build();
+            
+            try {
+                notificationService.processNotification(emailReq);
+                successCount++;
+            } catch (Exception e) {
+                log.warn("Campaign email dispatch error for recipient {}: {}", recipient.getEmail(), e.getMessage());
+            }
+
+            processedCount++;
+            if (processedCount % 50 == 0 || processedCount == recipients.size()) {
+                log.info(">>> [PROD BATCH] Progress: {}/{} emails dispatched (Success: {})", processedCount, recipients.size(), successCount);
+            }
+        }
+        log.info(">>> [PROD BATCH] COMPLETED CAMPAIGN DISPATCH: Total Success = {}/{}", successCount, recipients.size());
     }
 }
