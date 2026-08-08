@@ -2,7 +2,7 @@
  * ProductsPage — Professional product management with full CRUD,
  * image thumbnails, preview, search, filter, and data flows to public site.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
@@ -314,36 +314,39 @@ export default function ProductsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // ──── Fetch Analytics & Pagination ────
-  const fetchDashboardData = async () => {
-    try {
-      const [statsRes, topRes] = await Promise.all([
-        api.get('/affiliates/products/analytics/stats'),
-        api.get('/affiliates/products/analytics/top-clicked')
-      ]);
-      if (statsRes.data?.code === 1000) setStatsData(statsRes.data.data);
-      if (topRes.data?.code === 1000) setTopDeals(topRes.data.data);
-    } catch (err) {
-      console.error('Failed to load stats', err);
-    }
-  };
+  const fetchDashboardData = useCallback(() => {
+    return Promise.all([
+      api.get('/affiliates/products/analytics/stats'),
+      api.get('/affiliates/products/analytics/top-clicked')
+    ])
+      .then(([statsRes, topRes]) => {
+        if (statsRes.data?.code === 1000) setStatsData(statsRes.data.data);
+        if (topRes.data?.code === 1000) setTopDeals(topRes.data.data);
+      })
+      .catch(err => {
+        console.error('Failed to load stats', err);
+      });
+  }, []);
 
-  const handleReload = async () => {
+  const handleReload = () => {
     setIsRefreshing(true);
-    try {
-      await fetchDashboardData();
-      setRefreshTrigger(prev => prev + 1);
-      toast.success('Đã làm mới dữ liệu sản phẩm và chỉ số!');
-    } catch (err) {
-      console.error('Failed to reload data', err);
-      toast.error('Lỗi khi làm mới dữ liệu');
-    } finally {
-      setIsRefreshing(false);
-    }
+    fetchDashboardData()
+      .then(() => {
+        setRefreshTrigger(prev => prev + 1);
+        toast.success('Đã làm mới dữ liệu sản phẩm và chỉ số!');
+      })
+      .catch(err => {
+        console.error('Failed to reload data', err);
+        toast.error('Lỗi khi làm mới dữ liệu');
+      })
+      .finally(() => {
+        setIsRefreshing(false);
+      });
   };
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [fetchDashboardData]);
 
   useEffect(() => {
     let active = true;
