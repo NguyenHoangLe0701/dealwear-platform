@@ -62,7 +62,7 @@ export default function SettingsPage() {
     const newSettings = { sitename, url, bio, email, phone, address, workingHours };
     setGeneralSettings(newSettings);
     try {
-      await api.post('/auth/system-settings/general', newSettings);
+      await api.post('/auth/system-settings/admin/general', newSettings);
     } catch (err) {
       globalThis.console.error('Error saving general settings to backend:', err);
     }
