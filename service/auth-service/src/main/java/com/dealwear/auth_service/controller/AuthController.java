@@ -198,6 +198,8 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        // Áp dụng giới hạn số lần thử giống verify-2fa
+        otpService.verifyOtp(request.getEmail(), request.getToken()); // Hàm này đã có bộ đếm ở bên trong
         authService.resetPassword(request);
         return ApiResponse.success("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
     }
@@ -335,9 +337,10 @@ public class AuthController {
     }
 
     @PostMapping("/mfa/disable")
-    public ApiResponse<String> disableMfa() {
+    public ApiResponse<String> disableMfa(@RequestBody java.util.Map<String, String> request) {
         String email = getCurrentUserEmail();
-        authService.disableMfa(email);
+        String password = request != null ? request.get("password") : null;
+        authService.disableMfa(email, password);
         return ApiResponse.success("Đã tắt xác thực 2 lớp.");
     }
 }

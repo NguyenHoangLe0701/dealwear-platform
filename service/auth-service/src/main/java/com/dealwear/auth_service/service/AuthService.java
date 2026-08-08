@@ -40,6 +40,7 @@ public class AuthService {
     private final Optional<SessionRedisService> sessionRedisService;
     private final OtpService otpService;
     private final MfaService mfaService;
+    private final EncryptionService encryptionService;
     private final StringRedisTemplate redisTemplate;
     private AuthService self;
 
@@ -188,7 +189,8 @@ public class AuthService {
         if (MFA_TYPE_EMAIL.equals(user.getMfaType())) {
             otpService.verifyOtp(user.getEmail(), request.getCode());
         } else if ("APP".equals(user.getMfaType())) {
-            if (!mfaService.verifyTotpCode(user.getMfaSecret(), request.getCode())) {
+            String decryptedSecret = encryptionService.decrypt(user.getMfaSecret());
+            if (!mfaService.verifyTotpCode(decryptedSecret, request.getCode())) {
                 throw new AppException(AuthErrorCode.INVALID_OTP);
             }
         } else {
@@ -237,15 +239,21 @@ public class AuthService {
             }
             user.setMfaEnabled(true);
             user.setMfaType("APP");
-            user.setMfaSecret(request.getSecret());
+            user.setMfaSecret(encryptionService.encrypt(request.getSecret())); // Mã hoá trước khi lưu
         }
         userRepository.save(user);
     }
 
     @Transactional
-    public void disableMfa(String email) {
+    public void disableMfa(String email, String password) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(AuthErrorCode.NOT_FOUND));
+
+        // Bảo mật: Yêu cầu xác minh mật khẩu trước khi tắt 2FA
+        if (password == null || !passwordEncoder.matches(password, user.getPassword())) {
+            throw new AppException(AuthErrorCode.INVALID_CREDENTIALS, "Mật khẩu không chính xác. Vui lòng nhập lại để tắt xác thực 2 lớp.");
+        }
+
         user.setMfaEnabled(false);
         user.setMfaType(null);
         user.setMfaSecret(null);
@@ -381,7 +389,7 @@ public class AuthService {
 
         // Use 6-digit OTP instead of TSID token
         otpService.generateAndSendOtp(user.getEmail(), "Mã xác thực khôi phục mật khẩu DealWear");
-        log.info("Password reset OTP sent to user: {}", user.getEmail());
+        log.debug("Đã gửi OTP đặt lại mật khẩu cho người dùng: {}", user.getEmail());
     }
 
     @Transactional
