@@ -101,6 +101,9 @@ public class UserController {
         return ApiResponse.success(null);
     }
 
+    private static final java.util.Set<String> ALLOWED_AVATAR_EXTENSIONS = java.util.Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif");
+    private static final long MAX_AVATAR_SIZE = 5L * 1024 * 1024; // 5MB
+
     @PostMapping("/upload-avatar")
     public ApiResponse<String> uploadAvatar(
             @RequestParam("file") MultipartFile file,
@@ -111,6 +114,31 @@ public class UserController {
         if (file.isEmpty()) {
             throw new com.dealwear.common_lib.exception.AppException(com.dealwear.common_lib.exception.CommonErrorCode.BAD_REQUEST);
         }
+
+        // Kiểm tra kích thước tệp phía backend (không tin tưởng frontend)
+        if (file.getSize() > MAX_AVATAR_SIZE) {
+            throw new com.dealwear.common_lib.exception.AppException(
+                    com.dealwear.common_lib.exception.CommonErrorCode.BAD_REQUEST, "Tệp ảnh vượt quá giới hạn 5MB");
+        }
+
+        // Kiểm tra loại MIME — chỉ chấp nhận ảnh
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            throw new com.dealwear.common_lib.exception.AppException(
+                    com.dealwear.common_lib.exception.CommonErrorCode.BAD_REQUEST, "Tệp không phải định dạng ảnh hợp lệ");
+        }
+
+        // Kiểm tra phần mở rộng — whitelist nghiêm ngặt
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();
+        }
+        if (!ALLOWED_AVATAR_EXTENSIONS.contains(extension)) {
+            throw new com.dealwear.common_lib.exception.AppException(
+                    com.dealwear.common_lib.exception.CommonErrorCode.BAD_REQUEST, "Chỉ hỗ trợ tệp ảnh: JPG, PNG, WEBP, GIF");
+        }
+
         try {
             // Lấy thư mục gốc của project (nơi chạy lệnh mvn)
             String userDir = System.getProperty("user.dir");
@@ -120,12 +148,6 @@ public class UserController {
                 Files.createDirectories(uploadDir);
             }
 
-            String originalFilename = file.getOriginalFilename();
-            String extension = "";
-            if (originalFilename != null && originalFilename.contains(".")) {
-                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-            }
-            
             // Đặt tên file theo ID người dùng để ghi đè (ví dụ: avatar_1.png), giúp tiết kiệm dung lượng ổ cứng
             String filename = "avatar_" + userId + extension;
             Path filePath = uploadDir.resolve(filename);
@@ -136,7 +158,7 @@ public class UserController {
             String fileUrl = "/api/v1/users/public/avatars/" + filename + "?t=" + System.currentTimeMillis();
             return ApiResponse.success(fileUrl);
         } catch (IOException e) {
-            log.error("Failed to upload avatar", e);
+            log.error("Tải ảnh đại diện thất bại", e);
             throw new com.dealwear.common_lib.exception.AppException(com.dealwear.common_lib.exception.CommonErrorCode.INTERNAL_SERVER_ERROR);
         }
     }
