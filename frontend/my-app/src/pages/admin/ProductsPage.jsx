@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
   Plus, Search, Edit2, Trash2, ExternalLink, Filter, Image,
-  Copy, CheckCheck, Package, Link2, AlertTriangle, ChartNoAxesCombined, MousePointerClick, TrendingUp, ChevronLeft, ChevronRight
+  Copy, CheckCheck, Package, Link2, AlertTriangle, ChartNoAxesCombined, MousePointerClick, TrendingUp, ChevronLeft, ChevronRight, RefreshCw
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -311,21 +311,37 @@ export default function ProductsPage() {
   const [statsData, setStatsData] = useState(null);
   const [topDeals, setTopDeals] = useState([]);
   const [activeTab, setActiveTab] = useState('all');
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // ──── Fetch Analytics & Pagination ────
-  useEffect(() => {
-    async function fetchDashboardData() {
-      try {
-        const [statsRes, topRes] = await Promise.all([
-          api.get('/affiliates/products/analytics/stats'),
-          api.get('/affiliates/products/analytics/top-clicked')
-        ]);
-        if (statsRes.data?.code === 1000) setStatsData(statsRes.data.data);
-        if (topRes.data?.code === 1000) setTopDeals(topRes.data.data);
-      } catch (err) {
-        console.error('Failed to load stats', err);
-      }
+  const fetchDashboardData = async () => {
+    try {
+      const [statsRes, topRes] = await Promise.all([
+        api.get('/affiliates/products/analytics/stats'),
+        api.get('/affiliates/products/analytics/top-clicked')
+      ]);
+      if (statsRes.data?.code === 1000) setStatsData(statsRes.data.data);
+      if (topRes.data?.code === 1000) setTopDeals(topRes.data.data);
+    } catch (err) {
+      console.error('Failed to load stats', err);
     }
+  };
+
+  const handleReload = async () => {
+    setIsRefreshing(true);
+    try {
+      await fetchDashboardData();
+      setRefreshTrigger(prev => prev + 1);
+      toast.success('Đã làm mới dữ liệu sản phẩm và chỉ số!');
+    } catch (err) {
+      console.error('Failed to reload data', err);
+      toast.error('Lỗi khi làm mới dữ liệu');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
     fetchDashboardData();
   }, []);
 
@@ -523,7 +539,18 @@ export default function ProductsPage() {
             Quản lý sản phẩm & affiliate link — dữ liệu sẽ hiển thị trực tiếp trên website
           </p>
         </div>
-        <Button icon={Plus} onClick={openAdd}>Thêm sản phẩm</Button>
+        <div className="flex items-center gap-3">
+          <Button 
+            variant="outline" 
+            icon={RefreshCw} 
+            onClick={handleReload} 
+            loading={isRefreshing}
+            className="border-surface-700 hover:bg-surface-800 text-surface-300"
+          >
+            Làm mới
+          </Button>
+          <Button icon={Plus} onClick={openAdd}>Thêm sản phẩm</Button>
+        </div>
       </div>
 
       {/* Stats Cards (Analytics Dashboard Mini) */}

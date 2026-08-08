@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { CheckCircle, XCircle, Clock, ExternalLink, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, RefreshCw } from 'lucide-react';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import Button from '../../components/ui/Button';
@@ -176,6 +176,15 @@ const AffiliateApplicationsAdminPage = () => {
           <h1 className="text-3xl font-black text-gray-900 tracking-tight dark:text-white mb-2">Đơn đăng ký Affiliate</h1>
           <p className="text-gray-500 dark:text-surface-400">Quản lý các yêu cầu trở thành đối tác. Có tổng cộng {totalElements} đơn.</p>
         </div>
+        <Button 
+          variant="outline" 
+          icon={RefreshCw} 
+          onClick={reloadApplications} 
+          loading={loading}
+          className="border-surface-700 hover:bg-surface-800 text-surface-300"
+        >
+          Làm mới
+        </Button>
       </div>
 
       <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-sm border border-gray-200/60 dark:border-surface-700 overflow-hidden transition-all duration-300 hover:shadow-md">

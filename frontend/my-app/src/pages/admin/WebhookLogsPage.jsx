@@ -101,6 +101,15 @@ export default function WebhookLogsPage() {
           </h1>
           <p className="text-sm text-surface-400 mt-1">Quản lý Webhook và ép đồng bộ các đơn hàng rớt trạng thái từ hệ thống Shopee Affiliate.</p>
         </div>
+        <Button 
+          variant="outline" 
+          icon={RefreshCw} 
+          onClick={fetchLogs} 
+          loading={loading}
+          className="border-surface-700 hover:bg-surface-800 text-surface-300"
+        >
+          Làm mới
+        </Button>
       </div>
 
       <Card className="bg-linear-to-r from-brand-900/20 to-surface-800/50 border-brand-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]">

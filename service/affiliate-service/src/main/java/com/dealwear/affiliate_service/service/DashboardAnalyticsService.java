@@ -24,12 +24,11 @@ public class DashboardAnalyticsService {
 
     private final JdbcTemplate jdbcTemplate;
 
-    @Cacheable(value = "dashboardAnalytics", key = "#days != null ? 'admin_overview_' + #days : 'admin_overview_all'")
-    public Map<String, Object> getDashboardData(Integer days) {
+    public Map<String, Object> getDashboardData(Integer days, String startDate, String endDate) {
         Map<String, Object> response = new HashMap<>();
         try {
-            response.put("statsCards", getStatsCards(days));
-            response.put("revenueChartData", getRevenueChartData(days));
+            response.put("statsCards", getStatsCards(days, startDate, endDate));
+            response.put("revenueChartData", getRevenueChartData(days, startDate, endDate));
             response.put("commissionDistribution", getCommissionDistribution());
             response.put("topProducts", getTopProducts());
             response.put("recentClicks", getRecentClicks());
@@ -41,17 +40,25 @@ public class DashboardAnalyticsService {
         return response;
     }
 
-    public Map<String, Object> getDashboardData() {
-        return getDashboardData(30);
+    public Map<String, Object> getDashboardData(Integer days) {
+        return getDashboardData(days, null, null);
     }
 
-    private List<Map<String, Object>> getStatsCards(Integer days) {
-        boolean hasDays = days != null && days > 0;
+    public Map<String, Object> getDashboardData() {
+        return getDashboardData(30, null, null);
+    }
+
+    private List<Map<String, Object>> getStatsCards(Integer days, String startDate, String endDate) {
+        boolean hasDateRange = startDate != null && !startDate.isBlank() && endDate != null && !endDate.isBlank();
+        boolean hasDays = !hasDateRange && days != null && days > 0;
 
         // Query Total Clicks
         Integer totalClicks = 0;
         try {
-            if (hasDays) {
+            if (hasDateRange) {
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs WHERE DATE(clicked_at) BETWEEN ?::date AND ?::date";
+                totalClicks = jdbcTemplate.queryForObject(sql, Integer.class, startDate, endDate);
+            } else if (hasDays) {
                 String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_click_logs WHERE clicked_at >= NOW() - (? * INTERVAL '1 day')";
                 totalClicks = jdbcTemplate.queryForObject(sql, Integer.class, days);
             } else {
@@ -63,18 +70,22 @@ public class DashboardAnalyticsService {
         }
         if (totalClicks == null) totalClicks = 0;
 
-        // Query Revenue & Commission
+        // Query Revenue & Commission (Case-insensitive status match for COMPLETED / PAID / completed / paid)
         BigDecimal commission = BigDecimal.ZERO;
         BigDecimal revenue = BigDecimal.ZERO;
         try {
             Map<String, Object> revComm;
-            if (hasDays) {
+            if (hasDateRange) {
                 String sql = "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
-                             "FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed') AND created_at >= NOW() - (? * INTERVAL '1 day')";
+                             "FROM affiliate_schema.affiliate_orders WHERE LOWER(status) IN ('paid', 'completed') AND DATE(COALESCE(order_time, created_at)) BETWEEN ?::date AND ?::date";
+                revComm = jdbcTemplate.queryForMap(sql, startDate, endDate);
+            } else if (hasDays) {
+                String sql = "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
+                             "FROM affiliate_schema.affiliate_orders WHERE LOWER(status) IN ('paid', 'completed') AND COALESCE(order_time, created_at) >= NOW() - (? * INTERVAL '1 day')";
                 revComm = jdbcTemplate.queryForMap(sql, days);
             } else {
                 String sql = "SELECT COALESCE(SUM(order_value), 0) as totalRevenue, COALESCE(SUM(commission), 0) as totalCommission " +
-                             "FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed')";
+                             "FROM affiliate_schema.affiliate_orders WHERE LOWER(status) IN ('paid', 'completed')";
                 revComm = jdbcTemplate.queryForMap(sql);
             }
             if (revComm.get("totalcommission") != null) {
@@ -96,11 +107,14 @@ public class DashboardAnalyticsService {
         // Tính Tỉ lệ chuyển đổi (Conversion Rate)
         Integer totalOrders = 0;
         try {
-            if (hasDays) {
-                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed') AND created_at >= NOW() - (? * INTERVAL '1 day')";
+            if (hasDateRange) {
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE LOWER(status) IN ('paid', 'completed') AND DATE(COALESCE(order_time, created_at)) BETWEEN ?::date AND ?::date";
+                totalOrders = jdbcTemplate.queryForObject(sql, Integer.class, startDate, endDate);
+            } else if (hasDays) {
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE LOWER(status) IN ('paid', 'completed') AND COALESCE(order_time, created_at) >= NOW() - (? * INTERVAL '1 day')";
                 totalOrders = jdbcTemplate.queryForObject(sql, Integer.class, days);
             } else {
-                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE status IN ('paid', 'completed')";
+                String sql = "SELECT COUNT(id) FROM affiliate_schema.affiliate_orders WHERE LOWER(status) IN ('paid', 'completed')";
                 totalOrders = jdbcTemplate.queryForObject(sql, Integer.class);
             }
         } catch (Exception e) {
@@ -121,24 +135,34 @@ public class DashboardAnalyticsService {
         );
     }
 
-    private List<Map<String, Object>> getRevenueChartData(Integer days) {
+    private List<Map<String, Object>> getRevenueChartData(Integer days, String startDate, String endDate) {
+        boolean hasDateRange = startDate != null && !startDate.isBlank() && endDate != null && !endDate.isBlank();
         try {
-            if (days != null && days > 0) {
-                String sql = "SELECT TO_CHAR(created_at, 'YYYY-MM-DD') as date, " +
+            if (hasDateRange) {
+                String sql = "SELECT TO_CHAR(COALESCE(order_time, created_at), 'YYYY-MM-DD') as date, " +
                         "COALESCE(SUM(order_value), 0) as revenue, " +
                         "COALESCE(SUM(commission), 0) as commission " +
                         "FROM affiliate_schema.affiliate_orders " +
-                        "WHERE status IN ('paid', 'completed') AND created_at >= NOW() - (? * INTERVAL '1 day') " +
-                        "GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD') " +
+                        "WHERE LOWER(status) IN ('paid', 'completed') AND DATE(COALESCE(order_time, created_at)) BETWEEN ?::date AND ?::date " +
+                        "GROUP BY TO_CHAR(COALESCE(order_time, created_at), 'YYYY-MM-DD') " +
+                        "ORDER BY date ASC LIMIT 30";
+                return jdbcTemplate.queryForList(sql, startDate, endDate);
+            } else if (days != null && days > 0) {
+                String sql = "SELECT TO_CHAR(COALESCE(order_time, created_at), 'YYYY-MM-DD') as date, " +
+                        "COALESCE(SUM(order_value), 0) as revenue, " +
+                        "COALESCE(SUM(commission), 0) as commission " +
+                        "FROM affiliate_schema.affiliate_orders " +
+                        "WHERE LOWER(status) IN ('paid', 'completed') AND COALESCE(order_time, created_at) >= NOW() - (? * INTERVAL '1 day') " +
+                        "GROUP BY TO_CHAR(COALESCE(order_time, created_at), 'YYYY-MM-DD') " +
                         "ORDER BY date ASC LIMIT 30";
                 return jdbcTemplate.queryForList(sql, days);
             } else {
-                String sql = "SELECT TO_CHAR(created_at, 'YYYY-MM-DD') as date, " +
+                String sql = "SELECT TO_CHAR(COALESCE(order_time, created_at), 'YYYY-MM-DD') as date, " +
                         "COALESCE(SUM(order_value), 0) as revenue, " +
                         "COALESCE(SUM(commission), 0) as commission " +
                         "FROM affiliate_schema.affiliate_orders " +
-                        "WHERE status IN ('paid', 'completed') " +
-                        "GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD') " +
+                        "WHERE LOWER(status) IN ('paid', 'completed') " +
+                        "GROUP BY TO_CHAR(COALESCE(order_time, created_at), 'YYYY-MM-DD') " +
                         "ORDER BY date ASC LIMIT 30";
                 return jdbcTemplate.queryForList(sql);
             }
@@ -152,7 +176,7 @@ public class DashboardAnalyticsService {
             String sql = "SELECT COALESCE(p.category, 'Thời trang') as name, COALESCE(SUM(o.commission), 0) as value " +
                     "FROM affiliate_schema.affiliate_orders o " +
                     "JOIN affiliate_schema.affiliate_products p ON o.product_id = p.id " +
-                    "WHERE o.status IN ('paid', 'completed') " +
+                    "WHERE LOWER(o.status) IN ('paid', 'completed') " +
                     "GROUP BY p.category";
             return jdbcTemplate.queryForList(sql);
         } catch (Exception e) {
@@ -167,7 +191,7 @@ public class DashboardAnalyticsService {
                     "COALESCE(SUM(o.order_value), 0) as revenue, " +
                     "COALESCE(SUM(o.commission), 0) as commission " +
                     "FROM affiliate_schema.affiliate_products p " +
-                    "LEFT JOIN affiliate_schema.affiliate_orders o ON p.id = o.product_id AND o.status IN ('paid', 'completed') " +
+                    "LEFT JOIN affiliate_schema.affiliate_orders o ON p.id = o.product_id AND LOWER(o.status) IN ('paid', 'completed') " +
                     "GROUP BY p.id, p.name, p.category, p.click_count " +
                     "ORDER BY clicks DESC, commission DESC LIMIT 5";
             return jdbcTemplate.queryForList(sql);

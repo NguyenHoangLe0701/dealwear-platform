@@ -266,6 +266,15 @@ public class AffiliateProductService {
         // ── Kỳ hiện tại ──
         long activeProducts = productRepository.countByStatus("active");
         long totalClicks = clickLogRepository.count(startDate, endDate);
+        if (totalClicks == 0) {
+            long productClicksSum = productRepository.findAll().stream()
+                    .mapToLong(p -> p.getClickCount() != null ? p.getClickCount() : 0)
+                    .sum();
+            if (productClicksSum > 0) {
+                totalClicks = productClicksSum;
+            }
+        }
+
         long totalConversions = orderRepository.countConversionOrders(startDate, endDate);
         Double commissionResult = orderRepository.getTotalCompletedCommission(startDate, endDate);
         double totalCommission = commissionResult != null ? commissionResult : 0.0;

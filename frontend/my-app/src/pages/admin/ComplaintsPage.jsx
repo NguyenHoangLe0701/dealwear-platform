@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  MessageSquare, Search, Reply, Trash2, CheckCircle, Clock, Mail, X, Send, AlertTriangle
+  MessageSquare, Search, Reply, Trash2, CheckCircle, Clock, Mail, X, Send, AlertTriangle, RefreshCw
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
@@ -24,6 +24,16 @@ export default function ComplaintsPage() {
   const [replyMessage, setReplyMessage] = useState('');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null); // null = xóa tất cả, string id = xóa 1
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleReload = () => {
+    setIsRefreshing(true);
+    setComplaints(getComplaintsStorage());
+    setTimeout(() => {
+      setIsRefreshing(false);
+      toast.success('Đã làm mới danh sách tin nhắn & khiếu nại!');
+    }, 300);
+  };
 
   useEffect(() => {
     const loadComplaints = () => {
@@ -128,7 +138,15 @@ export default function ComplaintsPage() {
             <p className="text-surface-400 text-sm">Bạn có {unreadCount} tin nhắn chưa đọc</p>
           </div>
         </div>
-        <div className="flex gap-3 relative z-10">
+        <div className="flex flex-wrap items-center gap-3 relative z-10">
+          <button type="button" 
+            onClick={handleReload}
+            disabled={isRefreshing}
+            className="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-surface-800 text-surface-200 hover:bg-surface-700 border border-surface-700 shadow-md cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-brand-400' : ''}`} />
+            Làm mới
+          </button>
           <button type="button" onClick={handleMarkAllRead} disabled={unreadCount === 0}
             className={`px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition ${
               unreadCount > 0

@@ -103,7 +103,7 @@ public class CampaignService {
         
         if (STATUS_ACTIVE.equalsIgnoreCase(campaign.getStatus())) {
             campaign.setStatus(STATUS_PAUSED);
-        } else if (STATUS_PAUSED.equalsIgnoreCase(campaign.getStatus())) {
+        } else {
             campaign.setStatus(STATUS_ACTIVE);
         }
         Campaign saved = campaignRepository.save(campaign);

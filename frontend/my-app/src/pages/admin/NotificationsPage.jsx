@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
 import { 
   Bell, ShieldCheck, Link as LinkIcon, Megaphone, ShoppingBag, 
-  CheckCircle2, Trash2, Search, Loader2, AlertTriangle
+  CheckCircle2, Trash2, Search, Loader2, AlertTriangle, RefreshCw
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../components/ui/Modal';
@@ -54,11 +54,35 @@ export default function NotificationsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [user] = useState(() => {
     const userDataStr = localStorage.getItem('dealwear_user');
     return userDataStr ? JSON.parse(userDataStr) : { id: 'guest' };
   });
+
+  const fetchNotifications = async () => {
+    try {
+      setLoading(true);
+      // Using large size for admin view
+      const response = await api.get(`/notifications/${user.id}?page=0&size=100`);
+      const notificationList = response.data?.data?.content || [];
+      setNotifications(notificationList.map(n => ({
+        ...n,
+        time: formatTime(n.createdAt),
+        read: n.read === undefined ? n.isRead : n.read
+      })));
+    } catch (error) {
+      console.error('Lỗi khi tải thông báo:', error);
+    }
+    setLoading(false);
+  };
+
+  const handleReload = async () => {
+    setIsRefreshing(true);
+    await fetchNotifications();
+    setIsRefreshing(false);
+  };
 
   useEffect(() => {
     if (!user || user.id === 'guest') {
@@ -66,22 +90,6 @@ export default function NotificationsPage() {
       return () => clearTimeout(timer);
     }
     
-    const fetchNotifications = async () => {
-      try {
-        setLoading(true);
-        // Using large size for admin view
-        const response = await api.get(`/notifications/${user.id}?page=0&size=100`);
-        const notificationList = response.data?.data?.content || [];
-        setNotifications(notificationList.map(n => ({
-          ...n,
-          time: formatTime(n.createdAt),
-          read: n.read === undefined ? n.isRead : n.read
-        })));
-      } catch (error) {
-        console.error('Lỗi khi tải thông báo:', error);
-      }
-      setLoading(false);
-    };
     fetchNotifications();
   }, [user]);
 
@@ -181,6 +189,15 @@ export default function NotificationsPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 relative z-10">
+          <button type="button" 
+            onClick={handleReload}
+            disabled={isRefreshing || loading}
+            className="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-surface-800 text-surface-200 hover:bg-surface-700 border border-surface-700 shadow-md cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-brand-400' : ''}`} />
+            Làm mới
+          </button>
+
           <button type="button" 
             onClick={() => setComposerOpen(true)}
             className="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-brand-500 text-white hover:bg-brand-600 shadow-lg shadow-brand-500/25"
