@@ -36,11 +36,11 @@ Our platform is engineered with production-grade security patterns at both the A
 Our **Spring Cloud Gateway** acts as the single entry point and is fortified with enterprise-grade resilience and security patterns:
 
 1. **Global Rate Limiting (Anti-DDoS):** 
-   - Powered by Redis, all incoming traffic is strictly limited (e.g., 20 requests/sec with a burst capacity of 40). Specific sensitive routes (like `/login`, `/register`, or `/support/tickets`) have even stricter thresholds (1 request/sec) to prevent brute-force and spam attacks.
+   - Powered by Redis, all incoming traffic is strictly limited (e.g., 20 requests/sec with a burst capacity of 40). Specific sensitive routes (like `/login`, `/register`, or `/support/tickets`) have even stricter thresholds (1 request/sec) to prevent brute-force and spam attacks. Utilizes Spring's strict Forwarded Headers extraction to prevent Rate Limit bypass via IP Spoofing (e.g., dropping fake `CF-Connecting-IP` headers).
 2. **Circuit Breaker (Resilience4j):**
    - Implemented across all routes. If a downstream microservice is unresponsive or slow, the Circuit Breaker trips and returns a fast fallback response, preventing cascading failures and thread pool exhaustion.
 3. **Zero-Trust Inter-Service Communication:**
-   - All internal requests routed from the Gateway to downstream services are injected with a highly secure `INTERNAL_TOKEN`. Downstream services reject any request lacking this token, preventing bypassing the Gateway.
+   - All internal requests routed from the Gateway to downstream services are injected with a highly secure `INTERNAL_TOKEN`. Downstream services reject any request lacking this token, preventing bypassing the Gateway. The Gateway explicitly overwrites any incoming `X-Internal-Token` from external clients, effectively preventing token forgery attacks from the public internet.
 4. **Graceful Shutdown (Zero-Downtime):**
    - Configured with a 30-second timeout (`server.shutdown=graceful`). This ensures no active transactions or API requests are abruptly dropped during server restarts or Kubernetes rolling updates.
 5. **CORS & Response Deduplication:**
