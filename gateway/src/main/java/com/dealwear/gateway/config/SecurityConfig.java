@@ -41,6 +41,9 @@ public class SecurityConfig {
     @Value("${spring.profiles.active:dev}")
     private String activeProfile;
 
+    @Value("${internal.token}")
+    private String internalToken;
+
     @Bean
     @SuppressWarnings("java:S6418") // Fallback key for local development
     public SecretKey jwtSecretKey() {
@@ -99,10 +102,14 @@ public class SecurityConfig {
                 .pathMatchers("/actuator/**").access((mono, context) -> {
                     InetAddress address = context.getExchange().getRequest().getRemoteAddress().getAddress();
                     String ip = address.getHostAddress();
-                    boolean isInternal = ip.startsWith("10.") || ip.startsWith("192.168.") || 
-                                         ip.startsWith("172.") || ip.equals("127.0.0.1") || 
-                                         ip.equals("0:0:0:0:0:0:0:1");
-                    return Mono.just(new AuthorizationDecision(isInternal));
+                    boolean isInternalIp = ip.startsWith("10.") || ip.startsWith("192.168.") || 
+                                           ip.startsWith("172.") || ip.equals("127.0.0.1") || 
+                                           ip.equals("0:0:0:0:0:0:0:1");
+                                           
+                    String requestToken = context.getExchange().getRequest().getHeaders().getFirst("X-Internal-Token");
+                    boolean hasValidToken = internalToken != null && internalToken.equals(requestToken);
+
+                    return Mono.just(new AuthorizationDecision(isInternalIp || hasValidToken));
                 })
                 .anyExchange().permitAll());
             
