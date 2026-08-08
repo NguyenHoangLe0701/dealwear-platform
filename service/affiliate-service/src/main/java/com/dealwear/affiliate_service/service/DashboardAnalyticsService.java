@@ -21,6 +21,8 @@ public class DashboardAnalyticsService {
     private static final String KEY_VALUE = "value";
     private static final String KEY_FORMAT = "format";
     private static final String FORMAT_CURRENCY = "currency";
+    private static final String KEY_REVENUE = "revenue";
+    private static final String KEY_COMMISSION = "commission";
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -54,8 +56,8 @@ public class DashboardAnalyticsService {
 
         Integer totalClicks = queryTotalClicks(hasDateRange, hasDays, startDate, endDate, days);
         Map<String, BigDecimal> revCommMap = queryRevenueAndCommission(hasDateRange, hasDays, startDate, endDate, days);
-        BigDecimal revenue = revCommMap.getOrDefault("revenue", BigDecimal.ZERO);
-        BigDecimal commission = revCommMap.getOrDefault("commission", BigDecimal.ZERO);
+        BigDecimal revenue = revCommMap.getOrDefault(KEY_REVENUE, BigDecimal.ZERO);
+        BigDecimal commission = revCommMap.getOrDefault(KEY_COMMISSION, BigDecimal.ZERO);
 
         BigDecimal epc = BigDecimal.ZERO;
         if (totalClicks > 0) {
@@ -69,8 +71,8 @@ public class DashboardAnalyticsService {
 
         return List.of(
                 Map.of("id", "clicks", KEY_LABEL, "Tổng lượt Click (Traffic)", KEY_VALUE, totalClicks, KEY_FORMAT, "number"),
-                Map.of("id", "revenue", KEY_LABEL, "Doanh số ước tính (VND)", KEY_VALUE, revenue, KEY_FORMAT, FORMAT_CURRENCY),
-                Map.of("id", "commission", KEY_LABEL, "Hoa hồng thực nhận (VND)", KEY_VALUE, commission, KEY_FORMAT, FORMAT_CURRENCY),
+                Map.of("id", KEY_REVENUE, KEY_LABEL, "Doanh số ước tính (VND)", KEY_VALUE, revenue, KEY_FORMAT, FORMAT_CURRENCY),
+                Map.of("id", KEY_COMMISSION, KEY_LABEL, "Hoa hồng thực nhận (VND)", KEY_VALUE, commission, KEY_FORMAT, FORMAT_CURRENCY),
                 Map.of("id", "epc", KEY_LABEL, "EPC (Thu nhập/Click)", KEY_VALUE, epc, KEY_FORMAT, FORMAT_CURRENCY),
                 Map.of("id", "conversion", KEY_LABEL, "Tỉ lệ chuyển đổi", KEY_VALUE, String.format("%.2f", conversionRate), KEY_FORMAT, "percent")
         );
@@ -122,7 +124,7 @@ public class DashboardAnalyticsService {
         } catch (Exception e) {
             log.warn("Không có dữ liệu đơn hàng (orders) để tính toán doanh thu.");
         }
-        return Map.of("revenue", revenue, "commission", commission);
+        return Map.of(KEY_REVENUE, revenue, KEY_COMMISSION, commission);
     }
 
     private Integer queryTotalOrders(boolean hasDateRange, boolean hasDays, String startDate, String endDate, Integer days) {

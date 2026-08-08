@@ -61,41 +61,62 @@ export default function NotificationsPage() {
     return userDataStr ? JSON.parse(userDataStr) : { id: 'guest' };
   });
 
-  const fetchNotifications = useCallback(async () => {
+  const fetchNotifications = useCallback(() => {
     if (!user || user.id === 'guest') {
       setLoading(false);
-      return;
+      return Promise.resolve();
     }
-    try {
-      setLoading(true);
-      const response = await api.get(`/notifications/${user.id}?page=0&size=100`);
-      const notificationList = response.data?.data?.content || [];
-      setNotifications(notificationList.map(n => ({
-        ...n,
-        time: formatTime(n.createdAt),
-        read: n.read === undefined ? n.isRead : n.read
-      })));
-    } catch (error) {
-      console.error('Lỗi khi tải thông báo:', error);
-    } finally {
-      setLoading(false);
-    }
+    return api.get(`/notifications/${user.id}?page=0&size=100`)
+      .then(response => {
+        const notificationList = response.data?.data?.content || [];
+        setNotifications(notificationList.map(n => ({
+          ...n,
+          time: formatTime(n.createdAt),
+          read: n.read === undefined ? n.isRead : n.read
+        })));
+      })
+      .catch(error => {
+        console.error('Lỗi khi tải thông báo:', error);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, [user]);
 
-  const handleReload = async () => {
+  const handleReload = () => {
     setIsRefreshing(true);
-    await fetchNotifications();
-    setIsRefreshing(false);
+    setLoading(true);
+    fetchNotifications().finally(() => {
+      setIsRefreshing(false);
+    });
   };
 
   useEffect(() => {
+    let active = true;
     if (!user || user.id === 'guest') {
-      const timer = setTimeout(() => setLoading(false), 0);
-      return () => clearTimeout(timer);
+      Promise.resolve().then(() => {
+        if (active) setLoading(false);
+      });
+      return () => { active = false; };
     }
-    
-    fetchNotifications();
-  }, [user, fetchNotifications]);
+    api.get(`/notifications/${user.id}?page=0&size=100`)
+      .then(response => {
+        if (!active) return;
+        const notificationList = response.data?.data?.content || [];
+        setNotifications(notificationList.map(n => ({
+          ...n,
+          time: formatTime(n.createdAt),
+          read: n.read === undefined ? n.isRead : n.read
+        })));
+      })
+      .catch(error => {
+        if (active) console.error('Lỗi khi tải thông báo:', error);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [user]);
 
   const handleMarkAsRead = async (id) => {
     try {
