@@ -5,7 +5,7 @@ import {
   User, Mail, Phone, Camera, Loader2, Save, 
   ShieldCheck, CheckCircle2, Calendar, Activity, 
   Settings, CreditCard, Bell, Shield, Palette,
-  ChevronRight, MessageCircle, RefreshCcw
+  ChevronRight, MessageCircle, RefreshCcw, X, ZoomIn, Download
 } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
 import Button from '../../components/ui/Button';
@@ -50,6 +50,7 @@ export default function ProfilePage() {
   const { user, updateProfile } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
     const hash = globalThis.location.hash.replace('#', '');
     return ['settings', 'appearance', 'security', 'notifications', 'payments'].includes(hash) ? hash : 'settings';
@@ -64,6 +65,16 @@ export default function ProfilePage() {
   useEffect(() => {
     globalThis.location.hash = activeTab;
   }, [activeTab]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsPreviewOpen(false);
+    };
+    if (isPreviewOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPreviewOpen]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -129,7 +140,7 @@ export default function ProfilePage() {
     );
   }
 
-  const defaultAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=10b981&color=fff&size=200`;
+  const defaultAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=ffffff&color=0f172a&bold=true&size=200`;
   const getFullSrc = (url) => {
     if (!url) return defaultAvatar;
     const cleanUrl = url.trim();
@@ -154,28 +165,42 @@ export default function ProfilePage() {
           {/* Block 1: User Summary Card (Left) */}
           <div className="lg:col-span-4 space-y-6">
             <div className="bg-white dark:bg-surface-800 rounded-[2rem] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 dark:border-surface-700 flex flex-col items-center text-center">
-              <div className="relative group mb-6">
-                <img loading="lazy"
-                  src={getFullSrc(formData.avatarUrl)}
-                  alt="Avatar"
-                  className="w-32 h-32 lg:w-40 lg:h-40 rounded-full border-4 border-gray-50 dark:border-surface-700 shadow-sm object-cover bg-white dark:bg-surface-800"
-                />
-                <label className="absolute bottom-1 right-1 p-2.5 bg-white text-gray-800 rounded-full cursor-pointer hover:bg-gray-50 hover:text-gray-900 hover:scale-105 transition-all shadow-md z-10 border-4 border-gray-50 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-200" aria-label="Thay ảnh đại diện">
-                  <Camera className="w-5 h-5" />
+              <div className="relative group mb-4">
+                <button
+                  type="button"
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="relative cursor-pointer group/avatar overflow-hidden rounded-full border-4 border-gray-100 dark:border-surface-700 shadow-md bg-white dark:bg-surface-800 block focus:outline-none focus:ring-4 focus:ring-brand-500/20"
+                  title="Nhấp để xem ảnh đại diện"
+                  aria-label="Xem ảnh đại diện"
+                >
+                  <img loading="lazy"
+                    src={getFullSrc(formData.avatarUrl)}
+                    alt="Avatar"
+                    className="w-32 h-32 lg:w-36 lg:h-36 object-cover group-hover/avatar:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-1">
+                    <ZoomIn className="w-6 h-6" />
+                    <span className="text-[10px] font-extrabold tracking-wider uppercase">Xem ảnh</span>
+                  </div>
+                </button>
+                <label className="absolute bottom-1 right-1 p-2.5 bg-white text-gray-700 dark:bg-surface-700 dark:text-surface-200 rounded-full cursor-pointer hover:bg-gray-100 hover:text-gray-900 hover:scale-110 transition-all shadow-md z-10 border border-gray-200 dark:border-surface-600" aria-label="Thay ảnh đại diện" title="Thay ảnh đại diện">
+                  <Camera className="w-4.5 h-4.5" />
                   <input type="file" className="hidden" accept="image/*" aria-hidden="true" tabIndex={-1} onChange={handleImageUpload} />
                 </label>
               </div>
-              
-              <div className="flex items-center gap-2 mb-6">
-                <button type="button"
-                  onClick={handleResetAvatar}
-                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white dark:text-surface-400 dark:hover:text-surface-100 bg-gray-100 dark:bg-surface-700 rounded-lg transition-colors"
-                >
-                  <RefreshCcw className="w-3.5 h-3.5" /> Khôi phục mặc định
-                </button>
-              </div>
 
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{user.fullName}</h2>
+              {formData.avatarUrl && (
+                <div className="mb-4">
+                  <button type="button"
+                    onClick={handleResetAvatar}
+                    className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white dark:text-surface-400 bg-gray-100 dark:bg-surface-700 rounded-full transition-colors"
+                  >
+                    <RefreshCcw className="w-3 h-3" /> Khôi phục mặc định
+                  </button>
+                </div>
+              )}
+
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 tracking-tight">{user.fullName || 'Người dùng'}</h2>
               <div className="flex items-center justify-center gap-1.5 text-xs text-brand-700 font-black bg-brand-50 dark:bg-brand-500/10 px-4 py-1.5 rounded-full mb-8 border border-brand-100 dark:border-brand-500/20 uppercase tracking-widest">
                 <ShieldCheck className="w-4 h-4" /> Đã xác thực
               </div>
@@ -362,22 +387,44 @@ export default function ProfilePage() {
                           <span className="text-[11px] font-medium text-emerald-600">Đang hoạt động</span>
                         </div>
                         
-                        <div className="space-y-1">
-                          <p className="text-3xl font-mono font-medium tracking-tight text-gray-900 dark:text-white">
-                            {user.phoneNumber || '09xx xxx xxx'}
-                          </p>
+                        <div className="space-y-2">
+                          {(user.phoneNumber || formData.phoneNumber) ? (
+                            <p className="text-3xl font-mono font-bold tracking-tight text-gray-900 dark:text-white">
+                              {user.phoneNumber || formData.phoneNumber}
+                            </p>
+                          ) : (
+                            <div className="flex items-center gap-3">
+                              <p className="text-base font-bold text-amber-600 dark:text-amber-400 italic">
+                                Chưa cập nhật số điện thoại
+                              </p>
+                              <Button 
+                                size="sm" 
+                                variant="primary" 
+                                onClick={() => setActiveTab('settings')}
+                                className="!px-3 !py-1 !text-xs font-bold"
+                              >
+                                Cập nhật ngay
+                              </Button>
+                            </div>
+                          )}
                           <p className="text-xs text-gray-400 dark:text-surface-500 font-medium">Sử dụng số này để Shop liên hệ trao đổi chi tiết sản phẩm.</p>
                         </div>
                       </div>
 
-                      <div className="flex flex-row md:flex-col gap-2">
+                      <div className="flex flex-row md:flex-col gap-2 shrink-0">
                         <Button 
                           variant="outline" 
                           size="sm" 
                           className="font-bold border-gray-200 dark:border-surface-600 hover:border-brand-500 hover:text-brand-600"
                           onClick={() => {
-                            navigator.clipboard.writeText(user.phoneNumber);
-                            toast.success('Đã sao chép số điện thoại!');
+                            const phoneToCopy = user.phoneNumber || formData.phoneNumber;
+                            if (!phoneToCopy || phoneToCopy.trim() === '') {
+                              toast.error('Chưa có số điện thoại. Vui lòng bổ sung SĐT ở Cài đặt chung!');
+                              setActiveTab('settings');
+                              return;
+                            }
+                            navigator.clipboard.writeText(phoneToCopy);
+                            toast.success(`Đã sao chép số: ${phoneToCopy}`);
                           }}
                         >
                           Sao chép số
@@ -386,12 +433,11 @@ export default function ProfilePage() {
                     </div>
                     
                     {/* Inner footer of the card */}
-                    <div className="px-6 py-4 bg-gray-50 dark:bg-surface-900/50 border-t border-gray-100 dark:border-surface-700 flex items-center justify-between">
+                    <div className="px-6 py-4 bg-gray-50 dark:bg-surface-900/50 border-t border-gray-100 dark:border-surface-700 flex items-center justify-between flex-wrap gap-2">
                       <p className="text-[11px] text-gray-400 dark:text-surface-500 font-medium italic">Thông tin được bảo mật bởi chính sách DealWear.</p>
-                      <div className="flex -space-x-2">
-                        {[1,2,3].map(i => (
-                          <div key={i} className="w-5 h-5 rounded-full border-2 border-white bg-gray-200"></div>
-                        ))}
+                      <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-full border border-emerald-200 dark:border-emerald-500/20 text-[11px] font-bold">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                        Bảo mật SSL 256-bit
                       </div>
                     </div>
                   </div>
@@ -440,6 +486,86 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      {/* Avatar Ultra-Premium Lightbox Preview Modal */}
+      {isPreviewOpen && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex flex-col justify-between p-4 sm:p-8 animate-fade-in select-none"
+          onClick={() => setIsPreviewOpen(false)}
+        >
+          {/* Top Bar Header */}
+          <div 
+            className="w-full max-w-4xl mx-auto flex items-center justify-between z-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full border-2 border-white/20 overflow-hidden shadow-md shrink-0">
+                <img src={getFullSrc(formData.avatarUrl)} alt="Mini Avatar" className="w-full h-full object-cover" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-bold text-white tracking-tight">{user.fullName || 'Người dùng'}</h3>
+                  <span className="flex items-center gap-1 text-[10px] font-extrabold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20 uppercase tracking-wider">
+                    <ShieldCheck className="w-3 h-3" /> Đã xác thực
+                  </span>
+                </div>
+                <p className="text-xs text-gray-400 font-medium">Ảnh đại diện cá nhân</p>
+              </div>
+            </div>
+
+            <button 
+              type="button" 
+              onClick={() => setIsPreviewOpen(false)}
+              className="p-3 text-gray-300 hover:text-white bg-white/10 hover:bg-white/20 border border-white/10 rounded-full transition-all duration-200 cursor-pointer shadow-lg active:scale-95"
+              aria-label="Đóng"
+              title="Đóng (ESC)"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Centerpiece Image Preview */}
+          <div 
+            className="relative flex-1 flex items-center justify-center py-6 my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Ambient Background Glow */}
+            <div className="absolute w-72 h-72 lg:w-96 lg:h-96 rounded-full bg-brand-500/20 blur-3xl pointer-events-none animate-pulse"></div>
+
+            <div className="relative group max-w-md max-h-[65vh] p-2">
+              <img 
+                src={getFullSrc(formData.avatarUrl)} 
+                alt="Avatar Full Preview" 
+                className="max-h-[60vh] max-w-full lg:max-w-md w-auto h-auto object-cover rounded-full border-4 border-white/20 shadow-[0_25px_60px_rgba(0,0,0,0.8)] bg-surface-900 transition-transform duration-300 hover:scale-[1.02]"
+              />
+            </div>
+          </div>
+
+          {/* Bottom Floating Glass Action Toolbar */}
+          <div 
+            className="w-full max-w-md mx-auto bg-white/10 dark:bg-surface-800/60 backdrop-blur-xl border border-white/15 dark:border-surface-700/60 rounded-2xl p-3 shadow-2xl flex items-center justify-center gap-3 z-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <a 
+              href={getFullSrc(formData.avatarUrl)} 
+              target="_blank" 
+              rel="noreferrer"
+              download="avatar.png"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl border border-white/10 transition active:scale-95 cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-emerald-400" /> Tải ảnh về
+            </a>
+
+            <label className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl border border-brand-500/30 transition shadow-lg shadow-brand-500/25 active:scale-95 cursor-pointer">
+              <Camera className="w-4 h-4" /> Thay ảnh mới
+              <input type="file" className="hidden" accept="image/*" aria-hidden="true" tabIndex={-1} onChange={(e) => {
+                handleImageUpload(e);
+                setIsPreviewOpen(false);
+              }} />
+            </label>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
