@@ -22,10 +22,12 @@ Our platform is engineered with production-grade security patterns at both the A
 | **12** | **Continuous Code Quality Audits** | ✅ 100% Active | Automated SAST testing via **SonarQube / SonarCloud**. |
 | **13** | **Global Exception Sanitization** | ✅ 100% Active | Custom `@Order(-2)` `GlobalErrorWebExceptionHandler.java` prevents stack trace leaks. |
 | **14** | **Maintenance Mode Locking** | ✅ 100% Active | Redis-backed `MaintenanceModeFilter.java` with admin IP whitelist. |
-| **15** | **Actuator IP Isolation** | ✅ 100% Active | Subnet check restricts `/actuator/**` probes strictly to internal network calls. |
+| **15** | **Edge-Level Actuator Protection** | ✅ 100% Active | Nginx strictly blocks `/actuator/**` probes from the internet, ensuring only internal metrics scraping is allowed. |
 | **16** | **Anti-User Enumeration** | ✅ 100% Active | Generic responses on OTP/Forgot-password flows prevent account harvesting. |
 | **17** | **Brute-Force Lockout** | ✅ 100% Active | 5 failed login attempts trigger 15-minute Redis account lockout. |
 | **18** | **Circuit Breaker & Bulkhead** | ✅ 100% Active | Resilience4j protections (`@CircuitBreaker`, `@Bulkhead`) on third-party APIs. |
+| **19** | **Anti-IP Spoofing (Header Stripping)** | ✅ 100% Active | Strict `forward-headers-strategy` enforcement drops forged `CF-Connecting-IP`/`X-Forwarded-For` headers, preventing Rate Limit bypasses. |
+| **20** | **Data Encryption at Rest** | ✅ 100% Active | **AES-256-GCM** encryption secures highly sensitive PII and authentication data (e.g., MFA secrets) before storing in DB. |
 
 ---
 
