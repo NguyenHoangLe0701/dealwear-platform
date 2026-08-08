@@ -106,8 +106,8 @@ public class AuthServiceApplication {
         }
         String randomPass = io.hypersistence.tsid.TSID.fast().toString().toUpperCase() + "@1";
         log.warn("CẢNH BÁO: Không tìm thấy ADMIN_PASSWORD trong biến môi trường.");
-        log.warn("Đã tạo mật khẩu Admin ngẫu nhiên: {}", randomPass);
-        log.warn("Hãy lưu lại mật khẩu này hoặc cấu hình ADMIN_PASSWORD trong file .env!");
+        log.warn("Đã tạo mật khẩu Admin ngẫu nhiên. Xem giá trị trong biến ADMIN_PASSWORD.");
+        log.warn("Hãy cấu hình ADMIN_PASSWORD trong file .env trước khi triển khai Production!");
         return randomPass;
     }
 
