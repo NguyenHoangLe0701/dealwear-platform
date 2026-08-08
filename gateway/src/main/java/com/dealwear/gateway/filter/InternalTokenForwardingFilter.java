@@ -22,7 +22,7 @@ public class InternalTokenForwardingFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
-                .header("X-Internal-Token", internalToken)
+                .headers(headers -> headers.set("X-Internal-Token", internalToken))
                 .build();
         return chain.filter(exchange.mutate().request(mutatedRequest).build());
     }
