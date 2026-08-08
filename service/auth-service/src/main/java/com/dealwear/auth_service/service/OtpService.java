@@ -31,6 +31,19 @@ public class OtpService {
     @org.springframework.beans.factory.annotation.Value("${app.security.test-bypass.enabled:false}")
     private boolean testBypassEnabled;
 
+    @org.springframework.beans.factory.annotation.Value("${spring.profiles.active:dev}")
+    private String activeProfile;
+
+    @jakarta.annotation.PostConstruct
+    public void validateBypassOnProduction() {
+        boolean isProd = "prod".equalsIgnoreCase(activeProfile) || "production".equalsIgnoreCase(activeProfile);
+        if (isProd && testBypassEnabled) {
+            throw new IllegalStateException(
+                    "NGHIÊM TRỌNG: test-bypass PHẢI tắt trên môi trường Production! " +
+                    "Hãy đặt app.security.test-bypass.enabled=false.");
+        }
+    }
+
     public void generateAndSendOtp(String email, String subject) {
         try {
             // 0. Rate Limiting: Max 3 OTP requests per 5 minutes per email
@@ -99,27 +112,45 @@ public class OtpService {
         }
     }
 
+    private static final String OTP_ATTEMPT_PREFIX = "dealwear:auth:otp-attempt:";
+    private static final int OTP_MAX_ATTEMPTS = 5;
+
     public void verifyOtp(String email, String otp) {
         if (testBypassEnabled && "BYPASS_OTP_FOR_POSTMAN".equals(otp)) {
-            log.info("Bypassing OTP verification for testing purposes for email: {}", email);
+            log.info("Bỏ qua xác thực OTP cho mục đích kiểm thử: {}", email);
             return;
         }
 
         try {
+            // Kiểm tra số lần thử sai OTP
+            String attemptKey = OTP_ATTEMPT_PREFIX + email;
+            Long attempts = redisTemplate.opsForValue().increment(attemptKey);
+            if (attempts != null && attempts == 1) {
+                redisTemplate.expire(attemptKey, Duration.ofMinutes(OTP_EXPIRATION_MINUTES));
+            }
+            if (attempts != null && attempts > OTP_MAX_ATTEMPTS) {
+                // Xoá OTP luôn để vô hiệu hoá
+                redisTemplate.delete(OTP_PREFIX + email);
+                redisTemplate.delete(attemptKey);
+                log.warn("[BẢO MẬT] Vượt quá {} lần thử OTP cho email: {}", OTP_MAX_ATTEMPTS, email);
+                throw new AppException(AuthErrorCode.INVALID_OTP, "Quá nhiều lần thử sai. Mã OTP đã bị vô hiệu hoá. Vui lòng yêu cầu mã mới.");
+            }
+
             String savedOtp = redisTemplate.opsForValue().get(OTP_PREFIX + email);
             
             if (savedOtp == null || !savedOtp.equals(otp)) {
-                log.warn("Invalid OTP attempt for {}", email);
+                log.warn("Mã OTP không hợp lệ cho {} (lần thử thứ {})", email, attempts);
                 throw new AppException(AuthErrorCode.INVALID_OTP);
             }
             
-            // Delete OTP after successful verification
+            // Xoá OTP và bộ đếm sau khi xác thực thành công
             redisTemplate.delete(OTP_PREFIX + email);
-            log.info("OTP verified successfully for {}", email);
+            redisTemplate.delete(attemptKey);
+            log.info("Xác thực OTP thành công cho {}", email);
         } catch (AppException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Error in verifyOtp for {}: {}", email, e.getMessage(), e);
+            log.error("Lỗi khi xác thực OTP cho {}: {}", email, e.getMessage(), e);
             throw new AppException(AuthErrorCode.SYSTEM_ERROR);
         }
     }

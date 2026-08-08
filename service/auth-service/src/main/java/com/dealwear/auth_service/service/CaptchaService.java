@@ -33,6 +33,19 @@ public class CaptchaService {
     @Value("${app.security.test-bypass.enabled:false}")
     private boolean testBypassEnabled;
 
+    @Value("${spring.profiles.active:dev}")
+    private String activeProfile;
+
+    @jakarta.annotation.PostConstruct
+    public void validateBypassOnProduction() {
+        boolean isProd = "prod".equalsIgnoreCase(activeProfile) || "production".equalsIgnoreCase(activeProfile);
+        if (isProd && testBypassEnabled) {
+            throw new IllegalStateException(
+                    "NGHIÊM TRỌNG: test-bypass PHẢI tắt trên môi trường Production! " +
+                    "Hãy đặt app.security.test-bypass.enabled=false.");
+        }
+    }
+
     private final StringRedisTemplate redisTemplate;
     private final RestTemplate restTemplate;
 
