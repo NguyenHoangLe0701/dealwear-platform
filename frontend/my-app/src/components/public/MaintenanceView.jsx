@@ -491,19 +491,19 @@ export default function MaintenanceView() {
                   </div>
                 )}
 
-                <form onSubmit={handleAdminLogin} className="space-y-4">
+                <form onSubmit={handleAdminLogin} className="space-y-4" autoComplete="off">
                   <div>
                     <label htmlFor="admin-email-input" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                       Email quản trị <span className="text-red-500">*</span>
                     </label>
                     <input
                       id="admin-email-input"
-                      type="email"
+                      type="text"
                       value={adminEmail}
                       onChange={(e) => setAdminEmail(e.target.value)}
-                      placeholder="admin@dealwear.vn"
                       required
                       autoFocus
+                      autoComplete="off"
                       className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition font-medium"
                     />
                   </div>
@@ -517,8 +517,8 @@ export default function MaintenanceView() {
                       type="password"
                       value={adminPassword}
                       onChange={(e) => setAdminPassword(e.target.value)}
-                      placeholder="••••••••"
                       required
+                      autoComplete="new-password"
                       className="w-full bg-[#0d1117] border border-[#30363d] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition font-medium"
                     />
                   </div>
