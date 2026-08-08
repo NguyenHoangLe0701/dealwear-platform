@@ -10,7 +10,6 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * RBAC Filter: Kiểm soát quyền truy cập dựa trên Role ngay tại Gateway.
@@ -30,6 +29,8 @@ public class RbacFilter implements GlobalFilter, Ordered {
             "/api/v1/notifications/admin/",
             "/api/affiliates/admin/",
             "/api/v1/affiliates/admin/",
+            "/api/campaigns/",
+            "/api/v1/campaigns/",
             "/api/users/delete",
             "/api/products/create",
             "/api/products/update",
