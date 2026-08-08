@@ -5,8 +5,9 @@
  */
 import PropTypes from 'prop-types';
 import { NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Bell, LogOut } from 'lucide-react';
 import Logo from '../../components/common/Logo';
+import Avatar from '../../components/ui/Avatar';
 import adminMenuGroups from '../../constants/menuItems';
 import useAuth from '../../hooks/useAuth';
 
@@ -18,7 +19,7 @@ const linkActive =
   'text-white bg-linear-to-r from-brand-600 to-brand-500 shadow-lg shadow-brand-500/20';
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const navContent = (
     <>
@@ -64,17 +65,57 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         ))}
       </nav>
 
-      {/* Bottom section */}
-      <div className="px-4 py-4 border-t border-surface-700/40">
-        {!collapsed && (
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-surface-300 dark:border-surface-700 cursor-pointer">
-            <div className="w-8 h-8 rounded-lg bg-white border border-surface-200 dark:border-none flex items-center justify-center shadow-sm">
-              <span className="text-[10px] font-black text-black tracking-widest">PRO</span>
+      {/* Bottom section: Standard Dashboard User Profile & Actions */}
+      <div className="px-3 py-3 border-t border-surface-700/40">
+        {!collapsed ? (
+          <div className="flex items-center justify-between p-2.5 rounded-2xl bg-surface-900/60 border border-surface-700/60 shadow-xs">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <Avatar src={user?.avatarUrl} name={user?.fullName || user?.username || 'Admin'} size="sm" status="online" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-surface-100 truncate">{user?.fullName || user?.username || 'Quản trị viên'}</p>
+                <p className="text-[11px] text-surface-400 truncate">{user?.email || 'admin@dealwear.vn'}</p>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-black uppercase tracking-wide truncate">Nâng cấp Pro</p>
-              <p className="text-[10px] text-surface-500">Mở khóa tính năng</p>
+            <div className="flex items-center gap-0.5 shrink-0 ml-1">
+              <NavLink
+                to="/admin/notifications"
+                onClick={() => setMobileOpen(false)}
+                className="p-2 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-surface-800 transition relative"
+                title="Thông báo"
+              >
+                <Bell className="w-4 h-4" />
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-brand-400 animate-pulse" />
+              </NavLink>
+              <button
+                type="button"
+                onClick={() => logout && logout()}
+                className="p-2 rounded-xl text-surface-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                title="Đăng xuất"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3 py-1">
+            <Avatar src={user?.avatarUrl} name={user?.fullName || user?.username || 'Admin'} size="sm" status="online" />
+            <NavLink
+              to="/admin/notifications"
+              onClick={() => setMobileOpen(false)}
+              className="p-2.5 rounded-xl text-surface-400 hover:text-brand-400 hover:bg-surface-800 transition relative"
+              title="Thông báo"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-brand-400 animate-pulse" />
+            </NavLink>
+            <button
+              type="button"
+              onClick={() => logout && logout()}
+              className="p-2.5 rounded-xl text-surface-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+              title="Đăng xuất"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         )}
       </div>

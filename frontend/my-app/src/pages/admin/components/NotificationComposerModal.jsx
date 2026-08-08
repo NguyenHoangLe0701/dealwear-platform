@@ -4,7 +4,7 @@ const MotionDiv = motion.div;
 const MotionInput = motion.input;
 import {
   X, Send, Shield, Mail, Target, Megaphone,
-  Trash2, Image, Search, Loader2, Box
+  Trash2, Image, Search, Loader2, Box, Users, UserCheck
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../components/ui/Button';
@@ -34,6 +34,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
   const [activeCampaigns, setActiveCampaigns] = useState([]);
   const [selectedCampaignId, setSelectedCampaignId] = useState('');
   const [loadingCampaigns, setLoadingCampaigns] = useState(false);
+  const [hasFetchedCampaigns, setHasFetchedCampaigns] = useState(false);
 
   const [userCount, setUserCount] = useState(0);
 
@@ -59,7 +60,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
   }, [isOpen]);
 
   useEffect(() => {
-    if (notiType === 'campaign' && isOpen && activeCampaigns.length === 0) {
+    if (notiType === 'campaign' && isOpen && !hasFetchedCampaigns) {
       setLoadingCampaigns(true);
       api.get('/campaigns').then(res => {
         let list = res.data?.data || res.data?.content || res.data || [];
@@ -69,9 +70,10 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
         console.error('Lỗi tải chiến dịch:', err);
       }).finally(() => {
         setLoadingCampaigns(false);
+        setHasFetchedCampaigns(true);
       });
     }
-  }, [notiType, isOpen, activeCampaigns.length]);
+  }, [notiType, isOpen, hasFetchedCampaigns]);
 
   // Reset state when closed
   useEffect(() => {
@@ -87,6 +89,7 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
         setCampaignUrl('');
         setCampaignProducts([]);
         setSelectedCampaignId('');
+        setHasFetchedCampaigns(false);
       }, 300);
     }
     return () => clearTimeout(timer);
@@ -383,15 +386,46 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
                   <label className="text-[11px] font-bold text-surface-400 uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-3.5 h-3.5" /> Đối tượng nhận
                   </label>
-                  <div className="flex gap-4">
-                    <label className="flex items-center gap-2 text-sm cursor-pointer group">
-                      <input type="radio" checked={targetAudience === 'all'} onChange={() => setTargetAudience('all')} className="w-4 h-4 text-brand-500 bg-surface-900 border-surface-600 focus:ring-brand-500 focus:ring-2" />
-                      <span className="text-surface-200 group-hover:text-white transition">Tất cả ({userCount.toLocaleString()} user)</span>
-                    </label>
-                    <label className="flex items-center gap-2 text-sm cursor-pointer group">
-                      <input type="radio" checked={targetAudience === 'specific'} onChange={() => setTargetAudience('specific')} className="w-4 h-4 text-brand-500 bg-surface-900 border-surface-600 focus:ring-brand-500 focus:ring-2" />
-                      <span className="text-surface-200 group-hover:text-white transition">Cá nhân / Nhóm</span>
-                    </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                    <button
+                      type="button"
+                      onClick={() => setTargetAudience('all')}
+                      className={`flex items-center justify-between p-3.5 rounded-xl border text-sm font-medium transition-all cursor-pointer ${
+                        targetAudience === 'all'
+                          ? 'bg-brand-500/10 border-brand-500 text-white font-bold ring-1 ring-brand-500/30'
+                          : 'bg-surface-900/40 border-surface-700/60 text-surface-200 hover:border-surface-500 hover:bg-surface-800/60'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Users className={`w-4 h-4 ${targetAudience === 'all' ? 'text-brand-400' : 'text-surface-400'}`} />
+                        <span>Tất cả <span className="text-xs opacity-70 font-normal">({userCount.toLocaleString()} user)</span></span>
+                      </div>
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
+                        targetAudience === 'all' ? 'border-brand-500 bg-brand-500' : 'border-surface-600 bg-surface-800'
+                      }`}>
+                        {targetAudience === 'all' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setTargetAudience('specific')}
+                      className={`flex items-center justify-between p-3.5 rounded-xl border text-sm font-medium transition-all cursor-pointer ${
+                        targetAudience === 'specific'
+                          ? 'bg-brand-500/10 border-brand-500 text-white font-bold ring-1 ring-brand-500/30'
+                          : 'bg-surface-900/40 border-surface-700/60 text-surface-200 hover:border-surface-500 hover:bg-surface-800/60'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <UserCheck className={`w-4 h-4 ${targetAudience === 'specific' ? 'text-brand-400' : 'text-surface-400'}`} />
+                        <span>Cá nhân / Nhóm</span>
+                      </div>
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
+                        targetAudience === 'specific' ? 'border-brand-500 bg-brand-500' : 'border-surface-600 bg-surface-800'
+                      }`}>
+                        {targetAudience === 'specific' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      </div>
+                    </button>
                   </div>
                   <AnimatePresence>
                     {targetAudience === 'specific' && (
@@ -413,13 +447,29 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
                 {(notiType === 'system' || notiType === 'product') && (
                   <div>
                     <span className="text-[11px] font-bold text-surface-400 mb-2 block uppercase tracking-wider">Kênh gửi</span>
-                    <div className="flex gap-2">
-                      {Object.entries(channelLabel).map(([key, label]) => (
-                        <button type="button" key={key} onClick={() => setBulkChannel(key)}
-                          className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${bulkChannel === key ? 'bg-surface-700 text-white border border-surface-500' : 'bg-surface-900 text-surface-400 hover:bg-surface-800 border border-transparent'}`}>
-                          {label}
-                        </button>
-                      ))}
+                    <div className="flex flex-wrap gap-2.5">
+                      {Object.entries(channelLabel).map(([key, label]) => {
+                        const isSelected = bulkChannel === key;
+                        return (
+                          <button
+                            type="button"
+                            key={key}
+                            onClick={() => setBulkChannel(key)}
+                            className={`px-4 py-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+                              isSelected
+                                ? 'bg-brand-500/10 border-brand-500 text-white shadow-sm ring-1 ring-brand-500/30'
+                                : 'bg-surface-900/40 border-surface-700/60 text-surface-300 hover:border-surface-500 hover:bg-surface-800/60'
+                            }`}
+                          >
+                            <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
+                              isSelected ? 'border-brand-500 bg-brand-500' : 'border-surface-600 bg-surface-800'
+                            }`}>
+                              {isSelected && <div className="w-1 h-1 rounded-full bg-white" />}
+                            </div>
+                            <span>{label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -496,66 +546,108 @@ export default function NotificationComposerModal({ isOpen, onClose }) {
                   <>
                     {/* Campaign Selector Only */}
                     <div>
-                      <label htmlFor="campaign-select" className="text-[11px] font-bold text-brand-400 mb-2 block uppercase tracking-wider">Chọn Chiến Dịch Đang Chạy *</label>
+                      <label className="text-[11px] font-bold text-brand-400 mb-2 block uppercase tracking-wider">Chọn Chiến Dịch Đang Chạy *</label>
                       {loadingCampaigns ? (
-                        <div className="flex items-center gap-3 p-4 bg-surface-900 border border-surface-600 rounded-xl">
+                        <div className="flex items-center gap-3 p-4 bg-surface-900 border border-surface-700/60 rounded-2xl">
                           <Loader2 className="w-5 h-5 animate-spin text-brand-500" />
                           <span className="text-surface-200 text-sm">Đang tải danh sách chiến dịch...</span>
                         </div>
+                      ) : activeCampaigns.length === 0 ? (
+                        <div className="bg-surface-900/60 border border-dashed border-surface-700 rounded-2xl p-6 text-center flex flex-col items-center">
+                          <div className="w-12 h-12 bg-brand-500/10 rounded-2xl flex items-center justify-center mb-3 border border-brand-500/20">
+                            <Megaphone className="w-6 h-6 text-brand-400" />
+                          </div>
+                          <h4 className="text-sm font-bold text-surface-200">Chưa có chiến dịch nào đang chạy</h4>
+                          <p className="text-xs text-surface-400 mt-1 max-w-xs">Tạo chiến dịch mới trong mục Quản lý Chiến dịch để bắt đầu gửi thông báo truyền thông.</p>
+                          <a
+                            href="/admin/campaigns"
+                            className="mt-4 px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-brand-500/20 transition flex items-center gap-1.5"
+                          >
+                            + Tạo Chiến Dịch Mới
+                          </a>
+                        </div>
                       ) : (
-                        <select
-                          id="campaign-select"
-                          value={selectedCampaignId}
-                          onChange={(e) => {
-                            const newId = e.target.value;
-                            setSelectedCampaignId(newId);
-                            const c = activeCampaigns.find(camp => String(camp.id) === newId);
-                            if (c) {
-                              setSubject(c.name || '');
-                              setBulkMessage(c.description || '');
-                              setCampaignUrl(c.url || 'https://dealwear.vn');
-                              setCampaignProducts([]);
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-1 gap-2.5 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">
+                            {activeCampaigns.map(c => {
+                              const isSelected = String(c.id) === String(selectedCampaignId);
+                              return (
+                                <button
+                                  type="button"
+                                  key={c.id}
+                                  onClick={() => {
+                                    const newId = String(c.id);
+                                    if (selectedCampaignId === newId) {
+                                      setSelectedCampaignId('');
+                                      setSubject('');
+                                      setBulkMessage('');
+                                      setCampaignUrl('');
+                                      setCampaignProducts([]);
+                                      return;
+                                    }
+                                    setSelectedCampaignId(newId);
+                                    setSubject(c.name || '');
+                                    setBulkMessage(c.description || '');
+                                    setCampaignUrl(c.url || 'https://dealwear.vn');
+                                    setCampaignProducts([]);
 
-                              if (c.linkedProducts?.length > 0) {
-                                const previewIds = c.linkedProducts.slice(0, 4);
-                                Promise.all(previewIds.map(pid => api.get(`/affiliates/products/${pid}`)))
-                                  .then(results => {
-                                    const loadedProds = results.map(res => {
-                                      const p = res.data?.data || res.data;
-                                      if (!p) return null;
-                                      return {
-                                        productId: p.id,
-                                        name: p.name || '',
-                                        description: p.description || '',
-                                        imageUrl: p.images?.[0] || p.imageUrl || '',
-                                        affiliateUrl: p.affiliateUrl || `https://dealwear.vn/product/${p.id}`
-                                      };
-                                    }).filter(Boolean);
-                                    setCampaignProducts(loadedProds);
-                                  })
-                                  .catch(err => console.error('Lỗi khi tải sản phẩm chiến dịch:', err));
-                              }
-                            } else {
-                              setSubject('');
-                              setBulkMessage('');
-                              setCampaignUrl('');
-                              setCampaignProducts([]);
-                            }
-                          }}
-                          className="w-full bg-surface-900 border border-surface-600 rounded-xl p-3.5 text-sm text-surface-100 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition"
-                        >
-                          <option value="">-- Vui lòng chọn một chiến dịch --</option>
-                          {activeCampaigns.map(c => (
-                            <option key={c.id} value={c.id}>{c.name}</option>
-                          ))}
-                        </select>
+                                    if (c.linkedProducts?.length > 0) {
+                                      const previewIds = c.linkedProducts.slice(0, 4);
+                                      Promise.all(previewIds.map(pid => api.get(`/affiliates/products/${pid}`)))
+                                        .then(results => {
+                                          const loadedProds = results.map(res => {
+                                            const p = res.data?.data || res.data;
+                                            if (!p) return null;
+                                            return {
+                                              productId: p.id,
+                                              name: p.name || '',
+                                              description: p.description || '',
+                                              imageUrl: p.images?.[0] || p.imageUrl || '',
+                                              affiliateUrl: p.affiliateUrl || `https://dealwear.vn/product/${p.id}`
+                                            };
+                                          }).filter(Boolean);
+                                          setCampaignProducts(loadedProds);
+                                        })
+                                        .catch(err => console.error('Lỗi khi tải sản phẩm chiến dịch:', err));
+                                    }
+                                  }}
+                                  className={`flex items-center justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-brand-500/10 border-brand-500 text-white shadow-md shadow-brand-500/10 ring-1 ring-brand-500/30'
+                                      : 'bg-surface-900/60 border-surface-700/70 text-surface-200 hover:border-surface-600 hover:bg-surface-800/80'
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? 'bg-brand-500 text-white' : 'bg-surface-800 text-surface-400'}`}>
+                                      <Megaphone className="w-5 h-5" />
+                                    </div>
+                                    <div className="min-w-0">
+                                      <h5 className="font-bold text-sm truncate">{c.name}</h5>
+                                      <p className="text-xs text-surface-400 truncate mt-0.5">{c.description || 'Không có mô tả'}</p>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0 ml-3">
+                                    {c.linkedProducts?.length > 0 && (
+                                      <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-surface-800 text-brand-400 border border-surface-700">
+                                        {c.linkedProducts.length} SP
+                                      </span>
+                                    )}
+                                    <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${isSelected ? 'bg-brand-500 border-brand-500 text-white' : 'border-surface-600 bg-surface-800'}`}>
+                                      {isSelected && <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                                    </div>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       )}
 
                       {selectedCampaignId && (
-                        <div className="mt-6 p-5 bg-brand-500/10 border border-brand-500/20 rounded-xl">
-                          <h4 className="text-brand-400 font-bold text-sm mb-2">Thông tin xem trước:</h4>
-                          <p className="text-surface-200 text-sm font-semibold">{subject}</p>
-                          <p className="text-surface-400 text-xs mt-1 line-clamp-3">{bulkMessage}</p>
+                        <div className="mt-5 p-4 bg-brand-500/10 border border-brand-500/20 rounded-2xl">
+                          <h4 className="text-brand-400 font-bold text-xs uppercase tracking-wider mb-1.5">Thông tin xem trước chiến dịch:</h4>
+                          <p className="text-surface-100 text-sm font-bold">{subject}</p>
+                          <p className="text-surface-400 text-xs mt-1 line-clamp-2">{bulkMessage}</p>
                         </div>
                       )}
                     </div>
