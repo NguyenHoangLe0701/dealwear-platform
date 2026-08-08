@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, AlertTriangle, Percent, Tag, Camera, LayoutGrid } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Store, Package, Eye, EyeOff, ChevronDown, ChevronUp, AlertTriangle, Percent, Tag, Camera, LayoutGrid, RefreshCw } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
@@ -170,7 +170,15 @@ export default function PartnerShopsPage() {
           <p className="text-sm text-surface-400 mt-1">Quản lý cửa hàng hợp tác — sản phẩm hiển thị trên trang Shops công khai</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="ghost" onClick={refreshShops} disabled={loading}>Làm mới</Button>
+          <Button 
+            variant="outline" 
+            icon={RefreshCw} 
+            onClick={refreshShops} 
+            loading={loading}
+            className="border-surface-700 hover:bg-surface-800 text-surface-300"
+          >
+            Làm mới
+          </Button>
           <Button icon={Plus} onClick={openAddShop}>Thêm Shop</Button>
         </div>
       </div>

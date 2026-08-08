@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Plus, UserCheck, UserX, Shield, Trash2, Edit2, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
+import { Search, Plus, UserCheck, UserX, Shield, Trash2, Edit2, ChevronLeft, ChevronRight, AlertTriangle, RefreshCw } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Table from '../../components/ui/Table';
@@ -399,6 +399,15 @@ export default function UsersPage() {
           <p className="text-sm text-surface-400 mt-1">Tổng cộng {totalElements} người dùng trong hệ thống</p>
         </div>
         <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            icon={RefreshCw} 
+            onClick={fetchRealUsers} 
+            loading={loading}
+            className="border-surface-700 hover:bg-surface-800 text-surface-300"
+          >
+            Làm mới
+          </Button>
           {selectedIds.length > 0 && (
             <Button variant="danger" icon={Trash2} onClick={() => setBulkDeleteModalOpen(true)}>
               Xóa {selectedIds.length} mục

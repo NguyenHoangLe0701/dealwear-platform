@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Search, Filter, Image as ImageIcon, Recycle,
-  Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle
+  Check, X, AlertTriangle, Eye, ShieldCheck, Clock, CheckCircle2, XCircle, RefreshCw
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Card from '../../components/ui/Card';
@@ -434,7 +434,7 @@ const getSecondhandColumns = (handleReview) => [
   }
 ];
 
-const SecondhandHeader = ({ mode, onToggleMode }) => (
+const SecondhandHeader = ({ mode, onToggleMode, onReload, loading }) => (
   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
     <div>
       <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
@@ -445,30 +445,42 @@ const SecondhandHeader = ({ mode, onToggleMode }) => (
         Kiểm duyệt các mặt hàng Secondhand do người dùng ký gửi trước khi hiển thị lên nền tảng.
       </p>
     </div>
-    <div className="flex items-center gap-2 bg-surface-800/80 p-1.5 rounded-xl border border-surface-700 shrink-0">
-      <span className="text-xs font-semibold text-surface-400 pl-2">Chế độ:</span>
+    <div className="flex items-center gap-3 shrink-0">
       <button
         type="button"
-        onClick={() => onToggleMode('mock')}
-        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-          mode === 'mock'
-            ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
-            : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
-        }`}
+        onClick={onReload}
+        disabled={loading}
+        className="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-surface-800 text-surface-200 hover:bg-surface-700 border border-surface-700 flex items-center gap-1.5 cursor-pointer shadow-md"
       >
-        <span>🧪 Giả Lập (Mock)</span>
+        <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand-400' : ''}`} />
+        <span>Làm mới</span>
       </button>
-      <button
-        type="button"
-        onClick={() => onToggleMode('real')}
-        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-          mode === 'real'
-            ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
-            : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
-        }`}
-      >
-        <span>⚡ Thực Tế (Live BE)</span>
-      </button>
+
+      <div className="flex items-center gap-2 bg-surface-800/80 p-1.5 rounded-xl border border-surface-700">
+        <span className="text-xs font-semibold text-surface-400 pl-2">Chế độ:</span>
+        <button
+          type="button"
+          onClick={() => onToggleMode('mock')}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+            mode === 'mock'
+              ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
+              : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
+          }`}
+        >
+          <span>🧪 Giả Lập (Mock)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onToggleMode('real')}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+            mode === 'real'
+              ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
+              : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
+          }`}
+        >
+          <span>⚡ Thực Tế (Live BE)</span>
+        </button>
+      </div>
     </div>
   </div>
 );
@@ -850,7 +862,7 @@ export default function SecondhandAdminPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <SecondhandHeader mode={mode} onToggleMode={handleToggleMode} />
+      <SecondhandHeader mode={mode} onToggleMode={handleToggleMode} onReload={fetchItems} loading={loading} />
 
       <SecondhandTabs
         activeTab={activeTab}
