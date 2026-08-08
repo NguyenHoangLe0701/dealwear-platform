@@ -38,8 +38,18 @@ public class MaintenanceModeFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
 
-        // Bỏ qua các API Admin, Actuator và Health check để Admin có thể duy trì thao tác và tắt chế độ bảo trì
-        if (path.startsWith("/api/admin") || path.startsWith("/api/v1/admin") || path.contains("/admin/") || path.startsWith("/actuator") || path.startsWith("/nginx-health")) {
+        // Bỏ qua các API Admin, Actuator, Health check và Auth login
+        // để Admin có thể đăng nhập qua trang bảo trì và tắt chế độ bảo trì
+        if (path.startsWith("/api/admin")
+                || path.startsWith("/api/v1/admin")
+                || path.contains("/admin/")
+                || path.startsWith("/actuator")
+                || path.startsWith("/nginx-health")
+                || path.contains("/auth/login")
+                || path.contains("/auth/system-settings")
+                || path.contains("/auth/verify-reset-otp")
+                || path.contains("/auth/otp/send")
+                || path.contains("/auth/otp/verify")) {
             return chain.filter(exchange);
         }
 
