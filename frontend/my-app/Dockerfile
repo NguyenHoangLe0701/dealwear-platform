@@ -19,14 +19,14 @@ RUN npm run build
 FROM nginx:1.25-alpine
 RUN addgroup -S dealwear && adduser -S dealwear -G dealwear
 
-# Copy the build output
+# Copy the build output & Nginx config with React SPA try_files support
 COPY --from=build /app/frontend/my-app/dist /usr/share/nginx/html
+COPY frontend/my-app/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Setup permissions for non-root
 RUN chown -R dealwear:dealwear /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx/conf.d \
     && touch /tmp/nginx.pid && chown dealwear:dealwear /tmp/nginx.pid \
-    && sed -i 's|/var/run/nginx.pid|/tmp/nginx.pid|g' /etc/nginx/nginx.conf \
-    && sed -i 's|listen       80;|listen       8080;|g' /etc/nginx/conf.d/default.conf
+    && sed -i 's|/var/run/nginx.pid|/tmp/nginx.pid|g' /etc/nginx/nginx.conf
 USER dealwear
 EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]

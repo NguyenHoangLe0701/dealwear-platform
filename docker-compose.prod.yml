@@ -27,9 +27,9 @@ services:
       - "8000:8080"
       - "443:8443"
     volumes:
-      # HTTP-only mode cho lần deploy đầu (chưa có SSL cert)
-      # Đổi sang nginx.prod.conf sau khi có domain + SSL
-      - ./infrastructure/nginx/nginx.http.conf:/etc/nginx/nginx.conf:ro
+      # Production HTTPS (Cloudflare Origin CA SSL)
+      - ./infrastructure/nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
       - certbot_www:/var/www/certbot
     deploy:
       resources:
