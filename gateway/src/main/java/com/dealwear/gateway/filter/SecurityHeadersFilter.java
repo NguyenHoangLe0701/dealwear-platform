@@ -44,11 +44,12 @@ public class SecurityHeadersFilter implements GlobalFilter, Ordered {
                 headers.add(HEADER_PERMISSIONS_POLICY, "camera=(), microphone=(), geolocation=()");
                 headers.add(HEADER_CONTENT_SECURITY_POLICY,
                         "default-src 'self'; " +
-                        "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com; " +
+                        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://cdnjs.cloudflare.com; " +
+                        "worker-src 'self' blob:; " +
                         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-                        "font-src 'self' https://fonts.gstatic.com; " +
-                        "img-src 'self' data: https:; " +
-                        "connect-src 'self' https: wss:; " +
+                        "font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; " +
+                        "img-src 'self' data: https: blob:; " +
+                        "connect-src 'self' https: wss: blob: data: https://lottie.host https://*.lottiefiles.com; " +
                         "frame-src https://www.google.com; " +
                         "frame-ancestors 'none'");
                 headers.remove("Server");
