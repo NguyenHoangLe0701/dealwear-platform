@@ -256,9 +256,9 @@ services:
       context: .
       dockerfile: frontend/my-app/Dockerfile
       args:
-        - VITE_API_URL=${VITE_API_URL:-http://localhost:8000/api/v1}
-        - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL:-http://localhost:8000/api/auth}
-        - VITE_OAUTH2_REDIRECT_URI=${VITE_OAUTH2_REDIRECT_URI:-http://localhost:8000/oauth2/redirect}
+        - VITE_API_URL=${VITE_API_URL:-/api/v1}
+        - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL:-/api}
+        - VITE_OAUTH2_REDIRECT_URI=${VITE_OAUTH2_REDIRECT_URI:-https://dealwear.online/oauth2/redirect}
     container_name: frontend-service
     restart: unless-stopped
     deploy:
