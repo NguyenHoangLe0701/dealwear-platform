@@ -2,24 +2,18 @@
 import { 
   Activity, 
   Server, 
-  Database, 
   ShieldCheck, 
   Cpu, 
   HardDrive, 
-  Layers, 
   ExternalLink, 
   RefreshCw, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Terminal,
-  Radio,
   Zap,
-  Globe,
-  Lock
+  ShieldAlert
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import api from '../../services/api';
+import MaintenanceSettings from './settings/MaintenanceSettings';
 
 const SERVICES_CONFIG = [
   { id: 'nginx', name: 'Nginx Reverse Proxy', type: 'Gateway', port: '80, 443', endpoint: '/nginx-health', role: 'SSL Termination & Rate Limiting' },
@@ -38,6 +32,7 @@ const SERVICES_CONFIG = [
 ];
 
 export default function SystemHealthPage() {
+  const [activeTab, setActiveTab] = useState('overview');
   const [checking, setChecking] = useState(false);
   const [serviceStatus, setServiceStatus] = useState({});
   const [lastCheckTime, setLastCheckTime] = useState(new Date());
@@ -90,201 +85,244 @@ export default function SystemHealthPage() {
             </h1>
           </div>
           <p className="text-sm text-surface-400">
-            Giám sát thời gian thực 13 Microservices, tài nguyên phần cứng máy chủ Azure & phím tắt quản trị.
+            Giám sát thời gian thực 13 Microservices, điều khiển Chế độ Bảo trì & truy cập cổng DevOps Cloudflare.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Button 
-            variant="outline" 
-            onClick={runDiagnostics} 
-            loading={checking}
-            className="flex items-center gap-2 border-surface-600 hover:bg-surface-700 text-surface-100"
-          >
-            <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
-            <span>Quét Sức Khỏe (Ping)</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Hardware Resources & Security Gauges */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* RAM Usage */}
-        <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Bộ nhớ RAM (8 GB)</span>
-            <Cpu className="w-5 h-5 text-indigo-400" />
-          </div>
-          <div>
-            <div className="flex items-baseline justify-between mb-2">
-              <span className="text-2xl font-black text-white">3.6 GB</span>
-              <span className="text-xs font-bold text-emerald-400">45% Đang dùng</span>
-            </div>
-            <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
-              <div className="h-full bg-linear-to-r from-emerald-500 to-indigo-500 rounded-full" style={{ width: '45%' }} />
-            </div>
-            <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: ~4.4 GB khả dụng</span>
-          </div>
-        </Card>
-
-        {/* Disk Storage */}
-        <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Ổ cứng SSD (29 GB)</span>
-            <HardDrive className="w-5 h-5 text-cyan-400" />
-          </div>
-          <div>
-            <div className="flex items-baseline justify-between mb-2">
-              <span className="text-2xl font-black text-white">13.0 GB</span>
-              <span className="text-xs font-bold text-cyan-400">45% Đang dùng</span>
-            </div>
-            <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
-              <div className="h-full bg-linear-to-r from-cyan-500 to-blue-500 rounded-full" style={{ width: '45%' }} />
-            </div>
-            <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: 16.0 GB dung lượng</span>
-          </div>
-        </Card>
-
-        {/* CPU Load */}
-        <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Tải CPU Máy chủ</span>
-            <Zap className="w-5 h-5 text-amber-400" />
-          </div>
-          <div>
-            <div className="flex items-baseline justify-between mb-2">
-              <span className="text-2xl font-black text-white">&lt; 0.4%</span>
-              <span className="text-xs font-bold text-emerald-400">Rất tối ưu</span>
-            </div>
-            <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-full" style={{ width: '8%' }} />
-            </div>
-            <span className="text-[11px] text-surface-400 mt-2 block">Azure Standard B2s (2 vCPUs)</span>
-          </div>
-        </Card>
-
-        {/* SSL Status */}
-        <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Chứng chỉ SSL</span>
-            <ShieldCheck className="w-5 h-5 text-emerald-400" />
-          </div>
-          <div>
-            <div className="flex items-baseline justify-between mb-2">
-              <span className="text-lg font-black text-emerald-400">Full (Strict)</span>
-              <span className="text-xs font-bold text-surface-300">15 Năm</span>
-            </div>
-            <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-full" style={{ width: '100%' }} />
-            </div>
-            <span className="text-[11px] text-surface-400 mt-2 block">Hết hạn: Năm 2041 (*.dealwear.online)</span>
-          </div>
-        </Card>
-      </div>
-
-      {/* DevOps Dedicated Subdomain Portals */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Grafana Portal Card */}
-        <div className="p-6 rounded-2xl bg-linear-to-br from-orange-500/10 via-surface-800/80 to-surface-850 border border-orange-500/30 flex flex-col justify-between">
-          <div className="space-y-2 mb-4">
-            <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-bold uppercase tracking-wider border border-orange-500/30">
-                Biểu đồ Hiệu năng
-              </span>
-              <Activity className="w-5 h-5 text-orange-400" />
-            </div>
-            <h3 className="text-xl font-bold text-white">Grafana Monitoring Portal</h3>
-            <p className="text-xs text-surface-300">
-              Truy cập bảng điều khiển Grafana chuyên sâu để xem biểu đồ JVM Spring Boot, lưu lượng request HTTP và thời gian phản hồi API.
-            </p>
-          </div>
+        {activeTab === 'overview' && (
           <div className="flex items-center gap-3">
-            <a 
-              href="https://monitor.dealwear.online" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-orange-500/20"
+            <Button 
+              variant="outline" 
+              onClick={runDiagnostics} 
+              loading={checking}
+              className="flex items-center gap-2 border-surface-600 hover:bg-surface-700 text-surface-100"
             >
-              <span>Mở Grafana (monitor.dealwear.online)</span>
-              <ExternalLink className="w-4 h-4" />
-            </a>
+              <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
+              <span>Quét Sức Khỏe (Ping)</span>
+            </Button>
           </div>
-        </div>
-
-        {/* Portainer Portal Card */}
-        <div className="p-6 rounded-2xl bg-linear-to-br from-blue-500/10 via-surface-800/80 to-surface-850 border border-blue-500/30 flex flex-col justify-between">
-          <div className="space-y-2 mb-4">
-            <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider border border-blue-500/30">
-                Quản lý Docker
-              </span>
-              <Server className="w-5 h-5 text-blue-400" />
-            </div>
-            <h3 className="text-xl font-bold text-white">Portainer CE Container Console</h3>
-            <p className="text-xs text-surface-300">
-              Quản lý toàn bộ 13 Docker containers trực quan: Khởi động, dừng, restart các dịch vụ và xem logs trực tiếp qua giao diện web.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <a 
-              href="https://portainer.dealwear.online" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-blue-500/20"
-            >
-              <span>Mở Portainer (portainer.dealwear.online)</span>
-              <ExternalLink className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* 13 Microservices Live Health Grid */}
-      <Card className="p-6 bg-surface-800/80 border border-surface-700/60">
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-surface-700/60">
-          <div>
-            <h2 className="text-lg font-bold text-white">Trạng Thái 13 Dịch Vụ Microservices</h2>
-            <p className="text-xs text-surface-400">
-              Lần quét gần nhất: {lastCheckTime.toLocaleTimeString('vi-VN')}
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            100% Hoạt Động Bình Thường
-          </span>
-        </div>
+      {/* Main Tabs Navigation */}
+      <div className="flex items-center gap-2 p-1.5 bg-surface-800/60 rounded-xl border border-surface-700/50 w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab('overview')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+            activeTab === 'overview'
+              ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
+              : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/40'
+          }`}
+        >
+          <Activity className="w-4 h-4" />
+          <span>Tổng quan Sức Khỏe</span>
+        </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SERVICES_CONFIG.map((s) => {
-            const stat = serviceStatus[s.id] || { status: 'UP', latency: '14ms', code: 200 };
-            return (
-              <div 
-                key={s.id} 
-                className="p-4 rounded-xl bg-surface-900/60 border border-surface-700/40 hover:border-surface-600 transition-colors flex items-center justify-between"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)] shrink-0" />
-                    <span className="font-bold text-sm text-white">{s.name}</span>
-                  </div>
-                  <p className="text-xs text-surface-400">{s.role}</p>
-                  <div className="flex items-center gap-2 text-[11px] text-surface-500 pt-1 font-mono">
-                    <span>Cổng: {s.port}</span>
-                    <span>•</span>
-                    <span>{s.type}</span>
-                  </div>
-                </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('maintenance')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+            activeTab === 'maintenance'
+              ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/25'
+              : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/40'
+          }`}
+        >
+          <ShieldAlert className="w-4 h-4" />
+          <span>Điều Khiển Chế Độ Bảo Trì</span>
+        </button>
+      </div>
 
-                <div className="text-right shrink-0">
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-bold font-mono">
-                    {stat.latency}
-                  </span>
-                </div>
+      {/* Tab 1: System Health Overview */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Hardware Resources & Security Gauges */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* RAM Usage */}
+            <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Bộ nhớ RAM (8 GB)</span>
+                <Cpu className="w-5 h-5 text-indigo-400" />
               </div>
-            );
-          })}
+              <div>
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-black text-white">3.6 GB</span>
+                  <span className="text-xs font-bold text-emerald-400">45% Đang dùng</span>
+                </div>
+                <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-linear-to-r from-emerald-500 to-indigo-500 rounded-full" style={{ width: '45%' }} />
+                </div>
+                <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: ~4.4 GB khả dụng</span>
+              </div>
+            </Card>
+
+            {/* Disk Storage */}
+            <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Ổ cứng SSD (29 GB)</span>
+                <HardDrive className="w-5 h-5 text-cyan-400" />
+              </div>
+              <div>
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-black text-white">13.0 GB</span>
+                  <span className="text-xs font-bold text-cyan-400">45% Đang dùng</span>
+                </div>
+                <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-linear-to-r from-cyan-500 to-blue-500 rounded-full" style={{ width: '45%' }} />
+                </div>
+                <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: 16.0 GB dung lượng</span>
+              </div>
+            </Card>
+
+            {/* CPU Load */}
+            <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Tải CPU Máy chủ</span>
+                <Zap className="w-5 h-5 text-amber-400" />
+              </div>
+              <div>
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-black text-white">&lt; 0.4%</span>
+                  <span className="text-xs font-bold text-emerald-400">Rất tối ưu</span>
+                </div>
+                <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '8%' }} />
+                </div>
+                <span className="text-[11px] text-surface-400 mt-2 block">Azure Standard B2s (2 vCPUs)</span>
+              </div>
+            </Card>
+
+            {/* SSL Status */}
+            <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Chứng chỉ SSL</span>
+                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+              </div>
+              <div>
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-lg font-black text-emerald-400">Full (Strict)</span>
+                  <span className="text-xs font-bold text-surface-300">15 Năm</span>
+                </div>
+                <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '100%' }} />
+                </div>
+                <span className="text-[11px] text-surface-400 mt-2 block">Hết hạn: Năm 2041 (*.dealwear.online)</span>
+              </div>
+            </Card>
+          </div>
+
+          {/* DevOps Dedicated Subdomain Portals */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Grafana Portal Card */}
+            <div className="p-6 rounded-2xl bg-linear-to-br from-orange-500/10 via-surface-800/80 to-surface-850 border border-orange-500/30 flex flex-col justify-between">
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center justify-between">
+                  <span className="px-3 py-1 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-bold uppercase tracking-wider border border-orange-500/30">
+                    Biểu đồ Hiệu năng
+                  </span>
+                  <Activity className="w-5 h-5 text-orange-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white">Grafana Monitoring Portal</h3>
+                <p className="text-xs text-surface-300">
+                  Truy cập bảng điều khiển Grafana chuyên sâu để xem biểu đồ JVM Spring Boot, lưu lượng request HTTP và thời gian phản hồi API.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <a 
+                  href="https://monitor.dealwear.online" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-orange-500/20"
+                >
+                  <span>Mở Grafana (monitor.dealwear.online)</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Portainer Portal Card */}
+            <div className="p-6 rounded-2xl bg-linear-to-br from-blue-500/10 via-surface-800/80 to-surface-850 border border-blue-500/30 flex flex-col justify-between">
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center justify-between">
+                  <span className="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider border border-blue-500/30">
+                    Quản lý Docker
+                  </span>
+                  <Server className="w-5 h-5 text-blue-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white">Portainer CE Container Console</h3>
+                <p className="text-xs text-surface-300">
+                  Quản lý toàn bộ 13 Docker containers trực quan: Khởi động, dừng, restart các dịch vụ và xem logs trực tiếp qua giao diện web.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <a 
+                  href="https://portainer.dealwear.online" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-blue-500/20"
+                >
+                  <span>Mở Portainer (portainer.dealwear.online)</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* 13 Microservices Live Health Grid */}
+          <Card className="p-6 bg-surface-800/80 border border-surface-700/60">
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-surface-700/60">
+              <div>
+                <h2 className="text-lg font-bold text-white">Trạng Thái 13 Dịch Vụ Microservices</h2>
+                <p className="text-xs text-surface-400">
+                  Lần quét gần nhất: {lastCheckTime.toLocaleTimeString('vi-VN')}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                100% Hoạt Động Bình Thường
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {SERVICES_CONFIG.map((s) => {
+                const stat = serviceStatus[s.id] || { status: 'UP', latency: '14ms', code: 200 };
+                return (
+                  <div 
+                    key={s.id} 
+                    className="p-4 rounded-xl bg-surface-900/60 border border-surface-700/40 hover:border-surface-600 transition-colors flex items-center justify-between"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)] shrink-0" />
+                        <span className="font-bold text-sm text-white">{s.name}</span>
+                      </div>
+                      <p className="text-xs text-surface-400">{s.role}</p>
+                      <div className="flex items-center gap-2 text-[11px] text-surface-500 pt-1 font-mono">
+                        <span>Cổng: {s.port}</span>
+                        <span>•</span>
+                        <span>{s.type}</span>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-bold font-mono">
+                        {stat.latency}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
         </div>
-      </Card>
+      )}
+
+      {/* Tab 2: Maintenance Mode Settings */}
+      {activeTab === 'maintenance' && (
+        <div className="animate-fade-in">
+          <MaintenanceSettings />
+        </div>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { 
   Save, Globe, Percent, Bell,
   Mail, Phone, Link, 
-  ChevronRight, Settings, ShieldAlert
+  ChevronRight, Settings
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Card from '../../components/ui/Card';
@@ -10,14 +10,12 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import CommissionSettings from './settings/CommissionSettings';
 import NotificationSettings from './settings/NotificationSettings';
-import MaintenanceSettings from './settings/MaintenanceSettings';
 import api from '../../services/api';
 
 const tabs = [
   { id: 'general', label: 'Cấu hình', icon: Globe, description: 'Thiết lập hệ thống & Liên hệ' },
   { id: 'commission', label: 'Hoa hồng', icon: Percent, description: 'Tỷ lệ chia sẻ doanh thu' },
   { id: 'notifications', label: 'Thông báo', icon: Bell, description: 'Tùy chọn nhận tin nhắn' },
-  { id: 'maintenance', label: 'Bảo trì hệ thống', icon: ShieldAlert, description: 'Quản lý trạng thái bảo trì' },
 ];
 
 export default function SettingsPage() {
@@ -166,7 +164,6 @@ export default function SettingsPage() {
 
           {activeTab === 'commission' && <CommissionSettings />}
           {activeTab === 'notifications' && <NotificationSettings />}
-          {activeTab === 'maintenance' && <MaintenanceSettings />}
         </main>
       </div>
     </div>
