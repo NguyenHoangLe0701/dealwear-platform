@@ -192,10 +192,14 @@ jobs:
     steps:
       - name: SSH & Deploy
         uses: appleboy/ssh-action@master
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
+          GHCR_USER: ${{ github.repository_owner }}
         with:
           host: ${{ secrets.AZURE_VM_HOST }}
           username: ${{ secrets.AZURE_VM_USER }}
           key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
           command_timeout: 10m
           script: |
             set -e
@@ -204,25 +208,21 @@ jobs:
             # Pull code mới nhất
             git pull origin main
 
-            # Login GHCR dùng PAT giới hạn (read:packages only, không phải GITHUB_TOKEN)
-            echo "$GHCR_TOKEN" | docker login ghcr.io \
-              -u "$GHCR_USER" --password-stdin
+            # Login GHCR dùng PAT nếu có
+            if [ -n "$GHCR_TOKEN" ] && [ -n "$GHCR_USER" ]; then
+              echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            fi
 
-            # Pull images đã build sẵn từ GHCR
-            docker compose -f docker-compose.prod.yml pull
+            # Pull images đã build sẵn từ GHCR hoặc fallback build
+            docker compose -f docker-compose.prod.yml pull || true
 
             # Restart các service có image mới, giữ nguyên data volumes
-            docker compose -f docker-compose.prod.yml up -d --no-build
+            docker compose -f docker-compose.prod.yml up -d --no-build || docker compose -f docker-compose.prod.yml up -d --build
 
             # Dọn image cũ để giải phóng disk
             docker image prune -f
 
             echo "✅ Deploy thành công lúc $(date)"
-        env:
-          # SECURITY: Dùng GHCR PAT (read:packages) thay vì GITHUB_TOKEN
-          # Tạo tại: GitHub → Settings → Developer Settings → PAT → scope: read:packages
-          GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
-          GHCR_USER: ${{ github.repository_owner }}
 
   # ═══════════════════════════════════════════════════════
   # Stage 5: Notify Dev Team via Telegram
