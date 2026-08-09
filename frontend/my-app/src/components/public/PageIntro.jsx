@@ -1,14 +1,13 @@
 /**
  * PageIntro — Cinematic reveal animation (Aristide Benoist style)
- * Hai tấm panel đen tách đôi từ giữa màn hình, hiện chữ DEALWEAR rồi biến mất.
+ * Hai tấm panel đen tách đôi từ giữa màn hình, hiện chữ DEALWEAR rồi biến mất mượt mà.
  */
 import { useState, useEffect } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import PropTypes from 'prop-types';
 
-// Named aliases — satisfies ESLint no-unused-vars & SonarLint S6770 PascalCase rule
-const MotionDiv = m.div;
-const MotionSpan = m.span;
+const MotionDiv = motion.div;
+const MotionSpan = motion.span;
 
 const PANEL_EASE = [0.76, 0, 0.24, 1];
 
@@ -16,8 +15,8 @@ export default function PageIntro({ onComplete = () => {} }) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    // Hiển thị logo → sau 1.8s bắt đầu mở ra
-    const t = setTimeout(() => setVisible(false), 1800);
+    // Hiển thị logo → sau 1.2s tự động tách 2 panel mở ra
+    const t = setTimeout(() => setVisible(false), 1200);
     return () => clearTimeout(t);
   }, []);
 
@@ -33,93 +32,84 @@ export default function PageIntro({ onComplete = () => {} }) {
         >
           {/* ── Top panel ── */}
           <MotionDiv
-            className="absolute top-0 left-0 right-0 bg-slate-100 dark:bg-[#0a0a0c] transition-colors duration-300"
+            className="absolute top-0 left-0 right-0 bg-[#080B10]"
             style={{ height: '50%' }}
             variants={{
               visible: { y: 0 },
               exit: {
                 y: '-101%',
-                transition: { duration: 1.2, ease: PANEL_EASE, delay: 0 },
+                transition: { duration: 0.9, ease: PANEL_EASE, delay: 0.1 },
               },
             }}
           />
 
           {/* ── Bottom panel ── */}
           <MotionDiv
-            className="absolute bottom-0 left-0 right-0 bg-slate-100 dark:bg-[#0a0a0c] transition-colors duration-300"
+            className="absolute bottom-0 left-0 right-0 bg-[#080B10]"
             style={{ height: '50%' }}
             variants={{
               visible: { y: 0 },
               exit: {
                 y: '101%',
-                transition: { duration: 1.2, ease: PANEL_EASE, delay: 0 },
+                transition: { duration: 0.9, ease: PANEL_EASE, delay: 0.1 },
               },
             }}
           />
 
           {/* ── Horizontal seam line ── */}
           <MotionDiv
-            className="absolute left-0 right-0 bg-gray-300/80 dark:bg-white/10"
+            className="absolute left-0 right-0 bg-brand-500/30"
             style={{ top: '50%', height: '1px' }}
             variants={{
-              visible: { scaleX: 1 },
-              exit: { scaleX: 0, transition: { duration: 0.3 } },
+              visible: { scaleX: 1, opacity: 1 },
+              exit: { scaleX: 0, opacity: 0, transition: { duration: 0.25 } },
             }}
           />
 
           {/* ── Logo + progress dots ── */}
           <MotionDiv
-            className="absolute inset-0 flex flex-col items-center justify-center gap-6 select-none"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-4 select-none z-10"
             variants={{
               visible: { opacity: 1 },
-              exit: { opacity: 0, transition: { duration: 0.25 } },
+              exit: { opacity: 0, transition: { duration: 0.2 } },
             }}
           >
             {/* Brand name */}
             <MotionSpan
-              className="font-black tracking-[0.5em] text-[clamp(2rem,6vw,4.5rem)] leading-none text-brand-600 dark:text-brand-400"
-              style={{
-                fontFamily: "'Impact','Arial Black',sans-serif",
-              }}
-              variants={{
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] },
-                },
-              }}
-              initial={{ opacity: 0, y: 32 }}
+              className="font-black tracking-[0.35em] sm:tracking-[0.5em] text-3xl sm:text-5xl lg:text-6xl uppercase text-[#5865F2] drop-shadow-[0_0_30px_rgba(88,101,242,0.4)]"
+              initial={{ opacity: 0, scale: 0.92, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
               DEALWEAR
             </MotionSpan>
 
             {/* Tagline */}
             <MotionSpan
-              className="text-[10px] font-bold tracking-[0.4em] uppercase text-brand-700 dark:text-brand-500"
+              className="text-[11px] sm:text-xs font-bold tracking-[0.35em] uppercase text-[#5865F2]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.9 }}
+              transition={{ duration: 0.4, delay: 0.3 }}
             >
-              Deals tốt nhất
+              DEALS TỐT NHẤT
             </MotionSpan>
 
             {/* Animated dots */}
             <MotionDiv
-              className="flex items-center gap-2 mt-2"
+              className="flex items-center gap-2 mt-1"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1.1, duration: 0.4 }}
+              transition={{ delay: 0.4, duration: 0.3 }}
             >
               {[0, 1, 2].map((i) => (
                 <MotionSpan
                   key={i}
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ background: 'var(--color-brand-500)' }}
-                  animate={{ opacity: [0.2, 1, 0.2] }}
+                  className="w-1.5 h-1.5 rounded-full bg-[#5865F2]"
+                  animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
                   transition={{
-                    duration: 1,
+                    duration: 0.9,
                     repeat: Infinity,
-                    delay: i * 0.22,
+                    delay: i * 0.2,
                     ease: 'easeInOut',
                   }}
                 />
@@ -135,4 +125,5 @@ export default function PageIntro({ onComplete = () => {} }) {
 PageIntro.propTypes = {
   onComplete: PropTypes.func,
 };
+
 

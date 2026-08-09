@@ -165,7 +165,7 @@ export default function PublicFooter() {
                   {generalSettings.sitename}
                 </span>
                 <span className="text-[11px] font-bold uppercase tracking-widest mt-1 text-brand-500">
-                  Deals tốt nhất
+                  DEALS TỐT NHẤT
                 </span>
               </div>
             </Link>

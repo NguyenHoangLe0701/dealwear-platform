@@ -19,6 +19,7 @@ import { useShops } from '../../store/ShopContext';
 import { formatCurrency } from '../../utils/formatters';
 import api from '../../services/api';
 import ProductContactModal from '../../components/public/ProductContactModal';
+import auagptImg from '../../image/auagpt.jpg';
 
 const MotionDiv = motion.div;
 const MotionImg = motion.img;
@@ -303,15 +304,27 @@ RelatedProductsSection.propTypes = {
   shopSlug: PropTypes.string,
 };
 
+function resolveShopLogo(shopLogo, shopSlug) {
+  if (!shopLogo && !shopSlug) return null;
+  if (shopLogo && (shopLogo.includes('auagpt') || shopLogo.startsWith('/src/image/'))) return auagptImg;
+  if (shopSlug === 'aphiau-garments' || shopSlug === 'au-agpt') return auagptImg;
+  if (shopLogo && (shopLogo.startsWith('http://') || shopLogo.startsWith('https://') || shopLogo.startsWith('data:'))) return shopLogo;
+  return null;
+}
+
 /* Sub-component: Shop Brand Badge */
 function ShopBrandBadge({ shopLogo, shopName, shopSlug }) {
+  const [imgErr, setImgErr] = useState(false);
+  const resolvedLogo = resolveShopLogo(shopLogo, shopSlug);
+
   return (
     <div className="flex items-center justify-between border-b border-gray-100 dark:border-surface-800/80 pb-4">
       <div className="flex items-center gap-3">
-        {shopLogo ? (
+        {resolvedLogo && !imgErr ? (
           <img 
-            src={shopLogo} 
+            src={resolvedLogo} 
             alt={shopName} 
+            onError={() => setImgErr(true)}
             className="w-10 h-10 rounded-full object-cover shadow-md border border-purple-500/30 shrink-0" 
           />
         ) : (

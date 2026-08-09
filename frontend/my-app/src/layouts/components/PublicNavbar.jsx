@@ -313,14 +313,14 @@ export default function PublicNavbar() {
   useEffect(() => {
     let active = true;
     const timer = setTimeout(async () => {
-      if (!searchQuery || !searchQuery.trim()) {
+      if (!searchQuery?.trim()) {
         setSearchResults([]);
         setShowDropdown(false);
         return;
       }
       try {
         const res = await fetchProductsApi({ keyword: searchQuery.trim(), page: 0, size: 6 });
-        if (active && res && res.success && res.data && Array.isArray(res.data.content)) {
+        if (active && res?.success && Array.isArray(res?.data?.content)) {
           const items = res.data.content.map(p => ({
             id: `prod-${p.id}`,
             label: p.name,
@@ -424,7 +424,7 @@ export default function PublicNavbar() {
                   DealWear
                 </span>
                 <span className={`text-[11px] font-bold uppercase tracking-widest mt-1 transition-colors duration-200 ${styles.logoSub}`}>
-                  Deals tốt nhất
+                  DEALS TỐT NHẤT
                 </span>
               </div>
             </Link>

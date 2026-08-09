@@ -30,6 +30,7 @@ import PageIntro from '../../components/public/PageIntro';
 import { useTheme } from '../../store/ThemeContext';
 import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
+import auagptImg from '../../image/auagpt.jpg';
 
 
 function parseGalleryImages(product) {
@@ -280,18 +281,23 @@ function ShopRow({ shop }) {
     .filter(p => p.status && (p.status.toUpperCase() === 'APPROVED' || p.status.toUpperCase() === 'ACTIVE'))
     .slice(0, shop.displayLimit || 8);
 
+  let resolvedLogo = shop.logo || shop.coverImage;
+  if (shop.logo?.includes('auagpt') || shop.logo?.startsWith('/src/image/') || shop.slug === 'aphiau-garments') {
+    resolvedLogo = auagptImg;
+  }
+
   return (
     <div className="mb-20 pb-12 border-b border-gray-100 dark:border-surface-800/60 last:border-b-0 last:pb-0">
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-xl overflow-hidden bg-gray-100 dark:bg-surface-800 flex items-center justify-center shrink-0 border border-gray-200/50 dark:border-surface-700/50">
-            {logoErr || (!shop.logo && !shop.coverImage) ? (
+            {logoErr || !resolvedLogo ? (
               <Store className="w-6 h-6 text-gray-400" />
             ) : (
               <img 
                 loading="lazy" 
-                src={shop.logo || shop.coverImage} 
+                src={resolvedLogo} 
                 alt={shop.name} 
                 className="w-full h-full object-cover" 
                 onError={() => setLogoErr(true)} 
