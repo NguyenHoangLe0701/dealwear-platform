@@ -11,9 +11,8 @@ route:
 receivers:
   - name: 'telegram_bot'
     telegram_configs:
-      # TODO: REPLACE THESE WITH YOUR ACTUAL BOT TOKEN AND CHAT ID
-      - bot_token: 'YOUR_TELEGRAM_BOT_TOKEN'
-        chat_id: 'YOUR_TELEGRAM_CHAT_ID'
+      - bot_token: '8797667003:AAEBMGT1u_ChVEISac6ewI5y_wokTC-T0KU'
+        chat_id: -1004380001798
         api_url: 'https://api.telegram.org'
         parse_mode: 'HTML'
         message: |-
