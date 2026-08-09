@@ -23,8 +23,9 @@ services:
     container_name: nginx-proxy
     restart: unless-stopped
     ports:
+      - "80:8080"
       - "8000:8080"
-      # - "8443:8443"   # Uncomment sau khi cấu hình SSL cert
+      - "443:8443"
     volumes:
       # HTTP-only mode cho lần deploy đầu (chưa có SSL cert)
       # Đổi sang nginx.prod.conf sau khi có domain + SSL
