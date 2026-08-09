@@ -13,13 +13,13 @@ import {
   DollarSign,
   FileBarChart,
   Target,
-  ShoppingCart,
   MessageSquare,
   Bell,
   Store,
   Database,
   Tag,
-  BarChart3
+  BarChart3,
+  Activity
 } from 'lucide-react';
 
 const adminMenuGroups = [
@@ -54,6 +54,7 @@ const adminMenuGroups = [
   {
     group: 'Hệ thống Quản trị',
     items: [
+      { id: 'system-health', label: 'Sức khỏe & Vận hành Server', icon: Activity, path: '/admin/system-health' },
       { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
       { id: 'affiliate-applications', label: 'Duyệt Affiliate', icon: Users, path: '/admin/affiliate-applications' },
       { id: 'logs', label: 'Nhật ký & Webhooks', icon: Database, path: '/admin/webhook-logs' },

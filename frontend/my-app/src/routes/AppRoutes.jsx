@@ -36,6 +36,7 @@ import CrawlerJobsPage from '../pages/admin/CrawlerJobsPage';
 import AiProcessingPage from '../pages/admin/AiProcessingPage';
 import WorkflowStatusPage from '../pages/admin/WorkflowStatusPage';
 import CategoryManagementPage from '../pages/admin/CategoryManagementPage';
+import SystemHealthPage from '../pages/admin/SystemHealthPage';
 
 // Public pages
 import HomePage from '../pages/public/HomePage';
@@ -130,6 +131,7 @@ const router = createBrowserRouter([
       { path: 'ai-processing', element: <AiProcessingPage /> },
       { path: 'workflow-status', element: <WorkflowStatusPage /> },
       { path: 'categories', element: <CategoryManagementPage /> },
+      { path: 'system-health', element: <SystemHealthPage /> },
     ],
   },
 ]);
