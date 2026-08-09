@@ -51,6 +51,8 @@ out/
 *.key
 *.pub
 *.sig
+# Azure VM SSH Key (explicit — never commit)
+vm-dealwear-backend_key.pem
 # Other secrets
 secrets/
 credentials/
@@ -117,3 +119,15 @@ buildNumber.properties
 .mvn/wrapper/maven-wrapper.jar
 # Helm local secrets
 infrastructure/helm/dealwear/local-secrets.yaml
+
+# ======================
+# Local Test Automation & Tools (Private)
+# ======================
+tests/
+tests/*
+playwright-report/
+results.json
+results.xml
+Trello auto task/
+
+

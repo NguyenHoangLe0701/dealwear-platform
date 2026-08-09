@@ -6,6 +6,14 @@ x-logging: &default-logging
     max-size: "10m"
     max-file: "3"
 
+# ─────────────────────────────────────────────────────────────────
+# Shared security env block — disable Swagger & restrict health info
+# ─────────────────────────────────────────────────────────────────
+x-security-env: &security-env
+  SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+  SPRINGDOC_API_DOCS_ENABLED: "false"
+  MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: "when-authorized"
+
 services:
   # ═══ Nginx Reverse Proxy (Layer 7 — Entry Point) ═══
   nginx:
@@ -16,10 +24,11 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8080"
-      - "8443:8443"
+      # - "8443:8443"   # Uncomment sau khi cấu hình SSL cert
     volumes:
-      - ./infrastructure/nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
-      - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
+      # HTTP-only mode cho lần deploy đầu (chưa có SSL cert)
+      # Đổi sang nginx.prod.conf sau khi có domain + SSL
+      - ./infrastructure/nginx/nginx.http.conf:/etc/nginx/nginx.conf:ro
       - certbot_www:/var/www/certbot
     deploy:
       resources:
@@ -38,7 +47,7 @@ services:
     container_name: redis-cache
     restart: unless-stopped
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:6379:6379"   # ✅ Chỉ localhost
     command: >
       redis-server
       --requirepass ${REDIS_PASSWORD}
@@ -66,8 +75,11 @@ services:
     container_name: rabbitmq-broker
     restart: unless-stopped
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"    # 🔒 SECURITY: Không public — chỉ nội bộ Docker
+      - "127.0.0.1:15672:15672"  # 🔒 SECURITY: Dùng SSH tunnel để truy cập UI
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-dealwear}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
     deploy:
       resources:
         limits:
@@ -85,7 +97,7 @@ services:
     container_name: portainer
     restart: unless-stopped
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9000:9000"   # 🔒 SECURITY: Dùng SSH tunnel: ssh -L 9000:localhost:9000 azureuser@20.187.94.16
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data
@@ -105,12 +117,21 @@ services:
     env_file:
       - .env
     environment:
+      <<: *security-env
       SPRING_PROFILES_ACTIVE: docker
       JWT_SECRET: ${JWT_SECRET}
       JAVA_OPTS: "-Xmx256m -Xms256m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      # CORS — cho phép IP VM + domain thật
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+      # Service Discovery URLs (Docker internal DNS)
+      AUTH_SERVICE_URL: http://auth-service:8082
+      PRODUCT_SERVICE_URL: http://product-service:8085
+      AFFILIATE_SERVICE_URL: http://affiliate-service:8086
+      NOTIFICATION_SERVICE_URL: http://notification-service:8084
+      CRAWLER_SERVICE_URL: http://crawler-service:3000
     deploy:
       resources:
         limits:
@@ -136,12 +157,15 @@ services:
     env_file:
       - .env
     environment:
+      <<: *security-env
       SPRING_PROFILES_ACTIVE: docker
       JWT_SECRET: ${JWT_SECRET}
       JAVA_OPTS: "-Xmx256m -Xms256m"
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      # OAuth2 redirect & email links
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     deploy:
       resources:
         limits:
@@ -160,6 +184,7 @@ services:
     env_file:
       - .env
     environment:
+      <<: *security-env
       SPRING_PROFILES_ACTIVE: docker
       JAVA_OPTS: "-Xmx256m -Xms256m"
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -167,6 +192,9 @@ services:
       resources:
         limits:
           memory: 512M
+    depends_on:
+      redis:                       # ✅ FIX: product-service phải chờ Redis sẵn sàng
+        condition: service_healthy
     logging: *default-logging
 
   notification-service:
@@ -178,10 +206,13 @@ services:
     env_file:
       - .env
     environment:
+      <<: *security-env
       SPRING_PROFILES_ACTIVE: docker
       JWT_SECRET: ${JWT_SECRET}
       JAVA_OPTS: "-Xmx256m -Xms256m"
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      SPRING_DATA_REDIS_HOST: redis-cache
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     deploy:
       resources:
         limits:
@@ -200,6 +231,7 @@ services:
     env_file:
       - .env
     environment:
+      <<: *security-env
       SPRING_PROFILES_ACTIVE: docker
       JWT_SECRET: ${JWT_SECRET}
       JAVA_OPTS: "-Xmx256m -Xms256m"
@@ -220,9 +252,9 @@ services:
       context: .
       dockerfile: frontend/my-app/Dockerfile
       args:
-        - VITE_API_URL=${VITE_API_URL:-https://dealwear.vn/api}
-        - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL:-https://dealwear.vn/api/auth}
-        - VITE_OAUTH2_REDIRECT_URI=${VITE_OAUTH2_REDIRECT_URI:-https://dealwear.vn/oauth2/redirect}
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:8000/api/v1}
+        - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL:-http://localhost:8000/api/auth}
+        - VITE_OAUTH2_REDIRECT_URI=${VITE_OAUTH2_REDIRECT_URI:-http://localhost:8000/oauth2/redirect}
     container_name: frontend-service
     restart: unless-stopped
     deploy:
@@ -256,7 +288,7 @@ services:
     container_name: alertmanager-prod
     restart: unless-stopped
     ports:
-      - "9093:9093"
+      - "127.0.0.1:9093:9093"   # 🔒 SECURITY: SSH tunnel để truy cập
     volumes:
       - ./infrastructure/prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager_data:/alertmanager
@@ -274,9 +306,12 @@ services:
     container_name: grafana-prod
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"   # 🔒 SECURITY: SSH tunnel để truy cập
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_SECURITY_DISABLE_GRAVATAR=true
+      - GF_SECURITY_COOKIE_SECURE=true
+      - GF_AUTH_ANONYMOUS_ENABLED=false
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-dummy_token_to_prevent_crash}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-dummy_chat_id}
     volumes:

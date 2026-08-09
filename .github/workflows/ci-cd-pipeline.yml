@@ -5,6 +5,15 @@ on:
     branches: [ "main", "master", "develop" ]
   pull_request:
     branches: [ "main", "master" ]
+  # 🔧 Manual trigger — deploy bất kỳ lúc nào mà không cần push code
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Deploy lên Azure VM?'
+        required: true
+        default: 'yes'
+        type: choice
+        options: [ 'yes', 'no' ]
 
 env:
   JAVA_VERSION: '21'
@@ -165,37 +174,62 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
   # ═══════════════════════════════════════════════════════
-  # Stage 4: Deploy to Kubernetes (GitOps via ArgoCD)
+  # Stage 4: Deploy to Azure VM via SSH
+  # SECURITY: Dùng GHCR_PAT (read:packages only) thay vì GITHUB_TOKEN
+  # Setup: GitHub → Settings → Secrets → Add AZURE_VM_HOST, AZURE_VM_USER, AZURE_VM_SSH_KEY, GHCR_PAT
   # ═══════════════════════════════════════════════════════
-  deploy-to-k8s:
-    name: 🚀 Deploy to Kubernetes
+  deploy-to-azure:
+    name: 🚀 Deploy to Azure VM (20.187.94.16)
     needs: [docker-build]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # 🔒 CHỈ deploy khi:
+    #   1. Push trực tiếp vào main/master, HOẶC
+    #   2. Trigger thủ công (workflow_dispatch) với deploy=yes
+    # Push vào develop hoặc feature/* sẽ CHỈ chạy build/test, KHÔNG deploy!
+    if: |
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy == 'yes')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: SSH & Deploy
+        uses: appleboy/ssh-action@master
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Update Image Tag for ArgoCD
-        run: |
-          # Cập nhật tag image trong values.yaml thành commit SHA hiện tại
-          sed -i "s/tag: .*/tag: ${{ github.sha }}/" infrastructure/helm/dealwear/values.yaml
-          
-          git config --global user.name 'GitHub Actions (DealWear CI/CD)'
-          git config --global user.email 'actions@github.com'
-          git add infrastructure/helm/dealwear/values.yaml
-          
-          # Skip CI trigger để tránh infinite loop
-          git commit -m "chore(gitops): update image tags to ${{ github.sha }} [skip ci]" || echo "No changes to commit"
-          git push origin HEAD:main || echo "Failed to push"
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          command_timeout: 10m
+          script: |
+            set -e
+            cd /home/azureuser/dealwear-platform
+
+            # Pull code mới nhất
+            git pull origin main
+
+            # Login GHCR dùng PAT giới hạn (read:packages only, không phải GITHUB_TOKEN)
+            echo "$GHCR_TOKEN" | docker login ghcr.io \
+              -u "$GHCR_USER" --password-stdin
+
+            # Pull images đã build sẵn từ GHCR
+            docker compose -f docker-compose.prod.yml pull
+
+            # Restart các service có image mới, giữ nguyên data volumes
+            docker compose -f docker-compose.prod.yml up -d --no-build
+
+            # Dọn image cũ để giải phóng disk
+            docker image prune -f
+
+            echo "✅ Deploy thành công lúc $(date)"
+        env:
+          # SECURITY: Dùng GHCR PAT (read:packages) thay vì GITHUB_TOKEN
+          # Tạo tại: GitHub → Settings → Developer Settings → PAT → scope: read:packages
+          GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
+          GHCR_USER: ${{ github.repository_owner }}
 
   # ═══════════════════════════════════════════════════════
   # Stage 5: Notify Dev Team via Telegram
   # ═══════════════════════════════════════════════════════
   notify-status:
     name: 🔔 Telegram CI/CD Notification
-    needs: [backend-build, frontend-build, docker-build, deploy-to-k8s]
+    needs: [backend-build, frontend-build, docker-build, deploy-to-azure]
     if: always() && github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -215,6 +249,6 @@ jobs:
             🛠 <b>Backend Build:</b> ${{ needs.backend-build.result == 'success' && '✅ PASSED' || '❌ FAILED' }}
             🎨 <b>Frontend Build:</b> ${{ needs.frontend-build.result == 'success' && '✅ PASSED' || '❌ FAILED' }}
             🐳 <b>Docker Build:</b> ${{ needs.docker-build.result == 'success' && '✅ PASSED' || (needs.docker-build.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
-            🚀 <b>GitOps Deploy:</b> ${{ needs.deploy-to-k8s.result == 'success' && '✅ DEPLOYED' || (needs.deploy-to-k8s.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
+            🚀 <b>Azure Deploy:</b> ${{ needs.deploy-to-azure.result == 'success' && '✅ DEPLOYED' || (needs.deploy-to-azure.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
             ━━━━━━━━━━━━━━━━━━━━━━
             🔗 <a href="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}">View Action Run Log</a>
