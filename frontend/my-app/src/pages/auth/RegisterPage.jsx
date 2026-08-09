@@ -293,13 +293,15 @@ export default function RegisterPage() {
               </span>
             </label>
 
-            <div className="flex justify-center mb-4">
-              <ReCAPTCHA
-                sitekey={RECAPTCHA_SITE_KEY}
-                onChange={(value) => setCaptchaValue(value)}
-                theme="dark"
-              />
-            </div>
+            {RECAPTCHA_SITE_KEY && (
+              <div className="flex justify-center mb-4">
+                <ReCAPTCHA
+                  sitekey={RECAPTCHA_SITE_KEY}
+                  onChange={(value) => setCaptchaValue(value)}
+                  theme="dark"
+                />
+              </div>
+            )}
 
             <Button type="submit" loading={loading} className="w-full" size="lg">
               Đăng ký tài khoản

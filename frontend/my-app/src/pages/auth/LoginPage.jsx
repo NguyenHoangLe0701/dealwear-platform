@@ -216,15 +216,17 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="flex justify-center mb-4">
-          <ReCAPTCHA
-            ref={recaptchaRef}
-            sitekey={RECAPTCHA_SITE_KEY}
-            onChange={(value) => setCaptchaValue(value)}
-            onExpired={() => setCaptchaValue(null)}
-            theme="dark"
-          />
-        </div>
+        {RECAPTCHA_SITE_KEY && (
+          <div className="flex justify-center mb-4">
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={RECAPTCHA_SITE_KEY}
+              onChange={(value) => setCaptchaValue(value)}
+              onExpired={() => setCaptchaValue(null)}
+              theme="dark"
+            />
+          </div>
+        )}
 
         <Button type="submit" loading={loading} className="w-full" size="lg">
           Đăng nhập hệ thống

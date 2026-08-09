@@ -259,6 +259,7 @@ services:
         - VITE_API_URL=${VITE_API_URL:-/api/v1}
         - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL:-/api}
         - VITE_OAUTH2_REDIRECT_URI=${VITE_OAUTH2_REDIRECT_URI:-https://dealwear.online/oauth2/redirect}
+        - VITE_RECAPTCHA_SITE_KEY=${VITE_RECAPTCHA_SITE_KEY}
     container_name: frontend-service
     restart: unless-stopped
     deploy:
