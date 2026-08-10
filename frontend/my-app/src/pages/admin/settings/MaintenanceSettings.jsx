@@ -427,10 +427,10 @@ export default function MaintenanceSettings() {
       const res = await api.get('/products/admin/maintenance/status');
       setHealth(res.data);
     } catch (err) {
+      console.error("Health status fetch failed:", err);
       setHealth(null);
-    } finally {
-      setHealthLoading(false);
     }
+    setHealthLoading(false);
   }, []);
 
   // ── Fetch Audit Logs ──
@@ -440,10 +440,10 @@ export default function MaintenanceSettings() {
       const res = await api.get('/auth/system-settings/admin/audit-logs');
       setAuditLogs(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
+      console.error("Audit logs fetch failed:", err);
       setAuditLogs([]);
-    } finally {
-      setAuditLoading(false);
     }
+    setAuditLoading(false);
   }, []);
 
   // ── Manual Backup Handler ──
@@ -457,14 +457,16 @@ export default function MaintenanceSettings() {
       toast.success(`✅ Đã ghi nhận lệnh sao lưu! Backup ID: ${res.data.backupId}`);
       fetchAuditLogs();
     } catch (err) {
+      console.error("Backup failed:", err);
       toast.error('Không thể ghi nhận lệnh sao lưu. Vui lòng thử lại.');
-    } finally {
-      setBackupLoading(false);
     }
+    setBackupLoading(false);
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchHealthStatus();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAuditLogs();
   }, [fetchHealthStatus, fetchAuditLogs]);
 
