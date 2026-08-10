@@ -13,31 +13,31 @@ import { m, AnimatePresence } from 'framer-motion';
 /* Static category config */
 const CATEGORIES = [
   {
-    label: 'Thời Trang', emoji: '👗', path: '/products?category=Thời+trang',
+    label: 'Thời Trang', image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=150&h=150&fit=crop&q=80', path: '/products?category=Thời+trang',
     badge: '✨ Trending hôm nay',
     desc: 'Hàng nghìn outfit xịn từ các thương hiệu hàng đầu. Deals độc quyền cập nhật mỗi ngày.',
     sold: '2.4K', viewers: 189, discount: 45,
   },
   {
-    label: 'Giày Dép', emoji: '👟', path: '/products?category=Giày+dép',
+    label: 'Giày Dép', image: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=150&h=150&fit=crop&q=80', path: '/products?category=Giày+dép',
     badge: '🔥 Hot nhất tuần',
     desc: 'Nike, Adidas, Converse với giá không tưởng. Hàng chính hãng, link gốc, giao ngay.',
     sold: '1.8K', viewers: 312, discount: 55,
   },
   {
-    label: 'Túi Xách', emoji: '👜', path: '/products?category=Túi+xách',
+    label: 'Túi Xách', image: 'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=150&h=150&fit=crop&q=80', path: '/products?category=Túi+xách',
     badge: '💎 Hàng cao cấp',
     desc: 'Túi da, túi vải, hàng hiệu với mức giảm không thể tin được. Xác minh link 100%.',
     sold: '987', viewers: 203, discount: 60,
   },
   {
-    label: 'Mỹ Phẩm', emoji: '💄', path: '/products?category=Mỹ+phẩm',
+    label: 'Mỹ Phẩm', image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=150&h=150&fit=crop&q=80', path: '/products?category=Mỹ+phẩm',
     badge: '🌸 Best seller',
     desc: 'Skincare, makeup chính hãng từ Hàn Quốc, Nhật Bản. Giá tốt nhất, ship nhanh nhất.',
     sold: '3.1K', viewers: 421, discount: 40,
   },
   {
-    label: 'Điện Tử', emoji: '📱', path: '/products?category=Điện+tử',
+    label: 'Điện Tử', image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=150&h=150&fit=crop&q=80', path: '/products?category=Điện+tử',
     badge: '⚡ Flash sale',
     desc: 'iPhone, Samsung, tai nghe phụ kiện chính hãng giảm sốc. Cập nhật liên tục mỗi ngày.',
     sold: '756', viewers: 538, discount: 35,
@@ -328,29 +328,40 @@ export default function HeroBanner() {
             initial={{ opacity: 0, y: 30, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.5, type: 'spring', stiffness: 100 }}
-            className="absolute top-10 left-0 bg-white dark:bg-surface-900 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] px-4 py-3.5 flex items-center gap-3 border border-gray-100 dark:border-surface-800 z-20"
+            className="absolute top-10 left-0 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.2)] backdrop-blur-xl bg-white/70 dark:bg-[#1a1d24]/60 border border-white/40 dark:border-white/10 px-4 py-3 flex items-center gap-3 z-20 overflow-hidden group"
           >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style={{ background: cat.accentLight }}>
-              {cat.emoji}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/60 to-transparent dark:from-white/5 dark:to-transparent pointer-events-none" />
+            
+            <div 
+              className="relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 overflow-hidden bg-white/10"
+              style={{ border: `2px solid ${cat.accent}60`, boxShadow: `0 0 16px ${cat.accent}40` }}
+            >
+              <img src={cat.image} alt={cat.label} className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500" />
             </div>
-            <div>
-              <p className="text-[12px] font-black text-gray-900 dark:text-white leading-none">Deal mới nhất</p>
-              <p className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1">
+
+            <div className="relative z-10">
+              <p className="text-[13px] font-extrabold text-gray-900 dark:text-white leading-tight tracking-wide">Deal Mới Nhất</p>
+              <p className="text-[11px] font-medium mt-1 flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                 <Zap className="w-3 h-3" style={{ color: cat.accent }} />
                 Cập nhật 6h/lần
               </p>
             </div>
+
             <AnimatePresence mode="wait">
-              <m.span
+              <m.div
                 key={active}
-                initial={{ scale: 0.7, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.7, opacity: 0 }}
-                className="ml-1 text-[13px] font-black px-2 py-0.5 rounded-lg text-white"
-                style={{ background: cat.accent }}
+                initial={{ scale: 0.5, opacity: 0, x: -10 }}
+                animate={{ scale: 1, opacity: 1, x: 0 }}
+                exit={{ scale: 0.5, opacity: 0, x: 10 }}
+                className="relative ml-2 z-10"
               >
-                −{cat.discount}%
-              </m.span>
+                <div 
+                  className="px-2.5 py-1.5 rounded-xl text-[13px] font-black text-white shadow-lg flex items-center justify-center tracking-tight"
+                  style={{ background: `linear-gradient(135deg, ${cat.accent}, ${cat.accent}dd)`, boxShadow: `0 4px 12px ${cat.accent}50` }}
+                >
+                  −{cat.discount}%
+                </div>
+              </m.div>
             </AnimatePresence>
           </m.div>
 
@@ -359,24 +370,27 @@ export default function HeroBanner() {
             initial={{ opacity: 0, x: 30, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             transition={{ delay: 0.7, type: 'spring', stiffness: 100 }}
-            className="absolute bottom-12 right-0 bg-white dark:bg-surface-900 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.12)] px-5 py-4 border border-gray-100 dark:border-surface-800 z-20 text-center"
+            className="absolute bottom-12 right-0 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.2)] backdrop-blur-xl bg-white/70 dark:bg-[#1a1d24]/60 border border-white/40 dark:border-white/10 px-5 py-4 z-20 text-center overflow-hidden"
           >
-            <AnimatePresence mode="wait">
-              <m.p
-                key={`disc-${active}`}
-                initial={{ y: 6, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -6, opacity: 0 }}
-                className="text-[28px] font-black leading-none"
-                style={{ color: cat.accent }}
-              >
-                −{cat.discount}%
-              </m.p>
-            </AnimatePresence>
-            <p className="text-[11px] text-gray-400 mt-1 font-medium">Giảm hôm nay</p>
-            <div className="flex items-center justify-center gap-1 mt-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[10px] text-emerald-500 font-bold">{cat.viewers} đang xem</span>
+            <div className="absolute inset-0 bg-gradient-to-br from-white/60 to-transparent dark:from-white/5 dark:to-transparent pointer-events-none" />
+            <div className="relative z-10">
+              <AnimatePresence mode="wait">
+                <m.p
+                  key={`disc-${active}`}
+                  initial={{ y: 6, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -6, opacity: 0 }}
+                  className="text-[32px] font-black leading-none drop-shadow-sm"
+                  style={{ color: cat.accent, textShadow: `0 4px 16px ${cat.accent}30` }}
+                >
+                  −{cat.discount}%
+                </m.p>
+              </AnimatePresence>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1.5 font-bold uppercase tracking-wider">Giảm hôm nay</p>
+              <div className="flex items-center justify-center gap-1.5 mt-2 bg-black/5 dark:bg-black/20 rounded-full py-1 px-2 border border-black/5 dark:border-white/5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">{cat.viewers} đang xem</span>
+              </div>
             </div>
           </m.div>
 
@@ -385,10 +399,11 @@ export default function HeroBanner() {
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.9, type: 'spring', stiffness: 120 }}
-            className="absolute top-1/2 -translate-y-1/2 -right-4 bg-white dark:bg-surface-900 rounded-full shadow-lg px-4 py-2 flex items-center gap-2 border border-gray-100 dark:border-surface-800 z-20"
+            className="absolute top-1/2 -translate-y-1/2 -right-4 rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.15)] backdrop-blur-md bg-white/80 dark:bg-[#1a1d24]/80 border border-white/50 dark:border-white/10 px-4 py-2 flex items-center gap-2 z-20"
           >
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span className="text-[11px] font-bold text-gray-700 dark:text-surface-200">Đã xác minh</span>
+            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-white/40 to-transparent dark:from-white/5 dark:to-transparent pointer-events-none" />
+            <ShieldCheck className="relative z-10 w-4 h-4 text-emerald-500" />
+            <span className="relative z-10 text-[11px] font-bold text-gray-800 dark:text-white/90 tracking-wide">Đã xác minh</span>
           </m.div>
 
           {/* Floating pill — live */}
@@ -396,10 +411,11 @@ export default function HeroBanner() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.1, type: 'spring' }}
-            className="absolute top-14 right-4 bg-white dark:bg-surface-900 rounded-full shadow-md px-3.5 py-1.5 flex items-center gap-2 border border-gray-100 dark:border-surface-800 z-20"
+            className="absolute top-14 right-4 rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.15)] backdrop-blur-md bg-white/80 dark:bg-[#1a1d24]/80 border border-white/50 dark:border-white/10 px-3.5 py-1.5 flex items-center gap-2 z-20"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[11px] font-bold text-gray-600 dark:text-surface-300">Shopee · Lazada</span>
+            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-white/40 to-transparent dark:from-white/5 dark:to-transparent pointer-events-none" />
+            <span className="relative z-10 w-2 h-2 rounded-full bg-orange-500 animate-pulse shadow-[0_0_8px_rgba(249,115,22,0.8)]" />
+            <span className="relative z-10 text-[11px] font-bold text-gray-800 dark:text-white/90 tracking-wide">Shopee · Lazada</span>
           </m.div>
         </div>
       </div>
