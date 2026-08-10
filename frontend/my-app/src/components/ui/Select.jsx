@@ -55,7 +55,7 @@ export default function Select({
           w-full px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200
           flex items-center justify-between gap-2 cursor-pointer select-none shadow-xs
           ${isOpen
-            ? 'bg-surface-800 border-2 border-brand-500 text-white shadow-lg shadow-brand-500/10'
+            ? 'bg-surface-800 border-2 border-brand-500 text-surface-100 shadow-lg shadow-brand-500/10'
             : 'bg-surface-800/80 hover:bg-surface-800 border border-surface-700/80 hover:border-surface-600 text-surface-200'}
         `}
       >
@@ -84,7 +84,7 @@ export default function Select({
                   flex items-center justify-between gap-2 cursor-pointer select-none
                   ${isSelected
                     ? 'bg-brand-500 text-white font-bold shadow-md shadow-brand-500/20'
-                    : 'text-surface-300 hover:bg-surface-800 hover:text-white hover:translate-x-0.5'}
+                    : 'text-surface-300 hover:bg-surface-800 hover:text-surface-100 hover:translate-x-0.5'}
                 `}
               >
                 <span className="truncate">{opt.label}</span>

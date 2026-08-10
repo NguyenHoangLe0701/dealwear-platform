@@ -4,6 +4,7 @@ import {
   Send, X, Ticket, ShieldCheck, User, MessageCircle, Check,
   Paperclip, ExternalLink, Tag
 } from 'lucide-react';
+import Select from '../ui/Select';
 
 
 const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${(globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295).toString(36).substring(2, 7)}`;
@@ -407,19 +408,19 @@ export default function AiSupportWidget() {
                     />
                   </div>
 
-                  <div>
-                    <label htmlFor="ticket-category" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Danh mục *</label>
-                    <select
+                  <div className="pt-1">
+                    <Select
                       id="ticket-category"
+                      label="Danh mục *"
                       value={ticketCategory}
-                      onChange={(e) => setTicketCategory(e.target.value)}
-                      className="w-full bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:outline-none"
-                    >
-                      <option value="VOUCHER">Lỗi mã giảm giá / Voucher</option>
-                      <option value="ACCOUNT">Tài khoản & Đăng nhập</option>
-                      <option value="TECHNICAL">Lỗi kỹ thuật Web</option>
-                      <option value="FEEDBACK">Góp ý hệ thống</option>
-                    </select>
+                      onChange={setTicketCategory}
+                      options={[
+                        { value: "VOUCHER", label: "Lỗi mã giảm giá / Voucher" },
+                        { value: "ACCOUNT", label: "Tài khoản & Đăng nhập" },
+                        { value: "TECHNICAL", label: "Lỗi kỹ thuật Web" },
+                        { value: "FEEDBACK", label: "Góp ý hệ thống" }
+                      ]}
+                    />
                   </div>
 
                   <div>

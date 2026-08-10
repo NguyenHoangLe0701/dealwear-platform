@@ -4,6 +4,7 @@ import {
   Sparkles, ShieldCheck, Zap, ArrowRight, MessageSquarePlus, RefreshCw, Layers, Phone
 } from 'lucide-react';
 import AiSupportWidget from '../../components/common/AiSupportWidget';
+import Select from '../../components/ui/Select';
 
 const submitTicketApi = async ({ subject, category, priority, message }) => {
   try {
@@ -170,22 +171,22 @@ export default function SupportPage() {
               </p>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(true)}
-                  className="px-6 py-3.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl shadow-xl shadow-brand-500/25 transition duration-200 flex items-center gap-2 group"
+                  className="px-2 sm:px-6 py-3.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-[11px] sm:text-xs rounded-xl shadow-xl shadow-brand-500/25 transition duration-200 flex items-center justify-center gap-1.5 sm:gap-2 group text-center"
                 >
-                  <MessageSquarePlus className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  Tạo Yêu Cầu Hỗ Trợ
+                  <MessageSquarePlus className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform" />
+                  <span>Tạo Yêu Cầu</span>
                 </button>
 
                 <a
                   href="#faq-section"
-                  className="px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl border border-white/20 transition flex items-center gap-2"
+                  className="px-2 sm:px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs rounded-xl border border-white/20 transition flex items-center justify-center gap-1.5 sm:gap-2 text-center"
                 >
-                  <Zap className="w-4 h-4 text-amber-400" />
-                  Câu Hỏi Thường Gặp
+                  <Zap className="w-4 h-4 shrink-0 text-amber-400" />
+                  <span>Câu Hỏi FAQ</span>
                 </a>
               </div>
             </div>
@@ -469,36 +470,34 @@ export default function SupportPage() {
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="ticket-category" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Danh mục *</label>
-                  <select
+                <div className="pt-0.5">
+                  <Select
                     id="ticket-category"
+                    label="Danh mục *"
                     value={category}
-                    aria-label="Danh mục hỗ trợ"
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-surface-800 text-gray-900 dark:text-surface-100 text-xs px-3 py-3 rounded-xl border border-gray-200 dark:border-surface-700 focus:border-brand-500 focus:outline-none"
-                  >
-                    <option value="VOUCHER">Lỗi Mã Giảm Giá</option>
-                    <option value="ACCOUNT">Tài Khoản & Đăng Nhập</option>
-                    <option value="TECHNICAL">Lỗi Kỹ Thuật Web</option>
-                    <option value="FEEDBACK">Góp Ý & Yêu Cầu</option>
-                  </select>
+                    onChange={setCategory}
+                    options={[
+                      { value: "VOUCHER", label: "Lỗi Mã Giảm Giá" },
+                      { value: "ACCOUNT", label: "Tài Khoản & Đăng Nhập" },
+                      { value: "TECHNICAL", label: "Lỗi Kỹ Thuật Web" },
+                      { value: "FEEDBACK", label: "Góp Ý & Yêu Cầu" }
+                    ]}
+                  />
                 </div>
 
-                <div>
-                  <label htmlFor="ticket-priority" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Mức ưu tiên</label>
-                  <select
+                <div className="pt-0.5">
+                  <Select
                     id="ticket-priority"
+                    label="Mức ưu tiên *"
                     value={priority}
-                    aria-label="Mức ưu tiên"
-                    onChange={(e) => setPriority(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-surface-800 text-gray-900 dark:text-surface-100 text-xs px-3 py-3 rounded-xl border border-gray-200 dark:border-surface-700 focus:border-brand-500 focus:outline-none"
-                  >
-                    <option value="LOW">Bình thường (Low)</option>
-                    <option value="MEDIUM">Vừa (Medium)</option>
-                    <option value="HIGH">Cao (High)</option>
-                    <option value="URGENT">Khẩn cấp (Urgent)</option>
-                  </select>
+                    onChange={setPriority}
+                    options={[
+                      { value: "LOW", label: "Bình thường (Low)" },
+                      { value: "MEDIUM", label: "Vừa (Medium)" },
+                      { value: "HIGH", label: "Cao (High)" },
+                      { value: "URGENT", label: "Khẩn cấp (Urgent)" }
+                    ]}
+                  />
                 </div>
               </div>
 
