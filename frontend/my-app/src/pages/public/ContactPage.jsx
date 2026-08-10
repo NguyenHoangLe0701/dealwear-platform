@@ -174,7 +174,7 @@ export default function ContactPage() {
 
       {/* ── FLOATING CONTACT INFO CARDS ── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 lg:-mt-24 relative z-20 mb-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {CONTACT_INFO.map((info) => {
             const Icon = info.icon;
             const Wrapper = info.href ? 'a' : 'div';
@@ -185,14 +185,16 @@ export default function ContactPage() {
               <Wrapper
                 key={info.title}
                 {...wrapperProps}
-                className={`group flex flex-col items-center text-center p-7 rounded-3xl bg-white dark:bg-surface-800 border ${info.border} shadow-xl shadow-gray-900/5 dark:shadow-none hover:shadow-2xl ${info.glow} transition duration-500 hover:-translate-y-2`}
+                className={`group flex flex-row sm:flex-col items-center sm:text-center p-4 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-surface-800 border ${info.border} shadow-lg shadow-gray-900/5 dark:shadow-none hover:shadow-2xl ${info.glow} transition duration-500 hover:-translate-y-1 sm:hover:-translate-y-2`}
               >
-                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-5 ${info.bg} border ${info.border} group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-md shadow-gray-900/5`}>
-                  <Icon className={`w-6 h-6 ${info.color}`} />
+                <div className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl flex items-center justify-center mr-4 sm:mr-0 sm:mb-5 ${info.bg} border ${info.border} group-hover:scale-110 sm:group-hover:rotate-3 transition-transform duration-500 shadow-md shadow-gray-900/5`}>
+                  <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${info.color}`} />
                 </div>
-                <span className="text-[11px] font-black text-gray-400 dark:text-surface-400 uppercase tracking-widest mb-1.5">{info.title}</span>
-                <span className="text-lg font-bold text-gray-900 dark:text-white leading-snug mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{info.value}</span>
-                <span className="text-xs text-gray-500 dark:text-surface-400">{info.sub}</span>
+                <div className="flex-1 min-w-0 text-left sm:text-center">
+                  <div className="text-[10px] sm:text-[11px] font-black text-gray-400 dark:text-surface-400 uppercase tracking-widest mb-0.5 sm:mb-1.5">{info.title}</div>
+                  <div className="text-sm sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate mb-0.5 sm:mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{info.value}</div>
+                  <div className="text-[10px] sm:text-xs text-gray-500 dark:text-surface-400 truncate">{info.sub}</div>
+                </div>
               </Wrapper>
             );
           })}

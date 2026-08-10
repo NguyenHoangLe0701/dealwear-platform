@@ -76,7 +76,7 @@ export default function PageIntro({ onComplete = () => {} }) {
           >
             {/* Brand name */}
             <MotionSpan
-              className="font-black tracking-[0.35em] sm:tracking-[0.5em] text-3xl sm:text-5xl lg:text-6xl uppercase text-[#5865F2] drop-shadow-[0_0_30px_rgba(88,101,242,0.4)]"
+              className="font-black tracking-[0.35em] sm:tracking-[0.5em] text-3xl sm:text-5xl lg:text-6xl uppercase text-brand-400 drop-shadow-[0_0_30px_rgba(52,211,153,0.4)]"
               initial={{ opacity: 0, scale: 0.92, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -86,7 +86,7 @@ export default function PageIntro({ onComplete = () => {} }) {
 
             {/* Tagline */}
             <MotionSpan
-              className="text-[11px] sm:text-xs font-bold tracking-[0.35em] uppercase text-[#5865F2]"
+              className="text-[11px] sm:text-xs font-bold tracking-[0.35em] uppercase text-brand-400"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.3 }}
@@ -104,7 +104,7 @@ export default function PageIntro({ onComplete = () => {} }) {
               {[0, 1, 2].map((i) => (
                 <MotionSpan
                   key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-[#5865F2]"
+                  className="w-1.5 h-1.5 rounded-full bg-brand-400"
                   animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
                   transition={{
                     duration: 0.9,

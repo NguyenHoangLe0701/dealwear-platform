@@ -5,6 +5,7 @@ import {
   Paperclip, ExternalLink, Tag
 } from 'lucide-react';
 import Select from '../ui/Select';
+import api from '../../services/api';
 
 
 const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${(globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295).toString(36).substring(2, 7)}`;
@@ -25,20 +26,14 @@ const fetchSupportAnswer = async (question) => {
   const lowerQ = question.toLowerCase();
   
   try {
-    const res = await fetch('/api/support/ai-assistant', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.aiAnswer) {
-        return {
-          success: true,
-          text: data.aiAnswer,
-          card: lowerQ.includes('shopee') || lowerQ.includes('voucher') || lowerQ.includes('deal') ? SAMPLE_DEAL_CARD : null
-        };
-      }
+    const res = await api.post('/support/ai-assistant', { question });
+    const data = res.data;
+    if (data?.aiAnswer) {
+      return {
+        success: true,
+        text: data.aiAnswer,
+        card: lowerQ.includes('shopee') || lowerQ.includes('voucher') || lowerQ.includes('deal') ? SAMPLE_DEAL_CARD : null
+      };
     }
   } catch (error) {
     console.error(error);
@@ -71,14 +66,45 @@ const fetchSupportAnswer = async (question) => {
 
 const submitSupportTicketApi = async ({ subject, category, message }) => {
   try {
-    await fetch('/api/support/tickets', {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'X-User-Id': 'user-123'
-      },
-      body: JSON.stringify({ subject, category, priority: 'MEDIUM', message })
-    });
+    const ticketId = (window.crypto?.randomUUID?.() || Date.now().toString(36)).replaceAll('-', '').substring(0, 8).toUpperCase();
+    const newTicket = {
+      id: ticketId,
+      subject,
+      category,
+      priority: 'MEDIUM',
+      message,
+      status: 'PENDING',
+      createdAt: new Date().toISOString(),
+    };
+    const existing = JSON.parse(localStorage.getItem('dealwear_support_tickets:v1') || '[]');
+    localStorage.setItem('dealwear_support_tickets:v1', JSON.stringify([newTicket, ...existing]));
+
+    let userName = 'Khách hàng (Từ Chatbot)';
+    let userEmail = 'user@dealwear.vn';
+    const userStr = localStorage.getItem('dealwear_user');
+    if (userStr) {
+      try {
+        const u = JSON.parse(userStr);
+        if (u.email) userEmail = u.email;
+        if (u.fullName) userName = `${u.fullName} (Từ Chatbot)`;
+      } catch (e) {
+        console.warn('Failed to parse user details in chatbot', e);
+      }
+    }
+
+    const newComplaint = { 
+      id: ticketId, 
+      name: userName, 
+      email: userEmail, 
+      topic: `[Vé Hỗ Trợ AI: ${category}] ${subject}`, 
+      message: message, 
+      date: new Date().toISOString(), 
+      read: false 
+    };
+    const complaints = JSON.parse(localStorage.getItem('dealwear_complaints:v1') || '[]');
+    localStorage.setItem('dealwear_complaints:v1', JSON.stringify([newComplaint, ...complaints]));
+    globalThis.dispatchEvent(new Event('complaint_added'));
+
     return true;
   } catch (error) {
     console.error(error);
