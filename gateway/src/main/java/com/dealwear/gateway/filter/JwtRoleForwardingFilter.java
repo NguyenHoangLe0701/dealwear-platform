@@ -181,6 +181,7 @@ public class JwtRoleForwardingFilter implements GlobalFilter, Ordered {
                path.startsWith("/api/oauth2/") || path.startsWith("/api/v1/oauth2/") ||
                path.startsWith("/api/login/") || path.startsWith("/api/v1/login/") ||
                path.startsWith("/api/affiliates/products") || path.startsWith("/api/v1/affiliates/products") ||
+               path.startsWith("/api/campaigns") || path.startsWith("/api/v1/campaigns") ||
                path.startsWith("/ws-notifications/") ||
                path.startsWith("/fallback/");
     }
