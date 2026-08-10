@@ -345,6 +345,12 @@ const ShopsHero = () => {
       }
       if (autoPlayTimeout) clearTimeout(autoPlayTimeout);
       if (logoAnim) logoAnim.kill();
+      // Kill all quickTo tweens to prevent memory leaks
+      xTo.tween?.kill();
+      yTo.tween?.kill();
+      rotationYTo.tween?.kill();
+      rotationXTo.tween?.kill();
+      opacityTo.tween?.kill();
     };
   }, [isAlternateMode]);
 
