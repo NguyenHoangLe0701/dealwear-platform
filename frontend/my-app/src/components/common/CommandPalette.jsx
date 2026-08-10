@@ -238,11 +238,9 @@ export default function CommandPalette({ isOpen, onClose }) {
 
               return (
                 <div className="py-10 px-4 text-center">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
-                    <Zap className="w-5 h-5" />
-                  </div>
-                  <p className="text-gray-800 dark:text-neutral-200 font-medium text-sm mb-1">Tìm kiếm sản phẩm nhanh chóng</p>
-                  <p className="text-gray-500 dark:text-neutral-400 text-xs">Gõ tên áo, quần, sản phẩm cần tìm...</p>
+                  <Search className="w-10 h-10 text-gray-300 dark:text-neutral-700 mx-auto mb-4 stroke-[1]" />
+                  <p className="text-gray-800 dark:text-neutral-200 font-medium text-base mb-1">Tìm kiếm sản phẩm nhanh chóng</p>
+                  <p className="text-gray-500 dark:text-neutral-400 text-sm">Gõ tên áo, quần, sản phẩm cần tìm...</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
                     {['Áo', 'Quần', 'Đầm / Váy', 'Giày & Dép'].map(tag => (
                       <button 
