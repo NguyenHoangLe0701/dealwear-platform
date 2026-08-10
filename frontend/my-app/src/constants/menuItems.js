@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Box,
   Users,
+  UserCheck,
   Settings,
   Link as LinkIcon,
   RefreshCw,
@@ -56,7 +57,7 @@ const adminMenuGroups = [
     items: [
       { id: 'system-health', label: 'Sức khỏe & Vận hành Server', icon: Activity, path: '/admin/system-health' },
       { id: 'users', label: 'Quản lý Tài khoản', icon: Users, path: '/admin/users' },
-      { id: 'affiliate-applications', label: 'Duyệt Affiliate', icon: Users, path: '/admin/affiliate-applications' },
+      { id: 'affiliate-applications', label: 'Duyệt Affiliate', icon: UserCheck, path: '/admin/affiliate-applications' },
       { id: 'logs', label: 'Nhật ký & Webhooks', icon: Database, path: '/admin/webhook-logs' },
       { id: 'settings', label: 'Cài đặt hệ thống', icon: Settings, path: '/admin/settings' },
       { id: 'notifications', label: 'Thông báo Push', icon: Bell, path: '/admin/notifications' },
