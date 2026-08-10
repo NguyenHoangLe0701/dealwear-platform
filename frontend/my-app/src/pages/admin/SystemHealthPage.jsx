@@ -86,7 +86,7 @@ export default function SystemHealthPage() {
             <span className="p-2 rounded-xl bg-brand-500/10 text-brand-400 border border-brand-500/20">
               <Activity className="w-6 h-6" />
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-surface-100 tracking-tight">
               Sức Khỏe & Vận Hành Server
             </h1>
           </div>
@@ -152,7 +152,7 @@ export default function SystemHealthPage() {
               </div>
               <div>
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-2xl font-black text-white">3.6 GB</span>
+                  <span className="text-2xl font-black text-surface-100">3.6 GB</span>
                   <span className="text-xs font-bold text-emerald-400">45% Đang dùng</span>
                 </div>
                 <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
@@ -170,7 +170,7 @@ export default function SystemHealthPage() {
               </div>
               <div>
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-2xl font-black text-white">13.0 GB</span>
+                  <span className="text-2xl font-black text-surface-100">13.0 GB</span>
                   <span className="text-xs font-bold text-cyan-400">45% Đang dùng</span>
                 </div>
                 <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
@@ -188,7 +188,7 @@ export default function SystemHealthPage() {
               </div>
               <div>
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-2xl font-black text-white">&lt; 0.4%</span>
+                  <span className="text-2xl font-black text-surface-100">&lt; 0.4%</span>
                   <span className="text-xs font-bold text-emerald-400">Rất tối ưu</span>
                 </div>
                 <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
@@ -228,7 +228,7 @@ export default function SystemHealthPage() {
                   </span>
                   <Activity className="w-5 h-5 text-orange-400" />
                 </div>
-                <h3 className="text-xl font-bold text-white">Grafana Monitoring Portal</h3>
+                <h3 className="text-xl font-bold text-surface-100">Grafana Monitoring Portal</h3>
                 <p className="text-xs text-surface-300">
                   Truy cập bảng điều khiển Grafana chuyên sâu để xem biểu đồ JVM Spring Boot, lưu lượng request HTTP và thời gian phản hồi API.
                 </p>
@@ -255,7 +255,7 @@ export default function SystemHealthPage() {
                   </span>
                   <Server className="w-5 h-5 text-blue-400" />
                 </div>
-                <h3 className="text-xl font-bold text-white">Portainer CE Container Console</h3>
+                <h3 className="text-xl font-bold text-surface-100">Portainer CE Container Console</h3>
                 <p className="text-xs text-surface-300">
                   Quản lý toàn bộ 13 Docker containers trực quan: Khởi động, dừng, restart các dịch vụ và xem logs trực tiếp qua giao diện web.
                 </p>
@@ -278,7 +278,7 @@ export default function SystemHealthPage() {
           <Card className="p-6 bg-surface-800/80 border border-surface-700/60">
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-surface-700/60">
               <div>
-                <h2 className="text-lg font-bold text-white">Trạng Thái {SERVICES_CONFIG.length} Dịch Vụ Microservices</h2>
+                <h2 className="text-lg font-bold text-surface-100">Trạng Thái {SERVICES_CONFIG.length} Dịch Vụ Microservices</h2>
                 <p className="text-xs text-surface-400">
                   Lần quét gần nhất: {lastCheckTime.toLocaleTimeString('vi-VN')}
                 </p>
@@ -306,7 +306,7 @@ export default function SystemHealthPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${stat.status === 'DOWN' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]'}`} />
-                        <span className="font-bold text-sm text-white">{s.name}</span>
+                        <span className="font-bold text-sm text-surface-100">{s.name}</span>
                       </div>
                       <p className="text-xs text-surface-400">{s.role}</p>
                       <div className="flex items-center gap-2 text-[11px] text-surface-500 pt-1 font-mono">
