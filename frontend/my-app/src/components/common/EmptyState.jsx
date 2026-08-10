@@ -13,17 +13,17 @@ export default function EmptyState({ title, description, actionText, onAction, l
             autoplay
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-full">
-            <PackageOpen className="w-20 h-20 text-gray-300" />
+          <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-surface-800 rounded-full">
+            <PackageOpen className="w-20 h-20 text-gray-300 dark:text-surface-600" />
           </div>
         )}
       </div>
       
-      <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tight mb-3">
+      <h3 className="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight mb-3">
         {title || 'Chưa có dữ liệu'}
       </h3>
       
-      <p className="text-gray-500 max-w-sm mx-auto mb-8 leading-relaxed">
+      <p className="text-gray-500 dark:text-surface-400 max-w-sm mx-auto mb-8 leading-relaxed">
         {description || 'Rất tiếc, chúng tôi không tìm thấy kết quả nào phù hợp với yêu cầu của bạn.'}
       </p>
 

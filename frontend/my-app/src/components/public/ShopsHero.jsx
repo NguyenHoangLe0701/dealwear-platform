@@ -116,15 +116,20 @@ const ShopsHero = () => {
   }, [currentCityIndex]);
 
   useEffect(() => {
+    let logoAnim;
     if (logoRef.current) {
-      gsap.fromTo(logoRef.current,
+      logoAnim = gsap.fromTo(logoRef.current,
         { y: 60, opacity: 0 },
         { y: 0, opacity: 1, duration: 1.5, ease: 'power4.out', delay: 0.3 }
       );
     }
 
     const root = heroComponentRef.current;
-    if (!root) return;
+    if (!root) {
+      return () => {
+        if (logoAnim) logoAnim.kill();
+      };
+    }
 
     let incr = 0;
     let oldIncrX = 0;
@@ -321,7 +326,7 @@ const ShopsHero = () => {
             const deltaY = -15 - Math.random() * 20; 
             
             createMedia(randomX, randomY, deltaX, deltaY, true);
-            count++;
+            count += 1;
             autoPlayTimeout = setTimeout(spawnImage, 400); // 400ms between images in a burst
           };
           
@@ -339,6 +344,7 @@ const ShopsHero = () => {
       isUnmounted = true;
       root.removeEventListener('mousemove', handlePointerMove);
       if (autoPlayTimeout) clearTimeout(autoPlayTimeout);
+      if (logoAnim) logoAnim.kill();
     };
   }, [isAlternateMode]);
 
