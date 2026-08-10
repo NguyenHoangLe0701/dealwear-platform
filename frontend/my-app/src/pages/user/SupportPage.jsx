@@ -4,6 +4,7 @@ import {
   ShieldCheck, Zap, ArrowRight, MessageSquarePlus, RefreshCw, Layers, Phone, Mail, MapPin
 } from 'lucide-react';
 import AiSupportWidget from '../../components/common/AiSupportWidget';
+import Select from '../../components/ui/Select';
 
 const LOCAL_STORAGE_KEY = 'dealwear_support_tickets:v1';
 
@@ -602,34 +603,32 @@ export default function SupportPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="ticket-category" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Danh mục *</label>
-                  <select
+                  <Select
                     id="ticket-category"
                     value={category}
-                    aria-label="Danh mục hỗ trợ"
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-surface-800 text-gray-900 dark:text-surface-100 text-xs px-3 py-3 rounded-xl border border-gray-200 dark:border-surface-700 focus:border-brand-500 focus:outline-none"
-                  >
-                    <option value="VOUCHER">Lỗi Mã Giảm Giá</option>
-                    <option value="ACCOUNT">Tài Khoản & Đăng Nhập</option>
-                    <option value="TECHNICAL">Lỗi Kỹ Thuật Web</option>
-                    <option value="FEEDBACK">Góp Ý & Yêu Cầu</option>
-                  </select>
+                    onChange={(val) => setCategory(val)}
+                    options={[
+                      { value: 'VOUCHER', label: 'Lỗi Mã Giảm Giá' },
+                      { value: 'ACCOUNT', label: 'Tài Khoản & Đăng Nhập' },
+                      { value: 'TECHNICAL', label: 'Lỗi Kỹ Thuật Web' },
+                      { value: 'FEEDBACK', label: 'Góp Ý & Yêu Cầu' },
+                    ]}
+                  />
                 </div>
 
                 <div>
                   <label htmlFor="ticket-priority" className="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Mức ưu tiên</label>
-                  <select
+                  <Select
                     id="ticket-priority"
                     value={priority}
-                    aria-label="Mức ưu tiên"
-                    onChange={(e) => setPriority(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-surface-800 text-gray-900 dark:text-surface-100 text-xs px-3 py-3 rounded-xl border border-gray-200 dark:border-surface-700 focus:border-brand-500 focus:outline-none"
-                  >
-                    <option value="LOW">Bình thường (Low)</option>
-                    <option value="MEDIUM">Vừa (Medium)</option>
-                    <option value="HIGH">Cao (High)</option>
-                    <option value="URGENT">Khẩn cấp (Urgent)</option>
-                  </select>
+                    onChange={(val) => setPriority(val)}
+                    options={[
+                      { value: 'LOW', label: 'Bình thường (Low)' },
+                      { value: 'MEDIUM', label: 'Vừa (Medium)' },
+                      { value: 'HIGH', label: 'Cao (High)' },
+                      { value: 'URGENT', label: 'Khẩn cấp (Urgent)' },
+                    ]}
+                  />
                 </div>
               </div>
 
