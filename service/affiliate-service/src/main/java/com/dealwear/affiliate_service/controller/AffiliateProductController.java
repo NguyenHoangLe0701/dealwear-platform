@@ -243,11 +243,9 @@ public class AffiliateProductController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied: Invalid Agent");
         }
 
-        // 2. Lớp giáp 2: Kiểm tra nguồn gốc (Referer Validation - Anti-Hijacking)
-        // Hỗ trợ cả localhost (dev), dealwear.vn, và dealwear.online (production)
-        if (referer != null && !referer.contains("localhost") && !referer.contains("dealwear.vn") && !referer.contains("dealwear.online")) {
-             log.warn(">>> [SECURITY] Blocked invalid referer. IP: {}, Referer: {}", clientIp, referer);
-             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied: Invalid Origin");
+        // 2. Thu thập nguồn gốc (Lưu referer để phân tích thay vì chặn)
+        if (referer != null && !referer.trim().isEmpty()) {
+             log.info(">>> [AFFILIATE CLICK] Traffic from Referer: {}", referer);
         }
 
         // 3. Lớp giáp 3: Giới hạn tần suất (Rate Limiting via Redis)

@@ -125,13 +125,13 @@ const ShopsHero = () => {
     }
 
     const root = heroComponentRef.current;
-    if (!root) {
-      return () => {
-        if (logoAnim) logoAnim.kill();
-      };
-    }
+    
+    let isUnmounted = false;
+    let autoPlayTimeout;
+    let handlePointerMove = () => {};
 
-    let incr = 0;
+    if (root) {
+      let incr = 0;
     let oldIncrX = 0;
     let oldIncrY = 0;
     let indexImg = 0;
@@ -245,7 +245,7 @@ const ShopsHero = () => {
     const opacityTo = gsap.quickTo(card, "opacity", { duration: 0.8, ease: "power2" });
 
     let firstMove = true;
-    const handlePointerMove = (e) => {
+    handlePointerMove = (e) => {
       // Only process mouse events (desktop)
       if (e.type.startsWith('touch')) return;
 
@@ -295,9 +295,6 @@ const ShopsHero = () => {
     root.addEventListener('mousemove', handlePointerMove);
 
     // Auto-play for Mobile Devices with "Burst" Rhythm to avoid clutter
-    let isUnmounted = false;
-    let autoPlayTimeout;
-    
     const setupAutoPlay = () => {
       if (globalThis.innerWidth <= 768) {
         const runBurst = () => {
@@ -338,11 +335,14 @@ const ShopsHero = () => {
       }
     };
     
-    setupAutoPlay();
+      setupAutoPlay();
+    } // end if (root)
     
     return () => {
       isUnmounted = true;
-      root.removeEventListener('mousemove', handlePointerMove);
+      if (root) {
+        root.removeEventListener('mousemove', handlePointerMove);
+      }
       if (autoPlayTimeout) clearTimeout(autoPlayTimeout);
       if (logoAnim) logoAnim.kill();
     };
