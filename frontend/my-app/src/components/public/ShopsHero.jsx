@@ -316,11 +316,11 @@ const ShopsHero = () => {
             const rect = root.getBoundingClientRect();
             const paddingX = rect.width * 0.1;
             const paddingY = rect.height * 0.2;
-            const randomX = paddingX + Math.random() * (rect.width - paddingX * 2);
-            const randomY = paddingY + Math.random() * (rect.height - paddingY * 2);
+            const randomX = paddingX + getSafeRandom() * (rect.width - paddingX * 2);
+            const randomY = paddingY + getSafeRandom() * (rect.height - paddingY * 2);
             
-            const deltaX = (Math.random() - 0.5) * 15;
-            const deltaY = -15 - Math.random() * 20; 
+            const deltaX = (getSafeRandom() - 0.5) * 15;
+            const deltaY = -15 - getSafeRandom() * 20; 
             
             createMedia(randomX, randomY, deltaX, deltaY, true);
             count += 1;
