@@ -131,7 +131,7 @@ const ShopsHero = () => {
     let oldIncrY = 0;
     let indexImg = 0;
 
-    const createMedia = (x, y, deltaX, deltaY) => {
+    const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
       const isMobile = globalThis.innerWidth <= 768;
       const imgHeight = isMobile ? '35vw' : '15vw';
 
@@ -149,7 +149,8 @@ const ShopsHero = () => {
         objectFit: 'cover',
         pointerEvents: 'none',
         zIndex: '15',
-        borderRadius: '0.25rem',
+        borderRadius: '0.5rem',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
       });
 
       const tl = gsap.timeline({
@@ -159,38 +160,75 @@ const ShopsHero = () => {
         },
       });
 
-      tl.fromTo(image, {
-        x,
-        y,
-        xPercent: -50 + (getSafeRandom() - 0.5) * 80,
-        yPercent: -50 + (getSafeRandom() - 0.5) * 10,
-        scaleX: 1.3,
-        scaleY: 1.3,
-        opacity: 0,
-        rotation: (getSafeRandom() - 0.5) * 20,
-      }, {
-        scaleX: 1,
-        scaleY: 1,
-        opacity: 1,
-        ease: 'elastic.out(2, 0.6)',
-        duration: 0.6,
-      });
+      if (isAutoPlay) {
+        // Professional, smooth floating animation for mobile autoplay
+        tl.fromTo(image, {
+          x,
+          y,
+          xPercent: -50,
+          yPercent: -50,
+          scale: 0.8,
+          opacity: 0,
+          rotation: (getSafeRandom() - 0.5) * 30,
+        }, {
+          scale: 1,
+          opacity: 1,
+          ease: 'power3.out',
+          duration: 0.8,
+        });
 
-      tl.to(image, {
-        x: `+=${deltaX * 3}`,
-        y: `+=${deltaY * 3}`,
-        rotation: (getSafeRandom() - 0.5) * 20,
-        ease: 'power4.out',
-        duration: 0.5,
-      }, '<');
+        // Slow, graceful floating drift
+        tl.to(image, {
+          x: `+=${deltaX * 6}`,
+          y: `+=${deltaY * 6}`,
+          rotation: (getSafeRandom() - 0.5) * 20,
+          ease: 'none',
+          duration: 2.5,
+        }, '<');
 
-      tl.to(image, {
-        scale: 0.5,
-        opacity: 0,
-        duration: 0.3,
-        delay: 0.1,
-        ease: 'back.in(1.5)',
-      });
+        // Smooth fade out
+        tl.to(image, {
+          scale: 0.85,
+          opacity: 0,
+          duration: 0.6,
+          ease: 'power2.inOut',
+        }, '-=0.6');
+
+      } else {
+        // Original snappy kinetic animation for desktop cursor trail
+        tl.fromTo(image, {
+          x,
+          y,
+          xPercent: -50 + (getSafeRandom() - 0.5) * 80,
+          yPercent: -50 + (getSafeRandom() - 0.5) * 10,
+          scaleX: 1.3,
+          scaleY: 1.3,
+          opacity: 0,
+          rotation: (getSafeRandom() - 0.5) * 20,
+        }, {
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1,
+          ease: 'elastic.out(2, 0.6)',
+          duration: 0.6,
+        });
+
+        tl.to(image, {
+          x: `+=${deltaX * 3}`,
+          y: `+=${deltaY * 3}`,
+          rotation: (getSafeRandom() - 0.5) * 20,
+          ease: 'power4.out',
+          duration: 0.5,
+        }, '<');
+
+        tl.to(image, {
+          scale: 0.5,
+          opacity: 0,
+          duration: 0.3,
+          delay: 0.1,
+          ease: 'back.in(1.5)',
+        });
+      }
     };
 
     // quickTo for the Moving Visual (ht2 effect)
@@ -203,19 +241,12 @@ const ShopsHero = () => {
 
     let firstMove = true;
     const handlePointerMove = (e) => {
-      let clientX, clientY;
-      if (e.type.startsWith('touch')) {
-        if (!e.touches || e.touches.length === 0) return;
-        clientX = e.touches[0].clientX;
-        clientY = e.touches[0].clientY;
-      } else {
-        clientX = e.clientX;
-        clientY = e.clientY;
-      }
+      // Only process mouse events (desktop)
+      if (e.type.startsWith('touch')) return;
 
       const rect = root.getBoundingClientRect();
-      const valX = clientX - rect.left;
-      const valY = clientY - rect.top;
+      const valX = e.clientX - rect.left;
+      const valY = e.clientY - rect.top;
 
       if (isAlternateMode) {
         // Handle Moving Visual (ht2 effect)
@@ -256,31 +287,58 @@ const ShopsHero = () => {
       oldIncrY = valY;
     };
 
-    const handleTouchStart = (e) => {
-      if (isAlternateMode) return;
-      if (!e.touches || e.touches.length === 0) return;
-      
-      const rect = root.getBoundingClientRect();
-      const valX = e.touches[0].clientX - rect.left;
-      const valY = e.touches[0].clientY - rect.top;
-      
-      // Reset position so the trail starts correctly from the tap point
-      oldIncrX = valX;
-      oldIncrY = valY;
-      firstMove = false;
-      
-      // Spawn one image immediately on tap
-      createMedia(valX, valY, 0, -10); 
-    };
-
     root.addEventListener('mousemove', handlePointerMove);
-    root.addEventListener('touchmove', handlePointerMove, { passive: true });
-    root.addEventListener('touchstart', handleTouchStart, { passive: true });
+
+    // Auto-play for Mobile Devices with "Burst" Rhythm to avoid clutter
+    let isUnmounted = false;
+    let autoPlayTimeout;
+    
+    const setupAutoPlay = () => {
+      if (globalThis.innerWidth <= 768) {
+        const runBurst = () => {
+          if (isUnmounted) return;
+          if (isAlternateMode) {
+            autoPlayTimeout = setTimeout(runBurst, 2000);
+            return;
+          }
+          
+          let count = 0;
+          const spawnImage = () => {
+            if (isUnmounted) return;
+            if (count >= 3) {
+              // Wait 4.5 seconds of clean space before the next burst of images
+              autoPlayTimeout = setTimeout(runBurst, 4500); 
+              return;
+            }
+            
+            const rect = root.getBoundingClientRect();
+            const paddingX = rect.width * 0.1;
+            const paddingY = rect.height * 0.2;
+            const randomX = paddingX + Math.random() * (rect.width - paddingX * 2);
+            const randomY = paddingY + Math.random() * (rect.height - paddingY * 2);
+            
+            const deltaX = (Math.random() - 0.5) * 15;
+            const deltaY = -15 - Math.random() * 20; 
+            
+            createMedia(randomX, randomY, deltaX, deltaY, true);
+            count++;
+            autoPlayTimeout = setTimeout(spawnImage, 400); // 400ms between images in a burst
+          };
+          
+          spawnImage();
+        };
+        
+        // Initial delay before starting the first burst
+        autoPlayTimeout = setTimeout(runBurst, 1000);
+      }
+    };
+    
+    setupAutoPlay();
     
     return () => {
+      isUnmounted = true;
       root.removeEventListener('mousemove', handlePointerMove);
-      root.removeEventListener('touchmove', handlePointerMove);
-      root.removeEventListener('touchstart', handleTouchStart);
+      if (autoPlayTimeout) clearTimeout(autoPlayTimeout);
     };
   }, [isAlternateMode]);
 
