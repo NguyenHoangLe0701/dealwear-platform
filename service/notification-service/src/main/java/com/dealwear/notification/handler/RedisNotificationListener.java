@@ -45,7 +45,9 @@ public class RedisNotificationListener implements MessageListener {
                 }
             }
 
+            Long notifyId = request.getId() != null ? request.getId() : System.currentTimeMillis();
             Map<String, Object> payload = Map.of(
+                "id", notifyId,
                 "title", request.getSubject(),
                 "message", request.getMessage(),
                 ACTION_URL_KEY, actionUrl != null ? actionUrl : "",

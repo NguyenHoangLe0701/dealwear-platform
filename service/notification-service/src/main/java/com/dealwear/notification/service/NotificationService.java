@@ -61,6 +61,7 @@ public class NotificationService {
                 .build();
 
         notificationRepository.save(notification);
+        request.setId(notification.getId());
 
         // 3. Delegate to all appropriate matching handlers
         List<NotificationHandler> matchingHandlers = handlers.stream()

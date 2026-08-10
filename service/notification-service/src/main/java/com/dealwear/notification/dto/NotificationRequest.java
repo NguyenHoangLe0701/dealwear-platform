@@ -15,6 +15,8 @@ import java.util.Map;
 @NoArgsConstructor
 public class NotificationRequest {
     
+    private Long id;
+    
     private String eventId;
 
     @NotBlank(message = "Recipient userId or email cannot be blank")
