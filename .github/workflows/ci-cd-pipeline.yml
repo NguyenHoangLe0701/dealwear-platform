@@ -44,7 +44,6 @@ jobs:
   backend-build:
     name: 🔧 Backend Build & Test
     needs: [secret-scan]
-    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -80,7 +79,6 @@ jobs:
   frontend-build:
     name: 🎨 Frontend Build & Lint
     needs: [secret-scan]
-    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -110,7 +108,7 @@ jobs:
           retention-days: 1
 
   # ═══════════════════════════════════════════════════════
-  # Stage 3: Docker Build & Vulnerability Scan (chỉ trên main branch)
+  # Stage 3: Docker Build & Vulnerability Scan (chỉ trên main/master branch)
   # ═══════════════════════════════════════════════════════
   docker-build:
     name: 🐳 Docker Build & Trivy Scan
@@ -118,7 +116,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: |
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy == 'yes')
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -230,7 +230,7 @@ jobs:
   notify-status:
     name: 🔔 Telegram CI/CD Notification
     needs: [backend-build, frontend-build, docker-build, deploy-to-azure]
-    if: always() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Send Telegram Notification
