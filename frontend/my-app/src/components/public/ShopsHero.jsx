@@ -129,6 +129,7 @@ const ShopsHero = () => {
     let isUnmounted = false;
     let autoPlayTimeout;
     let handlePointerMove = () => {};
+    let xTo, yTo, rotationYTo, rotationXTo, opacityTo;
 
     if (root) {
       let incr = 0;
@@ -238,11 +239,11 @@ const ShopsHero = () => {
 
     // quickTo for the Moving Visual (ht2 effect)
     const card = movingVisualRef.current;
-    const xTo = gsap.quickTo(card, "x", { duration: 1, ease: "power4" });
-    const yTo = gsap.quickTo(card, "y", { duration: 1, ease: "power4" });
-    const rotationYTo = gsap.quickTo(card, "rotationY", { duration: 1, ease: "power4" });
-    const rotationXTo = gsap.quickTo(card, "rotationX", { duration: 1, ease: "power4" });
-    const opacityTo = gsap.quickTo(card, "opacity", { duration: 0.8, ease: "power2" });
+    xTo = gsap.quickTo(card, "x", { duration: 1, ease: "power4" });
+    yTo = gsap.quickTo(card, "y", { duration: 1, ease: "power4" });
+    rotationYTo = gsap.quickTo(card, "rotationY", { duration: 1, ease: "power4" });
+    rotationXTo = gsap.quickTo(card, "rotationX", { duration: 1, ease: "power4" });
+    opacityTo = gsap.quickTo(card, "opacity", { duration: 0.8, ease: "power2" });
 
     let firstMove = true;
     handlePointerMove = (e) => {
@@ -346,11 +347,11 @@ const ShopsHero = () => {
       if (autoPlayTimeout) clearTimeout(autoPlayTimeout);
       if (logoAnim) logoAnim.kill();
       // Kill all quickTo tweens to prevent memory leaks
-      xTo.tween?.kill();
-      yTo.tween?.kill();
-      rotationYTo.tween?.kill();
-      rotationXTo.tween?.kill();
-      opacityTo.tween?.kill();
+      xTo?.tween?.kill();
+      yTo?.tween?.kill();
+      rotationYTo?.tween?.kill();
+      rotationXTo?.tween?.kill();
+      opacityTo?.tween?.kill();
     };
   }, [isAlternateMode]);
 
