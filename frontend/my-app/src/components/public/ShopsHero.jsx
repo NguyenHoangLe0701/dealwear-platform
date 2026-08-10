@@ -123,18 +123,18 @@ const ShopsHero = () => {
       );
     }
 
-    if (globalThis.innerWidth <= 1024) return;
-
     const root = heroComponentRef.current;
     if (!root) return;
 
     let incr = 0;
     let oldIncrX = 0;
     let oldIncrY = 0;
-    const resetDist = globalThis.innerWidth / 8;
     let indexImg = 0;
 
     const createMedia = (x, y, deltaX, deltaY) => {
+      const isMobile = globalThis.innerWidth <= 768;
+      const imgHeight = isMobile ? '35vw' : '15vw';
+
       const image = document.createElement('img');
       image.setAttribute('src', heroImages[indexImg]);
       root.appendChild(image);
@@ -144,7 +144,7 @@ const ShopsHero = () => {
         position: 'absolute',
         left: '0px',
         top: '0px',
-        height: '15vw',
+        height: imgHeight,
         width: 'auto',
         objectFit: 'cover',
         pointerEvents: 'none',
@@ -202,10 +202,20 @@ const ShopsHero = () => {
     const opacityTo = gsap.quickTo(card, "opacity", { duration: 0.8, ease: "power2" });
 
     let firstMove = true;
-    const handleMouseMove = (e) => {
+    const handlePointerMove = (e) => {
+      let clientX, clientY;
+      if (e.type.startsWith('touch')) {
+        if (!e.touches || e.touches.length === 0) return;
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+      } else {
+        clientX = e.clientX;
+        clientY = e.clientY;
+      }
+
       const rect = root.getBoundingClientRect();
-      const valX = e.clientX - rect.left;
-      const valY = e.clientY - rect.top;
+      const valX = clientX - rect.left;
+      const valY = clientY - rect.top;
 
       if (isAlternateMode) {
         // Handle Moving Visual (ht2 effect)
@@ -234,7 +244,10 @@ const ShopsHero = () => {
       const deltaY = valY - oldIncrY;
       incr += Math.abs(deltaX) + Math.abs(deltaY);
 
-      if (incr > resetDist) {
+      const currentIsMobile = globalThis.innerWidth <= 768;
+      const dynamicResetDist = currentIsMobile ? globalThis.innerWidth / 5 : globalThis.innerWidth / 8;
+
+      if (incr > dynamicResetDist) {
         incr = 0;
         createMedia(valX, valY, deltaX, deltaY);
       }
@@ -243,9 +256,31 @@ const ShopsHero = () => {
       oldIncrY = valY;
     };
 
-    root.addEventListener('mousemove', handleMouseMove);
+    const handleTouchStart = (e) => {
+      if (isAlternateMode) return;
+      if (!e.touches || e.touches.length === 0) return;
+      
+      const rect = root.getBoundingClientRect();
+      const valX = e.touches[0].clientX - rect.left;
+      const valY = e.touches[0].clientY - rect.top;
+      
+      // Reset position so the trail starts correctly from the tap point
+      oldIncrX = valX;
+      oldIncrY = valY;
+      firstMove = false;
+      
+      // Spawn one image immediately on tap
+      createMedia(valX, valY, 0, -10); 
+    };
+
+    root.addEventListener('mousemove', handlePointerMove);
+    root.addEventListener('touchmove', handlePointerMove, { passive: true });
+    root.addEventListener('touchstart', handleTouchStart, { passive: true });
+    
     return () => {
-      root.removeEventListener('mousemove', handleMouseMove);
+      root.removeEventListener('mousemove', handlePointerMove);
+      root.removeEventListener('touchmove', handlePointerMove);
+      root.removeEventListener('touchstart', handleTouchStart);
     };
   }, [isAlternateMode]);
 
