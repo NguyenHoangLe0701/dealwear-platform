@@ -49,6 +49,24 @@ const getNotificationColor = (type) => {
   }
 };
 
+const renderNotificationTrigger = (isOpen, unreadCount) => (
+  <div 
+    className={`relative p-2.5 transition duration-200 group cursor-pointer rounded-xl ${isOpen ? 'text-brand-400 bg-surface-800' : 'text-surface-400 hover:text-surface-100 hover:bg-surface-800/50'}`}
+    title="Thông báo"
+  >
+    <Bell className={`w-5 h-5 transition-transform ${isOpen ? 'scale-110' : 'group-hover:scale-110'}`} />
+    {unreadCount > 0 && (
+      <m.span 
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
+      >
+        {unreadCount}
+      </m.span>
+    )}
+  </div>
+);
+
 export default function NotificationHub() {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
@@ -112,7 +130,7 @@ export default function NotificationHub() {
     const onMessageReceived = (message) => {
       const payload = JSON.parse(message.body);
       const newNotify = {
-        id: Date.now(),
+        id: payload.id || Date.now(),
         title: payload.title,
         message: payload.message,
         type: payload.type || 'SYSTEM',
@@ -140,9 +158,10 @@ export default function NotificationHub() {
   }, [user]);
 
   const handleMarkAsRead = async (id) => {
+    // Optimistic update: Tắt thông báo ngay lập tức trên UI để người dùng thấy phản hồi nhanh
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
     try {
       await api.post(`/notifications/read/${id}`);
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
     } catch (error) {
       console.error('Error marking as read:', error);
     }
@@ -166,28 +185,12 @@ export default function NotificationHub() {
 
   return (
     <Dropdown
-      trigger={
-        <div 
-          className="relative p-2.5 text-surface-400 hover:text-surface-100 transition duration-200 group cursor-pointer"
-          title="Thông báo"
-        >
-          <Bell className="w-5 h-5 group-hover:scale-110 transition-transform" />
-          {unreadCount > 0 && (
-            <m.span 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
-            >
-              {unreadCount}
-            </m.span>
-          )}
-        </div>
-      }
+      trigger={(isOpen) => renderNotificationTrigger(isOpen, unreadCount)}
       align="right"
-      width="w-80 sm:w-96"
+      width="w-[calc(100vw-32px)] sm:w-[420px] !fixed sm:!absolute !left-4 sm:!left-auto sm:!right-0 !top-[72px] sm:!top-full"
     >
       {() => (
-        <div className="flex flex-col max-h-[500px]">
+        <div className="flex flex-col max-h-[75vh] sm:max-h-[500px]">
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-700/50">
              <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-surface-100">Thông báo</span>
@@ -203,7 +206,13 @@ export default function NotificationHub() {
                    <p className="text-surface-500 text-sm">Hộp thư trống</p>
                 </div>
               ) : (
-                notifications.slice(0, 3).map((n) => (
+                [...notifications]
+                  .sort((a, b) => {
+                    if (a.read === b.read) return 0;
+                    return a.read ? 1 : -1;
+                  })
+                  .slice(0, 3)
+                  .map((n) => (
                   <m.div
                     key={n.id}
                     initial={{ opacity: 0, x: -10 }}
@@ -224,6 +233,12 @@ export default function NotificationHub() {
                        <p className={`text-xs leading-relaxed line-clamp-2 ${n.read ? 'text-surface-500' : 'text-surface-300'}`}>
                           {n.message}
                        </p>
+                       {n.actionUrl && (
+                         <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-400 bg-brand-500/10 group-hover:bg-brand-500/20 px-2.5 py-1 rounded-md transition-colors w-fit">
+                           <LinkIcon className="w-3 h-3" />
+                           Xem chi tiết
+                         </div>
+                       )}
                     </div>
 
                     <div className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity">

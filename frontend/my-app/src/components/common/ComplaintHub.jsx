@@ -30,6 +30,24 @@ const getComplaintsStorage = () => {
   }
 };
 
+const renderComplaintTrigger = (isOpen, unreadCount) => (
+  <div 
+    className={`relative p-2.5 transition duration-200 group cursor-pointer rounded-xl ${isOpen ? 'text-brand-400 bg-surface-800' : 'text-surface-400 hover:text-surface-100 hover:bg-surface-800/50'}`}
+    title="Tin nhắn / Khiếu nại"
+  >
+    <MessageSquare className={`w-5 h-5 transition-transform ${isOpen ? 'scale-110' : 'group-hover:scale-110'}`} />
+    {unreadCount > 0 && (
+      <m.span 
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
+      >
+        {unreadCount > 99 ? '99+' : unreadCount}
+      </m.span>
+    )}
+  </div>
+);
+
 export default function ComplaintHub() {
   const navigate = useNavigate();
   const [complaints, setComplaints] = useState(getComplaintsStorage);
@@ -67,28 +85,12 @@ export default function ComplaintHub() {
 
   return (
     <Dropdown
-      trigger={
-        <div 
-          className="relative p-2.5 text-surface-400 hover:text-surface-100 transition duration-200 group cursor-pointer"
-          title="Tin nhắn / Khiếu nại"
-        >
-          <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
-          {unreadCount > 0 && (
-            <m.span 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-danger-500 rounded-full ring-2 ring-surface-800"
-            >
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </m.span>
-          )}
-        </div>
-      }
+      trigger={(isOpen) => renderComplaintTrigger(isOpen, unreadCount)}
       align="right"
-      width="w-80 sm:w-96"
+      width="w-[calc(100vw-32px)] sm:w-[420px] !fixed sm:!absolute !left-4 sm:!left-auto sm:!right-0 !top-[72px] sm:!top-full"
     >
       {() => (
-        <div className="flex flex-col max-h-[500px]">
+        <div className="flex flex-col max-h-[75vh] sm:max-h-[500px]">
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-700/50">
              <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-surface-100">Khiếu nại & Tin nhắn</span>
@@ -104,7 +106,13 @@ export default function ComplaintHub() {
                    <p className="text-surface-500 text-sm">Hộp thư trống</p>
                 </div>
               ) : (
-                complaints.slice(0, 3).map((c) => (
+                [...complaints]
+                  .sort((a, b) => {
+                    if (a.read === b.read) return 0;
+                    return a.read ? 1 : -1;
+                  })
+                  .slice(0, 3)
+                  .map((c) => (
                   <m.div
                     key={c.id}
                     initial={{ opacity: 0, x: -10 }}

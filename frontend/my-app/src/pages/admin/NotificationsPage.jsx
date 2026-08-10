@@ -345,7 +345,7 @@ export default function NotificationsPage() {
                   </p>
                   
                   {n.actionUrl && (
-                    <div className="mt-3 flex items-center gap-1.5 text-xs font-bold text-brand-400 group-hover:text-brand-300 transition-colors">
+                    <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-brand-400 bg-brand-500/10 group-hover:bg-brand-500/20 px-3 py-1.5 rounded-lg transition-colors w-fit">
                       <LinkIcon className="w-3.5 h-3.5" />
                       Nhấn để xem chi tiết
                     </div>
