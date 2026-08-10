@@ -20,6 +20,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class InternalSecurityConfig {
 
+    private static final String CAMPAIGNS_ALL = "/v1/campaigns/**";
+    private static final String ROLE_ADMIN = "ADMIN";
+
     @Value("${internal.token}")
     private String internalToken;
 
@@ -39,11 +42,11 @@ public class InternalSecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/**", "/health", "/api-docs/**", "/swagger-ui/**").permitAll()
                 .requestMatchers("/v1/webhook-logs/shopee-receive").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/affiliates/products/**", "/v1/affiliates/products", "/v1/campaigns", "/v1/campaigns/**").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.POST, "/v1/campaigns", "/v1/campaigns/**").hasRole("ADMIN")
-                .requestMatchers(org.springframework.http.HttpMethod.PUT, "/v1/campaigns/**").hasRole("ADMIN")
-                .requestMatchers(org.springframework.http.HttpMethod.PATCH, "/v1/campaigns/**").hasRole("ADMIN")
-                .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/v1/campaigns/**").hasRole("ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/affiliates/products/**", "/v1/affiliates/products", "/v1/campaigns", CAMPAIGNS_ALL).permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/v1/campaigns", CAMPAIGNS_ALL).hasRole(ROLE_ADMIN)
+                .requestMatchers(org.springframework.http.HttpMethod.PUT, CAMPAIGNS_ALL).hasRole(ROLE_ADMIN)
+                .requestMatchers(org.springframework.http.HttpMethod.PATCH, CAMPAIGNS_ALL).hasRole(ROLE_ADMIN)
+                .requestMatchers(org.springframework.http.HttpMethod.DELETE, CAMPAIGNS_ALL).hasRole(ROLE_ADMIN)
                 .anyRequest().authenticated()
             )
             // Rate Limit Filter chạy trước → chặn bot trước khi vào logic xác thực

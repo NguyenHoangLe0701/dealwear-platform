@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Activity, 
   Server, 
@@ -68,6 +68,7 @@ export default function SystemHealthPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     runDiagnostics();
   }, []);
 

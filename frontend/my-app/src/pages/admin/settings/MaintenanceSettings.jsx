@@ -426,7 +426,7 @@ export default function MaintenanceSettings() {
     try {
       const res = await api.get('/products/admin/maintenance/status');
       setHealth(res.data);
-    } catch {
+    } catch (err) {
       setHealth(null);
     } finally {
       setHealthLoading(false);
@@ -439,7 +439,7 @@ export default function MaintenanceSettings() {
     try {
       const res = await api.get('/auth/system-settings/admin/audit-logs');
       setAuditLogs(Array.isArray(res.data) ? res.data : []);
-    } catch {
+    } catch (err) {
       setAuditLogs([]);
     } finally {
       setAuditLoading(false);
@@ -456,7 +456,7 @@ export default function MaintenanceSettings() {
       setLastBackup(res.data);
       toast.success(`✅ Đã ghi nhận lệnh sao lưu! Backup ID: ${res.data.backupId}`);
       fetchAuditLogs();
-    } catch {
+    } catch (err) {
       toast.error('Không thể ghi nhận lệnh sao lưu. Vui lòng thử lại.');
     } finally {
       setBackupLoading(false);
