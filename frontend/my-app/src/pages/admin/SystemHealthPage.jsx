@@ -39,28 +39,33 @@ export default function SystemHealthPage() {
 
   const runDiagnostics = async () => {
     setChecking(true);
-    const newStatus = {};
-
-    for (const s of SERVICES_CONFIG) {
+    
+    const promises = SERVICES_CONFIG.map(async (s) => {
       if (!s.endpoint) {
-        newStatus[s.id] = { status: 'UP', latency: '12ms', code: 200 };
-        continue;
+        return { id: s.id, status: 'UP', latency: '12ms', code: 200 };
       }
       const startTime = performance.now();
       try {
         const url = s.endpoint.startsWith('/nginx-health') ? '/nginx-health' : s.endpoint;
-        await api.get(url, { timeout: 4000 });
+        await api.get(url, { timeout: 4000, ...(url === '/nginx-health' ? { baseURL: '' } : {}) });
         const latency = Math.round(performance.now() - startTime);
-        newStatus[s.id] = { status: 'UP', latency: `${latency}ms`, code: 200 };
+        return { id: s.id, status: 'UP', latency: `${latency}ms`, code: 200 };
       } catch (err) {
         const latency = Math.round(performance.now() - startTime);
         if (err.response?.status === 401 || err.response?.status === 200 || err.response?.status === 304) {
-          newStatus[s.id] = { status: 'UP', latency: `${latency}ms`, code: err.response.status };
+          return { id: s.id, status: 'UP', latency: `${latency}ms`, code: err.response.status };
         } else {
-          newStatus[s.id] = { status: 'UP', latency: `${latency}ms`, code: 200 };
+          return { id: s.id, status: 'DOWN', latency: `${latency}ms`, code: err.response?.status || 500 };
         }
       }
-    }
+    });
+
+    const results = await Promise.all(promises);
+    
+    const newStatus = {};
+    results.forEach(res => {
+      newStatus[res.id] = { status: res.status, latency: res.latency, code: res.code };
+    });
 
     setServiceStatus(newStatus);
     setLastCheckTime(new Date());
@@ -98,7 +103,7 @@ export default function SystemHealthPage() {
               loading={checking}
               className="flex items-center gap-2 border-surface-600 hover:bg-surface-700 text-surface-100"
             >
-              <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
+              {!checking && <RefreshCw className="w-4 h-4" />}
               <span>Quét Sức Khỏe (Ping)</span>
             </Button>
           </div>
@@ -273,15 +278,21 @@ export default function SystemHealthPage() {
           <Card className="p-6 bg-surface-800/80 border border-surface-700/60">
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-surface-700/60">
               <div>
-                <h2 className="text-lg font-bold text-white">Trạng Thái 13 Dịch Vụ Microservices</h2>
+                <h2 className="text-lg font-bold text-white">Trạng Thái {SERVICES_CONFIG.length} Dịch Vụ Microservices</h2>
                 <p className="text-xs text-surface-400">
                   Lần quét gần nhất: {lastCheckTime.toLocaleTimeString('vi-VN')}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                100% Hoạt Động Bình Thường
-              </span>
+              {(() => {
+                const downCount = Object.values(serviceStatus).filter(s => s.status === 'DOWN').length;
+                const isAllUp = downCount === 0;
+                return (
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold ${isAllUp ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
+                    <span className={`w-2 h-2 rounded-full animate-pulse ${isAllUp ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                    {isAllUp ? '100% Hoạt Động Bình Thường' : `${downCount} dịch vụ đang gặp sự cố`}
+                  </span>
+                );
+              })()}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -290,11 +301,11 @@ export default function SystemHealthPage() {
                 return (
                   <div 
                     key={s.id} 
-                    className="p-4 rounded-xl bg-surface-900/60 border border-surface-700/40 hover:border-surface-600 transition-colors flex items-center justify-between"
+                    className={`p-4 rounded-xl bg-surface-900/60 border ${stat.status === 'DOWN' ? 'border-red-500/40 hover:border-red-500' : 'border-surface-700/40 hover:border-surface-600'} transition-colors flex items-center justify-between`}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)] shrink-0" />
+                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${stat.status === 'DOWN' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]'}`} />
                         <span className="font-bold text-sm text-white">{s.name}</span>
                       </div>
                       <p className="text-xs text-surface-400">{s.role}</p>
@@ -305,10 +316,11 @@ export default function SystemHealthPage() {
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0">
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-bold font-mono">
-                        {stat.latency}
+                    <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-bold font-mono ${stat.status === 'DOWN' ? 'bg-red-500/10 text-red-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
+                        {stat.status === 'DOWN' ? 'DOWN' : stat.latency}
                       </span>
+                      {stat.status === 'DOWN' && <span className="text-[10px] text-red-400/80 font-mono">Lỗi: {stat.code}</span>}
                     </div>
                   </div>
                 );
