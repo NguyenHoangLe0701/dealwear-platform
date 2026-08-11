@@ -11,7 +11,7 @@ const ThemeContext = createContext();
 // Default theme configuration
 const DEFAULTS = {
   mode: 'dark',
-  brandColor: '#6366f1', // Professional Indigo
+  brandColor: '#f43f5e', // Vibrant Rose
 };
 
 // Map of predefined professional colors from the UI

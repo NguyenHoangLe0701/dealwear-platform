@@ -115,6 +115,7 @@ const ShopsHero = () => {
     };
   }, [currentCityIndex]);
 
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     let logoAnim;
     if (logoRef.current) {
