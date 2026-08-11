@@ -146,8 +146,8 @@ export default function AllbirdsSplitHero() {
 
   return (
     <section
-      className="relative mx-2.5 overflow-hidden rounded text-white"
-      style={{ height: 'calc(100vh - 128px)', minHeight: '420px', maxHeight: '900px' }}
+      className="relative mx-2.5 overflow-hidden rounded text-white h-[55vh] min-h-[380px] md:h-[calc(100vh-128px)] md:min-h-[420px]"
+      style={{ maxHeight: '900px' }}
     >
       {/* ── Slides ── */}
       <ul className="relative size-full list-none m-0 p-0">

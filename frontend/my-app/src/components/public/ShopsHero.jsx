@@ -139,7 +139,8 @@ const ShopsHero = () => {
 
     const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
       const isMobile = globalThis.innerWidth <= 768;
-      const imgHeight = isMobile ? '35vw' : '15vw';
+      // Fixed width relative to viewport keeps aspect ratio perfect and prevents bloating
+      const imgWidth = isMobile ? '65vw' : '20vw';
 
       const image = document.createElement('img');
       image.setAttribute('src', heroImages[indexImg]);
@@ -150,12 +151,14 @@ const ShopsHero = () => {
         position: 'absolute',
         left: '0px',
         top: '0px',
-        height: imgHeight,
+        maxWidth: imgWidth,
+        maxHeight: isMobile ? '40vh' : '30vh',
         width: 'auto',
-        objectFit: 'cover',
+        height: 'auto',
+        objectFit: 'contain',
         pointerEvents: 'none',
         zIndex: '15',
-        borderRadius: '0.5rem',
+        borderRadius: '0.75rem',
         boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
       });
 
