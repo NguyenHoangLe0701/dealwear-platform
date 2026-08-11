@@ -592,17 +592,15 @@ export default function ShopDetailPage() {
             )}
 
             {/* Actions & Promo buttons */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {shop.discountCode && (
                 <button
                   type="button"
                   onClick={copyCode}
-                  className="group relative inline-flex items-center gap-2.5 px-5 py-3 bg-emerald-500/15 dark:bg-gradient-to-r dark:from-emerald-500/20 dark:to-teal-500/20 hover:bg-emerald-500/25 dark:hover:from-emerald-500/30 dark:hover:to-teal-500/30 backdrop-blur-md border border-emerald-500/30 dark:border-emerald-400/40 rounded-full text-emerald-800 dark:text-emerald-300 text-xs font-extrabold transition-all duration-300 hover:scale-[1.03] shadow-md shadow-emerald-500/10"
+                  className="group relative inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white dark:bg-white dark:text-gray-900 text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] rounded-full hover:scale-[1.02] transition-transform shadow-xl shadow-gray-900/20 dark:shadow-white/10"
                 >
-                  <span className="flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
-                  <Tag className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  {copied ? '✓ Đã copy mã!' : `Mã giảm giá: ${shop.discountCode} (−${shop.discountPercent}%)`}
-                  {!copied && <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity text-emerald-700 dark:text-emerald-300" />}
+                  <Tag className="w-3.5 h-3.5" />
+                  {copied ? 'Đã lưu mã!' : `Nhập mã: ${shop.discountCode} (−${shop.discountPercent}%)`}
                 </button>
               )}
 
@@ -611,10 +609,22 @@ export default function ShopDetailPage() {
                   href={shop.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 backdrop-blur-md border border-gray-300 dark:border-white/20 rounded-full text-gray-900 dark:text-white text-xs font-bold transition-all hover:scale-[1.03] shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/80 dark:bg-surface-800/80 hover:bg-white dark:hover:bg-surface-700 backdrop-blur-md border border-gray-200 dark:border-surface-700 rounded-full text-gray-900 dark:text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
                 >
-                  {isInstagram ? <InstagramIcon className="w-4 h-4 text-pink-500 dark:text-pink-400" /> : <Globe className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />}
-                  {isInstagram ? 'Ghé thăm Instagram' : 'Website Cửa Hàng'}
+                  {isInstagram ? <InstagramIcon className="w-3.5 h-3.5 text-pink-500" /> : <Globe className="w-3.5 h-3.5 text-brand-500" />}
+                  {isInstagram ? 'Instagram' : 'Website'}
+                </a>
+              )}
+              
+              {shop.contactZalo && (
+                <a
+                  href={shop.contactZalo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center w-10 h-10 bg-white/80 dark:bg-surface-800/80 hover:bg-white dark:hover:bg-surface-700 backdrop-blur-md border border-gray-200 dark:border-surface-700 rounded-full transition-all shadow-sm group"
+                  aria-label="Liên hệ Zalo"
+                >
+                  <MessageSquare className="w-4 h-4 text-[#0068FF] group-hover:scale-110 transition-transform" />
                 </a>
               )}
             </div>
@@ -623,72 +633,34 @@ export default function ShopDetailPage() {
         </div>
       </div>
 
-      {/* ===== META BAR ===== */}
-      <div className="border-b border-gray-100 dark:border-surface-800 bg-white dark:bg-surface-900/95 backdrop-blur-sm sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex flex-wrap items-center gap-5 text-[10px]">
-            {shop.address && (
-              <div className="flex items-center gap-1.5 text-gray-500 dark:text-surface-400">
-                <MapPin className="w-3.5 h-3.5" />
-                <span className="font-bold uppercase tracking-wider">{shop.address}</span>
-              </div>
-            )}
-            {shop.website && (
-              <a href={shop.website} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-gray-500 dark:text-surface-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors group">
-                {isInstagram ? <InstagramIcon className="w-3.5 h-3.5 group-hover:text-pink-500" /> : <Globe className="w-3.5 h-3.5" />}
-                <span className="font-bold uppercase tracking-wider">{isInstagram ? 'Instagram' : 'Website'}</span>
-              </a>
-            )}
-            {shop.contactPhone && (
-              <a href={`tel:${shop.contactPhone}`}
-                className="flex items-center gap-1.5 text-gray-500 dark:text-surface-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                <Phone className="w-3.5 h-3.5" />
-                <span className="font-bold uppercase tracking-wider">{shop.contactPhone}</span>
-              </a>
-            )}
-            {shop.contactZalo && (
-              <a href={shop.contactZalo} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-[#0068FF] hover:opacity-80 transition-colors">
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span className="font-bold uppercase tracking-wider">Zalo</span>
-              </a>
-            )}
-            {shop.contactMessenger && (
-              <a href={shop.contactMessenger} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-purple-500 hover:text-purple-600 transition-colors">
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span className="font-bold uppercase tracking-wider">Messenger</span>
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
+      {/* META BAR REMOVED TO SAVE VERTICAL SPACE */}
 
       {/* ===== PRODUCTS SECTION ===== */}
       <section ref={productsSectionRef} className="bg-gradient-to-b from-slate-50 via-gray-50 to-slate-100 dark:from-surface-950 dark:via-surface-950 dark:to-surface-950 pt-6 pb-12 lg:pt-8 lg:pb-16 min-h-[60vh] transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.25em] text-brand-600 dark:text-brand-400 mb-3 flex items-center gap-1.5">
-                <span>{stripEmoji(shop.name)}</span>
-                <span className="text-gray-400 dark:text-surface-600">×</span>
-                <span>DEALWEAR</span>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500 dark:text-surface-400 mb-2 flex items-center gap-2">
+                <span className="text-gray-900 dark:text-white">{stripEmoji(shop.name)}</span>
+                <span className="opacity-40">✕</span>
+                <span className="text-brand-600 dark:text-brand-400">DEALWEAR</span>
               </p>
-              <h2 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">
-                Sản phẩm
-              </h2>
-            </div>
-            {shop.discountCode && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-full shrink-0 shadow-sm">
-                <Tag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                  Dùng mã <strong className="font-extrabold text-emerald-800 dark:text-emerald-300">{shop.discountCode}</strong> giảm {shop.discountPercent}%
-                </span>
+              <div className="flex items-center gap-3">
+                <h2 className="text-2xl lg:text-4xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">
+                  Sản phẩm
+                </h2>
+                {shop.discountCode && (
+                  <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-100 dark:bg-surface-800 rounded-md shrink-0">
+                    <Tag className="w-3 h-3 text-brand-500" />
+                    <span className="text-[10px] font-bold text-gray-700 dark:text-surface-300 uppercase tracking-wider">
+                      Giảm thêm {shop.discountPercent}%
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
           {/* Sticky Search + Filter */}
@@ -809,9 +781,9 @@ export default function ShopDetailPage() {
           </div>
 
           {/* Results count & Sort */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 mt-2">
-            <p className="text-xs font-bold text-gray-500 dark:text-surface-400 uppercase tracking-wider">
-              Hiển thị <span className="text-gray-900 dark:text-white font-extrabold">{totalProducts}</span> sản phẩm
+          <div className="flex flex-row items-center justify-between gap-3 mb-4 mt-2">
+            <p className="text-[10px] sm:text-xs font-bold text-gray-500 dark:text-surface-400 uppercase tracking-wider">
+              Hiển thị <span className="text-gray-900 dark:text-white font-extrabold">{totalProducts}</span>
             </p>
 
             <div className="flex items-center gap-2">
