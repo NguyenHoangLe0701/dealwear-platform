@@ -237,7 +237,7 @@ export default function SupportPage() {
       sub: 'Phản hồi nhanh trong 24h', 
       href: `mailto:${gs.email}`, 
       color: 'text-blue-500', 
-      bg: 'bg-white dark:bg-surface-900', 
+      bg: 'bg-white dark:bg-surface-800', 
       border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-blue-500/10'
     },
@@ -248,7 +248,7 @@ export default function SupportPage() {
       sub: 'T2 – T7 (8:00 – 22:00)', 
       href: `tel:${gs.phone.replace(/\D/g,'')}`, 
       color: 'text-emerald-500', 
-      bg: 'bg-white dark:bg-surface-900', 
+      bg: 'bg-white dark:bg-surface-800', 
       border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-emerald-500/10'
     },
@@ -259,7 +259,7 @@ export default function SupportPage() {
       sub: 'Quận 12, TP. Hồ Chí Minh', 
       href: 'https://www.google.com/maps', 
       color: 'text-amber-500', 
-      bg: 'bg-white dark:bg-surface-900', 
+      bg: 'bg-white dark:bg-surface-800', 
       border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-amber-500/10'
     },
@@ -270,7 +270,7 @@ export default function SupportPage() {
       sub: 'Thứ 2 – Thứ 7 hàng tuần', 
       href: null, 
       color: 'text-purple-500', 
-      bg: 'bg-white dark:bg-surface-900', 
+      bg: 'bg-white dark:bg-surface-800', 
       border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-purple-500/10'
     },
