@@ -9,7 +9,7 @@ import PropTypes from 'prop-types';
 import {
   ArrowLeft, Globe, MapPin, Phone, MessageSquare, Tag, Copy,
   CheckCheck, Search, Sparkles, ShoppingBag, Star,
-  ChevronRight, ChevronDown, Clock, ArrowUp, ArrowDown, Check
+  ChevronRight, ChevronDown, Clock, ArrowUp, ArrowDown, Check, BadgeCheck
 } from 'lucide-react';
 
 // Instagram SVG icon (lucide-react older versions may not include it)
@@ -573,8 +573,8 @@ export default function ShopDetailPage() {
                   {shop.category}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] rounded-full text-gray-700 dark:text-white/80 bg-gray-200/70 dark:bg-white/10 border border-gray-300/80 dark:border-white/15 backdrop-blur-md shadow-xs">
-                <Sparkles className="w-3 h-3 text-amber-500 dark:text-amber-400" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full text-[#0068FF] bg-[#0068FF]/10 border border-[#0068FF]/20 backdrop-blur-md shadow-xs">
+                <BadgeCheck className="w-4 h-4 text-white fill-[#0068FF] dark:text-surface-900" />
                 Đối tác chính thức
               </span>
             </div>
@@ -706,7 +706,7 @@ export default function ShopDetailPage() {
             </div>
 
             {/* Parent Category Pills */}
-            <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-1 pt-0.5">
+            <div className="flex items-center gap-2.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] pb-1 pt-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -762,7 +762,7 @@ export default function ShopDetailPage() {
             {/* Sub-category Pill Bar */}
             {activeParentCat !== 'Tất cả' && activeParentCat?.children?.length > 0 && (
               <div className="pt-2.5 border-t border-gray-200/60 dark:border-surface-800/60 animate-fade-in">
-                <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
+                <div className="flex items-center gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] py-1">
                   {/* All Items under Active Parent */}
                   <button
                     type="button"
