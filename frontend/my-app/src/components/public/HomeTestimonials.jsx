@@ -4,9 +4,10 @@ const TESTIMONIALS = [
   {
     id: 'testi-01',
     name: 'Nguyễn Hoàng Lê',
-    role: 'Hypebeast Collector',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop',
-    text: 'Từ ngày biết đến DealWear, mình săn được rất nhiều deal ngon. Quy trình trung gian cực uy tín, không lo bị scam khi mua giày.',
+    role: 'Founder & CEO DealWear',
+    avatar: '/images/founder_avatar.jpg',
+    position: 'object-[center_20%]', // Kéo focus hình ảnh lên trên một chút để rõ mặt
+    text: 'Tôi tạo ra DealWear với khát vọng xây dựng một cộng đồng thời trang minh bạch. Chúng tôi cam kết bảo vệ tối đa quyền lợi của bạn bằng quy trình kiểm định khắt khe nhất.',
     rating: 5,
   },
   {
@@ -87,7 +88,7 @@ export default function HomeTestimonials() {
                     <img loading="lazy"
                       src={t.avatar}
                       alt={t.name}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shadow-sm ring-2 ring-brand-500/20"
+                      className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover ${t.position || ''} shadow-sm ring-2 ring-brand-500/20`}
                     />
                     <div>
                       <h4 className="font-bold text-gray-900 text-sm">{t.name}</h4>
