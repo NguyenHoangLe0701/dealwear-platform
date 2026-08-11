@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { 
   Search, Ticket, CheckCircle2, Clock, MessageSquare, ChevronDown, 
-  ShieldCheck, Zap, ArrowRight, MessageSquarePlus, RefreshCw, Layers, Phone, Mail, MapPin
+  ShieldCheck, Zap, ArrowRight, MessageSquarePlus, RefreshCw, Layers, Phone, Mail, MapPin, HelpCircle
 } from 'lucide-react';
 import AiSupportWidget from '../../components/common/AiSupportWidget';
 import Select from '../../components/ui/Select';
@@ -231,47 +231,47 @@ export default function SupportPage() {
 
   const CONTACT_INFO = [
     { 
-      icon: Mail, 
+      imageUrl: 'https://cdn.simpleicons.org/gmail/EA4335', 
       title: 'Email hỗ trợ', 
       value: gs.email, 
       sub: 'Phản hồi nhanh trong 24h', 
       href: `mailto:${gs.email}`, 
       color: 'text-blue-500', 
-      bg: 'bg-blue-50 dark:bg-blue-950/40', 
-      border: 'border-blue-100 dark:border-blue-900/30',
+      bg: 'bg-white dark:bg-surface-900', 
+      border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-blue-500/10'
     },
     { 
-      icon: Phone, 
+      imageUrl: 'https://cdn.simpleicons.org/zalo/0068FF', 
       title: 'Hotline trực tiếp', 
       value: gs.phone, 
       sub: 'T2 – T7 (8:00 – 22:00)', 
       href: `tel:${gs.phone.replace(/\D/g,'')}`, 
       color: 'text-emerald-500', 
-      bg: 'bg-emerald-50 dark:bg-emerald-950/40', 
-      border: 'border-emerald-100 dark:border-emerald-900/30',
+      bg: 'bg-white dark:bg-surface-900', 
+      border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-emerald-500/10'
     },
     { 
-      icon: MapPin, 
+      imageUrl: 'https://cdn.simpleicons.org/googlemaps/4285F4', 
       title: 'Văn phòng chính', 
       value: 'UTH Cơ sở 3', 
       sub: 'Quận 12, TP. Hồ Chí Minh', 
       href: 'https://www.google.com/maps', 
       color: 'text-amber-500', 
-      bg: 'bg-amber-50 dark:bg-amber-950/40', 
-      border: 'border-amber-100 dark:border-amber-900/30',
+      bg: 'bg-white dark:bg-surface-900', 
+      border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-amber-500/10'
     },
     { 
-      icon: Clock, 
+      imageUrl: 'https://cdn.simpleicons.org/googlecalendar/4285F4', 
       title: 'Thời gian làm việc', 
       value: gs.workingHours, 
       sub: 'Thứ 2 – Thứ 7 hàng tuần', 
       href: null, 
       color: 'text-purple-500', 
-      bg: 'bg-purple-50 dark:bg-purple-950/40', 
-      border: 'border-purple-100 dark:border-purple-900/30',
+      bg: 'bg-white dark:bg-surface-900', 
+      border: 'border-gray-200 dark:border-surface-700',
       glow: 'hover:shadow-purple-500/10'
     },
   ];
@@ -331,7 +331,7 @@ export default function SupportPage() {
               href="#faq-section"
               className="px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold text-sm rounded-xl border border-white/20 transition flex items-center gap-2"
             >
-              <Zap className="w-5 h-5 text-amber-400" />
+              <HelpCircle className="w-5 h-5 text-amber-400" />
               Câu Hỏi Thường Gặp
             </a>
           </div>
@@ -353,8 +353,12 @@ export default function SupportPage() {
                 {...wrapperProps}
                 className={`group flex flex-row sm:flex-col items-center sm:text-center p-4 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-surface-800 border ${info.border} shadow-lg shadow-gray-900/5 dark:shadow-none hover:shadow-2xl ${info.glow} transition duration-500 hover:-translate-y-1 sm:hover:-translate-y-2`}
               >
-                <div className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl flex items-center justify-center mr-4 sm:mr-0 sm:mb-5 ${info.bg} border ${info.border} group-hover:scale-110 sm:group-hover:rotate-3 transition-transform duration-500 shadow-md shadow-gray-900/5`}>
-                  <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${info.color}`} />
+                <div className={`w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl flex items-center justify-center mr-4 sm:mr-0 sm:mb-5 ${info.bg} border ${info.border} group-hover:scale-110 sm:group-hover:rotate-3 transition-transform duration-500 shadow-sm overflow-hidden p-2.5`}>
+                  {info.imageUrl ? (
+                    <img src={info.imageUrl} alt={info.title} className="w-full h-full object-contain" />
+                  ) : (
+                    <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${info.color}`} />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0 text-left sm:text-center">
                   <div className="text-[10px] sm:text-[11px] font-black text-gray-400 dark:text-surface-400 uppercase tracking-widest mb-0.5 sm:mb-1.5">{info.title}</div>
