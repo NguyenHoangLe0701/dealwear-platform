@@ -133,10 +133,31 @@ export default function AiSupportWidget() {
   const [ticketSuccess, setTicketSuccess] = useState(false);
 
   const messagesEndRef = useRef(null);
+  const chipsScrollRef = useRef(null);
+
+  // Drag to scroll state
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
+
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    setStartX(e.pageX - chipsScrollRef.current.offsetLeft);
+    setScrollLeft(chipsScrollRef.current.scrollLeft);
+  };
+  const handleMouseLeave = () => setIsDragging(false);
+  const handleMouseUp = () => setIsDragging(false);
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - chipsScrollRef.current.offsetLeft;
+    const walk = (x - startX) * 1.5; // Drag speed multiplier
+    chipsScrollRef.current.scrollLeft = scrollLeft - walk;
+  };
 
   const quickQuestions = [
     'Cách lấy mã Shopee?',
@@ -219,7 +240,7 @@ export default function AiSupportWidget() {
                 type="button"
                 aria-label="Đóng hộp chat"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 transition duration-200 flex items-center justify-center group cursor-pointer"
+                className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition duration-200 flex items-center justify-center group cursor-pointer"
               >
                 <X className="w-4 h-4 group-hover:scale-110 transition-transform" />
               </button>
@@ -357,7 +378,20 @@ export default function AiSupportWidget() {
                 </div>
 
                 {/* Quick Action Chips */}
-                <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
+                <div 
+                  ref={chipsScrollRef}
+                  className={`px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 flex items-center gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0 ${isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
+                  onWheel={(e) => {
+                    if (e.deltaY !== 0) {
+                      e.preventDefault();
+                      e.currentTarget.scrollLeft += e.deltaY;
+                    }
+                  }}
+                  onMouseDown={handleMouseDown}
+                  onMouseLeave={handleMouseLeave}
+                  onMouseUp={handleMouseUp}
+                  onMouseMove={handleMouseMove}
+                >
                   {quickQuestions.map((q) => (
                     <button
                       key={q}
@@ -371,7 +405,7 @@ export default function AiSupportWidget() {
                 </div>
 
                 {/* Input Chat */}
-                <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 shrink-0">
+                <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-3 shrink-0">
                   <div className="flex-1 relative flex items-center">
                     <input
                       id="ai-chat-input"
