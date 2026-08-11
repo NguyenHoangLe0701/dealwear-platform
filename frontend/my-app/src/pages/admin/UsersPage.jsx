@@ -485,9 +485,9 @@ export default function UsersPage() {
         <Table columns={columns} data={filtered} emptyMessage={loading ? "Đang tải dữ liệu..." : "Không tìm thấy người dùng nào."} />
         
         {/* Pagination Controls */}
-        <div className="px-4 py-4 border-t border-surface-700/40 flex items-center justify-between bg-surface-800/20">
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-surface-500">
+        <div className="px-4 py-4 border-t border-surface-700/40 flex flex-col sm:flex-row items-center justify-between gap-4 bg-surface-800/20">
+          <div className="flex items-center gap-4 w-full sm:w-auto justify-center sm:justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+            <span className="text-sm text-surface-500 whitespace-nowrap shrink-0">
               <span>Hiển thị </span>
               <select 
                 value={size} 
@@ -502,8 +502,8 @@ export default function UsersPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-surface-400 mr-4">Trang {page + 1} / {totalPages || 1}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-sm text-surface-400 mr-2 sm:mr-4 whitespace-nowrap">Trang {page + 1} / {totalPages || 1}</span>
             <Button 
               variant="ghost" 
               size="sm" 

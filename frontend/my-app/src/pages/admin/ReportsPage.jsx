@@ -286,26 +286,28 @@ export default function ReportsPage() {
       {/* Header with Export Options */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
             <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
-              <FileBarChart className="w-7 h-7 text-brand-500" />
+              <FileBarChart className="w-7 h-7 text-brand-500 shrink-0" />
               Phân Tích & Báo Cáo
             </h1>
-            {isDemo ? (
-              <Badge variant="brand">DEMO</Badge>
-            ) : isLive ? (
-              <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                <Activity className="w-3 h-3" /> LIVE DATA
-              </Badge>
-            ) : (
-              <Badge variant="warning">OFFLINE</Badge>
-            )}
+            <div className="shrink-0">
+              {isDemo ? (
+                <Badge variant="brand">DEMO</Badge>
+              ) : isLive ? (
+                <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                  <Activity className="w-3 h-3" /> LIVE DATA
+                </Badge>
+              ) : (
+                <Badge variant="warning">OFFLINE</Badge>
+              )}
+            </div>
           </div>
-          <p className="text-sm text-surface-400">Dữ liệu được cập nhật trực tiếp từ Affiliate Engine</p>
+          <p className="text-sm text-surface-400 break-words line-clamp-2">Dữ liệu được cập nhật trực tiếp từ Affiliate Engine</p>
         </div>
         
-        <div className="flex items-center gap-3">
-          <div className="flex items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
+        <div className="flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] w-full pb-2 pt-1">
+          <div className="flex shrink-0 items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
             <button
               type="button"
               onClick={() => handleModeChange('live')}
@@ -329,15 +331,18 @@ export default function ReportsPage() {
               Giả lập
             </button>
           </div>
-          <Button 
-            variant="outline" 
-            icon={RefreshCcw} 
-            onClick={handleManualRefresh} 
-            loading={loading}
-          >
-            Làm mới
-          </Button>
-          <Dropdown
+          <div className="shrink-0">
+            <Button 
+              variant="outline" 
+              icon={RefreshCcw} 
+              onClick={handleManualRefresh} 
+              loading={loading}
+            >
+              Làm mới
+            </Button>
+          </div>
+          <div className="shrink-0">
+            <Dropdown
             trigger={
               <Button variant="primary" icon={Download} size="md">
                 Xuất Báo Cáo
@@ -355,6 +360,7 @@ export default function ReportsPage() {
               </>
             )}
           </Dropdown>
+          </div>
         </div>
       </div>
 
@@ -397,9 +403,9 @@ export default function ReportsPage() {
 
       {/* Filters Bar */}
       <Card padding="p-3" className="flex flex-col sm:flex-row items-center gap-4 relative z-20">
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-surface-700/30 rounded-lg">
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-surface-700/30 rounded-lg overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] w-full sm:w-auto">
           <Calendar 
-            className={`w-4 h-4 cursor-pointer transition-colors ${
+            className={`w-4 h-4 shrink-0 cursor-pointer transition-colors ${
               dateRange.type === 'custom' ? 'text-brand-500' : 'text-brand-400 hover:text-brand-300'
             }`} 
             onClick={() => setIsDateModalOpen(true)}
@@ -415,10 +421,10 @@ export default function ReportsPage() {
                     setPeriod(p);
                     setDateRange({ type: 'days', value: daysMap[p] });
                   }}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition ${
                     period === p
                       ? 'bg-brand-600 text-white shadow-sm'
-                      : 'text-surface-400 hover:text-surface-200'
+                      : 'text-surface-400 hover:text-surface-200 hover:bg-surface-600/50'
                   }`}
                 >
                   {p}

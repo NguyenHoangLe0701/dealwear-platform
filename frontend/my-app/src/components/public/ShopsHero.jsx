@@ -342,9 +342,13 @@ const ShopsHero = () => {
     
     return () => {
       isUnmounted = true;
-      root?.removeEventListener('mousemove', handlePointerMove);
+      if (root) {
+        root.removeEventListener('mousemove', handlePointerMove);
+      }
       clearTimeout(autoPlayTimeout);
-      logoAnim?.kill();
+      if (logoAnim) {
+        logoAnim.kill();
+      }
       // Kill all quickTo tweens to prevent memory leaks
       xTo?.tween?.kill();
       yTo?.tween?.kill();

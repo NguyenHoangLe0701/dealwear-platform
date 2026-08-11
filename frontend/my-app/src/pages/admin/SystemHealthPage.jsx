@@ -111,11 +111,11 @@ export default function SystemHealthPage() {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="flex items-center gap-2 p-1.5 bg-surface-800/60 rounded-xl border border-surface-700/50 w-fit">
+      <div className="flex items-center gap-2 p-1.5 bg-surface-800/60 rounded-xl border border-surface-700/50 w-full sm:w-fit overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap shrink-0 ${
             activeTab === 'overview'
               ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
               : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/40'
@@ -128,7 +128,7 @@ export default function SystemHealthPage() {
         <button
           type="button"
           onClick={() => setActiveTab('maintenance')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap shrink-0 ${
             activeTab === 'maintenance'
               ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/25'
               : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/40'
@@ -276,7 +276,7 @@ export default function SystemHealthPage() {
 
           {/* 13 Microservices Live Health Grid */}
           <Card className="p-6 bg-surface-800/80 border border-surface-700/60">
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-surface-700/60">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-surface-700/60">
               <div>
                 <h2 className="text-lg font-bold text-surface-100">Trạng Thái {SERVICES_CONFIG.length} Dịch Vụ Microservices</h2>
                 <p className="text-xs text-surface-400">
@@ -287,8 +287,8 @@ export default function SystemHealthPage() {
                 const downCount = Object.values(serviceStatus).filter(s => s.status === 'DOWN').length;
                 const isAllUp = downCount === 0;
                 return (
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold ${isAllUp ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
-                    <span className={`w-2 h-2 rounded-full animate-pulse ${isAllUp ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                  <span className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold whitespace-nowrap ${isAllUp ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
+                    <span className={`w-2 h-2 rounded-full shrink-0 animate-pulse ${isAllUp ? 'bg-emerald-400' : 'bg-red-400'}`} />
                     {isAllUp ? '100% Hoạt Động Bình Thường' : `${downCount} dịch vụ đang gặp sự cố`}
                   </span>
                 );

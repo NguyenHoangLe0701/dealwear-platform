@@ -445,23 +445,25 @@ const SecondhandHeader = ({ mode, onToggleMode, onReload, loading }) => (
         Kiểm duyệt các mặt hàng Secondhand do người dùng ký gửi trước khi hiển thị lên nền tảng.
       </p>
     </div>
-    <div className="flex items-center gap-3 shrink-0">
-      <button
-        type="button"
-        onClick={onReload}
-        disabled={loading}
-        className="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-surface-800 text-surface-200 hover:bg-surface-700 border border-surface-700 flex items-center gap-1.5 cursor-pointer shadow-md"
-      >
-        <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand-400' : ''}`} />
-        <span>Làm mới</span>
-      </button>
+    <div className="flex items-center gap-3 w-full sm:w-auto overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] pb-2 sm:pb-0 shrink-0">
+      <div className="shrink-0">
+        <button
+          type="button"
+          onClick={onReload}
+          disabled={loading}
+          className="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-surface-800 text-surface-200 hover:bg-surface-700 border border-surface-700 flex items-center gap-1.5 cursor-pointer shadow-md whitespace-nowrap"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand-400' : ''}`} />
+          <span>Làm mới</span>
+        </button>
+      </div>
 
-      <div className="flex items-center gap-2 bg-surface-800/80 p-1.5 rounded-xl border border-surface-700">
-        <span className="text-xs font-semibold text-surface-400 pl-2">Chế độ:</span>
+      <div className="flex shrink-0 items-center gap-2 bg-surface-800/80 p-1.5 rounded-xl border border-surface-700">
+        <span className="text-xs font-semibold text-surface-400 pl-2 whitespace-nowrap">Chế độ:</span>
         <button
           type="button"
           onClick={() => onToggleMode('mock')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
             mode === 'mock'
               ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
               : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
@@ -472,7 +474,7 @@ const SecondhandHeader = ({ mode, onToggleMode, onReload, loading }) => (
         <button
           type="button"
           onClick={() => onToggleMode('real')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
             mode === 'real'
               ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
               : 'text-surface-400 hover:text-surface-200 hover:bg-surface-700/50'
@@ -493,7 +495,7 @@ const SecondhandTabs = ({ activeTab, onSelectTab, mode, items, stats }) => {
   ];
 
   return (
-    <div className="flex items-center gap-4 border-b border-surface-700/50">
+    <div className="flex items-center gap-4 border-b border-surface-700/50 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
       {tabs.map(tab => {
         const isActive = activeTab === tab.id;
         return (
@@ -502,7 +504,7 @@ const SecondhandTabs = ({ activeTab, onSelectTab, mode, items, stats }) => {
             key={tab.id}
             onClick={() => onSelectTab(tab.id)}
             className={`
-              flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition
+              flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap shrink-0
               ${isActive ? 'border-brand-500 text-surface-100' : 'border-transparent text-surface-400 hover:text-surface-200 hover:border-surface-600'}
             `}
           >

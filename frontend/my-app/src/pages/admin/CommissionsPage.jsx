@@ -197,26 +197,28 @@ export default function CommissionsPage() {
     <div className="space-y-6 animate-fade-in pb-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
             <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
-              <DollarSign className="w-7 h-7 text-success-500" />
+              <DollarSign className="w-7 h-7 text-success-500 shrink-0" />
               Đối soát Hoa hồng
             </h1>
-            {isDemo ? (
-              <Badge variant="brand">DEMO</Badge>
-            ) : isLive ? (
-              <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                <Activity className="w-3 h-3" /> LIVE
-              </Badge>
-            ) : (
-              <Badge variant="warning">OFFLINE</Badge>
-            )}
+            <div className="shrink-0">
+              {isDemo ? (
+                <Badge variant="brand">DEMO</Badge>
+              ) : isLive ? (
+                <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                  <Activity className="w-3 h-3" /> LIVE
+                </Badge>
+              ) : (
+                <Badge variant="warning">OFFLINE</Badge>
+              )}
+            </div>
           </div>
-          <p className="text-sm text-surface-400">Theo dõi trạng thái đơn hàng và doanh thu từ Shopee Affiliate</p>
+          <p className="text-sm text-surface-400 break-words line-clamp-2">Theo dõi trạng thái đơn hàng và doanh thu từ Shopee Affiliate</p>
         </div>
 
-        <div className="flex gap-3">
-          <div className="flex items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
+        <div className="flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] w-full pb-2 pt-1">
+          <div className="flex shrink-0 items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
             <button
               type="button"
               onClick={() => handleModeChange('live')}
@@ -240,22 +242,27 @@ export default function CommissionsPage() {
               Giả lập
             </button>
           </div>
-          <Button 
-            variant="outline" 
-            icon={UploadCloud} 
-            onClick={() => setUploadModalOpen(true)}
-            className="border-brand-500/30 text-brand-400 hover:bg-brand-500/10"
-          >
-            Nhập đối soát (CSV)
-          </Button>
-          <Button 
-            variant="outline" 
-            icon={RefreshCcw} 
-            onClick={fetchOrders}
-            loading={loading}
-          >
-            Làm mới
-          </Button>
+          <div className="shrink-0">
+            <Button 
+              variant="outline" 
+              icon={UploadCloud} 
+              onClick={() => setUploadModalOpen(true)}
+              className="border-brand-500/30 text-brand-400 hover:bg-brand-500/10 whitespace-nowrap"
+            >
+              Nhập đối soát (CSV)
+            </Button>
+          </div>
+          <div className="shrink-0">
+            <Button 
+              variant="outline" 
+              icon={RefreshCcw} 
+              onClick={fetchOrders}
+              loading={loading}
+              className="whitespace-nowrap"
+            >
+              Làm mới
+            </Button>
+          </div>
         </div>
       </div>
 

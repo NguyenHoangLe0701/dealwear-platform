@@ -318,18 +318,18 @@ export default function DashboardPage() {
       {/* ──── Page Header & Filters ──── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
             <h1 className="text-2xl font-bold text-surface-100 flex items-center gap-2">
-              Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider">PRO</Badge>
+              Tổng quan Affiliate <Badge variant="brand" className="text-[10px] uppercase font-bold tracking-wider shrink-0">PRO</Badge>
             </h1>
-            {statusBadge}
+            <div className="shrink-0">{statusBadge}</div>
           </div>
-          <p className="text-sm text-surface-400">Phân tích dòng chảy Traffic & đo lường hiệu quả Affiliate Link.</p>
+          <p className="text-sm text-surface-400 break-words line-clamp-2">Phân tích dòng chảy Traffic & đo lường hiệu quả Affiliate Link.</p>
         </div>
 
         {/* Global Action Toolbar */}
-        <div className="flex auto-wrap items-center gap-3">
-          <div className="flex items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
+        <div className="flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] w-full pb-2 pt-1">
+          <div className="flex shrink-0 items-center rounded-lg border border-surface-700/50 bg-surface-800/40 p-0.5">
             <button
               type="button"
               onClick={() => handleModeChange('live')}
@@ -353,49 +353,55 @@ export default function DashboardPage() {
               Giả lập
             </button>
           </div>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            icon={RefreshCcw} 
-            onClick={fetchDashboardData}
-            loading={loading}
-          >
-            Làm mới
-          </Button>
-          <Dropdown
-            trigger={
-              <Button variant="outline" size="sm" icon={Calendar} className="min-w-[160px] justify-between bg-surface-800">
-                Lọc: {getFilterLabel()}
-              </Button>
-            }
-          >
-            {() => (
-              <>
-                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 1 })}>Hôm nay</Dropdown.Item>
-                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 7 })}>7 ngày qua</Dropdown.Item>
-                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 30 })}>30 ngày qua</Dropdown.Item>
-                <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 0 })}>Toàn thời gian</Dropdown.Item>
-                <Dropdown.Separator />
-                <Dropdown.Item icon={Calendar} onClick={() => setIsDateModalOpen(true)}>Tùy chỉnh khoảng ngày...</Dropdown.Item>
-              </>
-            )}
-          </Dropdown>
+          <div className="shrink-0">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              icon={RefreshCcw} 
+              onClick={fetchDashboardData}
+              loading={loading}
+            >
+              Làm mới
+            </Button>
+          </div>
+          <div className="shrink-0">
+            <Dropdown
+              trigger={
+                <Button variant="outline" size="sm" icon={Calendar} className="min-w-[160px] justify-between bg-surface-800">
+                  Lọc: {getFilterLabel()}
+                </Button>
+              }
+            >
+              {() => (
+                <>
+                  <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 1 })}>Hôm nay</Dropdown.Item>
+                  <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 7 })}>7 ngày qua</Dropdown.Item>
+                  <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 30 })}>30 ngày qua</Dropdown.Item>
+                  <Dropdown.Item onClick={() => setDateRange({ type: 'days', value: 0 })}>Toàn thời gian</Dropdown.Item>
+                  <Dropdown.Separator />
+                  <Dropdown.Item icon={Calendar} onClick={() => setIsDateModalOpen(true)}>Tùy chỉnh khoảng ngày...</Dropdown.Item>
+                </>
+              )}
+            </Dropdown>
+          </div>
 
-          <Dropdown
-            align="right"
-            trigger={
-              <Button variant="primary" size="sm" icon={Download}>
-                Export Report
-              </Button>
-            }
-          >
-            {() => (
-              <>
-                <Dropdown.Item icon={FileText} onClick={handleExportPDF}>Báo cáo PDF (.pdf)</Dropdown.Item>
-                <Dropdown.Item icon={BarChart3} onClick={handleExportCSV}>Bảng tính Excel (.csv)</Dropdown.Item>
-              </>
-            )}
-          </Dropdown>
+          <div className="shrink-0">
+            <Dropdown
+              align="right"
+              trigger={
+                <Button variant="primary" size="sm" icon={Download}>
+                  Export Report
+                </Button>
+              }
+            >
+              {() => (
+                <>
+                  <Dropdown.Item icon={FileText} onClick={handleExportPDF}>Báo cáo PDF (.pdf)</Dropdown.Item>
+                  <Dropdown.Item icon={BarChart3} onClick={handleExportCSV}>Bảng tính Excel (.csv)</Dropdown.Item>
+                </>
+              )}
+            </Dropdown>
+          </div>
         </div>
       </div>
 
