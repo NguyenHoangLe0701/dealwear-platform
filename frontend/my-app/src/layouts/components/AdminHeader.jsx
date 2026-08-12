@@ -7,7 +7,7 @@ import PropTypes from 'prop-types';
 import {
   Search, Menu, LogOut, User, Settings, ChevronDown,
   Package, Users, Zap, TrendingUp, ShoppingBag, Home,
-  Plus
+  Plus, X
 } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Dropdown from '../../components/ui/Dropdown';
@@ -28,6 +28,7 @@ export default function AdminHeader({ onMenuToggle }) {
   const [apiProducts, setApiProducts] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const searchRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -148,9 +149,12 @@ export default function AdminHeader({ onMenuToggle }) {
         <Menu className="w-5 h-5" />
       </button>
 
-      {/* Search bar — Traditional Dropdown Style */}
-      <div className="flex-1 hidden sm:block mr-2 lg:mr-8" ref={searchRef}>
-        <div className="relative group max-w-5xl">
+      {/* Search bar — Desktop & Mobile Overlay */}
+      <div 
+        className={`flex-1 transition-all duration-300 ${isMobileSearchOpen ? 'absolute inset-0 z-50 bg-surface-800/95 backdrop-blur-md px-4 flex items-center' : 'hidden sm:block mr-2 lg:mr-8'}`} 
+        ref={searchRef}
+      >
+        <div className="relative group w-full max-w-5xl">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-surface-500 group-focus-within:text-brand-400 transition-colors" />
           <input
             ref={inputRef}
@@ -163,16 +167,28 @@ export default function AdminHeader({ onMenuToggle }) {
             aria-label="Tìm kiếm nhanh"
             className="w-full h-[42px] pl-11 pr-16 text-[13px] rounded-xl bg-surface-700/20 border border-surface-700/50 text-surface-200 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 focus:bg-surface-700/40 transition duration-200"
           />
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <kbd className="hidden md:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-semibold text-surface-400 bg-surface-800/80 border border-surface-600/50 rounded-md">Ctrl K</kbd>
-          </div>
+          
+          {!isMobileSearchOpen && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+              <kbd className="hidden md:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-semibold text-surface-400 bg-surface-800/80 border border-surface-600/50 rounded-md">Ctrl K</kbd>
+            </div>
+          )}
+
+          {isMobileSearchOpen && (
+            <button type="button"
+              onClick={() => { setIsMobileSearchOpen(false); setQuery(''); setIsDropdownOpen(false); }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-surface-700/50 hover:bg-surface-600 rounded-lg text-surface-300 hover:text-white transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
           
           {isDropdownOpen && query && (
             <SearchDropdown 
               results={results} 
               selectedIndex={selectedIndex} 
               query={query}
-              onSelect={handleSelect}
+              onSelect={(item) => { handleSelect(item); setIsMobileSearchOpen(false); }}
               onHover={setSelectedIndex}
             />
           )}
@@ -183,6 +199,16 @@ export default function AdminHeader({ onMenuToggle }) {
 
       {/* Right actions — better spacing and visual hierarchy */}
       <div className="flex items-center gap-2.5">
+        {/* Mobile Search Trigger */}
+        <button type="button"
+          className="sm:hidden p-2 text-surface-400 hover:text-brand-400 transition-colors"
+          onClick={() => {
+             setIsMobileSearchOpen(true);
+             setTimeout(() => inputRef.current?.focus(), 100);
+          }}
+        >
+          <Search className="w-5 h-5" />
+        </button>
         {/* Nút Thêm Nhanh (Quick Add) */}
         <Dropdown
           trigger={

@@ -98,7 +98,7 @@ export default function SearchDropdown({ results, selectedIndex, onSelect, onHov
         </div>
         
         {/* Help Footer */}
-        <div className="px-4 py-2.5 bg-gray-50 dark:bg-neutral-950 border-t border-gray-200 dark:border-neutral-800 flex items-center justify-between text-[10px] text-gray-500 dark:text-neutral-400 font-bold uppercase tracking-widest">
+        <div className="hidden sm:flex px-4 py-2.5 bg-gray-50 dark:bg-neutral-950 border-t border-gray-200 dark:border-neutral-800 items-center justify-between text-[10px] text-gray-500 dark:text-neutral-400 font-bold uppercase tracking-widest">
            <span>Dùng ↑↓ để di chuyển</span>
            <span>Nhấn ENTER để chọn</span>
         </div>
