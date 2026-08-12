@@ -159,6 +159,27 @@ export default function AiSupportWidget() {
     chipsScrollRef.current.scrollLeft = scrollLeft - walk;
   };
 
+  const textareaRef = useRef(null);
+
+  const handleTextareaInput = (e) => {
+    const el = e.target;
+    el.style.height = 'auto'; // Reset height
+    // 40px is one line, 100px is roughly 4 lines max before scrolling
+    const scrollHeight = el.scrollHeight;
+    el.style.height = `${Math.min(scrollHeight, 100)}px`;
+    setInputQuery(el.value);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault(); // Ngăn xuống dòng
+      handleSendChat();
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+      }
+    }
+  };
+
   const quickQuestions = [
     'Cách lấy mã Shopee?',
     'Kiểm định đồ Secondhand',
@@ -407,15 +428,17 @@ export default function AiSupportWidget() {
                 {/* Input Chat */}
                 <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-3 shrink-0">
                   <div className="flex-1 relative flex items-center">
-                    <input
+                    <textarea
                       id="ai-chat-input"
-                      type="text"
+                      ref={textareaRef}
                       value={inputQuery}
-                      onChange={(e) => setInputQuery(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
+                      onChange={handleTextareaInput}
+                      onKeyDown={handleKeyDown}
                       placeholder="Nhập tin nhắn..."
                       aria-label="Nhắn tin cho hỗ trợ"
-                      className="w-full bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500 transition"
+                      rows={1}
+                      className="w-full bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500 transition resize-none custom-scrollbar"
+                      style={{ minHeight: '40px', maxHeight: '100px' }}
                     />
                     <button
                       type="button"

@@ -1,0 +1,29 @@
+# Kế hoạch Đưa Hệ thống Hỗ trợ (Tickets) lên Chuẩn Production
+
+Hiện tại, toàn bộ hệ thống Hỗ trợ / Khiếu nại trên Frontend đang được lập trình "giả lập" bằng cách lưu vào `localStorage` (bộ nhớ tạm của trình duyệt qua các biến `dealwear_complaints:v1` và `dealwear_support_tickets:v1`). Trong khi đó, các API xịn xò của Java Backend dành cho User và Admin đã được code hoàn thiện nhưng lại bị bỏ xó, không được kết nối.
+
+## Đề xuất Thay đổi (Refactor)
+
+### 1. Giao diện Người dùng (Frontend - Client)
+Mình sẽ đập bỏ đoạn code lưu `localStorage` và thay bằng lệnh gọi API thực tế (`POST /notifications/support/tickets`) để đẩy dữ liệu thẳng vào Database PostgreSQL ở các file sau:
+- [AiSupportWidget.jsx](file:///d:/Workspace/dealwear-platform/frontend/my-app/src/components/common/AiSupportWidget.jsx)
+- [SupportPage.jsx](file:///d:/Workspace/dealwear-platform/frontend/my-app/src/pages/user/SupportPage.jsx)
+- [ContactPage.jsx](file:///d:/Workspace/dealwear-platform/frontend/my-app/src/pages/public/ContactPage.jsx)
+
+### 2. Giao diện Quản trị viên (Frontend - Admin)
+Vì dữ liệu đã được đẩy lên Backend, giao diện Admin không thể đọc từ `localStorage` được nữa. Mình sẽ cấu hình lại các file sau để tự động lấy (GET) dữ liệu trực tiếp từ API (`GET /notifications/admin/support/tickets`):
+- [ComplaintsPage.jsx](file:///d:/Workspace/dealwear-platform/frontend/my-app/src/pages/admin/ComplaintsPage.jsx) (Trang Quản lý Khiếu nại)
+- [ComplaintHub.jsx](file:///d:/Workspace/dealwear-platform/frontend/my-app/src/components/common/ComplaintHub.jsx) (Cái chuông thông báo trên Header của Admin)
+
+### 3. Tối ưu Code chuẩn Production
+- Xóa bỏ cái hàm tạo ID `generateMsgId` thủ công dài dòng rườm rà trong `AiSupportWidget.jsx` và thay bằng hàm chuẩn quốc tế của Javascript: `crypto.randomUUID()`.
+- Truy quét và dọn sạch mọi dấu vết của các lệnh `localStorage.setItem` và `localStorage.getItem` liên quan đến `dealwear_complaints` và `dealwear_support_tickets`.
+
+## Cần Bạn Xác Nhận (Review Required)
+
+> [!WARNING]
+> Lưu ý quan trọng: Khi mình tiến hành việc này, toàn bộ các vé khiếu nại "ảo" (fake tickets) đang nằm trong bộ nhớ tạm trình duyệt của bạn sẽ biến mất. Từ bây giờ trở đi, bạn sẽ chỉ nhìn thấy các vé khiếu nại THẬT được kéo trực tiếp từ Database lên.
+
+## Kế hoạch Kiểm tra (Verification)
+- Mở Chatbot hoặc trang Liên Hệ để gửi một khiếu nại thử nghiệm.
+- Đăng nhập vào trang Admin, kiểm tra xem cái Chuông thông báo (`ComplaintHub`) và danh sách khiếu nại (`ComplaintsPage`) có nhận được dữ liệu từ Backend hay không.

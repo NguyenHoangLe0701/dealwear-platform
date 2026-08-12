@@ -33,7 +33,28 @@ export function AuthProvider({ children }) {
     }
     return null;
   });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const verifyUser = async () => {
+      const savedUser = localStorage.getItem(AUTH_KEY);
+      if (savedUser) {
+        try {
+          // Verify with backend
+          const res = await api.get('/users/profile');
+          const serverUser = normalizeUser(res.data.data);
+          setUser(serverUser);
+          localStorage.setItem(AUTH_KEY, JSON.stringify(serverUser));
+        } catch (e) {
+          console.warn('Auth verification failed', e);
+          setUser(null);
+          localStorage.removeItem(AUTH_KEY);
+        }
+      }
+      setLoading(false);
+    };
+    verifyUser();
+  }, []);
 
   const loginAction = useCallback(async (credentials) => {
     setLoading(true);
