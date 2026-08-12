@@ -1,81 +1,73 @@
 import { useState, useEffect } from 'react';
 import { 
   Search, Ticket, CheckCircle2, Clock, MessageSquare, ChevronDown, 
-  ShieldCheck, Zap, ArrowRight, MessageSquarePlus, RefreshCw, Layers, Phone, Mail, MapPin, HelpCircle
+  ShieldCheck, ArrowRight, MessageSquarePlus, RefreshCw, Layers, HelpCircle
 } from 'lucide-react';
 import AiSupportWidget from '../../components/common/AiSupportWidget';
 import Select from '../../components/ui/Select';
-
-const LOCAL_STORAGE_KEY = 'dealwear_support_tickets:v1';
+import api from '../../services/api';
 
 const submitTicketApi = async ({ subject, category, priority, message }) => {
   try {
-    const ticketId = (window.crypto?.randomUUID?.() || Date.now().toString(36)).replaceAll('-', '').substring(0, 8).toUpperCase();
-    
-    const newTicket = {
-      id: ticketId,
+    const res = await api.post('/notifications/support/tickets', {
       subject,
       category,
       priority,
-      message,
-      status: 'PENDING',
-      createdAt: new Date().toISOString(),
-    };
-    const existing = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([newTicket, ...existing]));
-    
-    // Lấy thông tin user hiện tại nếu có
-    const userStr = localStorage.getItem('dealwear_user');
-    let userEmail = 'user@dealwear.vn';
-    let userName = 'Khách hàng (Từ Vé Hỗ Trợ)';
-    if (userStr) {
-      try {
-        const u = JSON.parse(userStr);
-        if (u.email) userEmail = u.email;
-        if (u.fullName) userName = `${u.fullName} (Từ Vé Hỗ Trợ)`;
-      } catch (e) {
-        console.warn('Failed to parse user details', e);
-      }
-    }
-
-    // Gửi tin nhắn về cho admin bằng cách thêm vào khiếu nại với cùng một ID
-    const newComplaint = { 
-      id: ticketId, 
-      name: userName, 
-      email: userEmail, 
-      topic: `[Vé Hỗ Trợ: ${category}] ${subject}`, 
-      message: message, 
-      date: new Date().toISOString(), 
-      read: false 
-    };
-    const complaints = JSON.parse(localStorage.getItem('dealwear_complaints:v1') || '[]');
-    localStorage.setItem('dealwear_complaints:v1', JSON.stringify([newComplaint, ...complaints]));
-    globalThis.dispatchEvent(new Event('complaint_added'));
-
-    return true;
+      message
+    });
+    return !!res.data;
   } catch (error) {
-    console.error(error);
+    console.error('Lỗi khi gửi vé hỗ trợ:', error);
     return false;
   }
 };
 
 const apiFetchTickets = async () => {
-  const tickets = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-  const complaints = JSON.parse(localStorage.getItem('dealwear_complaints:v1') || '[]');
-  
-  // Đồng bộ trạng thái và nội dung phản hồi từ Admin
-  return tickets.map(ticket => {
-    const adminComplaint = complaints.find(c => c.id === ticket.id);
-    if (adminComplaint?.replies?.length > 0) {
-      return {
-        ...ticket,
-        status: 'RESOLVED',
-        adminReply: adminComplaint.replies[adminComplaint.replies.length - 1].message,
-        replyDate: adminComplaint.replies[adminComplaint.replies.length - 1].date
-      };
-    }
-    return ticket;
-  });
+  try {
+    const res = await api.get('/notifications/support/tickets');
+    const data = res.data?.tickets || [];
+    return data.map(ticket => ({
+      id: ticket.id,
+      subject: ticket.subject,
+      category: ticket.category,
+      priority: ticket.priority,
+      status: ticket.status || 'OPEN',
+      createdAt: ticket.created_at || ticket.createdAt || new Date().toISOString(),
+      adminReply: ticket.adminReply || ticket.admin_reply || null,
+      replyDate: ticket.replyDate || ticket.updated_at || null
+    }));
+  } catch (error) {
+    console.error('Lỗi khi tải danh sách vé hỗ trợ:', error);
+    return [];
+  }
+};
+
+const CATEGORY_MAP = {
+  VOUCHER: 'Mã Giảm Giá',
+  ACCOUNT: 'Tài Khoản',
+  TECHNICAL: 'Lỗi Kỹ Thuật',
+  SECONDHAND: 'Ký Gửi Secondhand',
+  PAYMENT: 'Thanh Toán',
+  FEEDBACK: 'Góp Ý Hệ Thống',
+  GENERAL: 'Hỗ Trợ Chung',
+  PARTNER: 'Đối Tác'
+};
+
+const STATUS_MAP = {
+  OPEN: 'Chờ Xử Lý',
+  IN_PROGRESS: 'Đang Xử Lý',
+  RESOLVED: 'Đã Giải Quyết',
+  CLOSED: 'Đã Đóng'
+};
+
+const getStatusBadgeStyle = (status) => {
+  if (status === 'RESOLVED') {
+    return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+  }
+  if (status === 'IN_PROGRESS') {
+    return 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30';
+  }
+  return 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
 };
 
 export default function SupportPage() {
@@ -183,19 +175,19 @@ export default function SupportPage() {
     setTimeout(() => setToastMessage(null), 5000);
   };
 
-  const confirmDelete = (id) => {
-    const existingTickets = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-    const updatedTickets = existingTickets.filter(t => t.id !== id);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedTickets));
-    
-    const existingComplaints = JSON.parse(localStorage.getItem('dealwear_complaints:v1') || '[]');
-    const updatedComplaints = existingComplaints.filter(c => c.id !== id);
-    localStorage.setItem('dealwear_complaints:v1', JSON.stringify(updatedComplaints));
-    
-    fetchTickets();
-    setTicketToDelete(null);
-    setToastMessage('Đã xóa vé hỗ trợ thành công!');
-    setTimeout(() => setToastMessage(null), 3000);
+  const confirmDelete = async (id) => {
+    try {
+      await api.delete(`/notifications/support/tickets/${id}`);
+      setTickets(prev => prev.filter(t => t.id !== id));
+      setToastMessage('Đã xóa vé hỗ trợ khỏi cơ sở dữ liệu thành công!');
+    } catch (err) {
+      console.error('Lỗi khi xóa vé hỗ trợ:', err);
+      setToastMessage('Không thể xóa vé hỗ trợ, vui lòng thử lại sau.');
+      fetchTickets();
+    } finally {
+      setTicketToDelete(null);
+      setTimeout(() => setToastMessage(null), 3000);
+    }
   };
 
   const filteredTickets = tickets.filter(t => 
@@ -342,7 +334,6 @@ export default function SupportPage() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 lg:-mt-24 relative z-20 mb-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {CONTACT_INFO.map((info) => {
-            const Icon = info.icon;
             const Wrapper = info.href ? 'a' : 'div';
             const wrapperProps = info.href
               ? { href: info.href, target: info.href.startsWith('http') ? '_blank' : undefined, rel: 'noopener noreferrer' }
@@ -354,11 +345,7 @@ export default function SupportPage() {
                 className={`group flex flex-row sm:flex-col items-center sm:text-center p-4 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-surface-800 border ${info.border} shadow-lg shadow-gray-900/5 dark:shadow-none hover:shadow-2xl ${info.glow} transition duration-500 hover:-translate-y-1 sm:hover:-translate-y-2`}
               >
                 <div className={`w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl flex items-center justify-center mr-4 sm:mr-0 sm:mb-5 ${info.bg} border ${info.border} group-hover:scale-110 sm:group-hover:rotate-3 transition-transform duration-500 shadow-sm overflow-hidden p-2.5`}>
-                  {info.imageUrl ? (
-                    <img src={info.imageUrl} alt={info.title} className="w-full h-full object-contain" />
-                  ) : (
-                    <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${info.color}`} />
-                  )}
+                  <img src={info.imageUrl} alt={info.title} className="w-full h-full object-contain" />
                 </div>
                 <div className="flex-1 min-w-0 text-left sm:text-center">
                   <div className="text-[10px] sm:text-[11px] font-black text-gray-400 dark:text-surface-400 uppercase tracking-widest mb-0.5 sm:mb-1.5">{info.title}</div>
@@ -388,7 +375,7 @@ export default function SupportPage() {
             />
           </div>
 
-        {/* ── SECTION 1: VÉ HỖ TRỢ CỦA TÔI (MY SUPPORT TICKETS) ── */}
+        {/* ── SECTION 1: VÉ HỖ TRỢ CỦA TÔI ── */}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 dark:border-surface-800 pb-4">
             <div>
@@ -467,17 +454,11 @@ export default function SupportPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2.5 py-1 bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold rounded-lg uppercase tracking-wider border border-brand-500/20">
-                        {t.category}
+                        {CATEGORY_MAP[t.category] || t.category}
                       </span>
-                      <span
-                        className={`px-2.5 py-1 text-[10px] font-bold rounded-lg flex items-center gap-1 ${
-                          t.status === 'RESOLVED'
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                            : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                        }`}
-                      >
+                      <span className={`px-2.5 py-1 text-[10px] font-bold rounded-lg flex items-center gap-1 ${getStatusBadgeStyle(t.status)}`}>
                         {t.status === 'RESOLVED' ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                        {t.status}
+                        {STATUS_MAP[t.status] || t.status}
                       </span>
                     </div>
 
@@ -528,7 +509,7 @@ export default function SupportPage() {
           <div className="border-b border-gray-200 dark:border-surface-800 pb-4">
             <h2 className="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-2.5">
               <MessageSquare className="w-6 h-6 text-brand-600 dark:text-purple-400" />
-              Câu Hỏi Thường Gặp (FAQ Help Center)
+              Câu Hỏi Thường Gặp (Trung Tâm Trợ Giúp)
             </h2>
             <p className="text-xs text-gray-500 dark:text-surface-400 mt-1">Giải đáp tức thì các thắc mắc phổ biến của người dùng DealWear</p>
           </div>
@@ -627,10 +608,9 @@ export default function SupportPage() {
                     value={priority}
                     onChange={(val) => setPriority(val)}
                     options={[
-                      { value: 'LOW', label: 'Bình thường (Low)' },
-                      { value: 'MEDIUM', label: 'Vừa (Medium)' },
+                      { value: 'LOW', label: 'Bình thường' },
+                      { value: 'MEDIUM', label: 'Vừa' },
                       { value: 'HIGH', label: 'Cao (High)' },
-                      { value: 'URGENT', label: 'Khẩn cấp (Urgent)' },
                     ]}
                   />
                 </div>
@@ -694,17 +674,11 @@ export default function SupportPage() {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="px-2.5 py-1 bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold rounded-lg uppercase tracking-wider border border-brand-500/20">
-                    {selectedTicket.category}
+                    {CATEGORY_MAP[selectedTicket.category] || selectedTicket.category}
                   </span>
-                  <span
-                    className={`px-2.5 py-1 text-[10px] font-bold rounded-lg flex items-center gap-1 ${
-                      selectedTicket.status === 'RESOLVED'
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                        : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                    }`}
-                  >
+                  <span className={`px-2.5 py-1 text-[10px] font-bold rounded-lg flex items-center gap-1 ${getStatusBadgeStyle(selectedTicket.status)}`}>
                     {selectedTicket.status === 'RESOLVED' ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                    {selectedTicket.status}
+                    {STATUS_MAP[selectedTicket.status] || selectedTicket.status}
                   </span>
                 </div>
                 <h4 className="font-bold text-base text-gray-900 dark:text-surface-100">{selectedTicket.subject}</h4>
@@ -787,7 +761,7 @@ export default function SupportPage() {
         </div>
       )}
 
-      {/* Floating AI Support Chatbot 24/7 Widget */}
+      {/* Floating AI Support Widget */}
       <AiSupportWidget />
     </div>
   );

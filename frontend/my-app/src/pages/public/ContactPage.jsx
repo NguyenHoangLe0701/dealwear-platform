@@ -113,27 +113,57 @@ export default function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', topic: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+  const [submitError, setSubmitError] = useState('');
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting || cooldownLeft > 0) return;
     const { name, email, topic, message } = formData;
     setIsSubmitting(true);
+    setSubmitError('');
     try {
-      await api.post('/notifications/public/contact', { name, email, topic, message });
+      // 1. Gửi qua endpoint public contact email
+      await api.post('/notifications/public/contact', { name, email, topic, message }).catch(() => {});
+      
+      // 2. Tạo Ticket lưu vào Database PostgreSQL
+      await api.post('/notifications/support/tickets', {
+        subject: `[Liên Hệ - ${name}]: ${topic}`,
+        category: 'GENERAL',
+        priority: 'MEDIUM',
+        message: `Từ: ${name} (${email})\nChủ đề: ${topic}\n\nNội dung: ${message}`
+      });
     } catch (err) {
-      console.error('Contact email error:', err);
+      const status = err?.response?.status;
+      const msg = err?.response?.data?.message;
+      if (status === 429) {
+        setSubmitError(msg || 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng chờ trước khi gửi lại.');
+      } else if (status === 400) {
+        setSubmitError(msg || 'Bạn đã đạt giới hạn vé hỗ trợ đang mở. Vui lòng chờ Admin xử lý vé cũ.');
+      } else {
+        setSubmitError('Không thể gửi yêu cầu hỗ trợ. Vui lòng thử lại sau.');
+      }
+      setIsSubmitting(false);
+      return;
     }
-    const newComplaint = { id: Date.now(), name, email, topic, message, date: new Date().toISOString(), read: false };
-    const complaints = JSON.parse(localStorage.getItem('dealwear_complaints:v1') || '[]');
-    localStorage.setItem('dealwear_complaints:v1', JSON.stringify([newComplaint, ...complaints]));
-    globalThis.dispatchEvent(new Event('complaint_added'));
     
     setSubmitted(true);
     setIsSubmitting(false);
-    setTimeout(() => setSubmitted(false), 6000);
     setFormData({ name: '', email: '', topic: '', message: '' });
+
+    // Cooldown 30 giây — ngăn spam gửi liên tục
+    let seconds = 30;
+    setCooldownLeft(seconds);
+    const timer = setInterval(() => {
+      seconds -= 1;
+      setCooldownLeft(seconds);
+      if (seconds <= 0) {
+        clearInterval(timer);
+        setSubmitted(false);
+      }
+    }, 1000);
   };
 
   return (
@@ -274,19 +304,36 @@ export default function ContactPage() {
                     </div>
 
                     <div className="pt-2">
+                      {submitError && (
+                        <div className="mb-3 px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm font-medium flex items-start gap-2">
+                          <span className="mt-0.5 shrink-0">⚠️</span>
+                          <span>{submitError}</span>
+                        </div>
+                      )}
                       <button
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || cooldownLeft > 0}
                         className="w-full flex items-center justify-center gap-3 px-8 py-5 bg-linear-to-r from-brand-500 via-brand-600 to-cyan-500 hover:from-brand-600 hover:via-brand-700 hover:to-cyan-600 text-white font-black rounded-2xl shadow-xl shadow-brand-500/25 transition duration-300 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed group text-base"
                       >
-                        {isSubmitting ? (
-                          <div className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : (
-                          <>
-                            <Send className="w-5 h-5 group-hover:scale-110 transition-transform" /> 
-                            Gửi yêu cầu hỗ trợ
-                          </>
-                        )}
+                        {(() => {
+                          if (isSubmitting) {
+                            return <div className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin" />;
+                          }
+                          if (cooldownLeft > 0) {
+                            return (
+                              <>
+                                <Send className="w-5 h-5 opacity-60" />
+                                Chờ {cooldownLeft}s trước khi gửi lại
+                              </>
+                            );
+                          }
+                          return (
+                            <>
+                              <Send className="w-5 h-5 group-hover:scale-110 transition-transform" /> 
+                              Gửi yêu cầu hỗ trợ
+                            </>
+                          );
+                        })()}
                       </button>
                     </div>
                   </form>
