@@ -229,9 +229,9 @@ export default function AiSupportWidget() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className={`fixed z-50 transition-all duration-300 ${isOpen ? 'inset-0 sm:inset-auto sm:bottom-6 sm:right-6' : 'bottom-6 right-6'}`}>
       {isOpen ? (
-        <div className="w-80 sm:w-[390px] h-[550px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden ring-1 ring-black/5">
+        <div className="w-full h-full sm:w-[390px] sm:h-[550px] bg-white dark:bg-slate-900 sm:border border-slate-200/80 dark:border-slate-800 sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden sm:ring-1 ring-black/5">
             {/* Header Chat Widget (Commercial SaaS Style) */}
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
               <div className="flex items-center gap-3">
