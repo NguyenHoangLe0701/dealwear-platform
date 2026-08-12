@@ -369,7 +369,14 @@ export default function ProductsPage() {
     async function fetchPagedProducts() {
       setIsPagedLoading(true);
       try {
-        const res = await api.get(`/affiliates/products/paged?page=${page}&size=${size}`);
+        let url = `/affiliates/products/paged?page=${page}&size=${size}`;
+        if (search.trim()) {
+           url += `&keyword=${encodeURIComponent(search.trim())}`;
+        }
+        if (categoryFilter !== 'Tất cả') {
+           url += `&categoryId=${encodeURIComponent(categoryFilter)}`;
+        }
+        const res = await api.get(url);
         if (active && res.data?.code === 1000) {
           setPagedProducts(res.data.data.content);
           setTotalPages(res.data.data.totalPages);
@@ -379,9 +386,16 @@ export default function ProductsPage() {
       }
       if (active) setIsPagedLoading(false);
     }
-    fetchPagedProducts();
-    return () => { active = false; };
-  }, [page, size, refreshTrigger]);
+    
+    const handler = setTimeout(() => {
+      fetchPagedProducts();
+    }, 400);
+
+    return () => { 
+      active = false; 
+      clearTimeout(handler);
+    };
+  }, [page, size, refreshTrigger, search, categoryFilter]);
 
   // ──── Draft Preservation ────
 
@@ -389,10 +403,13 @@ export default function ProductsPage() {
   const filtered = (() => {
     const listToFilter = activeTab === 'top' ? topDeals : pagedProducts;
     return listToFilter.filter((p) => {
-      const matchSearch =
-        p.name?.toLowerCase().includes(search.toLowerCase()) ||
-        p.sku?.toLowerCase().includes(search.toLowerCase());
-      const matchCat = categoryFilter === 'Tất cả' || p.category === categoryFilter;
+      let matchSearch = true;
+      let matchCat = true;
+      if (activeTab === 'top') {
+        const q = search.toLowerCase();
+        matchSearch = p.name?.toLowerCase().includes(q) || p.sku?.toLowerCase().includes(q);
+        matchCat = categoryFilter === 'Tất cả' || p.category === categoryFilter;
+      }
       return matchSearch && matchCat;
     });
   })();
