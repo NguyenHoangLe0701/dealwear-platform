@@ -63,6 +63,7 @@ export default function AdminHeader({ onMenuToggle }) {
       const res = await fetchProductsApi({ keyword: debouncedQuery, page: 0, size: 5 });
       if (active && res.success) {
         setApiProducts(res.data.content || []);
+        setSelectedIndex(0);
       }
     };
     fetchSearch();
@@ -89,7 +90,7 @@ export default function AdminHeader({ onMenuToggle }) {
       label: p.name, 
       category: 'Sản phẩm', 
       icon: Package, 
-      path: '/admin/products' 
+      path: `/admin/products?search=${encodeURIComponent(p.name)}` 
     }));
 
     return [...productItems, ...filteredStatic].slice(0, 6);

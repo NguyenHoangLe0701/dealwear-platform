@@ -65,8 +65,14 @@ export function SavedProductsProvider({ children }) {
         setSavedProducts(getLocalFavorites());
       }
     };
-    initFavorites();
   }, [user, fetchBackendFavorites]);
+
+  // Sync state thay đổi xuông localStorage nếu chưa đăng nhập
+  useEffect(() => {
+    if (!user && !loadingFavorites) {
+      setLocalFavorites(savedProducts);
+    }
+  }, [savedProducts, user, loadingFavorites]);
 
   const toggleSaveProduct = useCallback(async (product) => {
     // 1. Cập nhật state UI ngay lập tức (Optimistic Update)
@@ -76,10 +82,6 @@ export function SavedProductsProvider({ children }) {
           ? prev.filter((p) => p.id !== product.id)
           : [product, ...prev]; // Thêm lên đầu danh sách
 
-      // 2. Nếu chưa đăng nhập, lưu vào localStorage
-      if (!user) {
-        setLocalFavorites(updated);
-      }
       return updated;
     });
 

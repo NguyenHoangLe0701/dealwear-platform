@@ -17,6 +17,7 @@ import { useProducts } from '../../store/ProductContext';
 import { formatCurrency } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
+import { useSearchParams } from 'react-router-dom';
 
 const statusLabels = { active: 'Đang bán', pending: 'Chờ duyệt', inactive: 'Ngưng bán' };
 const statusOptions = [
@@ -288,8 +289,17 @@ ProductTableContent.propTypes = {
 
 export default function ProductsPage() {
   const { addProduct, updateProduct, deleteProduct, getAffiliateUrl, loading: productsLoading } = useProducts();
+  const [searchParams] = useSearchParams();
 
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
+
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q !== null && q !== undefined) {
+      setSearch(q);
+    }
+  }, [searchParams]);
+
   const [categoryFilter, setCategoryFilter] = useState('Tất cả');
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -299,6 +309,12 @@ export default function ProductsPage() {
   const [copiedId, setCopiedId] = useState(null);
   const [imagePreviewError, setImagePreviewError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!editingProduct && form !== EMPTY_FORM) {
+      saveDraft(form);
+    }
+  }, [form, editingProduct]);
 
   // ──── Pagination & Analytics States ────
   const [page, setPage] = useState(0);
@@ -399,10 +415,6 @@ export default function ProductsPage() {
         next.sku = generateSku(value);
       }
       
-      if (!editingProduct && next !== EMPTY_FORM) {
-        saveDraft(next);
-      }
-
       return next;
     });
   };

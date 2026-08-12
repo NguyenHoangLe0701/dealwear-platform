@@ -87,7 +87,10 @@ export default function SavedProductsPage() {
   const baseProducts = isViewingShared ? sharedProducts : savedProducts;
 
   const availableCategories = useMemo(() => {
-    const cats = new Set(baseProducts.map(p => p.category).filter(Boolean));
+    const cats = new Set();
+    baseProducts.forEach(p => {
+      if (p.category) cats.add(p.category);
+    });
     return Array.from(cats);
   }, [baseProducts]);
 
