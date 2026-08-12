@@ -6,6 +6,7 @@ import {
 import { m, AnimatePresence } from 'framer-motion';
 import Dropdown from '../ui/Dropdown';
 import { useNavigate } from 'react-router-dom';
+import api from '../../services/api';
 
 const formatTime = (dateString) => {
   if (!dateString) return 'Vừa xong';
@@ -19,15 +20,6 @@ const formatTime = (dateString) => {
   const diffInHours = Math.floor(diffInMins / 60);
   if (diffInHours < 24) return `${diffInHours} giờ trước`;
   return past.toLocaleDateString('vi-VN');
-};
-
-const STORAGE_KEY = 'dealwear_complaints:v1';
-const getComplaintsStorage = () => {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  } catch {
-    return [];
-  }
 };
 
 const renderComplaintTrigger = (isOpen, unreadCount) => (
@@ -50,37 +42,54 @@ const renderComplaintTrigger = (isOpen, unreadCount) => (
 
 export default function ComplaintHub() {
   const navigate = useNavigate();
-  const [complaints, setComplaints] = useState(getComplaintsStorage);
+  const [complaints, setComplaints] = useState([]);
 
   useEffect(() => {
-    const loadComplaints = () => {
-      setComplaints(getComplaintsStorage());
+    let isMounted = true;
+    const load = async () => {
+      try {
+        const res = await api.get('/notifications/admin/support/tickets');
+        const raw = res.data?.tickets || [];
+        if (!isMounted) return;
+        const mapped = raw.map(t => ({
+          id: t.id,
+          name: t.user_id ? `User: ${t.user_id.substring(0, 8)}` : 'Khách hàng',
+          topic: `[${t.category || 'HỖ TRỢ'}] ${t.subject || 'Vé hỗ trợ'}`,
+          message: t.subject || '',
+          status: t.status || 'OPEN',
+          date: t.created_at || new Date().toISOString(),
+          read: t.status !== 'OPEN'
+        }));
+        setComplaints(mapped);
+      } catch (err) {
+        console.warn('Lỗi khi tải thông báo khiếu nại:', err);
+      }
     };
-    globalThis.addEventListener('storage', loadComplaints);
-    globalThis.addEventListener('complaint_added', loadComplaints);
+
+    load();
+    const interval = setInterval(load, 30000);
     return () => {
-      globalThis.removeEventListener('storage', loadComplaints);
-      globalThis.removeEventListener('complaint_added', loadComplaints);
+      isMounted = false;
+      clearInterval(interval);
     };
   }, []);
 
   const unreadCount = complaints.filter(c => !c.read).length;
 
   const handleComplaintClick = (c) => {
-    if (!c.read) {
-      const updated = complaints.map(item => item.id === c.id ? { ...item, read: true } : item);
-      setComplaints(updated);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      globalThis.dispatchEvent(new Event('storage'));
+    if (c?.id) {
+      setComplaints(prev => prev.map(item => item.id === c.id ? { ...item, read: true } : item));
     }
     navigate('/admin/complaints');
   };
 
-  const deleteComplaint = (id) => {
-    const updated = complaints.filter(c => c.id !== id);
-    setComplaints(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    globalThis.dispatchEvent(new Event('storage'));
+  const deleteComplaint = async (id) => {
+    try {
+      await api.delete(`/notifications/admin/support/tickets/${id}`);
+      setComplaints(prev => prev.filter(c => c.id !== id));
+    } catch (err) {
+      console.error('Lỗi khi xóa khiếu nại:', err);
+    }
   };
 
   return (

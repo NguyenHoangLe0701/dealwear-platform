@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { 
-  Send, X, Ticket, ShieldCheck, User, MessageCircle, Check,
-  Paperclip, ExternalLink, Tag
+  Send, X, Ticket, ShieldCheck, User, MessageCircle,
+  Paperclip, ExternalLink, Tag, ArrowRight, CheckCircle2
 } from 'lucide-react';
 import Select from '../ui/Select';
 import api from '../../services/api';
 
 
-const generateMsgId = (prefix) => `${prefix}-${Date.now()}-${(globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295).toString(36).substring(2, 7)}`;
+const getUuid = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
 
 // Sample rich product deal cards for chat answers
 const SAMPLE_DEAL_CARD = {
@@ -26,7 +27,7 @@ const fetchSupportAnswer = async (question) => {
   const lowerQ = question.toLowerCase();
   
   try {
-    const res = await api.post('/support/ai-assistant', { question });
+    const res = await api.post('/notifications/support/ai-assistant', { question });
     const data = res.data;
     if (data?.aiAnswer) {
       return {
@@ -36,7 +37,7 @@ const fetchSupportAnswer = async (question) => {
       };
     }
   } catch (error) {
-    console.error(error);
+    console.error('Lỗi khi gọi AI Assistant:', error);
   }
 
   // Smart fallback response with natural language
@@ -66,53 +67,21 @@ const fetchSupportAnswer = async (question) => {
 
 const submitSupportTicketApi = async ({ subject, category, message }) => {
   try {
-    const ticketId = (window.crypto?.randomUUID?.() || Date.now().toString(36)).replaceAll('-', '').substring(0, 8).toUpperCase();
-    const newTicket = {
-      id: ticketId,
+    const res = await api.post('/notifications/support/tickets', {
       subject,
       category,
       priority: 'MEDIUM',
-      message,
-      status: 'PENDING',
-      createdAt: new Date().toISOString(),
-    };
-    const existing = JSON.parse(localStorage.getItem('dealwear_support_tickets:v1') || '[]');
-    localStorage.setItem('dealwear_support_tickets:v1', JSON.stringify([newTicket, ...existing]));
-
-    let userName = 'Khách hàng (Từ Chatbot)';
-    let userEmail = 'user@dealwear.vn';
-    const userStr = localStorage.getItem('dealwear_user');
-    if (userStr) {
-      try {
-        const u = JSON.parse(userStr);
-        if (u.email) userEmail = u.email;
-        if (u.fullName) userName = `${u.fullName} (Từ Chatbot)`;
-      } catch (e) {
-        console.warn('Failed to parse user details in chatbot', e);
-      }
-    }
-
-    const newComplaint = { 
-      id: ticketId, 
-      name: userName, 
-      email: userEmail, 
-      topic: `[Vé Hỗ Trợ AI: ${category}] ${subject}`, 
-      message: message, 
-      date: new Date().toISOString(), 
-      read: false 
-    };
-    const complaints = JSON.parse(localStorage.getItem('dealwear_complaints:v1') || '[]');
-    localStorage.setItem('dealwear_complaints:v1', JSON.stringify([newComplaint, ...complaints]));
-    globalThis.dispatchEvent(new Event('complaint_added'));
-
-    return true;
+      message
+    });
+    return !!res.data;
   } catch (error) {
-    console.error(error);
+    console.error('Lỗi khi tạo vé hỗ trợ:', error);
     return false;
   }
 };
 
 export default function AiSupportWidget() {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'ticket'
   const [messages, setMessages] = useState([
@@ -131,33 +100,74 @@ export default function AiSupportWidget() {
   const [ticketCategory, setTicketCategory] = useState('VOUCHER');
   const [ticketMessage, setTicketMessage] = useState('');
   const [ticketSuccess, setTicketSuccess] = useState(false);
+  const [ticketSubmitting, setTicketSubmitting] = useState(false);
+  const [hasTickets, setHasTickets] = useState(false);
 
   const messagesEndRef = useRef(null);
   const chipsScrollRef = useRef(null);
 
-  // Drag to scroll state
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeft, setScrollLeft] = useState(0);
+  // Drag to scroll ref
+  const dragRef = useRef({ isDragging: false, startX: 0, scrollLeft: 0 });
+
+  useEffect(() => {
+    if (isOpen) {
+      api.get('/notifications/support/tickets')
+        .then(res => {
+          const list = res.data?.tickets || [];
+          setHasTickets(list.length > 0);
+        })
+        .catch(() => setHasTickets(false));
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    setStartX(e.pageX - chipsScrollRef.current.offsetLeft);
-    setScrollLeft(chipsScrollRef.current.scrollLeft);
-  };
-  const handleMouseLeave = () => setIsDragging(false);
-  const handleMouseUp = () => setIsDragging(false);
-  const handleMouseMove = (e) => {
-    if (!isDragging) return;
-    e.preventDefault();
-    const x = e.pageX - chipsScrollRef.current.offsetLeft;
-    const walk = (x - startX) * 1.5; // Drag speed multiplier
-    chipsScrollRef.current.scrollLeft = scrollLeft - walk;
-  };
+  useEffect(() => {
+    const el = chipsScrollRef.current;
+    if (!el) return;
+
+    const handleWheel = (e) => {
+      if (e.deltaY !== 0) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    const handleMouseDown = (e) => {
+      dragRef.current.isDragging = true;
+      dragRef.current.startX = e.pageX - el.offsetLeft;
+      dragRef.current.scrollLeft = el.scrollLeft;
+      el.classList.add('cursor-grabbing', 'select-none');
+      el.classList.remove('cursor-grab');
+    };
+    const handleDragEnd = () => {
+      dragRef.current.isDragging = false;
+      el.classList.remove('cursor-grabbing', 'select-none');
+      el.classList.add('cursor-grab');
+    };
+    const handleMouseMove = (e) => {
+      if (!dragRef.current.isDragging) return;
+      e.preventDefault();
+      const x = e.pageX - el.offsetLeft;
+      const walk = (x - dragRef.current.startX) * 1.5;
+      el.scrollLeft = dragRef.current.scrollLeft - walk;
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    el.addEventListener('mousedown', handleMouseDown);
+    el.addEventListener('mouseleave', handleDragEnd);
+    el.addEventListener('mouseup', handleDragEnd);
+    el.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+      el.removeEventListener('wheel', handleWheel);
+      el.removeEventListener('mousedown', handleMouseDown);
+      el.removeEventListener('mouseleave', handleDragEnd);
+      el.removeEventListener('mouseup', handleDragEnd);
+      el.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, [isOpen]);
 
   const textareaRef = useRef(null);
 
@@ -191,14 +201,14 @@ export default function AiSupportWidget() {
     const textToSend = queryText || inputQuery;
     if (!textToSend.trim() || loading) return;
 
-    const userMsg = { id: generateMsgId('user'), sender: 'user', text: textToSend };
+    const userMsg = { id: getUuid(), sender: 'user', text: textToSend };
     setMessages(prev => [...prev, userMsg]);
     if (!queryText) setInputQuery('');
     setLoading(true);
 
     const res = await fetchSupportAnswer(textToSend);
     const supportMsg = {
-      id: generateMsgId('support'),
+      id: getUuid(),
       sender: 'support',
       text: res.text,
       card: res.card
@@ -215,17 +225,22 @@ export default function AiSupportWidget() {
 
   const handleCreateTicket = async (e) => {
     e.preventDefault();
-    if (!ticketSubject.trim() || !ticketMessage.trim()) return;
+    if (!ticketSubject.trim() || !ticketMessage.trim() || ticketSubmitting) return;
 
-    await submitSupportTicketApi({
+    setTicketSubmitting(true);
+    const ok = await submitSupportTicketApi({
       subject: ticketSubject,
       category: ticketCategory,
       message: ticketMessage
     });
-    setTicketSuccess(true);
-    setTicketSubject('');
-    setTicketMessage('');
-    setTimeout(() => setTicketSuccess(false), 5000);
+    setTicketSubmitting(false);
+
+    if (ok) {
+      setHasTickets(true);
+      setTicketSuccess(true);
+      setTicketSubject('');
+      setTicketMessage('');
+    }
   };
 
   return (
@@ -399,19 +414,10 @@ export default function AiSupportWidget() {
                 </div>
 
                 {/* Quick Action Chips */}
-                <div 
+                <section 
                   ref={chipsScrollRef}
-                  className={`px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 flex items-center gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0 ${isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
-                  onWheel={(e) => {
-                    if (e.deltaY !== 0) {
-                      e.preventDefault();
-                      e.currentTarget.scrollLeft += e.deltaY;
-                    }
-                  }}
-                  onMouseDown={handleMouseDown}
-                  onMouseLeave={handleMouseLeave}
-                  onMouseUp={handleMouseUp}
-                  onMouseMove={handleMouseMove}
+                  aria-label="Danh sách câu hỏi gợi ý"
+                  className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 flex items-center gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0 cursor-grab"
                 >
                   {quickQuestions.map((q) => (
                     <button
@@ -423,7 +429,7 @@ export default function AiSupportWidget() {
                       {q}
                     </button>
                   ))}
-                </div>
+                </section>
 
                 {/* Input Chat */}
                 <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-3 shrink-0">
@@ -464,70 +470,114 @@ export default function AiSupportWidget() {
 
             {/* TAB 2: Gửi Ticket Hỗ Trợ */}
             {activeTab === 'ticket' && (
-              <form onSubmit={handleCreateTicket} className="flex-1 p-4 flex flex-col justify-between overflow-y-auto custom-scrollbar bg-slate-50/30 dark:bg-slate-950/40">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 text-xs font-semibold">
-                    <Ticket className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    Gửi Yêu Cầu Hỗ Trợ Cho Đội Nữ Admin
+              ticketSuccess ? (
+                <div className="flex-1 p-5 flex flex-col items-center justify-center text-center bg-slate-50/50 dark:bg-slate-950/50 space-y-4 animate-fade-in">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-lg shadow-emerald-500/10">
+                    <CheckCircle2 className="w-8 h-8" />
                   </div>
-
-                  {ticketSuccess && (
-                    <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
-                      <Check className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                      Đã gửi yêu cầu thành công! Admin sẽ phản hồi sớm nhất.
-                    </div>
-                  )}
-
                   <div>
-                    <label htmlFor="ticket-subject" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Chủ đề cần hỗ trợ *</label>
-                    <input
-                      id="ticket-subject"
-                      type="text"
-                      required
-                      value={ticketSubject}
-                      onChange={(e) => setTicketSubject(e.target.value)}
-                      placeholder="VD: Cần hỗ trợ lấy mã voucher Shopee"
-                      className="w-full bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:outline-none"
-                    />
+                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">Gửi Vé Hỗ Trợ Thành Công!</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[260px] leading-relaxed">
+                      Yêu cầu của bạn đã được lưu vào hệ thống. Đội ngũ Quản trị viên DealWear sẽ kiểm tra và phản hồi sớm nhất.
+                    </p>
                   </div>
 
-                  <div className="pt-1">
-                    <Select
-                      id="ticket-category"
-                      label="Danh mục *"
-                      value={ticketCategory}
-                      onChange={setTicketCategory}
-                      options={[
-                        { value: "VOUCHER", label: "Lỗi mã giảm giá / Voucher" },
-                        { value: "ACCOUNT", label: "Tài khoản & Đăng nhập" },
-                        { value: "TECHNICAL", label: "Lỗi kỹ thuật Web" },
-                        { value: "FEEDBACK", label: "Góp ý hệ thống" }
-                      ]}
-                    />
-                  </div>
+                  <div className="w-full space-y-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsOpen(false);
+                        navigate('/support');
+                      }}
+                      className="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>Xem Vé Của Tôi Tại Trang Hỗ Trợ</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
 
-                  <div>
-                    <label htmlFor="ticket-message" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Nội dung chi tiết *</label>
-                    <textarea
-                      id="ticket-message"
-                      required
-                      rows={4}
-                      value={ticketMessage}
-                      onChange={(e) => setTicketMessage(e.target.value)}
-                      placeholder="Mô tả cụ thể thắc mắc hoặc câu hỏi của bạn..."
-                      className="w-full bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:outline-none resize-none"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setTicketSuccess(false)}
+                      className="w-full py-2 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs rounded-xl transition cursor-pointer"
+                    >
+                      Tạo Yêu Cầu Khác
+                    </button>
                   </div>
                 </div>
+              ) : (
+                <form onSubmit={handleCreateTicket} className="flex-1 p-4 flex flex-col justify-between overflow-y-auto custom-scrollbar bg-slate-50/30 dark:bg-slate-950/40">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 text-xs font-semibold">
+                        <Ticket className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                        Gửi Yêu Cầu Hỗ Trợ Cho Admin
+                      </div>
+                      {hasTickets && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsOpen(false);
+                            navigate('/support');
+                          }}
+                          className="text-[11px] text-brand-600 dark:text-brand-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          Xem vé đã gửi <ArrowRight className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
 
-                <button
-                  type="submit"
-                  className="mt-4 w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2"
-                >
-                  <ShieldCheck className="w-4 h-4 text-brand-400" />
-                  Gửi Yêu Cầu Hỗ Trợ
-                </button>
-              </form>
+                    <div>
+                      <label htmlFor="ticket-subject" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Chủ đề cần hỗ trợ *</label>
+                      <input
+                        id="ticket-subject"
+                        type="text"
+                        required
+                        value={ticketSubject}
+                        onChange={(e) => setTicketSubject(e.target.value)}
+                        placeholder="VD: Cần hỗ trợ lấy mã voucher Shopee"
+                        className="w-full bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="pt-1">
+                      <Select
+                        id="ticket-category"
+                        label="Danh mục *"
+                        value={ticketCategory}
+                        onChange={setTicketCategory}
+                        options={[
+                          { value: "VOUCHER", label: "Lỗi mã giảm giá / Voucher" },
+                          { value: "ACCOUNT", label: "Tài khoản & Đăng nhập" },
+                          { value: "TECHNICAL", label: "Lỗi kỹ thuật Web" },
+                          { value: "FEEDBACK", label: "Góp ý hệ thống" }
+                        ]}
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="ticket-message" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Nội dung chi tiết *</label>
+                      <textarea
+                        id="ticket-message"
+                        required
+                        rows={4}
+                        value={ticketMessage}
+                        onChange={(e) => setTicketMessage(e.target.value)}
+                        placeholder="Mô tả cụ thể thắc mắc hoặc câu hỏi của bạn..."
+                        className="w-full bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:outline-none resize-none"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={ticketSubmitting || !ticketSubject.trim() || !ticketMessage.trim()}
+                    className="mt-4 w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-brand-400" />
+                    {ticketSubmitting ? 'Đang gửi vé hỗ trợ...' : 'Gửi Yêu Cầu Hỗ Trợ'}
+                  </button>
+                </form>
+              )
             )}
         </div>
       ) : (
