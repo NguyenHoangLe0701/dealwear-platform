@@ -5,6 +5,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PropTypes from 'prop-types';
+import { useTheme } from '../../store/ThemeContext';
 
 import auagptImg from '../../image/auagpt.jpg';
 import beyondImg from '../../image/beyond.jpg';
@@ -38,7 +39,16 @@ const STACK_IMAGES = [
 ];
 
 const CARD_ROTATIONS = [-5, 4, -3, 6, -2, 5];
-const CARD_BORDERS = [
+
+const CARD_BORDERS_DARK = [
+  'border-brand-500/60',
+  'border-white/60',
+  'border-emerald-500/60',
+  'border-amber-400/60',
+  'border-rose-500/60'
+];
+
+const CARD_BORDERS_LIGHT = [
   'border-black/20',
   'border-brand-500/80',
   'border-neutral-300',
@@ -47,6 +57,9 @@ const CARD_BORDERS = [
 ];
 
 export default function PageIntro({ onComplete = () => {} }) {
+  const { themeMode } = useTheme();
+  const isDark = themeMode === 'dark';
+
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
 
@@ -93,12 +106,16 @@ export default function PageIntro({ onComplete = () => {} }) {
   const activeImgIndex = Math.floor((progress / 100) * STACK_IMAGES.length) % STACK_IMAGES.length;
   const formattedCount = String(progress).padStart(3, '0');
 
+  const cardBorders = isDark ? CARD_BORDERS_DARK : CARD_BORDERS_LIGHT;
+
   return (
     <AnimatePresence onExitComplete={onComplete}>
       {visible && (
         <MotionDiv
           key="outfit-page-intro"
-          className="fixed inset-0 z-[9999] bg-[#F4F3EF] text-[#0D0D0D] flex flex-col justify-between p-6 sm:p-12 overflow-hidden select-none"
+          className={`fixed inset-0 z-[9999] flex flex-col justify-between p-6 sm:p-12 overflow-hidden select-none transition-colors duration-300 ${
+            isDark ? 'bg-[#080B10] text-[#ede4dd]' : 'bg-[#F4F3EF] text-[#0D0D0D]'
+          }`}
           initial={{ opacity: 1, scale: 1 }}
           exit={{ 
             opacity: 0, 
@@ -108,9 +125,13 @@ export default function PageIntro({ onComplete = () => {} }) {
           }}
         >
           {/* Top Bar */}
-          <div className="flex items-center justify-between text-xs font-mono tracking-widest text-neutral-600 uppercase z-10">
-            <span className="font-bold text-neutral-800">DEALWEAR PLATFORM</span>
-            <span className="font-extrabold text-brand-600 text-sm sm:text-base tracking-widest">{formattedCount}</span>
+          <div className={`flex items-center justify-between text-xs font-mono tracking-widest uppercase z-10 ${
+            isDark ? 'text-neutral-400' : 'text-neutral-600'
+          }`}>
+            <span className={`font-bold ${isDark ? 'text-neutral-300' : 'text-neutral-800'}`}>DEALWEAR PLATFORM</span>
+            <span className={`font-extrabold text-sm sm:text-base tracking-widest ${
+              isDark ? 'text-brand-400' : 'text-brand-600'
+            }`}>{formattedCount}</span>
           </div>
 
           {/* Center Brand + Card Stack */}
@@ -118,7 +139,9 @@ export default function PageIntro({ onComplete = () => {} }) {
             <div className="flex items-center justify-center gap-2 sm:gap-4 lg:gap-8 whitespace-nowrap">
               {/* Left word: DEAL */}
               <MotionSpan 
-                className="font-black text-3xl sm:text-6xl lg:text-8xl xl:text-[9rem] tracking-tighter uppercase leading-none text-[#0D0D0D] drop-shadow-sm"
+                className={`font-black text-3xl sm:text-6xl lg:text-8xl xl:text-[9rem] tracking-tighter uppercase leading-none ${
+                  isDark ? 'text-white drop-shadow-2xl' : 'text-[#0D0D0D] drop-shadow-sm'
+                }`}
                 initial={{ opacity: 0, x: -40 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -131,12 +154,14 @@ export default function PageIntro({ onComplete = () => {} }) {
                 {STACK_IMAGES.slice(0, 5).map((imgUrl, i) => {
                   const isTop = i === (activeImgIndex % 5);
                   const rot = CARD_ROTATIONS[i % CARD_ROTATIONS.length];
-                  const border = CARD_BORDERS[i % CARD_BORDERS.length];
+                  const border = cardBorders[i % cardBorders.length];
                   
                   return (
                     <MotionDiv
                       key={imgUrl}
-                      className={`absolute inset-0 rounded-xl sm:rounded-2xl overflow-hidden border-2 ${border} shadow-xl bg-white`}
+                      className={`absolute inset-0 rounded-xl sm:rounded-2xl overflow-hidden border-2 ${border} shadow-xl ${
+                        isDark ? 'bg-neutral-900' : 'bg-white'
+                      }`}
                       style={{
                         rotate: `${rot}deg`,
                         zIndex: isTop ? 30 : 10 - i,
@@ -159,7 +184,9 @@ export default function PageIntro({ onComplete = () => {} }) {
 
               {/* Right word: WEAR */}
               <MotionSpan 
-                className="font-black text-3xl sm:text-6xl lg:text-8xl xl:text-[9rem] tracking-tighter uppercase leading-none text-[#0D0D0D] drop-shadow-sm"
+                className={`font-black text-3xl sm:text-6xl lg:text-8xl xl:text-[9rem] tracking-tighter uppercase leading-none ${
+                  isDark ? 'text-white drop-shadow-2xl' : 'text-[#0D0D0D] drop-shadow-sm'
+                }`}
                 initial={{ opacity: 0, x: 40 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -170,14 +197,16 @@ export default function PageIntro({ onComplete = () => {} }) {
 
             {/* Bottom Tagline */}
             <MotionDiv 
-              className="mt-6 sm:mt-10 flex items-center gap-3 sm:gap-6 text-[10px] sm:text-xs font-bold tracking-[0.4em] uppercase text-brand-600"
+              className={`mt-6 sm:mt-10 flex items-center gap-3 sm:gap-6 text-[10px] sm:text-xs font-bold tracking-[0.4em] uppercase ${
+                isDark ? 'text-brand-400' : 'text-brand-600'
+              }`}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.2 }}
             >
-              <span className="h-px w-6 sm:w-12 bg-brand-600/40"></span>
+              <span className={`h-px w-6 sm:w-12 ${isDark ? 'bg-brand-500/40' : 'bg-brand-600/40'}`}></span>
               <span>DEALS TỐT NHẤT</span>
-              <span className="h-px w-6 sm:w-12 bg-brand-600/40"></span>
+              <span className={`h-px w-6 sm:w-12 ${isDark ? 'bg-brand-500/40' : 'bg-brand-600/40'}`}></span>
             </MotionDiv>
           </div>
 
@@ -195,6 +224,7 @@ export default function PageIntro({ onComplete = () => {} }) {
 PageIntro.propTypes = {
   onComplete: PropTypes.func,
 };
+
 
 
 
