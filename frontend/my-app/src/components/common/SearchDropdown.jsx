@@ -8,7 +8,7 @@ import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, m } from 'framer-motion';
 import { formatCurrency } from '../../utils/formatters';
 
-export default function SearchDropdown({ results, selectedIndex, onSelect, onHover, query }) {
+export default function SearchDropdown({ results, selectedIndex, onSelect, onHover, query, className }) {
   if (!query) return null;
 
   return (
@@ -17,9 +17,9 @@ export default function SearchDropdown({ results, selectedIndex, onSelect, onHov
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 10 }}
-        className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl overflow-hidden z-[60]"
+        className={`absolute top-full left-0 right-0 mt-2 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl overflow-hidden z-[60] ${className || ''}`}
       >
-        <div className="max-h-[420px] overflow-y-auto py-2 custom-scrollbar">
+        <div className="max-h-[420px] overflow-y-auto py-2 custom-scrollbar lg:[&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:hidden">
           {results.length === 0 ? (
             <div className="px-6 py-8 text-center text-gray-400 dark:text-neutral-500 text-sm">
               Không tìm thấy kết quả cho &quot;{query}&quot;
@@ -121,4 +121,5 @@ SearchDropdown.propTypes = {
   onSelect: PropTypes.func.isRequired,
   onHover: PropTypes.func.isRequired,
   query: PropTypes.string,
+  className: PropTypes.string,
 };

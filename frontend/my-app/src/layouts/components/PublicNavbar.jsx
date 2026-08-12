@@ -192,7 +192,7 @@ DesktopUserMenu.propTypes = {
   ddDivider: PropTypes.string.isRequired,
 };
 
-function MobileMenu({ mobileOpen, searchQuery, setSearchQuery, handleSearch, isAuthenticated, user, handleLogout, isDark }) {
+function MobileMenu({ mobileOpen, searchQuery, setSearchQuery, handleSearch, isAuthenticated, user, handleLogout, isDark, showDropdown, setShowDropdown, searchResults, selectedIndex, setSelectedIndex, navigate }) {
   return (
     <div className={`lg:hidden overflow-hidden transition-[max-height] duration-300 ${mobileOpen ? 'max-h-[520px]' : 'max-h-0'}`}>
       <div className={`px-4 py-4 space-y-1 border-t ${
@@ -203,12 +203,13 @@ function MobileMenu({ mobileOpen, searchQuery, setSearchQuery, handleSearch, isA
 
         {/* Mobile search */}
         <form onSubmit={handleSearch} className="relative mb-3">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isDark ? 'text-surface-500' : 'text-gray-400'}`} />
+          <Search className={`absolute left-3 top-[21px] -translate-y-1/2 w-4 h-4 ${isDark ? 'text-surface-500' : 'text-gray-400'}`} />
           <input
             type="text"
             value={searchQuery}
             aria-label="Tìm kiếm sản phẩm"
             onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => { if (searchResults && searchResults.length > 0) setShowDropdown(true); }}
             placeholder="Tìm kiếm..."
             className={`w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border outline-none ${
               isDark
@@ -216,56 +217,74 @@ function MobileMenu({ mobileOpen, searchQuery, setSearchQuery, handleSearch, isA
                 : 'bg-gray-100 border-transparent text-gray-900 placeholder:text-gray-400'
             }`}
           />
+          {showDropdown && searchResults && searchResults.length > 0 && (
+            <SearchDropdown
+              className="!static !mt-3 !shadow-none !border-none !bg-transparent"
+              results={searchResults}
+              selectedIndex={selectedIndex}
+              query={searchQuery}
+              onSelect={(item) => {
+                navigate(item.path);
+                setShowDropdown(false);
+                setSearchQuery('');
+              }}
+              onHover={(idx) => setSelectedIndex(idx)}
+            />
+          )}
         </form>
 
-        {isAuthenticated && (
-          <div className={`flex items-center gap-3 px-4 py-3 mb-2 rounded-xl ${isDark ? 'bg-surface-800' : 'bg-gray-50'}`}>
-            <img loading="lazy"
-              src={user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=10b981&color=fff`}
-              alt="Avatar"
-              className="w-9 h-9 rounded-full"
-            />
-            <div>
-              <p className={`text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{user?.fullName}</p>
-              <p className={`text-xs ${isDark ? 'text-surface-400' : 'text-gray-500'}`}>{user?.email}</p>
+        {!(showDropdown && searchResults && searchResults.length > 0) && (
+          <div className="flex flex-col animate-fade-in space-y-1">
+            {isAuthenticated && (
+              <div className={`flex items-center gap-3 px-4 py-3 mb-2 rounded-xl ${isDark ? 'bg-surface-800' : 'bg-gray-50'}`}>
+                <img loading="lazy"
+                  src={user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=10b981&color=fff`}
+                  alt="Avatar"
+                  className="w-9 h-9 rounded-full"
+                />
+                <div>
+                  <p className={`text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{user?.fullName}</p>
+                  <p className={`text-xs ${isDark ? 'text-surface-400' : 'text-gray-500'}`}>{user?.email}</p>
+                </div>
+              </div>
+            )}
+
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${
+                  isDark ? 'text-surface-300 hover:bg-surface-800 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <div className={`pt-2 border-t mt-2 ${isDark ? 'border-surface-800' : 'border-gray-100'}`}>
+              {isAuthenticated ? (
+                <>
+                  <Link to="/profile" className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${isDark ? 'text-surface-300 hover:bg-surface-800' : 'text-gray-700 hover:bg-gray-50'}`}>
+                    <User className="w-4 h-4 opacity-60" /> Hồ sơ của tôi
+                  </Link>
+                  <button type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" /> Đăng xuất
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  className="flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-colors"
+                >
+                  <User className="w-4 h-4" /> Đăng nhập
+                </Link>
+              )}
             </div>
           </div>
         )}
-
-        {NAV_LINKS.map((link) => (
-          <Link
-            key={link.path}
-            to={link.path}
-            className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${
-              isDark ? 'text-surface-300 hover:bg-surface-800 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
-            }`}
-          >
-            {link.label}
-          </Link>
-        ))}
-
-        <div className={`pt-2 border-t ${isDark ? 'border-surface-800' : 'border-gray-100'}`}>
-          {isAuthenticated ? (
-            <>
-              <Link to="/profile" className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${isDark ? 'text-surface-300 hover:bg-surface-800' : 'text-gray-700 hover:bg-gray-50'}`}>
-                <User className="w-4 h-4 opacity-60" /> Hồ sơ của tôi
-              </Link>
-              <button type="button"
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors"
-              >
-                <LogOut className="w-4 h-4" /> Đăng xuất
-              </button>
-            </>
-          ) : (
-            <Link
-              to="/login"
-              className="flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-colors"
-            >
-              <User className="w-4 h-4" /> Đăng nhập
-            </Link>
-          )}
-        </div>
       </div>
     </div>
   );
@@ -284,6 +303,12 @@ MobileMenu.propTypes = {
   }),
   handleLogout: PropTypes.func.isRequired,
   isDark: PropTypes.bool.isRequired,
+  showDropdown: PropTypes.bool,
+  setShowDropdown: PropTypes.func,
+  searchResults: PropTypes.array,
+  selectedIndex: PropTypes.number,
+  setSelectedIndex: PropTypes.func,
+  navigate: PropTypes.func,
 };
 
 export default function PublicNavbar() {
@@ -564,6 +589,12 @@ export default function PublicNavbar() {
         user={user}
         handleLogout={handleLogout}
         isDark={isDark}
+        showDropdown={showDropdown}
+        setShowDropdown={setShowDropdown}
+        searchResults={searchResults}
+        selectedIndex={selectedIndex}
+        setSelectedIndex={setSelectedIndex}
+        navigate={navigate}
       />
     </nav>
   );
