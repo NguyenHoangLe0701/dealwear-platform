@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Flame } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import api from '../../services/api';
 
 const DEFAULT_TICKER_ITEMS = [
@@ -32,6 +33,7 @@ function getPlatformBadgeClass(isPartner, isShopee) {
 
 export default function LiveTickerBar() {
   const [tickerItems, setTickerItems] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -91,6 +93,17 @@ export default function LiveTickerBar() {
   const displayItems = tickerItems.length > 0 ? tickerItems : DEFAULT_TICKER_ITEMS;
   const doubled = [...displayItems, ...displayItems];
 
+  useEffect(() => {
+    if (displayItems.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % displayItems.length);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, [displayItems.length]);
+
+  const currentItem = displayItems[currentIndex];
+  const isCurrentShopee = currentItem ? (currentItem.platform || '').toLowerCase().includes('shopee') : false;
+
   return (
     <div className="live-ticker-bar overflow-hidden bg-slate-950/95 border-b border-surface-800/60 backdrop-blur-md select-none fixed top-0 left-0 right-0 z-[60]">
       <div className="flex items-center h-[30px]">
@@ -106,8 +119,8 @@ export default function LiveTickerBar() {
           </span>
         </div>
 
-        {/* Marquee Ticker Stream */}
-        <div className="overflow-hidden flex-1 group">
+        {/* Marquee Ticker Stream (Desktop) */}
+        <div className="hidden sm:block overflow-hidden flex-1 group">
           <div 
             className="animate-marquee whitespace-nowrap flex items-center group-hover:[animation-play-state:paused]"
             style={{ animationDuration: '70s' }}
@@ -136,6 +149,31 @@ export default function LiveTickerBar() {
               );
             })}
           </div>
+        </div>
+
+        {/* Vertical Slider Ticker (Mobile) */}
+        <div className="sm:hidden overflow-hidden flex-1 relative h-full flex items-center">
+          <AnimatePresence mode="popLayout">
+            {currentItem && (
+              <motion.div
+                key={currentIndex}
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -20, opacity: 0 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+                className="absolute inset-0 flex items-center w-full px-2"
+              >
+                <Link to={currentItem.path} className="flex items-center gap-2 w-full truncate">
+                  <span className="text-[9px] font-black text-amber-400 bg-amber-400/10 border border-amber-400/25 px-1 rounded-sm shrink-0">
+                    {currentItem.discount}
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-200 truncate flex-1">
+                    {currentItem.label}
+                  </span>
+                </Link>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
       </div>
