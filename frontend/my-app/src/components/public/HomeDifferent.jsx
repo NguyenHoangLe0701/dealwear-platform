@@ -13,41 +13,74 @@ export default function HomeDifferent() {
   const stRef = useRef(null);
 
   useEffect(() => {
-    const handleUpdate = (self) => {
-      if (animRef.current) {
-        const frame = animRef.current.totalFrames * self.progress;
-        animRef.current.goToAndStop(frame, true);
-      }
-    };
+    let isMounted = true;
 
-    const handleLoaded = () => {
+    const setupScrollTrigger = () => {
+      if (!isMounted || !animRef.current || !containerRef.current) return;
+
+      // Xóa ScrollTrigger cũ nếu có
+      if (stRef.current) {
+        stRef.current.kill();
+      }
+
       stRef.current = ScrollTrigger.create({
         trigger: containerRef.current,
         start: 'top bottom',
         end: 'bottom top',
         scrub: 1,
-        onUpdate: handleUpdate,
+        onUpdate: (self) => {
+          if (animRef.current?.totalFrames) {
+            const frame = animRef.current.totalFrames * self.progress;
+            animRef.current.goToAndStop(frame, true);
+          }
+        },
       });
+
+      // Buộc ScrollTrigger tính toán lại tọa độ và nạp frame đầu tiên ngay lập tức
+      ScrollTrigger.refresh();
+      if (stRef.current && animRef.current?.totalFrames) {
+        const initialProgress = stRef.current.progress;
+        const initialFrame = animRef.current.totalFrames * initialProgress;
+        animRef.current.goToAndStop(initialFrame, true);
+      }
     };
 
-    const rafId = requestAnimationFrame(() => {
-      if (!lottieRef.current) return;
+    if (lottieRef.current) {
+      // Hủy animation cũ trước khi load mới (tránh trùng lặp khi re-render)
+      if (animRef.current) {
+        animRef.current.destroy();
+      }
 
       animRef.current = lottie.loadAnimation({
         container: lottieRef.current,
         renderer: 'svg',
         loop: false,
         autoplay: false,
-        path: 'https://cdn.prod.website-files.com/690c7f4a1e4d9a32677b7808/6969dfb6a981c70b42237a9b_Different%20Ribbon.json',
+        path: '/assets/lottie/Different_Ribbon.json',
       });
 
-      animRef.current.addEventListener('DOMLoaded', handleLoaded);
-    });
+      animRef.current.addEventListener('DOMLoaded', setupScrollTrigger);
+      animRef.current.addEventListener('data_ready', () => {
+        if (animRef.current?.totalFrames) {
+          animRef.current.goToAndStop(0, true);
+          setupScrollTrigger();
+        }
+      });
+    }
+
+    // Refresh ScrollTrigger sau khi toàn bộ ảnh & layout trang nạp xong
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+      if (stRef.current && animRef.current?.totalFrames) {
+        const frame = animRef.current.totalFrames * stRef.current.progress;
+        animRef.current.goToAndStop(frame, true);
+      }
+    }, 400);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      isMounted = false;
+      clearTimeout(timer);
       if (animRef.current) {
-        animRef.current.removeEventListener('DOMLoaded', handleLoaded);
         animRef.current.destroy();
         animRef.current = null;
       }
