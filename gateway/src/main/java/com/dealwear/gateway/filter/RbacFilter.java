@@ -71,7 +71,12 @@ public class RbacFilter implements GlobalFilter, Ordered {
         boolean isSyncAiEndpoint = path.contains("/sync-ai");
 
         if (isAdminPath || isAffiliateWrite || isPartnerShopWrite || isSyncAiEndpoint) {
-            boolean hasAdminRole = userRole != null && (userRole.equals("ROLE_ADMIN") || userRole.equals("ADMIN"));
+            boolean hasAdminRole = userRole != null && (
+                    userRole.equals("ROLE_ADMIN") ||
+                    userRole.equals("ADMIN") ||
+                    userRole.equals("SUPER_ADMIN") ||
+                    userRole.equals("ROLE_SUPER_ADMIN")
+            );
             if (!hasAdminRole) {
                 log.warn(">>> [RBAC] Unauthorized {} attempt to {}. UserRole: {}", method, path, userRole);
                 exchange.getResponse().beforeCommit(() -> {
