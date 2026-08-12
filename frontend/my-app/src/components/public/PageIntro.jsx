@@ -1,126 +1,202 @@
 /**
- * PageIntro — Cinematic reveal animation (Aristide Benoist style)
- * Hai tấm panel đen tách đôi từ giữa màn hình, hiện chữ DEALWEAR rồi biến mất mượt mà.
+ * PageIntro — Outfit.hellohello.is inspired Cinematic Preloader
+ * Stacked fashion photos flip dynamically in the center while counter counts 000 -> 100.
  */
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PropTypes from 'prop-types';
 
+import auagptImg from '../../image/auagpt.jpg';
+import beyondImg from '../../image/beyond.jpg';
+import img1 from '../../image/banner_augpt/651022589_18062918792666552_2196240954066106572_n (1).jpg';
+import img2 from '../../image/banner_augpt/651022589_18062918792666552_2196240954066106572_n.jpg';
+import img3 from '../../image/banner_augpt/651509833_18062918828666552_7589439647035797506_n.jpg';
+import img4 from '../../image/banner_augpt/651643185_18062918816666552_8553930096181827038_n (1).jpg';
+import img5 from '../../image/banner_augpt/651643185_18062918816666552_8553930096181827038_n.jpg';
+import img6 from '../../image/banner_augpt/651882899_18062918837666552_5562731584776688198_n (1).jpg';
+import img7 from '../../image/banner_augpt/651882899_18062918837666552_5562731584776688198_n.jpg';
+import img8 from '../../image/banner_augpt/651958827_18062918780666552_6518334605241236139_n.jpg';
+import img9 from '../../image/banner_augpt/652194528_18062918819666552_3942230211510794844_n.jpg';
+import img10 from '../../image/banner_augpt/675427320_18068369870666552_3948416487094071123_n.jpg';
+
 const MotionDiv = motion.div;
 const MotionSpan = motion.span;
 
-const PANEL_EASE = [0.76, 0, 0.24, 1];
+const STACK_IMAGES = [
+  auagptImg,
+  beyondImg,
+  img1,
+  img2,
+  img3,
+  img4,
+  img5,
+  img6,
+  img7,
+  img8,
+  img9,
+  img10,
+];
+
+const CARD_ROTATIONS = [-5, 4, -3, 6, -2, 5];
+const CARD_BORDERS = [
+  'border-black/20',
+  'border-brand-500/80',
+  'border-neutral-300',
+  'border-amber-500/80',
+  'border-emerald-500/80'
+];
 
 export default function PageIntro({ onComplete = () => {} }) {
+  const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
 
+  // Lock body scroll while intro is visible
   useEffect(() => {
-    // Hiển thị logo → sau 1.2s tự động tách 2 panel mở ra
-    const t = setTimeout(() => setVisible(false), 1200);
-    return () => clearTimeout(t);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, []);
+
+  // Preload images for instant smooth rendering
+  useEffect(() => {
+    STACK_IMAGES.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
+
+  // Counter animation 000 -> 100
+  useEffect(() => {
+    const startTime = performance.now();
+    const duration = 1800; // 1.8s intro duration
+
+    let frameId;
+    const updateProgress = (now) => {
+      const elapsed = now - startTime;
+      const pct = Math.min(100, Math.floor((elapsed / duration) * 100));
+      setProgress(pct);
+
+      if (pct < 100) {
+        frameId = requestAnimationFrame(updateProgress);
+      } else {
+        setTimeout(() => {
+          setVisible(false);
+        }, 300);
+      }
+    };
+
+    frameId = requestAnimationFrame(updateProgress);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
+
+  const activeImgIndex = Math.floor((progress / 100) * STACK_IMAGES.length) % STACK_IMAGES.length;
+  const formattedCount = String(progress).padStart(3, '0');
 
   return (
     <AnimatePresence onExitComplete={onComplete}>
       {visible && (
         <MotionDiv
-          key="page-intro"
-          className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden"
-          initial="visible"
-          animate="visible"
-          exit="exit"
+          key="outfit-page-intro"
+          className="fixed inset-0 z-[9999] bg-[#F4F3EF] text-[#0D0D0D] flex flex-col justify-between p-6 sm:p-12 overflow-hidden select-none"
+          initial={{ opacity: 1, scale: 1 }}
+          exit={{ 
+            opacity: 0, 
+            scale: 1.05,
+            filter: 'blur(10px)',
+            transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } 
+          }}
         >
-          {/* ── Top panel ── */}
-          <MotionDiv
-            className="absolute top-0 left-0 right-0 bg-[#080B10]"
-            style={{ height: '50%' }}
-            variants={{
-              visible: { y: 0 },
-              exit: {
-                y: '-101%',
-                transition: { duration: 0.9, ease: PANEL_EASE, delay: 0.1 },
-              },
-            }}
-          />
+          {/* Top Bar */}
+          <div className="flex items-center justify-between text-xs font-mono tracking-widest text-neutral-600 uppercase z-10">
+            <span className="font-bold text-neutral-800">DEALWEAR PLATFORM</span>
+            <span className="font-extrabold text-brand-600 text-sm sm:text-base tracking-widest">{formattedCount}</span>
+          </div>
 
-          {/* ── Bottom panel ── */}
-          <MotionDiv
-            className="absolute bottom-0 left-0 right-0 bg-[#080B10]"
-            style={{ height: '50%' }}
-            variants={{
-              visible: { y: 0 },
-              exit: {
-                y: '101%',
-                transition: { duration: 0.9, ease: PANEL_EASE, delay: 0.1 },
-              },
-            }}
-          />
+          {/* Center Brand + Card Stack */}
+          <div className="relative flex flex-col items-center justify-center my-auto z-10">
+            <div className="flex items-center justify-center gap-2 sm:gap-4 lg:gap-8 whitespace-nowrap">
+              {/* Left word: DEAL */}
+              <MotionSpan 
+                className="font-black text-3xl sm:text-6xl lg:text-8xl xl:text-[9rem] tracking-tighter uppercase leading-none text-[#0D0D0D] drop-shadow-sm"
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              >
+                DEAL
+              </MotionSpan>
 
-          {/* ── Horizontal seam line ── */}
-          <MotionDiv
-            className="absolute left-0 right-0 bg-brand-500/30"
-            style={{ top: '50%', height: '1px' }}
-            variants={{
-              visible: { scaleX: 1, opacity: 1 },
-              exit: { scaleX: 0, opacity: 0, transition: { duration: 0.25 } },
-            }}
-          />
+              {/* Center Card Stack Flip */}
+              <div className="relative w-20 h-28 sm:w-32 sm:h-44 lg:w-40 lg:h-56 flex items-center justify-center mx-1 sm:mx-3 shrink-0">
+                {STACK_IMAGES.slice(0, 5).map((imgUrl, i) => {
+                  const isTop = i === (activeImgIndex % 5);
+                  const rot = CARD_ROTATIONS[i % CARD_ROTATIONS.length];
+                  const border = CARD_BORDERS[i % CARD_BORDERS.length];
+                  
+                  return (
+                    <MotionDiv
+                      key={imgUrl}
+                      className={`absolute inset-0 rounded-xl sm:rounded-2xl overflow-hidden border-2 ${border} shadow-xl bg-white`}
+                      style={{
+                        rotate: `${rot}deg`,
+                        zIndex: isTop ? 30 : 10 - i,
+                      }}
+                      animate={{
+                        scale: isTop ? 1.06 : 0.94 - i * 0.02,
+                        y: isTop ? -4 : i * 2,
+                      }}
+                      transition={{ duration: 0.12 }}
+                    >
+                      <img 
+                        src={imgUrl} 
+                        alt="Dealwear fashion stack" 
+                        className="w-full h-full object-cover"
+                      />
+                    </MotionDiv>
+                  );
+                })}
+              </div>
 
-          {/* ── Logo + progress dots ── */}
-          <MotionDiv
-            className="absolute inset-0 flex flex-col items-center justify-center gap-4 select-none z-10"
-            variants={{
-              visible: { opacity: 1 },
-              exit: { opacity: 0, transition: { duration: 0.2 } },
-            }}
-          >
-            {/* Brand name */}
-            <MotionSpan
-              className="font-black tracking-[0.35em] sm:tracking-[0.5em] text-3xl sm:text-5xl lg:text-6xl uppercase text-brand-400 drop-shadow-[0_0_30px_rgba(52,211,153,0.4)]"
-              initial={{ opacity: 0, scale: 0.92, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              {/* Right word: WEAR */}
+              <MotionSpan 
+                className="font-black text-3xl sm:text-6xl lg:text-8xl xl:text-[9rem] tracking-tighter uppercase leading-none text-[#0D0D0D] drop-shadow-sm"
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              >
+                WEAR
+              </MotionSpan>
+            </div>
+
+            {/* Bottom Tagline */}
+            <MotionDiv 
+              className="mt-6 sm:mt-10 flex items-center gap-3 sm:gap-6 text-[10px] sm:text-xs font-bold tracking-[0.4em] uppercase text-brand-600"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 }}
             >
-              DEALWEAR
-            </MotionSpan>
-
-            {/* Tagline */}
-            <MotionSpan
-              className="text-[11px] sm:text-xs font-bold tracking-[0.35em] uppercase text-brand-400"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: 0.3 }}
-            >
-              DEALS TỐT NHẤT
-            </MotionSpan>
-
-            {/* Animated dots */}
-            <MotionDiv
-              className="flex items-center gap-2 mt-1"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.3 }}
-            >
-              {[0, 1, 2].map((i) => (
-                <MotionSpan
-                  key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-brand-400"
-                  animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
-                  transition={{
-                    duration: 0.9,
-                    repeat: Infinity,
-                    delay: i * 0.2,
-                    ease: 'easeInOut',
-                  }}
-                />
-              ))}
+              <span className="h-px w-6 sm:w-12 bg-brand-600/40"></span>
+              <span>DEALS TỐT NHẤT</span>
+              <span className="h-px w-6 sm:w-12 bg-brand-600/40"></span>
             </MotionDiv>
-          </MotionDiv>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-mono text-neutral-500 uppercase tracking-widest z-10">
+            <span>BEYONDEARCH®</span>
+            <span>EST. 2026</span>
+          </div>
         </MotionDiv>
       )}
     </AnimatePresence>
   );
 }
+
+PageIntro.propTypes = {
+  onComplete: PropTypes.func,
+};
+
+
 
 PageIntro.propTypes = {
   onComplete: PropTypes.func,

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import lottie from 'lottie-web';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Users, Target, HeartHandshake, ShieldCheck } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,7 +30,6 @@ export default function HomeDifferent() {
       });
     };
 
-    // Use rAF instead of setTimeout to defer until next paint — avoids effect-needs-cleanup false positive
     const rafId = requestAnimationFrame(() => {
       if (!lottieRef.current) return;
 
@@ -58,12 +58,43 @@ export default function HomeDifferent() {
     };
   }, []);
 
+  const features = [
+    {
+      icon: Users,
+      title: 'Cộng đồng thật',
+      desc: 'Mọi đánh giá và giao dịch đều từ người dùng thực tế đã qua xác thực.',
+      tag: '01',
+      iconBg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400 border-blue-100 dark:border-blue-900/30'
+    },
+    {
+      icon: Target,
+      title: 'Đúng nhu cầu',
+      desc: 'Hệ thống gợi ý thông minh giúp bạn tìm thấy đúng món đồ mình yêu thích.',
+      tag: '02',
+      iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400 border-amber-100 dark:border-amber-900/30'
+    },
+    {
+      icon: HeartHandshake,
+      title: 'Hỗ trợ 1-1',
+      desc: 'Đội ngũ CSKH tận tâm đồng hành cùng bạn trong mọi bước khiếu nại.',
+      tag: '03',
+      iconBg: 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border-rose-100 dark:border-rose-900/30'
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Xác thực thông minh',
+      desc: 'Thuật toán tự động kiểm định phát hiện hàng giả và tối ưu giá bán minh bạch.',
+      tag: '04',
+      iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30'
+    }
+  ];
+
   return (
     <section 
       ref={containerRef}
       className="py-20 lg:py-32 bg-gray-50 dark:bg-surface-800 relative"
     >
-      {/* Snake/Ribbon Background - Improved container to prevent bottom clipping */}
+      {/* Snake/Ribbon Background */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-x-hidden overflow-y-visible flex items-center justify-center">
         <div 
           ref={lottieRef} 
@@ -85,51 +116,34 @@ export default function HomeDifferent() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {[
-              {
-                icon: '💬',
-                title: 'Cộng đồng thật',
-                desc: 'Mọi đánh giá và giao dịch đều từ người dùng thực tế đã qua xác thực.',
-                id: 'diff-001'
-              },
-              {
-                icon: '🎯',
-                title: 'Đúng nhu cầu',
-                desc: 'Hệ thống gợi ý thông minh giúp bạn tìm thấy đúng món đồ mình yêu thích.',
-                id: 'diff-002'
-              },
-              {
-                icon: '💖',
-                title: 'Hỗ trợ 1-1',
-                desc: 'Đội ngũ CSKH tận tâm đồng hành cùng bạn trong mọi bước khiếu nại.',
-                id: 'diff-003'
-              },
-              {
-                icon: '✨',
-                title: 'Công nghệ AI',
-                desc: 'Sử dụng AI để phát hiện hàng giả và tối ưu giá bán cho người dùng.',
-                id: 'diff-004'
-              }
-            ].map((item) => (
-              <div 
-                key={item.id}
-                className="bg-white dark:bg-surface-900 p-8 rounded-[2rem] border border-gray-100 dark:border-surface-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 group"
-              >
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-3xl drop-shadow-md">{item.icon}</span>
-                  <span className="text-[10px] font-black tracking-widest text-gray-400 uppercase">{item.id}</span>
+            {features.map((item) => {
+              const IconComponent = item.icon;
+              return (
+                <div 
+                  key={item.tag}
+                  className="bg-white dark:bg-surface-900 p-8 rounded-[2rem] border border-gray-100 dark:border-surface-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 group"
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center transition-transform group-hover:scale-110 duration-300 ${item.iconBg}`}>
+                      <IconComponent className="w-6 h-6" />
+                    </div>
+                    <span className="text-xs font-bold tracking-widest text-gray-300 dark:text-surface-600 font-mono">
+                      {item.tag}
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-black text-gray-900 dark:text-white mb-3 group-hover:text-brand-600 transition-colors uppercase">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-surface-400 font-medium leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
-                <h3 className="text-xl font-black text-gray-900 dark:text-white mb-3 group-hover:text-brand-600 transition-colors uppercase">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-gray-500 dark:text-surface-400 font-medium leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
     </section>
   );
 }
+

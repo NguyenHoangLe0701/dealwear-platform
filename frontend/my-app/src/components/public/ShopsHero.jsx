@@ -115,7 +115,6 @@ const ShopsHero = () => {
     };
   }, [currentCityIndex]);
 
-  // eslint-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     let logoAnim;
     if (logoRef.current) {
@@ -127,8 +126,6 @@ const ShopsHero = () => {
 
     const root = heroComponentRef.current;
     
-    let isUnmounted = false;
-    let autoPlayTimeout;
     let handlePointerMove = () => {};
     let xTo, yTo, rotationYTo, rotationXTo, opacityTo;
 
@@ -298,55 +295,12 @@ const ShopsHero = () => {
     };
 
     root.addEventListener('mousemove', handlePointerMove);
-
-    // Auto-play for All Devices with "Burst" Rhythm to avoid clutter
-    const setupAutoPlay = () => {
-      const runBurst = () => {
-        if (isUnmounted) return;
-        if (isAlternateMode) {
-          autoPlayTimeout = setTimeout(runBurst, 2000);
-          return;
-        }
-        
-        let count = 0;
-        const spawnImage = () => {
-          if (isUnmounted) return;
-          if (count >= 8) {
-            // Wait 4.5 seconds of clean space before the next burst of images
-            autoPlayTimeout = setTimeout(runBurst, 4500); 
-            return;
-          }
-          
-          const rect = root.getBoundingClientRect();
-          const paddingX = rect.width * 0.1;
-          const paddingY = rect.height * 0.2;
-          const randomX = paddingX + getSafeRandom() * (rect.width - paddingX * 2);
-          const randomY = paddingY + getSafeRandom() * (rect.height - paddingY * 2);
-          
-          const deltaX = (getSafeRandom() - 0.5) * 15;
-          const deltaY = -15 - getSafeRandom() * 20; 
-          
-          createMedia(randomX, randomY, deltaX, deltaY, true);
-          count += 1;
-          autoPlayTimeout = setTimeout(spawnImage, 400); // 400ms between images in a burst
-        };
-        
-        spawnImage();
-      };
-      
-      // Initial delay before starting the first burst
-      autoPlayTimeout = setTimeout(runBurst, 1000);
-    };
-    
-      setupAutoPlay();
     } // end if (root)
     
     return () => {
-      isUnmounted = true;
       if (root) {
         root.removeEventListener('mousemove', handlePointerMove);
       }
-      clearTimeout(autoPlayTimeout);
       if (logoAnim) {
         logoAnim.kill();
       }
