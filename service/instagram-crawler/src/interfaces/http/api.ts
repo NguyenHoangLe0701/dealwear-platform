@@ -50,7 +50,14 @@ const adminAuthMiddleware = (req: express.Request, res: express.Response, next: 
 app.use('/uploads', (req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   next();
-}, express.static(path.join(process.cwd(), 'public', 'uploads')));
+}, express.static(path.join(process.cwd(), 'public', 'uploads'), {
+  index: false,
+  extensions: ['jpg', 'png', 'webp'],
+  setHeaders: (res) => {
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'public, max-age=3600');
+  }
+}));
 
 const queue = new QueueService('instagram-tasks');
 
