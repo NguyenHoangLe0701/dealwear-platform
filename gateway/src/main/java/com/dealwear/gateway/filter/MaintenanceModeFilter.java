@@ -83,7 +83,6 @@ public class MaintenanceModeFilter implements GlobalFilter, Ordered {
         return path.startsWith("/api/admin")
                 || path.startsWith("/api/v1/admin")
                 || path.contains("/admin/")
-                || path.startsWith("/actuator")
                 || path.startsWith("/nginx-health")
                 || path.contains("/auth/login")
                 || path.contains("/auth/system-settings")
