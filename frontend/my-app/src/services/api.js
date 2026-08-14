@@ -65,7 +65,7 @@ const handleTokenRefresh = async (originalRequest) => {
   originalRequest._retry = true;
   isRefreshing = true;
   try {
-    await api.post('/auth/refresh', {});
+    await api.post('/auth/refresh', {}, { timeout: 5000 });
     processQueue(null);
     return api(originalRequest);
   } catch (err) {
@@ -96,6 +96,9 @@ api.interceptors.response.use(
     }
 
     if (isRefreshing) {
+      if (failedQueue.length >= 100) {
+        return Promise.reject(new Error("Refresh token queue limit exceeded"));
+      }
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject });
       }).then(() => api(originalRequest));
