@@ -27,9 +27,6 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     @org.springframework.beans.factory.annotation.Value("${frontend.url:http://localhost:5173}")
     private String frontendUrl;
 
-    @org.springframework.beans.factory.annotation.Value("${spring.profiles.active:dev}")
-    private String activeProfile;
-
     @org.springframework.beans.factory.annotation.Value("${jwt.expiration}")
     private long jwtExpiration;
 
@@ -53,13 +50,6 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
         org.springframework.web.util.UriComponentsBuilder uriBuilder = 
                 org.springframework.web.util.UriComponentsBuilder.fromUriString(frontendUrl + "/oauth2/redirect");
-
-        // Only append token in URL for local development (cross-port 5173 vs 8082 fallback).
-        // On production, strictly rely on HttpOnly Cookies (same domain).
-        boolean isProd = "prod".equalsIgnoreCase(activeProfile) || "production".equalsIgnoreCase(activeProfile);
-        if (!isProd) {
-            uriBuilder.queryParam("token", accessToken);
-        }
 
         String targetUrl = uriBuilder.build().toUriString();
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
