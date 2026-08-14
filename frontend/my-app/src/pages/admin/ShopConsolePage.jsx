@@ -1111,12 +1111,23 @@ export default function ShopConsolePage() {
             <div className="relative group">
               <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-brand-500/30 bg-surface-800 shadow-2xl transition-transform group-hover:scale-105">
                 {shop.logo ? (
-                  <img loading="lazy" src={shop.logo} alt={shop.name} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-surface-800">
-                    <Camera className="w-8 h-8 text-surface-600" />
-                  </div>
-                )}
+                  <img
+                    loading="lazy"
+                    src={shop.logo}
+                    alt={shop.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                      e.target.nextSibling.style.display = 'flex';
+                    }}
+                  />
+                ) : null}
+                <div
+                  className="w-full h-full items-center justify-center bg-surface-800"
+                  style={{ display: shop.logo ? 'none' : 'flex' }}
+                >
+                  <Camera className="w-8 h-8 text-surface-600" />
+                </div>
               </div>
               <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center shadow-lg">
                 <Settings className="w-4 h-4 text-white" />

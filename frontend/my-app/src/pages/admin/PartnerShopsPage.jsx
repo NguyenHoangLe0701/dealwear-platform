@@ -228,8 +228,25 @@ export default function PartnerShopsPage() {
                 aria-expanded={expandedShop === shop.id}
                 title="Xem sản phẩm"
               >
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 shrink-0 group-hover:border-brand-500/50 transition-colors">
-                  {shop.logo ? <img loading="lazy" src={shop.logo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} /> : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>}
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 shrink-0 group-hover:border-brand-500/50 transition-colors relative">
+                  {shop.logo ? (
+                    <img
+                      loading="lazy"
+                      src={shop.logo}
+                      alt={shop.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                    />
+                  ) : null}
+                  <div
+                    className="w-full h-full items-center justify-center"
+                    style={{ display: shop.logo ? 'none' : 'flex' }}
+                  >
+                    <Store className="w-5 h-5 text-surface-500" />
+                  </div>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
