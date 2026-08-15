@@ -18,7 +18,7 @@ export default function LoginPage() {
   const [step, setStep] = useState(1);
   const [mfaInfo, setMfaInfo] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
-  const { login, verifyMfa, isAuthenticated, user, setGlobalLoading } = useAuth();
+  const { login, verifyMfa, isAuthenticated, user } = useAuth();
 
   const [form, setForm] = useState({ email: '', password: '', rememberMe: false });
   const [errors, setErrors] = useState({});
@@ -88,9 +88,9 @@ export default function LoginPage() {
       setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Email hoặc mật khẩu không chính xác.');
       if (recaptchaRef.current) recaptchaRef.current.reset();
       setCaptchaValue(null);
+    } finally {
+      setLoading(false); // Luôn tắt loading, kể cả khi exception bất ngờ
     }
-      setLoading(false);
-    
   };
 
   const handleVerifyMfa = async (e) => {
@@ -114,9 +114,9 @@ export default function LoginPage() {
       }
     } catch (err) {
       setServerError(err.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
+    } finally {
+      setLoading(false); // Luôn tắt loading
     }
-      setLoading(false);
-    
   };
 
   if (step === 2) {
@@ -246,10 +246,7 @@ export default function LoginPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { 
-            setGlobalLoading(true);
-            globalThis.location.href = GOOGLE_AUTH_URL; 
-          }}
+          onClick={() => { globalThis.location.href = GOOGLE_AUTH_URL; }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -264,10 +261,7 @@ export default function LoginPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { 
-            setGlobalLoading(true);
-            globalThis.location.href = FACEBOOK_AUTH_URL; 
-          }}
+          onClick={() => { globalThis.location.href = FACEBOOK_AUTH_URL; }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#1877F2">

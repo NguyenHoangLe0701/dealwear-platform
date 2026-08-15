@@ -77,9 +77,14 @@ export default function PublicLayout() {
   });
 
   useEffect(() => {
+    // AbortController — hủy request khi component unmount, tránh setState trên unmounted component.
+    const controller = new AbortController();
+
     const checkMaintenanceStatus = async () => {
       try {
-        const res = await api.get('/auth/system-settings/maintenance');
+        const res = await api.get('/auth/system-settings/maintenance', {
+          signal: controller.signal // Truyền signal vào request
+        });
         if (res.data) {
           const state = evaluateMaintenanceState(res.data);
           setIsMaintenance(state.active);
@@ -87,7 +92,10 @@ export default function PublicLayout() {
           localStorage.setItem('dealwear_maintenance_settings:v1', JSON.stringify(res.data));
         }
       } catch (err) {
-        globalThis.console.error('Error checking maintenance status from backend:', err);
+        // Bỏ qua lỗi cancel khi component unmount — đây là hành vi bình thường
+        if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+          globalThis.console.error('Error checking maintenance status from backend:', err);
+        }
       }
     };
     checkMaintenanceStatus();
@@ -107,12 +115,14 @@ export default function PublicLayout() {
     };
     globalThis.addEventListener('storage', handleStorage);
 
-    // Thăm dò định kỳ mỗi 5s để cập nhật trạng thái bảo trì thời gian thực giữa các trình duyệt khác nhau
-    const timer = setInterval(checkMaintenanceStatus, 5000);
+    // Poll mỗi 60 giây thay vì 5 giây — maintenance mode thay đổi rất hiếm (chỉ khi admin cập nhật thủ công).
+    // Giảm từ ~720 xuống ~60 request/giờ — giảm 12x tải không cần thiết.
+    const timer = setInterval(checkMaintenanceStatus, 60_000);
 
     return () => {
       globalThis.removeEventListener('storage', handleStorage);
       clearInterval(timer);
+      controller.abort(); // Hủy request đang chờ khi component unmount
     };
   }, []);
 
