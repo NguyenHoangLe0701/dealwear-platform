@@ -128,17 +128,20 @@ const ShopsHero = () => {
     
     let handlePointerMove = () => {};
     let xTo, yTo, rotationYTo, rotationXTo, opacityTo;
+    let idleTimer = null;
+    let autoPlayInterval = null;
 
     if (root) {
       let incr = 0;
-    let oldIncrX = 0;
-    let oldIncrY = 0;
-    let indexImg = 0;
+      let oldIncrX = 0;
+      let oldIncrY = 0;
+      let indexImg = 0;
+      let lastImageTime = 0;
 
-    const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
+      const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
       const isMobile = globalThis.innerWidth <= 768;
       // Fixed width relative to viewport keeps aspect ratio perfect and prevents bloating
-      const imgWidth = isMobile ? '65vw' : '20vw';
+      const imgWidth = isMobile ? '35vw' : '20vw';
 
       const image = document.createElement('img');
       image.setAttribute('src', heroImages[indexImg]);
@@ -150,7 +153,7 @@ const ShopsHero = () => {
         left: '0px',
         top: '0px',
         maxWidth: imgWidth,
-        maxHeight: isMobile ? '40vh' : '30vh',
+        maxHeight: isMobile ? '25vh' : '30vh',
         width: 'auto',
         height: 'auto',
         objectFit: 'contain',
@@ -231,8 +234,8 @@ const ShopsHero = () => {
         tl.to(image, {
           scale: 0.5,
           opacity: 0,
-          duration: 0.3,
-          delay: 0.1,
+          duration: 0.4,
+          delay: 0.8,
           ease: 'back.in(1.5)',
         });
       }
@@ -247,6 +250,33 @@ const ShopsHero = () => {
     opacityTo = gsap.quickTo(card, "opacity", { duration: 0.8, ease: "power2" });
 
     let firstMove = true;
+
+    // Helper for idle autoplay
+    const startIdleAutoPlay = () => {
+      if (autoPlayInterval) clearInterval(autoPlayInterval);
+      autoPlayInterval = setInterval(() => {
+        if (isAlternateMode) return;
+        const rect = root.getBoundingClientRect();
+        const randX = rect.width * (0.2 + 0.6 * getSafeRandom());
+        const randY = rect.height * (0.2 + 0.6 * getSafeRandom());
+        createMedia(randX, randY, (getSafeRandom() - 0.5) * 10, -15, true);
+      }, 1500);
+    };
+
+    const resetIdleTimer = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (autoPlayInterval) clearInterval(autoPlayInterval);
+      
+      // If user moves mouse, wait 3 seconds of no movement before starting autoplay again
+      idleTimer = setTimeout(() => {
+        startIdleAutoPlay();
+      }, 3000);
+    };
+
+    // Start autoplay immediately on mount
+    startIdleAutoPlay();
+    resetIdleTimer();
+
     handlePointerMove = (e) => {
       // Only process mouse events (desktop)
       if (e.type.startsWith('touch')) return;
@@ -283,15 +313,21 @@ const ShopsHero = () => {
       incr += Math.abs(deltaX) + Math.abs(deltaY);
 
       const currentIsMobile = globalThis.innerWidth <= 768;
-      const dynamicResetDist = currentIsMobile ? globalThis.innerWidth / 5 : globalThis.innerWidth / 8;
+      const dynamicResetDist = currentIsMobile ? globalThis.innerWidth / 10 : globalThis.innerWidth / 25;
 
       if (incr > dynamicResetDist) {
         incr = 0;
-        createMedia(valX, valY, deltaX, deltaY);
+        const now = Date.now();
+        // Anti-spam: Minimum 40ms between image spawns to prevent clustering when scrolling fast
+        if (now - lastImageTime > 40) {
+          createMedia(valX, valY, deltaX, deltaY);
+          lastImageTime = now;
+        }
       }
 
       oldIncrX = valX;
       oldIncrY = valY;
+      resetIdleTimer();
     };
 
     root.addEventListener('mousemove', handlePointerMove);
@@ -304,6 +340,8 @@ const ShopsHero = () => {
       if (logoAnim) {
         logoAnim.kill();
       }
+      if (idleTimer) clearTimeout(idleTimer);
+      if (autoPlayInterval) clearInterval(autoPlayInterval);
       // Kill all quickTo tweens to prevent memory leaks
       xTo?.tween?.kill();
       yTo?.tween?.kill();
