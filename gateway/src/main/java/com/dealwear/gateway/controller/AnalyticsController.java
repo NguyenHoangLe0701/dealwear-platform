@@ -8,8 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Range;
 import reactor.core.publisher.Mono;
-
 import java.time.Duration;
 import java.util.*;
 
@@ -28,6 +28,7 @@ public class AnalyticsController {
     private final ObjectMapper objectMapper;
 
     private static final String EVENTS_KEY = "dw:analytics:events";
+    private static final String ACTIVE_USERS_KEY = "dw:analytics:active_users";
     private static final String DEDUP_PREFIX = "dw:analytics:dedup:";
     private static final Duration EVENT_TTL = Duration.ofDays(7);
     /** Minimum interval between pageview events from the same visitor on the same page */
@@ -65,6 +66,16 @@ public class AnalyticsController {
 
                     event.put(KEY_SERVER_TIMESTAMP, System.currentTimeMillis());
 
+                    // Track presence in ZSET for realtime active count (Score = current timestamp)
+                    Mono<Boolean> trackPresence = redisTemplate.opsForZSet()
+                            .add(ACTIVE_USERS_KEY, visitorId, System.currentTimeMillis());
+
+                    String eventType = String.valueOf(event.getOrDefault("eventType", "page_view"));
+                    if ("heartbeat".equalsIgnoreCase(eventType)) {
+                        // For heartbeats, we only update presence, do NOT push to EVENTS_KEY to avoid spamming pageviews
+                        return trackPresence.thenReturn(ResponseEntity.ok(Map.<String, Object>of(KEY_STATUS, "SUCCESS")));
+                    }
+
                     String json;
                     try {
                         json = objectMapper.writeValueAsString(event);
@@ -74,9 +85,10 @@ public class AnalyticsController {
                     }
 
                     // LPUSH + LTRIM to cap at MAX_EVENTS + set TTL on the list
-                    return redisTemplate.opsForList().leftPush(EVENTS_KEY, json)
+                    return trackPresence.then(redisTemplate.opsForList().leftPush(EVENTS_KEY, json))
                             .then(redisTemplate.opsForList().trim(EVENTS_KEY, 0, MAX_EVENTS - 1))
                             .then(redisTemplate.expire(EVENTS_KEY, EVENT_TTL))
+                            .then(redisTemplate.expire(ACTIVE_USERS_KEY, EVENT_TTL)) // Keep zset clean
                             .thenReturn(ResponseEntity.ok(Map.<String, Object>of(KEY_STATUS, "SUCCESS")));
                 })
                 .onErrorResume(ex -> {
@@ -91,18 +103,30 @@ public class AnalyticsController {
 
     @GetMapping("/stats")
     public Mono<ResponseEntity<Map<String, Object>>> getAnalyticsStats() {
-        return redisTemplate.opsForList().range(EVENTS_KEY, 0, MAX_EVENTS - 1)
+        long fiveMinsAgo = System.currentTimeMillis() - 5 * 60 * 1000;
+        
+        // 1. Get active visitors from ZSET (score >= 5 minutes ago)
+        Mono<Long> activeUsersMono = redisTemplate.opsForZSet()
+                .count(ACTIVE_USERS_KEY, Range.closed((double) fiveMinsAgo, Double.POSITIVE_INFINITY))
+                .defaultIfEmpty(0L);
+
+        // 2. Get historical events for other stats
+        Mono<List<Map<String, Object>>> eventsMono = redisTemplate.opsForList().range(EVENTS_KEY, 0, MAX_EVENTS - 1)
                 .collectList()
-                .map(rawList -> {
-                    List<Map<String, Object>> events = rawList.stream()
-                            .map(this::parseEvent)
-                            .filter(Objects::nonNull)
-                            .toList();
-                    return ResponseEntity.ok(computeStats(events));
+                .map(rawList -> rawList.stream()
+                        .map(this::parseEvent)
+                        .filter(Objects::nonNull)
+                        .toList());
+
+        return Mono.zip(activeUsersMono, eventsMono)
+                .map(tuple -> {
+                    long activeCount = tuple.getT1();
+                    List<Map<String, Object>> events = tuple.getT2();
+                    return ResponseEntity.ok(computeStats(events, activeCount));
                 })
                 .onErrorResume(ex -> {
                     log.warn("Redis analytics stats error: {}", ex.getMessage());
-                    return Mono.just(ResponseEntity.ok(computeStats(Collections.emptyList())));
+                    return Mono.just(ResponseEntity.ok(computeStats(Collections.emptyList(), 0L)));
                 });
     }
 
@@ -118,11 +142,9 @@ public class AnalyticsController {
         }
     }
 
-    private Map<String, Object> computeStats(List<Map<String, Object>> events) {
+    private Map<String, Object> computeStats(List<Map<String, Object>> events, long activeNowCount) {
         long now = System.currentTimeMillis();
-        long fiveMinsAgo = now - 5 * 60 * 1000;
 
-        Set<String> activeNowVisitors = new HashSet<>();
         Set<String> uniqueVisitors = new HashSet<>();
         Set<String> uniqueSessions = new HashSet<>();
         Map<String, Integer> deviceCounts = new HashMap<>();
@@ -139,9 +161,6 @@ public class AnalyticsController {
             String path = String.valueOf(evt.getOrDefault("path", "/"));
             String ref = String.valueOf(evt.getOrDefault("referrer", "Direct / None"));
 
-            if (ts >= fiveMinsAgo) {
-                activeNowVisitors.add(visitorId);
-            }
             uniqueVisitors.add(visitorId);
             uniqueSessions.add(sessionId);
             deviceCounts.merge(device, 1, Integer::sum);
@@ -153,7 +172,7 @@ public class AnalyticsController {
         int totalPageviews = events.size();
 
         Map<String, Object> result = new HashMap<>();
-        result.put("activeNowCount", activeNowVisitors.size());
+        result.put("activeNowCount", activeNowCount);
         result.put("totalPageviews", totalPageviews);
         result.put("totalVisitors", uniqueVisitors.size());
         result.put("totalSessions", uniqueSessions.size());

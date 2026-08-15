@@ -56,7 +56,7 @@ export const getReferrerSource = () => {
 const analyticsChannel = typeof globalThis.BroadcastChannel === 'function' ? new BroadcastChannel('dealwear_analytics_channel') : null;
 
 // Record a Pageview event into Storage & Backend API
-export const trackPageviewEvent = (path, accountId = null) => {
+export const trackPageviewEvent = (path, accountId = null, eventType = 'page_view') => {
   const visitorId = getVisitorId(accountId);
   const sessionId = getSessionId();
   const device = detectDevice();
@@ -70,18 +70,21 @@ export const trackPageviewEvent = (path, accountId = null) => {
     sessionId,
     device,
     referrer,
-    timestamp
+    timestamp,
+    eventType
   };
 
-  // 1. Save to LocalStorage
-  try {
-    const stored = localStorage.getItem(ANALYTICS_STORAGE_KEY);
-    let events = stored ? JSON.parse(stored) : [];
-    events.unshift(event);
-    if (events.length > 1000) events = events.slice(0, 1000);
-    localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(events));
-  } catch (err) {
-    console.warn('Analytics storage error:', err);
+  // 1. Save to LocalStorage (only for page_view)
+  if (eventType === 'page_view') {
+    try {
+      const stored = localStorage.getItem(ANALYTICS_STORAGE_KEY);
+      let events = stored ? JSON.parse(stored) : [];
+      events.unshift(event);
+      if (events.length > 1000) events = events.slice(0, 1000);
+      localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(events));
+    } catch (err) {
+      console.warn('Analytics storage error:', err);
+    }
   }
 
   // 2. Broadcast event to other open tabs
@@ -127,11 +130,11 @@ export function usePageTracker() {
     } catch {
       // Ignore parse error
     }
-    trackPageviewEvent(location.pathname, accountId);
+    trackPageviewEvent(location.pathname, accountId, 'page_view');
 
-    // Heartbeat every 60 seconds for presence tracking (Backend dedup window = 30s)
+    // Heartbeat every 60 seconds for presence tracking
     const heartbeat = setInterval(() => {
-      trackPageviewEvent(location.pathname, accountId);
+      trackPageviewEvent(location.pathname, accountId, 'heartbeat');
     }, 60000);
 
     return () => clearInterval(heartbeat);
