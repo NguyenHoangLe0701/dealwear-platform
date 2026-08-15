@@ -30,7 +30,6 @@ InstagramIcon.propTypes = {
 import { partnerShopService } from '../../services/partnerShopService';
 import { formatCurrency } from '../../utils/formatters';
 import { getCategories } from '../../services/categoryService';
-import LoadingOverlay from '../../components/common/LoadingOverlay';
 import Pagination from '../../components/ui/Pagination';
 import { showVoucherCopySuccess } from '../../utils/toastHelpers.jsx';
 
@@ -460,7 +459,21 @@ export default function ShopDetailPage() {
 
   if (loadingShop) {
     return (
-      <LoadingOverlay text="ĐANG TẢI..." fullScreen={false} className="min-h-dvh pt-[72px]" />
+      <div className="min-h-dvh bg-white dark:bg-surface-900 pt-[72px] animate-pulse">
+        <div className="w-full bg-gray-100 dark:bg-surface-800 min-h-[460px] lg:min-h-[500px] flex flex-col justify-end pb-8">
+           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+             <div className="h-4 bg-gray-200 dark:bg-surface-700 rounded w-1/4 mb-6"></div>
+             <div className="h-16 lg:h-24 bg-gray-200 dark:bg-surface-700 rounded w-3/4 mb-6"></div>
+             <div className="h-4 bg-gray-200 dark:bg-surface-700 rounded w-1/2 mb-4"></div>
+             <div className="h-10 bg-gray-200 dark:bg-surface-700 rounded w-48 rounded-full"></div>
+           </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map(key => <ProductSkeleton key={key} />)}
+           </div>
+        </div>
+      </div>
     );
   }
 

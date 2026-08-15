@@ -7,7 +7,6 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 import PublicNavbar from './components/PublicNavbar';
 import PublicFooter from './components/PublicFooter';
 import LiveTickerBar from '../components/public/LiveTickerBar';
-import InitialLoader from '../components/public/InitialLoader';
 import CustomCursor from '../components/public/CustomCursor';
 import MaintenanceView from '../components/public/MaintenanceView';
 import useAuth from '../hooks/useAuth';
@@ -130,7 +129,6 @@ export default function PublicLayout() {
   return (
     <div className="min-h-dvh bg-white dark:bg-surface-900 flex flex-col overflow-x-hidden public-site-root cursor-default">
       <CustomCursor />
-      <InitialLoader />
       <ScrollRestoration />
       {warningInfo && (
         <div className="bg-amber-500 text-black px-4 py-2 text-center text-xs font-bold flex items-center justify-center gap-2 z-[99999] shadow-md animate-pulse">

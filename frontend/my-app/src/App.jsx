@@ -12,6 +12,7 @@ import { SavedProductsProvider } from './store/SavedProductsContext';
 import { ShopProvider } from './store/ShopContext';
 import { Toaster } from 'react-hot-toast';
 import router from './routes/AppRoutes';
+import InitialLoader from './components/public/InitialLoader';
 
 function AffiliateTracker() {
   useEffect(() => {
@@ -41,6 +42,7 @@ export default function App() {
               <ShopProvider>
                 <SavedProductsProvider>
                   <AffiliateTracker />
+                  <InitialLoader />
                   <RouterProvider router={router} />
                   <Toaster 
                     position="top-right"
