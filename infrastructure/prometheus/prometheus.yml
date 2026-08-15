@@ -19,7 +19,7 @@ scrape_configs:
     static_configs:
       # Nếu chạy Backend qua Docker Compose: dùng tên container 'api-gateway:8080'
       # Nếu chạy Backend bằng IDE (IntelliJ/Eclipse): dùng 'host.docker.internal:8080'
-      - targets: ['host.docker.internal:8080']
+      - targets: ['host.docker.internal:8081']
         labels:
           application: 'api-gateway'
 
