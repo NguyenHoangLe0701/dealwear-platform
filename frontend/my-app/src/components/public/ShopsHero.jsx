@@ -255,7 +255,8 @@ const ShopsHero = () => {
     const startIdleAutoPlay = () => {
       if (autoPlayInterval) clearInterval(autoPlayInterval);
       autoPlayInterval = setInterval(() => {
-        if (isAlternateMode) return;
+        // Stop spawning if tab is inactive or mode is alternate
+        if (isAlternateMode || document.hidden) return;
         const rect = root.getBoundingClientRect();
         const randX = rect.width * (0.2 + 0.6 * getSafeRandom());
         const randY = rect.height * (0.2 + 0.6 * getSafeRandom());
