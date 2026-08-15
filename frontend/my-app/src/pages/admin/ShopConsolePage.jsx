@@ -37,6 +37,7 @@ import { crawlerService } from '../../services/crawlerService';
 import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import { getCategoryTree, assignProductCategories } from '../../services/categoryService';
+import auagptImg from '../../image/auagpt.jpg';
 
 function safeIsoDate(dateString) {
   if (!dateString) return undefined;
@@ -1110,13 +1111,17 @@ export default function ShopConsolePage() {
           <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
             <div className="relative group">
               <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-brand-500/30 bg-surface-800 shadow-2xl transition-transform group-hover:scale-105">
-                {shop.logo ? (
-                  <img loading="lazy" src={shop.logo} alt={shop.name} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-surface-800">
-                    <Camera className="w-8 h-8 text-surface-600" />
-                  </div>
-                )}
+                {(() => {
+                  const isAuAgpt = shop.logo?.includes('auagpt') || shop.logo?.startsWith('/src/image/') || shop.slug === 'aphiau-garments' || shop.slug === 'au-agpt';
+                  const resolvedLogo = isAuAgpt ? auagptImg : shop.logo;
+                  return resolvedLogo ? (
+                    <img loading="lazy" src={resolvedLogo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-surface-800">
+                      <Camera className="w-8 h-8 text-surface-600" />
+                    </div>
+                  );
+                })()}
               </div>
               <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center shadow-lg">
                 <Settings className="w-4 h-4 text-white" />

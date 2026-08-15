@@ -15,6 +15,7 @@ import { crawlerService } from '../../services/crawlerService';
 import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/formatters';
 import { shopCategories, productCategories } from '../../constants/partnerShops';
+import auagptImg from '../../image/auagpt.jpg';
 
 const EMPTY_SHOP = { name:'', description:'', logo:'', coverImage:'', category:'Thời trang', contactPhone:'', contactZalo:'', contactMessenger:'', website:'', address:'', commissionRate:15, discountCode:'', discountPercent:5, featured:false, status:'active', displayLimit:8 };
 const EMPTY_PRODUCT = { name:'', shopPrice:'', dealwearPrice:'', imageUrl:'', description:'', category:'', sizes:'', colors:'', status:'active' };
@@ -229,7 +230,13 @@ export default function PartnerShopsPage() {
                 title="Xem sản phẩm"
               >
                 <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-700/50 border border-surface-700 shrink-0 group-hover:border-brand-500/50 transition-colors">
-                  {shop.logo ? <img loading="lazy" src={shop.logo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} /> : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>}
+                  {(() => {
+                    const isAuAgpt = shop.logo?.includes('auagpt') || shop.logo?.startsWith('/src/image/') || shop.slug === 'aphiau-garments' || shop.slug === 'au-agpt';
+                    const resolvedLogo = isAuAgpt ? auagptImg : shop.logo;
+                    return resolvedLogo
+                      ? <img loading="lazy" src={resolvedLogo} alt={shop.name} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }} />
+                      : <div className="w-full h-full flex items-center justify-center"><Store className="w-5 h-5 text-surface-500" /></div>;
+                  })()}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
