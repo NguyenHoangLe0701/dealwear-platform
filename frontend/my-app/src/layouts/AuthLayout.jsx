@@ -48,9 +48,13 @@ export default function AuthLayout() {
   });
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const checkMaintenanceStatus = async () => {
       try {
-        const res = await api.get('/auth/system-settings/maintenance');
+        const res = await api.get('/auth/system-settings/maintenance', {
+          signal: controller.signal
+        });
         if (res.data) {
           let active = !!res.data.isMaintenanceMode;
           if (!active && res.data.isScheduledEnable && res.data.scheduledDate) {
@@ -61,7 +65,9 @@ export default function AuthLayout() {
           localStorage.setItem('dealwear_maintenance_settings:v1', JSON.stringify(res.data));
         }
       } catch (err) {
-        globalThis.console.error('Error checking maintenance status from backend:', err);
+        if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+          globalThis.console.error('Error checking maintenance status from backend:', err);
+        }
       }
     };
     checkMaintenanceStatus();
@@ -86,12 +92,13 @@ export default function AuthLayout() {
     };
     globalThis.addEventListener('storage', handleStorage);
 
-    // Thăm dò định kỳ mỗi 5s để cập nhật trạng thái bảo trì giữa các trình duyệt khác nhau
-    const timer = setInterval(checkMaintenanceStatus, 5000);
+    // Poll mỗi 60 giây — giống PublicLayout. Maintenance thay đổi rất hiếm.
+    const timer = setInterval(checkMaintenanceStatus, 60_000);
 
     return () => {
       globalThis.removeEventListener('storage', handleStorage);
       clearInterval(timer);
+      controller.abort();
     };
   }, []);
 

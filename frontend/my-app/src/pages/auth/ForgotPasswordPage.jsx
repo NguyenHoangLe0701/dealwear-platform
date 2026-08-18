@@ -60,8 +60,9 @@ export default function ForgotPasswordPage() {
       setSuccessMessage('Mã OTP đã được gửi tới email của bạn.');
     } catch (err) {
       setServerError(err.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại sau.');
-    }
+    } finally {
       setLoading(false);
+    }
   };
 
   const handleResendOtp = async () => {
@@ -77,8 +78,9 @@ export default function ForgotPasswordPage() {
       setErrors((p) => ({ ...p, token: '' }));
     } catch (err) {
       setServerError(err.response?.data?.message || 'Không thể gửi lại mã. Vui lòng thử lại.');
-    }
+    } finally {
       setLoading(false);
+    }
   };
 
   /**
@@ -101,12 +103,12 @@ export default function ForgotPasswordPage() {
       setSuccessMessage('');
       setStep(3);
     } catch (err) {
-      // Log for debugging but keep user message generic for security
       console.error('OTP Verification failed:', err);
       setServerError('Mã OTP không đúng hoặc đã hết hạn. Vui lòng thử lại.');
       setErrors({ token: 'Mã OTP không chính xác' });
-    }
+    } finally {
       setLoading(false);
+    }
   };
 
   const handleResetSubmit = async (e) => {
@@ -133,8 +135,9 @@ export default function ForgotPasswordPage() {
       if (msg.toLowerCase().includes('otp') || msg.toLowerCase().includes('token')) {
         setStep(2);
       }
-    }
+    } finally {
       setLoading(false);
+    }
   };
 
   const handleFormChange = (e) => {

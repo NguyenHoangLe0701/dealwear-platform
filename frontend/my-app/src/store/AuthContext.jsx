@@ -33,7 +33,13 @@ export function AuthProvider({ children }) {
     }
     return null;
   });
-  const [loading, setLoading] = useState(true);
+  // isInitializing: true trong lần mount đầu tiên khi verifyUser() chưa xong.
+  // InitialLoader đọc state này để quyết định khi nào tắt màn hình splash.
+  const [isInitializing, setIsInitializing] = useState(true);
+
+  // loading: chỉ dùng cho OAuth2 redirect (setGlobalLoading) — không dùng cho login/logout/register.
+  // Mỗi page tự quản lý UI loading state của chính nó.
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const verifyUser = async () => {
@@ -51,67 +57,49 @@ export function AuthProvider({ children }) {
           localStorage.removeItem(AUTH_KEY);
         }
       }
-      setLoading(false);
+      setIsInitializing(false); // Thông báo cho InitialLoader kết thúc
     };
     verifyUser();
   }, []);
 
+  // loginAction không quản lý loading — LoginPage tự dùng local isSubmitting state.
+  // Không có setTimeout nhân tạo — Promise lifecycle điều khiển trạng thái.
   const loginAction = useCallback(async (credentials) => {
-    setLoading(true);
-    try {
-      const res = await authService.login(credentials);
-      
-      if (res.data.data.requiresMfa) {
-        setTimeout(() => setLoading(false), 500);
-        return {
-          requiresMfa: true,
-          mfaType: res.data.data.mfaType,
-          tempToken: res.data.data.tempToken
-        };
-      }
+    const res = await authService.login(credentials);
 
-      const u = normalizeUser(res.data.data.user);
-      
-      setUser(u);
-      localStorage.setItem(AUTH_KEY, JSON.stringify(u));
-      
-      setTimeout(() => setLoading(false), 500);
-      return u;
-    } catch (e) {
-      setTimeout(() => setLoading(false), 500);
-      throw e;
+    if (res.data.data.requiresMfa) {
+      return {
+        requiresMfa: true,
+        mfaType: res.data.data.mfaType,
+        tempToken: res.data.data.tempToken
+      };
     }
+
+    const u = normalizeUser(res.data.data.user);
+    setUser(u);
+    localStorage.setItem(AUTH_KEY, JSON.stringify(u));
+    return u;
   }, []);
 
+  // registerAction không quản lý loading — RegisterPage tự dùng local loading state.
   const registerAction = useCallback(async (userData) => {
-    setLoading(true);
-    try {
-      const res = await authService.register(userData);
-      const u = normalizeUser(res.data.data.user);
-      
-      setUser(u);
-      localStorage.setItem(AUTH_KEY, JSON.stringify(u));
-      
-      setTimeout(() => setLoading(false), 500);
-      return u;
-    } catch (e) {
-      setTimeout(() => setLoading(false), 500);
-      throw e;
-    }
+    const res = await authService.register(userData);
+    const u = normalizeUser(res.data.data.user);
+    setUser(u);
+    localStorage.setItem(AUTH_KEY, JSON.stringify(u));
+    return u;
   }, []);
 
+  // logoutAction dùng finally() để đảm bảo cleanup luôn xảy ra, không cần loading overlay.
+  // Logout là thao tác local (xóa token) — không cần block toàn màn hình.
   const logoutAction = useCallback(async () => {
-    setLoading(true);
     try {
       await authService.logout();
-      setUser(null);
-      localStorage.removeItem(AUTH_KEY);
-      setTimeout(() => setLoading(false), 500);
     } catch (e) {
-      console.error(e);
+      console.error('[Auth] Logout API error (non-critical):', e);
+    } finally {
       setUser(null);
       localStorage.removeItem(AUTH_KEY);
-      setTimeout(() => setLoading(false), 500);
     }
   }, []);
   
@@ -144,21 +132,13 @@ export function AuthProvider({ children }) {
     localStorage.setItem(AUTH_KEY, JSON.stringify(newUser));
   }, [user]);
 
+  // verifyMfaAction không quản lý loading — LoginPage tự dùng local loading state.
   const verifyMfaAction = useCallback(async (data) => {
-    setLoading(true);
-    try {
-      const res = await authService.verifyMfa(data);
-      const u = normalizeUser(res.data.data.user);
-      
-      setUser(u);
-      localStorage.setItem(AUTH_KEY, JSON.stringify(u));
-      
-      setTimeout(() => setLoading(false), 500);
-      return u;
-    } catch (e) {
-      setTimeout(() => setLoading(false), 500);
-      throw e;
-    }
+    const res = await authService.verifyMfa(data);
+    const u = normalizeUser(res.data.data.user);
+    setUser(u);
+    localStorage.setItem(AUTH_KEY, JSON.stringify(u));
+    return u;
   }, []);
 
   // Ping backend periodically to keep online status
@@ -189,7 +169,8 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
-    setGlobalLoading: setLoading,
+    isInitializing, // Dành cho InitialLoader — đọc để biết khi nào tắt splash screen
+    setGlobalLoading: setLoading, // Chỉ dùng cho OAuth2RedirectHandler
     isAuthenticated: !!user,
     login: loginAction,
     verifyMfa: verifyMfaAction,
@@ -201,13 +182,16 @@ export function AuthProvider({ children }) {
     forgotPassword: forgotPasswordAction,
     resetPassword: resetPasswordAction
   }), [
-    user, loading, loginAction, verifyMfaAction, registerAction, logoutAction,
+    user, loading, isInitializing, loginAction, verifyMfaAction, registerAction, logoutAction,
     handleOAuth2LoginAction, updateProfileAction, updateUserLocal,
     forgotPasswordAction, resetPasswordAction
   ]);
 
   return (
     <AuthContext.Provider value={value}>
+      {/* LoadingOverlay chỉ hiện khi setGlobalLoading(true) — tức là chỉ trong OAuth2 redirect flow.
+          isInitializing được xử lý bởi InitialLoader ở App.jsx, KHÔNG phải ở đây.
+          Điều này ngăn fullscreen overlay che khuất animation của trang sau khi login/logout. */}
       {loading && <LoadingOverlay />}
       {children}
     </AuthContext.Provider>

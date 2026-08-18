@@ -15,9 +15,11 @@ export default function AdminLayout() {
   usePageTracker();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, loading } = useAuth();
+  const { user, isInitializing } = useAuth();
 
-  if (loading) return null;
+  // Chờ verifyUser() hoàn thành trước khi render guard.
+  // Dùng isInitializing (không phải loading) vì loading giờ chỉ dành cho OAuth2 redirect.
+  if (isInitializing) return null;
 
   if (!user) {
     return <Navigate to="/login" replace />;

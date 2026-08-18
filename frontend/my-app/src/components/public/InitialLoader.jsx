@@ -4,21 +4,29 @@ import { useEffect, useState } from 'react';
 import logoDarkUrl from '../../assets/logo DW-04.png';
 import logoLightUrl from '../../assets/logo DW-05.png';
 import { useTheme } from '../../store/ThemeContext';
+import useAuth from '../../hooks/useAuth';
 
 export default function InitialLoader() {
-  const [isLoading, setIsLoading] = useState(true);
+  const { isInitializing } = useAuth();
   const { themeMode } = useTheme();
 
+  // Thời gian tối thiểu 500ms — tránh hiệu ứng flash khi API trả về quá nhanh.
+  // Loader tắt khi CẢ HAI điều kiện thỏa: auth init xong VÀ đã hiện đủ 500ms.
+  const [minTimeDone, setMinTimeDone] = useState(false);
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500); // reduced delay as it's a lighter loading style
+    const timer = setTimeout(() => setMinTimeDone(true), 500);
     return () => clearTimeout(timer);
   }, []);
 
+  // isInitializing = true: auth chưa xác minh xong
+  // !minTimeDone = true: chưa qua thời gian tối thiểu
+  // Hiện loader khi bất kỳ điều kiện nào còn true
+  const isVisible = isInitializing || !minTimeDone;
+
   return (
     <AnimatePresence>
-      {isLoading && (
+      {isVisible && (
         <m.div
           key="loader"
           initial={{ opacity: 0 }}

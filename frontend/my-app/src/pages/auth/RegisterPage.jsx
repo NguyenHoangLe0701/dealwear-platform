@@ -52,7 +52,7 @@ const OtpButtonText = ({ countdown }) => {
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { register, setGlobalLoading } = useAuth();
+  const { register } = useAuth();
 
   const [step, setStep] = useState(1); // 1: Info, 2: OTP Verification
   const [form, setForm] = useState({
@@ -87,15 +87,15 @@ export default function RegisterPage() {
     setServerError('');
     try {
       await sendOtp(form.email);
-      console.log('OTP sent successfully, moving to step 2');
       setStep(2);
       setCountdown(60);
       setSuccessMessage('Mã xác thực đã được gửi tới email của bạn!');
     } catch (err) {
       console.error('Error sending OTP:', err);
       setServerError(err.response?.data?.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
+    } finally {
+      setLoading(false); // Luôn tắt loading
     }
-      setLoading(false);
   };
 
   const handleChange = (e) => {
@@ -179,8 +179,9 @@ export default function RegisterPage() {
           : err.response.data.message;
       }
       setServerError(serverMsg);
+    } finally {
+      setLoading(false); // Luôn tắt loading
     }
-      setLoading(false);
   };
 
   return (
@@ -368,10 +369,7 @@ export default function RegisterPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { 
-            setGlobalLoading(true);
-            globalThis.location.href = GOOGLE_AUTH_URL; 
-          }}
+          onClick={() => { globalThis.location.href = GOOGLE_AUTH_URL; }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -386,10 +384,7 @@ export default function RegisterPage() {
           variant="outline"
           size="md"
           type="button"
-          onClick={() => { 
-            setGlobalLoading(true);
-            globalThis.location.href = FACEBOOK_AUTH_URL; 
-          }}
+          onClick={() => { globalThis.location.href = FACEBOOK_AUTH_URL; }}
           className="hover:bg-surface-800 transition-colors"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#1877F2">
