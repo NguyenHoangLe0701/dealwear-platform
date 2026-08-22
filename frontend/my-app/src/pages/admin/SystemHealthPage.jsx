@@ -152,31 +152,31 @@ export default function SystemHealthPage() {
               </div>
               <div>
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-2xl font-black text-surface-100">3.6 GB</span>
-                  <span className="text-xs font-bold text-emerald-400">45% Đang dùng</span>
+                  <span className="text-2xl font-black text-surface-100">3.3 GB</span>
+                  <span className="text-xs font-bold text-emerald-400">42% Đang dùng</span>
                 </div>
                 <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
-                  <div className="h-full bg-linear-to-r from-emerald-500 to-indigo-500 rounded-full" style={{ width: '45%' }} />
+                  <div className="h-full bg-linear-to-r from-emerald-500 to-indigo-500 rounded-full" style={{ width: '42%' }} />
                 </div>
-                <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: ~4.4 GB khả dụng</span>
+                <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: ~4.5 GB khả dụng</span>
               </div>
             </Card>
 
             {/* Disk Storage */}
             <Card className="p-5 bg-surface-800/60 border border-surface-700/60 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Ổ cứng SSD (29 GB)</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Ổ cứng SSD NVMe (160 GB)</span>
                 <HardDrive className="w-5 h-5 text-cyan-400" />
               </div>
               <div>
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-2xl font-black text-surface-100">13.0 GB</span>
-                  <span className="text-xs font-bold text-cyan-400">45% Đang dùng</span>
+                  <span className="text-2xl font-black text-surface-100">16.0 GB</span>
+                  <span className="text-xs font-bold text-cyan-400">10% Đang dùng</span>
                 </div>
                 <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
-                  <div className="h-full bg-linear-to-r from-cyan-500 to-blue-500 rounded-full" style={{ width: '45%' }} />
+                  <div className="h-full bg-linear-to-r from-cyan-500 to-blue-500 rounded-full" style={{ width: '10%' }} />
                 </div>
-                <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: 16.0 GB dung lượng</span>
+                <span className="text-[11px] text-surface-400 mt-2 block">Còn trống: ~134 GB dung lượng</span>
               </div>
             </Card>
 
@@ -192,9 +192,9 @@ export default function SystemHealthPage() {
                   <span className="text-xs font-bold text-emerald-400">Rất tối ưu</span>
                 </div>
                 <div className="w-full h-2 bg-surface-700 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '8%' }} />
+                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '5%' }} />
                 </div>
-                <span className="text-[11px] text-surface-400 mt-2 block">Azure Standard B2s (2 vCPUs)</span>
+                <span className="text-[11px] text-surface-400 mt-2 block">Linode Cloud VPS (4 vCPUs AMD EPYC)</span>
               </div>
             </Card>
 
