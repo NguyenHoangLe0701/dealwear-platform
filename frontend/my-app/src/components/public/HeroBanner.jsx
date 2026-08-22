@@ -179,7 +179,7 @@ export default function HeroBanner() {
           </m.div>
 
           {/* Headline */}
-          <div className="mb-3 sm:mb-4 min-h-[120px] sm:min-h-[150px]">
+          <div className="mb-3 sm:mb-4 min-h-[110px] sm:min-h-[135px]">
             <AnimatePresence mode="wait">
               <m.h1
                 key={active}
@@ -187,27 +187,28 @@ export default function HeroBanner() {
                 animate="visible"
                 exit="exit"
                 variants={{ visible: { transition: { staggerChildren: 0.1 } }, exit: { transition: { staggerChildren: 0.05 } } }}
-                className="font-black leading-[1.05] tracking-[-0.03em]"
+                className="font-black leading-[1.18] tracking-[-0.02em]"
               >
-                <div className="overflow-hidden">
-                  <m.span
-                    variants={{ hidden: { y: '100%' }, visible: { y: '0%', transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } }, exit: { y: '-100%', transition: { duration: 0.4 } } }}
-                    className="block text-[36px] sm:text-[44px] lg:text-[54px] text-transparent"
-                    style={{ WebkitTextStroke: themeMode === 'dark' ? '2px rgba(255,255,255,0.9)' : '2px #111827' }}
-                  >Săn Deal</m.span>
-                </div>
-                <div className="overflow-hidden -mt-1">
+                <div className="overflow-hidden py-1">
                   <m.span
                     variants={{ hidden: { y: '100%', opacity: 0 }, visible: { y: '0%', opacity: 1, transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } }, exit: { y: '-100%', opacity: 0, transition: { duration: 0.4 } } }}
-                    className="block text-[32px] sm:text-[40px] lg:text-[48px] whitespace-nowrap"
-                    style={{ color: cat.accent, textShadow: `0 4px 24px ${cat.accent}60` }}
-                  >{cat.label}</m.span>
+                    className="block text-[34px] sm:text-[44px] lg:text-[52px] text-gray-950 dark:text-white"
+                  >
+                    Săn Deal{' '}
+                    <span
+                      style={{ color: cat.accent, textShadow: `0 4px 28px ${cat.accent}50` }}
+                    >
+                      {cat.label}
+                    </span>
+                  </m.span>
                 </div>
-                <div className="overflow-hidden -mt-1">
+                <div className="overflow-hidden py-1">
                   <m.span
-                    variants={{ hidden: { y: '100%' }, visible: { y: '0%', transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } }, exit: { y: '-100%', transition: { duration: 0.4 } } }}
-                    className="block text-[32px] sm:text-[40px] lg:text-[48px] text-gray-900 dark:text-white"
-                  >Giá <span className="italic font-normal opacity-70">Tốt Nhất.</span></m.span>
+                    variants={{ hidden: { y: '100%', opacity: 0 }, visible: { y: '0%', opacity: 1, transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } }, exit: { y: '-100%', opacity: 0, transition: { duration: 0.4 } } }}
+                    className="block text-[34px] sm:text-[44px] lg:text-[52px] text-gray-950 dark:text-white"
+                  >
+                    Giá Tốt Mỗi Ngày.
+                  </m.span>
                 </div>
               </m.h1>
             </AnimatePresence>

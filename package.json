@@ -1,5 +1,28 @@
 {
   "dependencies": {
     "ioredis": "^5.11.1"
-  }
+  },
+  "name": "dealwear-platform",
+  "version": "1.0.0",
+  "description": "<div align=\"center\">",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NguyenHoangLe0701/dealwear-platform.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/NguyenHoangLe0701/dealwear-platform/issues"
+  },
+  "homepage": "https://github.com/NguyenHoangLe0701/dealwear-platform#readme"
 }

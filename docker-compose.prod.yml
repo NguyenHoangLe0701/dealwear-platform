@@ -126,7 +126,8 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
       # CORS — cho phép IP VM + domain thật
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://dealwear.online,https://www.dealwear.online,http://localhost:5173,http://localhost:3000}
+      GATEWAY_SECURITY_ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://dealwear.online,https://www.dealwear.online,http://localhost:5173,http://localhost:3000}
       # Service Discovery URLs (Docker internal DNS)
       AUTH_SERVICE_URL: http://auth-service:8082
       PRODUCT_SERVICE_URL: http://product-service:8085

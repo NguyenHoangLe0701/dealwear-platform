@@ -203,7 +203,7 @@ jobs:
           command_timeout: 10m
           script: |
             set -e
-            cd /home/azureuser/dealwear-platform
+            cd /root/dealwear-platform
 
             # Pull code mới nhất
             git pull origin main
