@@ -20,7 +20,7 @@ import java.util.List;
 @Slf4j
 public class OriginCheckFilter implements GlobalFilter, Ordered {
 
-    @Value("${gateway.security.allowed-origins:https://dealwear.online,https://www.dealwear.online,http://localhost:5173,http://localhost:3000}")
+    @Value("${gateway.security.allowed-origins:http://localhost:5173,http://localhost:3000}")
     private List<String> allowedOrigins;
 
     @Override

@@ -167,7 +167,9 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
       # OAuth2 redirect & email links
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      FRONTEND_URL: ${FRONTEND_URL:-https://dealwear.online}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://dealwear.online/api/login/oauth2/code/google}
+      FACEBOOK_REDIRECT_URI: ${FACEBOOK_REDIRECT_URI:-https://dealwear.online/api/login/oauth2/code/facebook}
     deploy:
       resources:
         limits:
@@ -218,6 +220,7 @@ services:
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
       SPRING_DATA_REDIS_HOST: redis-cache
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      FRONTEND_URL: ${FRONTEND_URL:-https://dealwear.online}
     deploy:
       resources:
         limits:
