@@ -254,10 +254,38 @@ public class SystemSettingsController {
             cpuMap.put("model", "Linode Cloud VPS (" + cpuCores + " vCPUs AMD EPYC)");
             result.put("cpu", cpuMap);
 
-            // 2. RAM (Bytes -> GB)
-            long totalMemoryBytes = osBean.getTotalMemorySize();
-            long freeMemoryBytes = osBean.getFreeMemorySize();
-            long usedMemoryBytes = totalMemoryBytes - freeMemoryBytes;
+            // 2. RAM (Đọc thông số RAM vật lý toàn máy chủ từ /proc/meminfo nếu có)
+            long totalMemoryBytes = 0;
+            long freeMemoryBytes = 0;
+
+            java.io.File meminfoFile = new java.io.File("/proc/meminfo");
+            if (meminfoFile.exists() && meminfoFile.canRead()) {
+                try {
+                    List<String> lines = java.nio.file.Files.readAllLines(meminfoFile.toPath());
+                    for (String line : lines) {
+                        if (line.startsWith("MemTotal:")) {
+                            String[] parts = line.split("\\s+");
+                            if (parts.length >= 2) {
+                                totalMemoryBytes = Long.parseLong(parts[1]) * 1024L;
+                            }
+                        } else if (line.startsWith("MemAvailable:")) {
+                            String[] parts = line.split("\\s+");
+                            if (parts.length >= 2) {
+                                freeMemoryBytes = Long.parseLong(parts[1]) * 1024L;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                    // Fallback to osBean
+                }
+            }
+
+            if (totalMemoryBytes <= 0) {
+                totalMemoryBytes = osBean.getTotalMemorySize();
+                freeMemoryBytes = osBean.getFreeMemorySize();
+            }
+
+            long usedMemoryBytes = Math.max(0, totalMemoryBytes - freeMemoryBytes);
             double totalRamGb = Math.round((totalMemoryBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
             double usedRamGb = Math.round((usedMemoryBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
             double freeRamGb = Math.max(0.1, Math.round((totalRamGb - usedRamGb) * 10.0) / 10.0);
