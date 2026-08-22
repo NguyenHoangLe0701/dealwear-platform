@@ -204,13 +204,14 @@ jobs:
             set -e
             cd /root/dealwear-platform
 
-            # Pull code mới nhất
-            git pull origin main
-
-            # Login GHCR dùng PAT nếu có
+            # Cấu hình token kéo code từ GitHub Private Repo & login Docker registry
             if [ -n "$GHCR_TOKEN" ] && [ -n "$GHCR_USER" ]; then
+              git remote set-url origin https://${GHCR_USER}:${GHCR_TOKEN}@github.com/${GHCR_USER}/dealwear-platform.git
               echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
             fi
+
+            # Pull code mới nhất
+            git pull origin main
 
             # Pull images đã build sẵn từ GHCR hoặc fallback build
             docker compose -f docker-compose.prod.yml pull || true
