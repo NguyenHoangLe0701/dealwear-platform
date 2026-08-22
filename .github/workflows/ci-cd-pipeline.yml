@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: 'Deploy lên Azure VM?'
+        description: 'Deploy lên Linode Server?'
         required: true
         default: 'yes'
         type: choice
@@ -174,12 +174,11 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
   # ═══════════════════════════════════════════════════════
-  # Stage 4: Deploy to Azure VM via SSH
-  # SECURITY: Dùng GHCR_PAT (read:packages only) thay vì GITHUB_TOKEN
-  # Setup: GitHub → Settings → Secrets → Add AZURE_VM_HOST, AZURE_VM_USER, AZURE_VM_SSH_KEY, GHCR_PAT
+  # Stage 4: Deploy to Linode Production Server via SSH
+  # Setup: GitHub → Settings → Secrets → Add SERVER_HOST, SERVER_USER, SERVER_SSH_KEY, GHCR_PAT
   # ═══════════════════════════════════════════════════════
-  deploy-to-azure:
-    name: 🚀 Deploy to Azure VM (20.187.94.16)
+  deploy-to-server:
+    name: 🚀 Deploy to Linode Server (172.236.157.134)
     needs: [docker-build]
     # 🔒 CHỈ deploy khi:
     #   1. Push trực tiếp vào main/master, HOẶC
@@ -196,9 +195,9 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
           GHCR_USER: ${{ github.repository_owner }}
         with:
-          host: ${{ secrets.AZURE_VM_HOST }}
-          username: ${{ secrets.AZURE_VM_USER }}
-          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
           envs: GHCR_TOKEN,GHCR_USER
           command_timeout: 10m
           script: |
@@ -229,7 +228,7 @@ jobs:
   # ═══════════════════════════════════════════════════════
   notify-status:
     name: 🔔 Telegram CI/CD Notification
-    needs: [backend-build, frontend-build, docker-build, deploy-to-azure]
+    needs: [backend-build, frontend-build, docker-build, deploy-to-server]
     if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -249,6 +248,6 @@ jobs:
             🛠 <b>Backend Build:</b> ${{ needs.backend-build.result == 'success' && '✅ PASSED' || '❌ FAILED' }}
             🎨 <b>Frontend Build:</b> ${{ needs.frontend-build.result == 'success' && '✅ PASSED' || '❌ FAILED' }}
             🐳 <b>Docker Build:</b> ${{ needs.docker-build.result == 'success' && '✅ PASSED' || (needs.docker-build.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
-            🚀 <b>Azure Deploy:</b> ${{ needs.deploy-to-azure.result == 'success' && '✅ DEPLOYED' || (needs.deploy-to-azure.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
+            🚀 <b>Server Deploy:</b> ${{ needs.deploy-to-server.result == 'success' && '✅ DEPLOYED' || (needs.deploy-to-server.result == 'skipped' && '⏸ SKIPPED' || '❌ FAILED') }}
             ━━━━━━━━━━━━━━━━━━━━━━
             🔗 <a href="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}">View Action Run Log</a>
