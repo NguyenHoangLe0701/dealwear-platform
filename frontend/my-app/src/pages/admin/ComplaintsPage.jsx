@@ -112,63 +112,65 @@ export default function ComplaintsPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const fetchTickets = useCallback(async (showToast = false) => {
-    try {
-      const res = await api.get('/notifications/admin/support/tickets');
-      const raw = res.data?.tickets || [];
-      const mapped = raw.map(t => {
-        const msgs = t.messages || [];
-        const userMsgObj = msgs.find(m => m.sender_type === 'USER');
-        const userMessage = userMsgObj?.message || t.subject || 'Không có nội dung chi tiết';
-        const adminReplies = msgs.filter(m => m.sender_type === 'ADMIN').map(m => ({
-          message: m.message,
-          date: m.created_at
-        }));
+  const fetchTickets = useCallback((showToast = false) => {
+    return api.get('/notifications/admin/support/tickets')
+      .then(res => {
+        const raw = res.data?.tickets || [];
+        const mapped = raw.map(t => {
+          const msgs = t.messages || [];
+          const userMsgObj = msgs.find(m => m.sender_type === 'USER');
+          const userMessage = userMsgObj?.message || t.subject || 'Không có nội dung chi tiết';
+          const adminReplies = msgs.filter(m => m.sender_type === 'ADMIN').map(m => ({
+            message: m.message,
+            date: m.created_at
+          }));
 
-        const rawUserId = t.user_id || 'guest:127.0.0.1';
-        const isGuest = rawUserId.startsWith('guest:') || rawUserId === 'guest-user';
+          const rawUserId = t.user_id || 'guest:127.0.0.1';
+          const isGuest = rawUserId.startsWith('guest:') || rawUserId === 'guest-user';
 
-        let clientIp = isGuest && rawUserId.startsWith('guest:') ? rawUserId.replace('guest:', '') : null;
-        if (!clientIp) {
-          const ipMatch = userMessage.match(/IP:\s*([0-9a-fA-F.:]+)/);
-          if (ipMatch) clientIp = ipMatch[1];
-        }
-        if (!clientIp) clientIp = '127.0.0.1';
+          let clientIp = isGuest && rawUserId.startsWith('guest:') ? rawUserId.replace('guest:', '') : null;
+          if (!clientIp) {
+            const ipMatch = userMessage.match(/IP:\s*([0-9a-fA-F.:]+)/);
+            if (ipMatch) clientIp = ipMatch[1];
+          }
+          if (!clientIp) clientIp = '127.0.0.1';
 
-        const emailMatch = userMessage.match(/Email:\s*([^\s|]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-        const userEmail = emailMatch ? (emailMatch[1] || emailMatch[2]) : null;
+          const emailMatch = userMessage.match(/Email:\s*([^\s|]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+          const userEmail = emailMatch ? (emailMatch[1] || emailMatch[2]) : null;
 
-        const displayMessage = userMessage.replace(/^(IP:[^\n]+\n?|Email:[^\n]+\n?)+/gi, '').trim();
+          const displayMessage = userMessage.replace(/^(IP:[^\n]+\n?|Email:[^\n]+\n?)+/gi, '').trim();
 
-        const priorityKey = (t.priority || 'MEDIUM').toUpperCase();
-        const categoryKey = (t.category || 'GENERAL').toUpperCase();
+          const priorityKey = (t.priority || 'MEDIUM').toUpperCase();
+          const categoryKey = (t.category || 'GENERAL').toUpperCase();
 
-        return {
-          id: t.id,
-          userId: rawUserId,
-          isGuest,
-          clientIp,
-          userEmail,
-          displayName: isGuest ? 'Khách vãng lai' : `Thành viên #${rawUserId.substring(0, 8)}`,
-          subject: t.subject || 'Yêu cầu hỗ trợ',
-          message: displayMessage || userMessage,
-          replies: adminReplies,
-          status: t.status || 'OPEN',
-          date: t.created_at || new Date().toISOString(),
-          read: t.status !== 'OPEN',
-          category: categoryKey,
-          priority: priorityKey
-        };
+          return {
+            id: t.id,
+            userId: rawUserId,
+            isGuest,
+            clientIp,
+            userEmail,
+            displayName: isGuest ? 'Khách vãng lai' : `Thành viên #${rawUserId.substring(0, 8)}`,
+            subject: t.subject || 'Yêu cầu hỗ trợ',
+            message: displayMessage || userMessage,
+            replies: adminReplies,
+            status: t.status || 'OPEN',
+            date: t.created_at || new Date().toISOString(),
+            read: t.status !== 'OPEN',
+            category: categoryKey,
+            priority: priorityKey
+          };
+        });
+        setComplaints(mapped);
+        if (showToast) toast.success('Đã làm mới danh sách tin nhắn & khiếu nại!');
+      })
+      .catch(err => {
+        console.error('Lỗi khi tải danh sách khiếu nại:', err);
+        if (showToast) toast.error('Không thể tải danh sách khiếu nại từ server.');
+      })
+      .finally(() => {
+        setLoading(false);
+        setIsRefreshing(false);
       });
-      setComplaints(mapped);
-      if (showToast) toast.success('Đã làm mới danh sách tin nhắn & khiếu nại!');
-    } catch (err) {
-      console.error('Lỗi khi tải danh sách khiếu nại:', err);
-      if (showToast) toast.error('Không thể tải danh sách khiếu nại từ server.');
-    } finally {
-      setLoading(false);
-      setIsRefreshing(false);
-    }
   }, []);
 
   useEffect(() => {
@@ -185,26 +187,32 @@ export default function ComplaintsPage() {
     setDeleteModalOpen(true);
   };
 
-  const confirmDelete = async () => {
+  const confirmDelete = () => {
     const targetId = deleteTarget;
     setDeleteModalOpen(false);
-    try {
-      if (targetId === null) {
-        await api.delete('/notifications/admin/support/tickets');
-        setComplaints([]);
-        toast.success('Đã xóa toàn bộ vé khiếu nại khỏi Database!');
-      } else {
-        await api.delete(`/notifications/admin/support/tickets/${targetId}`);
-        setComplaints(prev => prev.filter(c => c.id !== targetId));
-        toast.success('Đã xóa vé khiếu nại vĩnh viễn khỏi Database!');
-      }
-    } catch (err) {
-      console.error('Lỗi khi xóa vé hỗ trợ:', err);
-      toast.error('Không thể xóa vé trên server. Vui lòng thử lại sau.');
-      fetchTickets();
-    } finally {
-      setDeleteTarget(null);
-    }
+    
+    const deletePromise = targetId === null
+      ? api.delete('/notifications/admin/support/tickets')
+      : api.delete(`/notifications/admin/support/tickets/${targetId}`);
+
+    return deletePromise
+      .then(() => {
+        if (targetId === null) {
+          setComplaints([]);
+          toast.success('Đã xóa toàn bộ vé khiếu nại khỏi Database!');
+        } else {
+          setComplaints(prev => prev.filter(c => c.id !== targetId));
+          toast.success('Đã xóa vé khiếu nại vĩnh viễn khỏi Database!');
+        }
+      })
+      .catch(err => {
+        console.error('Lỗi khi xóa vé hỗ trợ:', err);
+        toast.error('Không thể xóa vé trên server. Vui lòng thử lại sau.');
+        fetchTickets();
+      })
+      .finally(() => {
+        setDeleteTarget(null);
+      });
   };
 
   const handleReplyClick = (c) => {

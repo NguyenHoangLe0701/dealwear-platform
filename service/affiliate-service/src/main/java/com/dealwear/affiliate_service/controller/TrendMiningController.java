@@ -2,7 +2,6 @@ package com.dealwear.affiliate_service.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,8 +31,11 @@ public class TrendMiningController {
     private static final String KEY_SOURCE = "source";
     private static final String KEY_PERCENTAGE = "percentage";
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
+
+    public TrendMiningController(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     /**
      * Khai thác Top 5 sản phẩm bùng nổ lượt click (Trending Deals Mining)

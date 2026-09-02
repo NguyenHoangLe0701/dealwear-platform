@@ -138,6 +138,14 @@ export default function SecondhandPage() { // NOSONAR
     };
   }, [fetchProducts, mode]);
 
+  useEffect(() => {
+    return () => {
+      selectedImages.forEach(url => {
+        if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+      });
+    };
+  }, [selectedImages]);
+
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -310,6 +318,7 @@ export default function SecondhandPage() { // NOSONAR
         setIsSuccess(true);
         toast?.success?.(`🎉 Đã gửi yêu cầu ký gửi lên Live BE thành công với ${selectedImages.length} ảnh!`);
         setTimeout(() => {
+          selectedImages.forEach(url => { if (url?.startsWith('blob:')) URL.revokeObjectURL(url); });
           setSelectedImages([]);
           setBase64Images([]);
           setFormData({ name: '', category: 'Túi xách', condition: 'Mới 100% (New Tag)', price: '', phone: '', website: '' });

@@ -53,34 +53,38 @@ export default function ForgotPasswordPage() {
     }
 
     setLoading(true);
-    try {
-      await apiForgotPassword({ email, captchaToken: captchaValue });
-      setStep(2);
-      setCountdown(60);
-      setSuccessMessage('Mã OTP đã được gửi tới email của bạn.');
-    } catch (err) {
-      setServerError(err.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại sau.');
-    } finally {
-      setLoading(false);
-    }
+    apiForgotPassword({ email, captchaToken: captchaValue })
+      .then(() => {
+        setStep(2);
+        setCountdown(60);
+        setSuccessMessage('Mã OTP đã được gửi tới email của bạn.');
+      })
+      .catch((err) => {
+        setServerError(err.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại sau.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
-  const handleResendOtp = async () => {
+  const handleResendOtp = () => {
     if (countdown > 0) return;
     setServerError('');
     setSuccessMessage('');
     setLoading(true);
-    try {
-      await apiForgotPassword({ email, captchaToken: captchaValue });
-      setCountdown(60);
-      setSuccessMessage('Mã OTP mới đã được gửi tới email của bạn.');
-      setForm((p) => ({ ...p, token: '' }));
-      setErrors((p) => ({ ...p, token: '' }));
-    } catch (err) {
-      setServerError(err.response?.data?.message || 'Không thể gửi lại mã. Vui lòng thử lại.');
-    } finally {
-      setLoading(false);
-    }
+    apiForgotPassword({ email, captchaToken: captchaValue })
+      .then(() => {
+        setCountdown(60);
+        setSuccessMessage('Mã OTP mới đã được gửi tới email của bạn.');
+        setForm((p) => ({ ...p, token: '' }));
+        setErrors((p) => ({ ...p, token: '' }));
+      })
+      .catch((err) => {
+        setServerError(err.response?.data?.message || 'Không thể gửi lại mã. Vui lòng thử lại.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   /**
@@ -88,7 +92,7 @@ export default function ForgotPasswordPage() {
    * Backend chỉ KIỂM TRA mã, không xóa — OTP vẫn còn cho resetPassword.
    * Không lộ thông tin: server chỉ trả OK hoặc lỗi chung.
    */
-  const handleVerifyOtpStep = async (e) => {
+  const handleVerifyOtpStep = (e) => {
     e.preventDefault();
     setServerError('');
 
@@ -98,20 +102,22 @@ export default function ForgotPasswordPage() {
     }
 
     setLoading(true);
-    try {
-      await api.post('/auth/verify-reset-otp', { email, token: form.token });
-      setSuccessMessage('');
-      setStep(3);
-    } catch (err) {
-      console.error('OTP Verification failed:', err);
-      setServerError('Mã OTP không đúng hoặc đã hết hạn. Vui lòng thử lại.');
-      setErrors({ token: 'Mã OTP không chính xác' });
-    } finally {
-      setLoading(false);
-    }
+    api.post('/auth/verify-reset-otp', { email, token: form.token })
+      .then(() => {
+        setSuccessMessage('');
+        setStep(3);
+      })
+      .catch((err) => {
+        console.error('OTP Verification failed:', err);
+        setServerError('Mã OTP không đúng hoặc đã hết hạn. Vui lòng thử lại.');
+        setErrors({ token: 'Mã OTP không chính xác' });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
-  const handleResetSubmit = async (e) => {
+  const handleResetSubmit = (e) => {
     e.preventDefault();
     setServerError('');
 
@@ -125,19 +131,21 @@ export default function ForgotPasswordPage() {
     if (Object.keys(newErrors).length > 0) return;
 
     setLoading(true);
-    try {
-      await apiResetPassword({ email, token: form.token, newPassword: form.newPassword });
-      setSuccessMessage('Mật khẩu đã được đổi thành công! Đang chuyển hướng đăng nhập...');
-      setTimeout(() => navigate('/login'), 2000);
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Mã OTP không đúng hoặc đã hết hạn.';
-      setServerError(msg);
-      if (msg.toLowerCase().includes('otp') || msg.toLowerCase().includes('token')) {
-        setStep(2);
-      }
-    } finally {
-      setLoading(false);
-    }
+    apiResetPassword({ email, token: form.token, newPassword: form.newPassword })
+      .then(() => {
+        setSuccessMessage('Mật khẩu đã được đổi thành công! Đang chuyển hướng đăng nhập...');
+        setTimeout(() => navigate('/login'), 2000);
+      })
+      .catch((err) => {
+        const msg = err.response?.data?.message || 'Mã OTP không đúng hoặc đã hết hạn.';
+        setServerError(msg);
+        if (msg.toLowerCase().includes('otp') || msg.toLowerCase().includes('token')) {
+          setStep(2);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   const handleFormChange = (e) => {

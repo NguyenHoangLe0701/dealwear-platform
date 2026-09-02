@@ -92,15 +92,15 @@ export function AuthProvider({ children }) {
 
   // logoutAction dùng finally() để đảm bảo cleanup luôn xảy ra, không cần loading overlay.
   // Logout là thao tác local (xóa token) — không cần block toàn màn hình.
-  const logoutAction = useCallback(async () => {
-    try {
-      await authService.logout();
-    } catch (e) {
-      console.error('[Auth] Logout API error (non-critical):', e);
-    } finally {
-      setUser(null);
-      localStorage.removeItem(AUTH_KEY);
-    }
+  const logoutAction = useCallback(() => {
+    return authService.logout()
+      .catch((e) => {
+        console.error('[Auth] Logout API error (non-critical):', e);
+      })
+      .finally(() => {
+        setUser(null);
+        localStorage.removeItem(AUTH_KEY);
+      });
   }, []);
   
   const handleOAuth2LoginAction = useCallback((u) => {

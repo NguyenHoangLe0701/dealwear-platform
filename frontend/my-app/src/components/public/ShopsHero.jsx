@@ -125,20 +125,18 @@ const ShopsHero = () => {
     }
 
     const root = heroComponentRef.current;
-    
-    let handlePointerMove = () => {};
+    if (!root) return;
+
     let xTo, yTo, rotationYTo, rotationXTo, opacityTo;
     let idleTimer = null;
     let autoPlayInterval = null;
+    let incr = 0;
+    let oldIncrX = 0;
+    let oldIncrY = 0;
+    let indexImg = 0;
+    let lastImageTime = 0;
 
-    if (root) {
-      let incr = 0;
-      let oldIncrX = 0;
-      let oldIncrY = 0;
-      let indexImg = 0;
-      let lastImageTime = 0;
-
-      const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
+    const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
       const isMobile = globalThis.innerWidth <= 768;
       // Fixed width relative to viewport keeps aspect ratio perfect and prevents bloating
       const imgWidth = isMobile ? '35vw' : '20vw';
@@ -278,7 +276,7 @@ const ShopsHero = () => {
     startIdleAutoPlay();
     resetIdleTimer();
 
-    handlePointerMove = (e) => {
+    const handlePointerMove = (e) => {
       // Only process mouse events (desktop)
       if (e.type.startsWith('touch')) return;
 
@@ -332,17 +330,12 @@ const ShopsHero = () => {
     };
 
     root.addEventListener('mousemove', handlePointerMove);
-    } // end if (root)
-    
+
     return () => {
-      if (root) {
-        root.removeEventListener('mousemove', handlePointerMove);
-      }
-      if (logoAnim) {
-        logoAnim.kill();
-      }
-      if (idleTimer) clearTimeout(idleTimer);
-      if (autoPlayInterval) clearInterval(autoPlayInterval);
+      clearInterval(autoPlayInterval);
+      clearTimeout(idleTimer);
+      root.removeEventListener('mousemove', handlePointerMove);
+      if (logoAnim) logoAnim.kill();
       // Kill all quickTo tweens to prevent memory leaks
       xTo?.tween?.kill();
       yTo?.tween?.kill();

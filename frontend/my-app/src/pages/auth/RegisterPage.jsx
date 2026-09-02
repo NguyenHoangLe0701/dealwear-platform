@@ -81,21 +81,23 @@ export default function RegisterPage() {
     return () => clearInterval(timer);
   }, [countdown]);
 
-  const handleSendOtp = async () => {
+  const handleSendOtp = () => {
     console.log('Attempting to send OTP to:', form.email);
     setLoading(true);
     setServerError('');
-    try {
-      await sendOtp(form.email);
-      setStep(2);
-      setCountdown(60);
-      setSuccessMessage('Mã xác thực đã được gửi tới email của bạn!');
-    } catch (err) {
-      console.error('Error sending OTP:', err);
-      setServerError(err.response?.data?.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
-    } finally {
-      setLoading(false); // Luôn tắt loading
-    }
+    return sendOtp(form.email)
+      .then(() => {
+        setStep(2);
+        setCountdown(60);
+        setSuccessMessage('Mã xác thực đã được gửi tới email của bạn!');
+      })
+      .catch((err) => {
+        console.error('Error sending OTP:', err);
+        setServerError(err.response?.data?.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   const handleChange = (e) => {
@@ -160,28 +162,30 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    try {
-      const u = await register({ ...form, captchaToken: captchaValue });
-      setOtpSuccess(true);
-      setSuccessMessage('Đăng ký thành công! Đang chuyển hướng...');
-      setTimeout(() => {
-        if (u.role === 'ROLE_ADMIN') {
-          navigate('/admin/users');
-        } else {
-          navigate('/');
+    register({ ...form, captchaToken: captchaValue })
+      .then((u) => {
+        setOtpSuccess(true);
+        setSuccessMessage('Đăng ký thành công! Đang chuyển hướng...');
+        setTimeout(() => {
+          if (u.role === 'ROLE_ADMIN') {
+            navigate('/admin/users');
+          } else {
+            navigate('/');
+          }
+        }, 2000);
+      })
+      .catch((err) => {
+        let serverMsg = 'Đăng ký thất bại. Vui lòng thử lại.';
+        if (err.response?.data) {
+          serverMsg = typeof err.response.data === 'string' 
+            ? err.response.data 
+            : err.response.data.message;
         }
-      }, 2000);
-    } catch (err) {
-      let serverMsg = 'Đăng ký thất bại. Vui lòng thử lại.';
-      if (err.response?.data) {
-        serverMsg = typeof err.response.data === 'string' 
-          ? err.response.data 
-          : err.response.data.message;
-      }
-      setServerError(serverMsg);
-    } finally {
-      setLoading(false); // Luôn tắt loading
-    }
+        setServerError(serverMsg);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (

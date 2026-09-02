@@ -74,26 +74,28 @@ export default function LoginPage() {
     }
 
     setLoading(true);
-    try {
-      const u = await login({ ...form, captchaToken: captchaValue });
-      if (u?.requiresMfa) {
-        setMfaInfo(u);
-        setStep(2);
-      } else if (u?.role === 'ROLE_ADMIN') {
-        navigate('/admin/dashboard');
-      } else {
-        navigate('/');
-      }
-    } catch (err) {
-      setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Email hoặc mật khẩu không chính xác.');
-      if (recaptchaRef.current) recaptchaRef.current.reset();
-      setCaptchaValue(null);
-    } finally {
-      setLoading(false); // Luôn tắt loading, kể cả khi exception bất ngờ
-    }
+    login({ ...form, captchaToken: captchaValue })
+      .then((u) => {
+        if (u?.requiresMfa) {
+          setMfaInfo(u);
+          setStep(2);
+        } else if (u?.role === 'ROLE_ADMIN') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/');
+        }
+      })
+      .catch((err) => {
+        setServerError(err.response?.data?.message || 'Đăng nhập thất bại. Email hoặc mật khẩu không chính xác.');
+        if (recaptchaRef.current) recaptchaRef.current.reset();
+        setCaptchaValue(null);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
-  const handleVerifyMfa = async (e) => {
+  const handleVerifyMfa = (e) => {
     e.preventDefault();
     if (mfaCode?.length !== 6) {
       setServerError('Mã xác thực phải gồm 6 chữ số');
@@ -101,22 +103,24 @@ export default function LoginPage() {
     }
 
     setLoading(true);
-    try {
-      const u = await verifyMfa({
-        tempToken: mfaInfo.tempToken,
-        code: mfaCode,
-        rememberMe: form.rememberMe,
+    verifyMfa({
+      tempToken: mfaInfo.tempToken,
+      code: mfaCode,
+      rememberMe: form.rememberMe,
+    })
+      .then((u) => {
+        if (u.role === 'ROLE_ADMIN') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/');
+        }
+      })
+      .catch((err) => {
+        setServerError(err.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
+      })
+      .finally(() => {
+        setLoading(false);
       });
-      if (u.role === 'ROLE_ADMIN') {
-        navigate('/admin/dashboard');
-      } else {
-        navigate('/');
-      }
-    } catch (err) {
-      setServerError(err.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
-    } finally {
-      setLoading(false); // Luôn tắt loading
-    }
   };
 
   if (step === 2) {

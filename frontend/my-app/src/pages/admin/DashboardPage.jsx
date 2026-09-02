@@ -267,6 +267,7 @@ export default function DashboardPage() {
     document.body.appendChild(link);
     link.click();
     link.remove();
+    URL.revokeObjectURL(url);
   };
 
   useEffect(() => {

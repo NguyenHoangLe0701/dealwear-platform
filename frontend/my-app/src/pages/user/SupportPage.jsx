@@ -175,19 +175,21 @@ export default function SupportPage() {
     setTimeout(() => setToastMessage(null), 5000);
   };
 
-  const confirmDelete = async (id) => {
-    try {
-      await api.delete(`/notifications/support/tickets/${id}`);
-      setTickets(prev => prev.filter(t => t.id !== id));
-      setToastMessage('Đã xóa vé hỗ trợ khỏi cơ sở dữ liệu thành công!');
-    } catch (err) {
-      console.error('Lỗi khi xóa vé hỗ trợ:', err);
-      setToastMessage('Không thể xóa vé hỗ trợ, vui lòng thử lại sau.');
-      fetchTickets();
-    } finally {
-      setTicketToDelete(null);
-      setTimeout(() => setToastMessage(null), 3000);
-    }
+  const confirmDelete = (id) => {
+    return api.delete(`/notifications/support/tickets/${id}`)
+      .then(() => {
+        setTickets(prev => prev.filter(t => t.id !== id));
+        setToastMessage('Đã xóa vé hỗ trợ khỏi cơ sở dữ liệu thành công!');
+      })
+      .catch(err => {
+        console.error('Lỗi khi xóa vé hỗ trợ:', err);
+        setToastMessage('Không thể xóa vé hỗ trợ, vui lòng thử lại sau.');
+        fetchTickets();
+      })
+      .finally(() => {
+        setTicketToDelete(null);
+        setTimeout(() => setToastMessage(null), 3000);
+      });
   };
 
   const filteredTickets = tickets.filter(t => 

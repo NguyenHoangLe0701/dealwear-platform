@@ -81,7 +81,7 @@ public class AnalyticsController {
                         json = objectMapper.writeValueAsString(event);
                     } catch (JsonProcessingException e) {
                         log.warn("Failed to serialize analytics event", e);
-                        return Mono.just(ResponseEntity.ok(Map.<String, Object>of(KEY_STATUS, "ERROR")));
+                        return Mono.just(ResponseEntity.badRequest().body(Map.<String, Object>of(KEY_STATUS, "ERROR")));
                     }
 
                     // LPUSH + LTRIM to cap at MAX_EVENTS + set TTL on the list

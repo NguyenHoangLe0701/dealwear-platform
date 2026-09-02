@@ -2,7 +2,6 @@ package com.dealwear.product_service.scheduler;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -21,8 +20,11 @@ public class SystemMaintenanceScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(SystemMaintenanceScheduler.class);
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
+
+    public SystemMaintenanceScheduler(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     /**
      * Tự động chạy ngầm lúc 2:00 AM mỗi ngày (Cron: 0 0 2 * * ?)

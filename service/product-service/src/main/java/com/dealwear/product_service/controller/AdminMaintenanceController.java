@@ -30,11 +30,15 @@ public class AdminMaintenanceController {
     private static final String KEY_TIMESTAMP = "timestamp";
     private static final String KEY_MAINTENANCE_ENABLED = "maintenanceModeEnabled";
 
-    @Autowired(required = false)
-    private StringRedisTemplate redisTemplate;
+    private final StringRedisTemplate redisTemplate;
+    private final SystemMaintenanceScheduler maintenanceScheduler;
 
-    @Autowired
-    private SystemMaintenanceScheduler maintenanceScheduler;
+    public AdminMaintenanceController(
+            @Autowired(required = false) StringRedisTemplate redisTemplate,
+            SystemMaintenanceScheduler maintenanceScheduler) {
+        this.redisTemplate = redisTemplate;
+        this.maintenanceScheduler = maintenanceScheduler;
+    }
 
     /**
      * Lay chỉ số giám sát hệ thống (JVM Memory, Cache status, Maintenance status)
