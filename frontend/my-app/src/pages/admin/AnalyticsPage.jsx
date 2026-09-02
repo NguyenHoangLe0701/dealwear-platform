@@ -625,10 +625,15 @@ export default function AnalyticsPage() {
             <div className="space-y-3 text-xs">
               <div>
                 <label htmlFor="filter-period" className="block text-gray-700 dark:text-neutral-400 mb-1 font-semibold">Khoảng thời gian</label>
-                <select id="filter-period" className="w-full bg-gray-50 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-900 dark:text-white rounded-xl p-2.5 focus:outline-none">
-                  <option>Hôm nay ({new Date().toLocaleDateString('vi-VN')})</option>
-                  <option>7 ngày qua</option>
-                  <option>30 ngày qua</option>
+                <select 
+                  id="filter-period" 
+                  value={dateRange.value || 1}
+                  onChange={(e) => setDateRange({ type: 'days', value: Number(e.target.value) })}
+                  className="w-full bg-gray-50 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-900 dark:text-white rounded-xl p-2.5 focus:outline-none"
+                >
+                  <option value={1}>Hôm nay ({new Date().toLocaleDateString('vi-VN')})</option>
+                  <option value={7}>7 ngày qua</option>
+                  <option value={30}>30 ngày qua</option>
                 </select>
               </div>
               <div>

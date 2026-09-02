@@ -236,9 +236,14 @@ public class AnalyticsController {
             bucketVisitorSets[i] = new HashSet<>();
         }
 
+        long last24h = now - 24 * 60 * 60 * 1000L;
+
         for (Map<String, Object> evt : events) {
             Object tsObj = evt.get(KEY_SERVER_TIMESTAMP);
             long ts = tsObj instanceof Number number ? number.longValue() : now;
+            if (ts < last24h) {
+                continue; // Only count events within the last 24 hours for 24h hourly buckets
+            }
             Calendar cal = Calendar.getInstance();
             cal.setTimeInMillis(ts);
             int hour = cal.get(Calendar.HOUR_OF_DAY);

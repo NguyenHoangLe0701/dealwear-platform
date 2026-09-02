@@ -17,6 +17,7 @@ import {
   topProducts as mockTopProducts,
 } from '../../constants/dashboardData';
 import { formatCurrency, abbreviateNumber, formatNumber } from '../../utils/formatters';
+import api from '../../services/api';
 import DateRangePickerModal from '../../components/ui/DateRangePickerModal';
 
 const LazySparkline = lazy(() => import('recharts').then(m => {
@@ -182,8 +183,6 @@ export default function ReportsPage() {
 
   const fetchReportsData = useCallback(async () => {
     try {
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
-      
       // Build query params
       let queryParams = '';
       if (dateRange.type === 'days' && dateRange.value > 0) {
@@ -193,8 +192,7 @@ export default function ReportsPage() {
       }
 
       // 1. Fetch KPI Stats
-      const statsRes = await fetch(`${API_URL}/affiliates/products/analytics/stats${queryParams}`);
-      const statsJson = await statsRes.json();
+      const { data: statsJson } = await api.get(`/affiliates/products/analytics/stats${queryParams}`);
       if (statsJson.code === 1000) {
         const s = statsJson.data;
         setLiveStats(prev => prev.map(card => {
@@ -208,8 +206,7 @@ export default function ReportsPage() {
       }
 
       // 2. Fetch Top Products
-      const topRes = await fetch(`${API_URL}/affiliates/products/analytics/top-clicked`);
-      const topJson = await topRes.json();
+      const { data: topJson } = await api.get('/affiliates/products/analytics/top-clicked');
       if (topJson.code === 1000 && topJson.data) {
         if (topJson.data.length > 0) {
           setLiveTopProducts(topJson.data.map((item) => {
@@ -235,8 +232,7 @@ export default function ReportsPage() {
       }
 
       // 3. Fetch Chart Data
-      const chartRes = await fetch(`${API_URL}/affiliates/products/analytics/revenue-chart${queryParams}`);
-      const chartJson = await chartRes.json();
+      const { data: chartJson } = await api.get(`/affiliates/products/analytics/revenue-chart${queryParams}`);
       if (chartJson.code === 1000 && chartJson.data) {
         const revList = chartJson.data.revenue || [];
         if (revList.length > 0) {

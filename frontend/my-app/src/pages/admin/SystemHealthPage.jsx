@@ -60,7 +60,7 @@ export default function SystemHealthPage() {
     
     const promises = SERVICES_CONFIG.map(async (s) => {
       if (!s.endpoint) {
-        return { id: s.id, status: 'UP', latency: '12ms', code: 200 };
+        return { id: s.id, status: 'INTERNAL', latency: 'N/A', code: 200 };
       }
       const startTime = performance.now();
       try {

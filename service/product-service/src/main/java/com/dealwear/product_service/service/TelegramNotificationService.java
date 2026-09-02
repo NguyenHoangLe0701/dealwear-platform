@@ -24,6 +24,9 @@ public class TelegramNotificationService {
     @Value("${telegram.bot.chat-id:}")
     private String chatId;
 
+    @Value("${frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     private final RestTemplate restTemplate;
 
     public TelegramNotificationService() {
@@ -97,7 +100,7 @@ public class TelegramNotificationService {
                 🛡️ <b>Trạng thái</b>: %s
                 🧭 <b>Kênh yêu cầu</b>: %s
                 
-                🔗 <i>Xem chi tiết tại: <a href="http://localhost:5173/jdm-prints/%d">DealWear Platform</a></i>""";
+                🔗 <i>Xem chi tiết tại: <a href="%s/jdm-prints/%d">DealWear Platform</a></i>""";
 
         return String.format(template,
                 request.getProductName(),
@@ -109,6 +112,7 @@ public class TelegramNotificationService {
                 customerPhone,
                 memberBadge,
                 channel,
+                frontendUrl,
                 request.getProductId()
         );
     }
