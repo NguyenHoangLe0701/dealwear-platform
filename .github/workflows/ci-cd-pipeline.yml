@@ -211,7 +211,8 @@ jobs:
             fi
 
             # Pull code mới nhất
-            git pull origin main
+            git fetch origin main || true
+            git reset --hard origin/main || git pull origin main
 
             # Pull images đã build sẵn từ GHCR hoặc fallback build
             docker compose -f docker-compose.prod.yml pull || true
