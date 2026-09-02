@@ -131,6 +131,7 @@ export default function SystemHealthPage() {
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-surface-700/60 pb-3">
         <button
+          type="button"
           onClick={() => setActiveTab('overview')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
             activeTab === 'overview'
@@ -143,6 +144,7 @@ export default function SystemHealthPage() {
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('maintenance')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
             activeTab === 'maintenance'

@@ -288,15 +288,17 @@ export default function ReportsPage() {
               Phân Tích & Báo Cáo
             </h1>
             <div className="shrink-0">
-              {isDemo ? (
-                <Badge variant="brand">DEMO</Badge>
-              ) : isLive ? (
-                <Badge variant="success" className="animate-pulse flex items-center gap-1">
-                  <Activity className="w-3 h-3" /> LIVE DATA
-                </Badge>
-              ) : (
-                <Badge variant="warning">OFFLINE</Badge>
-              )}
+              {(() => {
+                if (isDemo) return <Badge variant="brand">DEMO</Badge>;
+                if (isLive) {
+                  return (
+                    <Badge variant="success" className="animate-pulse flex items-center gap-1">
+                      <Activity className="w-3 h-3" /> LIVE DATA
+                    </Badge>
+                  );
+                }
+                return <Badge variant="warning">OFFLINE</Badge>;
+              })()}
             </div>
           </div>
           <p className="text-sm text-surface-400 break-words line-clamp-2">Dữ liệu được cập nhật trực tiếp từ Affiliate Engine</p>

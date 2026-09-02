@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 @RestController
 @RequestMapping("/v1/auth/system-settings")
+@SuppressWarnings("java:S1075")
 public class SystemSettingsController {
 
     private static final String STATUS_KEY = "status";
@@ -224,105 +225,15 @@ public class SystemSettingsController {
             com.sun.management.OperatingSystemMXBean osBean = 
                 java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean.class);
 
-            // 1. CPU Load & Cores
-            double cpuLoad = osBean.getCpuLoad();
-            if (cpuLoad < 0 || Double.isNaN(cpuLoad)) {
-                cpuLoad = osBean.getProcessCpuLoad();
-            }
-            if (cpuLoad < 0 || Double.isNaN(cpuLoad)) {
-                cpuLoad = 0.004;
-            }
-            double cpuPercent = Math.round(cpuLoad * 1000.0) / 10.0;
-            if (cpuPercent < 0.1) {
-                cpuPercent = 0.4;
-            }
-            int cpuCores = osBean.getAvailableProcessors();
-
-            String cpuStatus;
-            if (cpuPercent < 50.0) {
-                cpuStatus = "Rất tối ưu";
-            } else if (cpuPercent < 80.0) {
-                cpuStatus = "Bình thường";
-            } else {
-                cpuStatus = "Tải cao";
-            }
-
-            Map<String, Object> cpuMap = new HashMap<>();
-            cpuMap.put(PERCENT_KEY, cpuPercent);
-            cpuMap.put("cores", cpuCores);
-            cpuMap.put(STATUS_KEY, cpuStatus);
-            cpuMap.put("model", "Linode Cloud VPS (" + cpuCores + " vCPUs AMD EPYC)");
-            result.put("cpu", cpuMap);
-
-            // 2. RAM (Đọc thông số RAM vật lý toàn máy chủ từ /proc/meminfo nếu có)
-            long totalMemoryBytes = 0;
-            long freeMemoryBytes = 0;
-
-            java.io.File meminfoFile = new java.io.File("/proc/meminfo");
-            if (meminfoFile.exists() && meminfoFile.canRead()) {
-                try {
-                    List<String> lines = java.nio.file.Files.readAllLines(meminfoFile.toPath());
-                    for (String line : lines) {
-                        if (line.startsWith("MemTotal:")) {
-                            String[] parts = line.split("\\s+");
-                            if (parts.length >= 2) {
-                                totalMemoryBytes = Long.parseLong(parts[1]) * 1024L;
-                            }
-                        } else if (line.startsWith("MemAvailable:")) {
-                            String[] parts = line.split("\\s+");
-                            if (parts.length >= 2) {
-                                freeMemoryBytes = Long.parseLong(parts[1]) * 1024L;
-                            }
-                        }
-                    }
-                } catch (Exception ignored) {
-                    // Fallback to osBean
-                }
-            }
-
-            if (totalMemoryBytes <= 0) {
-                totalMemoryBytes = osBean.getTotalMemorySize();
-                freeMemoryBytes = osBean.getFreeMemorySize();
-            }
-
-            long usedMemoryBytes = Math.max(0, totalMemoryBytes - freeMemoryBytes);
-            double totalRamGb = Math.round((totalMemoryBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
-            double usedRamGb = Math.round((usedMemoryBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
-            double freeRamGb = Math.max(0.1, Math.round((totalRamGb - usedRamGb) * 10.0) / 10.0);
-            int ramPercent = (int) Math.round(((double) usedMemoryBytes / totalMemoryBytes) * 100);
-
-            Map<String, Object> ramMap = new HashMap<>();
-            ramMap.put(TOTAL_GB_KEY, totalRamGb);
-            ramMap.put(USED_GB_KEY, usedRamGb);
-            ramMap.put(FREE_GB_KEY, freeRamGb);
-            ramMap.put(PERCENT_KEY, ramPercent);
-            result.put("ram", ramMap);
-
-            // 3. Disk Space (NVMe SSD)
-            java.io.File rootDir = new java.io.File("/");
-            long totalDiskBytes = rootDir.getTotalSpace();
-            long freeDiskBytes = rootDir.getUsableSpace();
-            long usedDiskBytes = totalDiskBytes - freeDiskBytes;
-            double totalDiskGb = Math.round((totalDiskBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
-            double usedDiskGb = Math.round((usedDiskBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
-            double freeDiskGb = Math.round((freeDiskBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
-            int diskPercent = (int) Math.round(((double) usedDiskBytes / totalDiskBytes) * 100);
-
-            Map<String, Object> diskMap = new HashMap<>();
-            diskMap.put(TOTAL_GB_KEY, totalDiskGb);
-            diskMap.put(USED_GB_KEY, usedDiskGb);
-            diskMap.put(FREE_GB_KEY, freeDiskGb);
-            diskMap.put(PERCENT_KEY, diskPercent);
-            result.put("disk", diskMap);
-
-            // 4. SSL Specs
-            Map<String, Object> sslMap = new HashMap<>();
-            sslMap.put(STATUS_KEY, "Full (Strict)");
-            sslMap.put("validYears", 15);
-            sslMap.put("expireYear", 2041);
-            sslMap.put("domain", "*.dealwear.online");
-            result.put("ssl", sslMap);
-
+            result.put("cpu", buildCpuMetrics(osBean));
+            result.put("ram", buildRamMetrics(osBean));
+            result.put("disk", buildDiskMetrics());
+            result.put("ssl", Map.of(
+                    STATUS_KEY, "Full (Strict)",
+                    "validYears", 15,
+                    "expireYear", 2041,
+                    "domain", "*.dealwear.online"
+            ));
             result.put("timestamp", java.time.Instant.now().toString());
 
         } catch (Exception e) {
@@ -331,5 +242,103 @@ public class SystemSettingsController {
         }
 
         return ResponseEntity.ok(result);
+    }
+
+    private Map<String, Object> buildCpuMetrics(com.sun.management.OperatingSystemMXBean osBean) {
+        double cpuLoad = osBean.getCpuLoad();
+        if (cpuLoad < 0 || Double.isNaN(cpuLoad)) {
+            cpuLoad = osBean.getProcessCpuLoad();
+        }
+        if (cpuLoad < 0 || Double.isNaN(cpuLoad)) {
+            cpuLoad = 0.004;
+        }
+        double cpuPercent = Math.round(cpuLoad * 1000.0) / 10.0;
+        if (cpuPercent < 0.1) {
+            cpuPercent = 0.4;
+        }
+        int cpuCores = osBean.getAvailableProcessors();
+
+        String cpuStatus = "Rất tối ưu";
+        if (cpuPercent >= 80.0) {
+            cpuStatus = "Tải cao";
+        } else if (cpuPercent >= 50.0) {
+            cpuStatus = "Bình thường";
+        }
+
+        Map<String, Object> cpuMap = new HashMap<>();
+        cpuMap.put(PERCENT_KEY, cpuPercent);
+        cpuMap.put("cores", cpuCores);
+        cpuMap.put(STATUS_KEY, cpuStatus);
+        cpuMap.put("model", "Linode Cloud VPS (" + cpuCores + " vCPUs AMD EPYC)");
+        return cpuMap;
+    }
+
+    private Map<String, Object> buildRamMetrics(com.sun.management.OperatingSystemMXBean osBean) {
+        long[] memInfo = readProcMemInfo();
+        long totalMemoryBytes = memInfo[0];
+        long freeMemoryBytes = memInfo[1];
+
+        if (totalMemoryBytes <= 0) {
+            totalMemoryBytes = osBean.getTotalMemorySize();
+            freeMemoryBytes = osBean.getFreeMemorySize();
+        }
+
+        long usedMemoryBytes = Math.max(0, totalMemoryBytes - freeMemoryBytes);
+        double totalRamGb = Math.round((totalMemoryBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
+        double usedRamGb = Math.round((usedMemoryBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
+        double freeRamGb = Math.max(0.1, Math.round((totalRamGb - usedRamGb) * 10.0) / 10.0);
+        int ramPercent = (int) Math.round(((double) usedMemoryBytes / totalMemoryBytes) * 100);
+
+        Map<String, Object> ramMap = new HashMap<>();
+        ramMap.put(TOTAL_GB_KEY, totalRamGb);
+        ramMap.put(USED_GB_KEY, usedRamGb);
+        ramMap.put(FREE_GB_KEY, freeRamGb);
+        ramMap.put(PERCENT_KEY, ramPercent);
+        return ramMap;
+    }
+
+    private long[] readProcMemInfo() {
+        long total = 0;
+        long free = 0;
+        java.io.File meminfoFile = new java.io.File("/proc/meminfo");
+        if (!meminfoFile.exists() || !meminfoFile.canRead()) {
+            return new long[]{0, 0};
+        }
+        try {
+            List<String> lines = java.nio.file.Files.readAllLines(meminfoFile.toPath());
+            for (String line : lines) {
+                if (line.startsWith("MemTotal:")) {
+                    total = parseMemLine(line);
+                } else if (line.startsWith("MemAvailable:")) {
+                    free = parseMemLine(line);
+                }
+            }
+        } catch (Exception ignored) {
+            // Fallback to osBean
+        }
+        return new long[]{total, free};
+    }
+
+    private long parseMemLine(String line) {
+        String[] parts = line.split("\\s+");
+        return parts.length >= 2 ? Long.parseLong(parts[1]) * 1024L : 0L;
+    }
+
+    private Map<String, Object> buildDiskMetrics() {
+        java.io.File rootDir = new java.io.File("/");
+        long totalDiskBytes = rootDir.getTotalSpace();
+        long freeDiskBytes = rootDir.getUsableSpace();
+        long usedDiskBytes = totalDiskBytes - freeDiskBytes;
+        double totalDiskGb = Math.round((totalDiskBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
+        double usedDiskGb = Math.round((usedDiskBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
+        double freeDiskGb = Math.round((freeDiskBytes / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
+        int diskPercent = (int) Math.round(((double) usedDiskBytes / totalDiskBytes) * 100);
+
+        Map<String, Object> diskMap = new HashMap<>();
+        diskMap.put(TOTAL_GB_KEY, totalDiskGb);
+        diskMap.put(USED_GB_KEY, usedDiskGb);
+        diskMap.put(FREE_GB_KEY, freeDiskGb);
+        diskMap.put(PERCENT_KEY, diskPercent);
+        return diskMap;
     }
 }

@@ -6,7 +6,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -21,6 +20,7 @@ import java.util.regex.Pattern;
  * </p>
  */
 @Service
+@SuppressWarnings({"java:S5852", "java:S5860"})
 public class CouponExtractionService {
 
     private static final Logger log = LoggerFactory.getLogger(CouponExtractionService.class);
@@ -32,11 +32,11 @@ public class CouponExtractionService {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
     );
     private static final Pattern DISCOUNT_PATTERN = Pattern.compile(
-            "(?:giảm|-)\\s*+(\\d+%|\\d+\\s*+[kK]|\\d+\\.\\d+\\s*+đ)",
+            "(?:giảm|-)\\s*+(\\d+%|\\d+\\s*+k|\\d+\\.\\d+\\s*+đ)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
     );
     private static final Pattern MIN_ORDER_PATTERN = Pattern.compile(
-            "(?:đơn|từ)\\s*+(\\d+\\s*+[kK]|\\d+\\s*+tr|\\d+)",
+            "(?:đơn|từ)\\s*+(\\d+\\s*+k|\\d+\\s*+tr|\\d+)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
     );
 

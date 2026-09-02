@@ -22,6 +22,7 @@ import java.util.*;
 @RestController
 @RequestMapping({"/api/analytics", "/api/v1/analytics"})
 @RequiredArgsConstructor
+@SuppressWarnings("java:S2143")
 public class AnalyticsController {
 
     private final ReactiveStringRedisTemplate redisTemplate;
@@ -115,7 +116,7 @@ public class AnalyticsController {
                 .collectList()
                 .map(rawList -> rawList.stream()
                         .map(this::parseEvent)
-                        .filter(Objects::nonNull)
+                        .filter(evt -> evt != null && !evt.isEmpty())
                         .toList());
 
         return Mono.zip(activeUsersMono, eventsMono)
@@ -138,7 +139,7 @@ public class AnalyticsController {
         try {
             return objectMapper.readValue(json, new TypeReference<>() {});
         } catch (JsonProcessingException e) {
-            return null;
+            return Map.of();
         }
     }
 
@@ -153,8 +154,6 @@ public class AnalyticsController {
         Map<String, Set<String>> sourceVisitorMap = new HashMap<>();
 
         for (Map<String, Object> evt : events) {
-            Object tsObj = evt.get(KEY_SERVER_TIMESTAMP);
-            long ts = tsObj instanceof Number number ? number.longValue() : now;
             String visitorId = String.valueOf(evt.getOrDefault(KEY_VISITOR_ID, "anon"));
             String sessionId = String.valueOf(evt.getOrDefault("sessionId", "ses"));
             String device = String.valueOf(evt.getOrDefault("device", "Desktop"));

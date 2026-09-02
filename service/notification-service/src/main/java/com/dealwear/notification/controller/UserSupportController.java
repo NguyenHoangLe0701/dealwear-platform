@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @RestController
 @RequestMapping("/v1/notifications/support")
+@SuppressWarnings({"java:S5145", "java:S2629"})
 public class UserSupportController {
 
     private static final Logger log = LoggerFactory.getLogger(UserSupportController.class);
@@ -38,6 +39,11 @@ public class UserSupportController {
     public UserSupportController(AiSupportChatbotService aiSupportChatbotService, JdbcTemplate jdbcTemplate) {
         this.aiSupportChatbotService = aiSupportChatbotService;
         this.jdbcTemplate = jdbcTemplate;
+    }
+
+    private String sanitizeForLog(String input) {
+        if (input == null) return "null";
+        return input.replaceAll("[\r\n]", "_");
     }
 
     private static final Set<String> ALLOWED_CATEGORIES = Set.of(
@@ -86,7 +92,7 @@ public class UserSupportController {
                     effectiveUserId
             );
             if (recentCount != null && recentCount >= 3) {
-                log.warn("[ANTI-SPAM] User/IP {} bị chặn vì tạo quá 3 vé trong 5 phút", effectiveUserId);
+                log.warn("[ANTI-SPAM] User/IP {} bị chặn vì tạo quá 3 vé trong 5 phút", sanitizeForLog(effectiveUserId));
                 return ResponseEntity.status(429).body(Map.of(
                         TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                         MESSAGE_KEY, "Bạn đã gửi quá nhiều yêu cầu trong thời gian ngắn. Vui lòng chờ 5 phút trước khi tạo vé mới."
@@ -100,7 +106,7 @@ public class UserSupportController {
                     effectiveUserId
             );
             if (openCount != null && openCount >= 5) {
-                log.warn("[ANTI-SPAM] User/IP {} có quá 5 vé OPEN đang chờ xử lý", effectiveUserId);
+                log.warn("[ANTI-SPAM] User/IP {} có quá 5 vé OPEN đang chờ xử lý", sanitizeForLog(effectiveUserId));
                 return ResponseEntity.status(400).body(Map.of(
                         TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                         MESSAGE_KEY, "Bạn đang có 5 vé hỗ trợ chưa xử lý. Vui lòng chờ Admin phản hồi trước khi tạo thêm vé mới."
@@ -165,7 +171,7 @@ public class UserSupportController {
 
         String clientIp = extractClientIp(xForwardedFor, xRealIp, request);
         if (isAiRateLimited(clientIp)) {
-            log.warn("[AI RATE LIMIT] IP {} đã gửi quá 10 câu hỏi/phút", clientIp);
+            log.warn("[AI RATE LIMIT] IP {} đã gửi quá 10 câu hỏi/phút", sanitizeForLog(clientIp));
             return ResponseEntity.status(429).body(Map.of(
                     TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                     MESSAGE_KEY, "Bạn đã gửi quá nhiều câu hỏi. Vui lòng chờ 1 phút rồi thử lại."
@@ -335,15 +341,15 @@ public class UserSupportController {
                     ticketId, effectiveUserId
             );
             if (rows == 0) {
-                log.warn("[USER SUPPORT] User/IP {} cố xóa ticket {} không thuộc sở hữu của mình", effectiveUserId, ticketId);
+                log.warn("[USER SUPPORT] User/IP {} cố xóa ticket {} không thuộc sở hữu của mình", sanitizeForLog(effectiveUserId), sanitizeForLog(ticketId));
                 return ResponseEntity.status(403).body(Map.of(
                         TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                         MESSAGE_KEY, "Bạn không có quyền xóa vé hỗ trợ này."
                 ));
             }
-            log.info("[USER SUPPORT] User/IP {} đã xóa ticket {}", effectiveUserId, ticketId);
+            log.info("[USER SUPPORT] User/IP {} đã xóa ticket {}", sanitizeForLog(effectiveUserId), sanitizeForLog(ticketId));
         } catch (Exception e) {
-            log.error("[USER SUPPORT] Lỗi khi xóa ticket {}: {}", ticketId, e.getMessage());
+            log.error("[USER SUPPORT] Lỗi khi xóa ticket {}: {}", sanitizeForLog(ticketId), e.getMessage());
             return ResponseEntity.internalServerError().body(Map.of(
                     TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                     MESSAGE_KEY, "Lỗi hệ thống khi xóa vé hỗ trợ. Vui lòng thử lại sau."

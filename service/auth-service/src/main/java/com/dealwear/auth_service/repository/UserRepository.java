@@ -18,7 +18,7 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     @org.springframework.data.jpa.repository.Query("SELECT u FROM User u WHERE u.id = :id")
     Optional<User> findByIdWithLock(@org.springframework.data.repository.query.Param("id") Long id);
 
-    void deleteAllByIdIn(Iterable<? extends Long> ids);
+    void deleteAllByIdIn(Iterable<Long> ids);
     void deleteByDeletedAtBefore(java.time.LocalDateTime dateTime);
     
     @org.springframework.data.jpa.repository.Modifying

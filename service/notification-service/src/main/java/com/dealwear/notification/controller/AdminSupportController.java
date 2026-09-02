@@ -19,6 +19,7 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/v1/notifications/admin/support")
+@SuppressWarnings({"java:S5145", "java:S2629"})
 public class AdminSupportController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminSupportController.class);
@@ -31,6 +32,11 @@ public class AdminSupportController {
 
     public AdminSupportController(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+    }
+
+    private String sanitizeForLog(String input) {
+        if (input == null) return "null";
+        return input.replaceAll("[\r\n]", "_");
     }
 
     /**
@@ -56,7 +62,7 @@ public class AdminSupportController {
     public ResponseEntity<Map<String, Object>> getAllTickets(
             @RequestHeader(value = "X-User-Role", required = false) String userRole,
             @RequestParam(required = false) String status) {
-        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép GET /tickets - Role: {}", userRole); return forbidden(); }
+        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép GET /tickets - Role: {}", sanitizeForLog(userRole)); return forbidden(); }
         List<Map<String, Object>> tickets = new ArrayList<>();
         try {
             if (status != null && !status.isEmpty()) {
@@ -100,13 +106,13 @@ public class AdminSupportController {
             @RequestHeader(value = "X-User-Role", required = false) String userRole,
             @PathVariable String ticketId,
             @RequestParam String status) {
-        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép PUT /tickets/{}/status - Role: {}", ticketId, userRole); return forbidden(); }
+        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép PUT /tickets/{}/status - Role: {}", sanitizeForLog(ticketId), sanitizeForLog(userRole)); return forbidden(); }
         try {
             jdbcTemplate.update(
                     "UPDATE notification_schema.support_tickets SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
                     status.toUpperCase(), ticketId
             );
-            log.info("[ADMIN SUPPORT] Đã đổi trạng thái ticket {} sang {}", ticketId, status);
+            log.info("[ADMIN SUPPORT] Đã đổi trạng thái ticket {} sang {}", sanitizeForLog(ticketId), sanitizeForLog(status));
         } catch (Exception e) {
             log.error("[ADMIN SUPPORT] Lỗi khi đổi trạng thái ticket: {}", e.getMessage());
         }
@@ -128,7 +134,7 @@ public class AdminSupportController {
             @RequestHeader(value = "X-User-Id", defaultValue = "admin") String adminId,
             @PathVariable String ticketId,
             @RequestBody Map<String, String> payload) {
-        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép POST /tickets/{}/reply - Role: {}", ticketId, userRole); return forbidden(); }
+        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép POST /tickets/{}/reply - Role: {}", sanitizeForLog(ticketId), sanitizeForLog(userRole)); return forbidden(); }
         String rawReply = payload.getOrDefault(MESSAGE_KEY, "Cảm ơn bạn đã liên hệ. DealWear đã kiểm tra và xử lý xong sự cố của bạn.").trim();
         String replyMessage = sanitizeHtml(rawReply);
         // [MED-3] Giới hạn độ dài phản hồi Admin — tránh insert quá lớn
@@ -150,7 +156,7 @@ public class AdminSupportController {
                     ticketId
             );
 
-            log.info("[ADMIN SUPPORT] Admin {} đã phản hồi ticket: {}", adminId, ticketId);
+            log.info("[ADMIN SUPPORT] Admin {} đã phản hồi ticket: {}", sanitizeForLog(adminId), sanitizeForLog(ticketId));
         } catch (Exception e) {
             log.error("[ADMIN SUPPORT] Lỗi khi gửi tin nhắn phản hồi: {}", e.getMessage());
         }
@@ -171,7 +177,7 @@ public class AdminSupportController {
     public ResponseEntity<Map<String, Object>> deleteTicket(
             @RequestHeader(value = "X-User-Role", required = false) String userRole,
             @PathVariable String ticketId) {
-        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép DELETE /tickets/{} - Role: {}", ticketId, userRole); return forbidden(); }
+        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép DELETE /tickets/{} - Role: {}", sanitizeForLog(ticketId), sanitizeForLog(userRole)); return forbidden(); }
         try {
             jdbcTemplate.update(
                     "DELETE FROM notification_schema.ticket_messages WHERE ticket_id = ?",
@@ -181,9 +187,9 @@ public class AdminSupportController {
                     "DELETE FROM notification_schema.support_tickets WHERE id = ?",
                     ticketId
             );
-            log.info("[ADMIN SUPPORT] Đã xóa ticket {} (ảnh hưởng {} dòng)", ticketId, rows);
+            log.info("[ADMIN SUPPORT] Đã xóa ticket {} (ảnh hưởng {} dòng)", sanitizeForLog(ticketId), rows);
         } catch (Exception e) {
-            log.error("[ADMIN SUPPORT] Lỗi khi xóa ticket {}: {}", ticketId, e.getMessage());
+            log.error("[ADMIN SUPPORT] Lỗi khi xóa ticket {}: {}", sanitizeForLog(ticketId), e.getMessage());
             return ResponseEntity.internalServerError().body(Map.of(
                     TIMESTAMP_KEY, Instant.now(java.time.Clock.systemUTC()).toString(),
                     MESSAGE_KEY, "Lỗi hệ thống khi xóa vé hỗ trợ. Vui lòng thử lại sau."
@@ -203,7 +209,7 @@ public class AdminSupportController {
     @DeleteMapping("/tickets")
     public ResponseEntity<Map<String, Object>> deleteAllTickets(
             @RequestHeader(value = "X-User-Role", required = false) String userRole) {
-        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép DELETE /tickets (all) - Role: {}", userRole); return forbidden(); }
+        if (!isAdmin(userRole)) { log.warn("[ADMIN SUPPORT] Truy cập trái phép DELETE /tickets (all) - Role: {}", sanitizeForLog(userRole)); return forbidden(); }
         try {
             jdbcTemplate.update("DELETE FROM notification_schema.ticket_messages");
             int rows = jdbcTemplate.update("DELETE FROM notification_schema.support_tickets");

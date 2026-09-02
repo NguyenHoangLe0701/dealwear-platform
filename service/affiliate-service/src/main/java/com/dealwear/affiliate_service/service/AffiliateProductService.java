@@ -150,8 +150,11 @@ public class AffiliateProductService {
                 .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
     }
 
+    @Cacheable(value = "affiliate_products_v2", key = "'dto_' + #id")
     public AffiliateProductResponseDTO getProductById(Long id) {
-        return mapToResponse(getProductEntityById(id));
+        AffiliateProduct product = productRepository.findById(id)
+                .orElseThrow(() -> new AppException(CommonErrorCode.NOT_FOUND));
+        return mapToResponse(product);
     }
 
     /**

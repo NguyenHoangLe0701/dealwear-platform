@@ -53,7 +53,6 @@ public class SecurityHeadersFilter implements GlobalFilter, Ordered {
                         "frame-src https://www.google.com; " +
                         "frame-ancestors 'none'");
                 headers.remove("Server");
-                headers.add("Server", "DealWear-API");
             }
             return Mono.empty();
         });

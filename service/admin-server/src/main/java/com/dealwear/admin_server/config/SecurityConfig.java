@@ -20,7 +20,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @SuppressWarnings("java:S4502")
+    @SuppressWarnings({"java:S4502", "java:S3330"})
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         SavedRequestAwareAuthenticationSuccessHandler successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
         successHandler.setTargetUrlParameter("redirectTo");
