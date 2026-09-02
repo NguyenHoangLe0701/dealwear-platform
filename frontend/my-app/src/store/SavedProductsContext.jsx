@@ -65,6 +65,7 @@ export function SavedProductsProvider({ children }) {
         setSavedProducts(getLocalFavorites());
       }
     };
+    initFavorites();
   }, [user, fetchBackendFavorites]);
 
   // Sync state thay đổi xuông localStorage nếu chưa đăng nhập

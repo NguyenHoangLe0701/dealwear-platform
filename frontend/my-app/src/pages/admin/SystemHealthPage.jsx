@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Activity, 
   Server, 
@@ -43,7 +43,7 @@ export default function SystemHealthPage() {
     ssl: { status: 'Full (Strict)', validYears: 15, expireYear: 2041, domain: '*.dealwear.online' }
   });
 
-  const fetchHardwareMetrics = async () => {
+  const fetchHardwareMetrics = useCallback(async () => {
     try {
       const res = await api.get('/auth/system-settings/admin/hardware-metrics', { timeout: 5000 });
       if (res?.data?.cpu) {
@@ -52,9 +52,9 @@ export default function SystemHealthPage() {
     } catch {
       // Fallback an toàn nếu có sự cố mạng
     }
-  };
+  }, []);
 
-  const runDiagnostics = async () => {
+  const runDiagnostics = useCallback(async () => {
     setChecking(true);
     fetchHardwareMetrics();
     
@@ -88,12 +88,12 @@ export default function SystemHealthPage() {
     setServiceStatus(newStatus);
     setLastCheckTime(new Date());
     setChecking(false);
-  };
+  }, [fetchHardwareMetrics]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     runDiagnostics();
-  }, []);
+  }, [runDiagnostics]);
 
   return (
     <div className="space-y-6 pb-12">

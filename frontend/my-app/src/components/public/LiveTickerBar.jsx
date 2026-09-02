@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Flame } from 'lucide-react';
+/* eslint-disable no-unused-vars */
 import { AnimatePresence, motion } from 'framer-motion';
+/* eslint-enable no-unused-vars */
 import api from '../../services/api';
 
 const DEFAULT_TICKER_ITEMS = [
@@ -102,7 +104,6 @@ export default function LiveTickerBar() {
   }, [displayItems.length]);
 
   const currentItem = displayItems[currentIndex];
-  const isCurrentShopee = currentItem ? (currentItem.platform || '').toLowerCase().includes('shopee') : false;
 
   return (
     <div className="live-ticker-bar overflow-hidden bg-slate-950/95 border-b border-surface-800/60 backdrop-blur-md select-none fixed top-0 left-0 right-0 z-[60]">

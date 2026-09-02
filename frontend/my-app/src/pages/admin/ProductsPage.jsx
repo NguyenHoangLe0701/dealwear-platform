@@ -291,14 +291,14 @@ export default function ProductsPage() {
   const { addProduct, updateProduct, deleteProduct, getAffiliateUrl, loading: productsLoading } = useProducts();
   const [searchParams] = useSearchParams();
 
-  const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const searchQueryParam = searchParams.get('search') || '';
+  const [search, setSearch] = useState(searchQueryParam);
+  const [prevSearchParam, setPrevSearchParam] = useState(searchQueryParam);
 
-  useEffect(() => {
-    const q = searchParams.get('search');
-    if (q !== null && q !== undefined) {
-      setSearch(q);
-    }
-  }, [searchParams]);
+  if (searchQueryParam !== prevSearchParam) {
+    setPrevSearchParam(searchQueryParam);
+    setSearch(searchQueryParam);
+  }
 
   const [categoryFilter, setCategoryFilter] = useState('Tất cả');
   const [modalOpen, setModalOpen] = useState(false);

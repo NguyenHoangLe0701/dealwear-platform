@@ -1,7 +1,7 @@
 /**
  * ContactPage — Trang Liên hệ phong cách Premium, tối ưu thẩm mỹ & UX/UI.
  */
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
   Mail, Phone, MapPin, Clock, Send, MessageCircle,
@@ -116,6 +116,14 @@ export default function ContactPage() {
   const [cooldownLeft, setCooldownLeft] = useState(0);
   const [submitError, setSubmitError] = useState('');
 
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
+
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
@@ -156,11 +164,12 @@ export default function ContactPage() {
     // Cooldown 30 giây — ngăn spam gửi liên tục
     let seconds = 30;
     setCooldownLeft(seconds);
-    const timer = setInterval(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
       seconds -= 1;
       setCooldownLeft(seconds);
       if (seconds <= 0) {
-        clearInterval(timer);
+        if (timerRef.current) clearInterval(timerRef.current);
         setSubmitted(false);
       }
     }, 1000);
