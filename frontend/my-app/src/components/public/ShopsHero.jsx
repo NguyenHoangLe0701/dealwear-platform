@@ -125,7 +125,11 @@ const ShopsHero = () => {
     }
 
     const root = heroComponentRef.current;
-    if (!root) return;
+    if (!root) {
+      return () => {
+        if (logoAnim) logoAnim.kill();
+      };
+    }
 
     let xTo, yTo, rotationYTo, rotationXTo, opacityTo;
     let idleTimer = null;
