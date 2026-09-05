@@ -1,0 +1,12 @@
+{
+  "framework": "vite",
+  "buildCommand": "cd frontend/my-app && npm run build",
+  "outputDirectory": "frontend/my-app/dist",
+  "installCommand": "cd frontend/my-app && npm install",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
