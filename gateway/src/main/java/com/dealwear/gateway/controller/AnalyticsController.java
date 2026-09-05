@@ -3,43 +3,56 @@ package com.dealwear.gateway.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Range;
 import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Range;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
+
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TimeZone;
 
-/**
- * Production-grade Web Analytics Controller.
- * Uses Redis as persistent event store (survives gateway restarts &amp; supports multi-instance clusters).
- * Events are stored with a 31-day TTL and deduplicated to prevent heartbeat spam inflation.
- *
- * Supports date-range filtering via query params: days, startDate, endDate.
- * When range > 1 day, returns daily buckets instead of hourly buckets for meaningful multi-day charts.
- */
-@Slf4j
 @RestController
-@RequestMapping({"/api/analytics", "/api/v1/analytics"})
-@RequiredArgsConstructor
-@SuppressWarnings({"java:S2143", "java:S3776"})
+@RequestMapping("/api/analytics")
 public class AnalyticsController {
+
+    private static final Logger log = LoggerFactory.getLogger(AnalyticsController.class);
 
     private final ReactiveStringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
 
-    private static final String EVENTS_KEY = "dw:analytics:events";
-    private static final String ACTIVE_USERS_KEY = "dw:analytics:active_users";
-    private static final String DEDUP_PREFIX = "dw:analytics:dedup:";
+    public AnalyticsController(ReactiveStringRedisTemplate redisTemplate, ObjectMapper objectMapper) {
+        this.redisTemplate = redisTemplate;
+        this.objectMapper = objectMapper;
+    }
+
+    private static final String EVENTS_KEY = "analytics:events";
+    private static final String ACTIVE_USERS_KEY = "analytics:active_users";
+    private static final String DEDUP_PREFIX = "analytics:dedup:";
+
+    // Retain events for 31 days in Redis for historical trend analysis
     private static final Duration EVENT_TTL = Duration.ofDays(31);
-    /** Minimum interval between pageview events from the same visitor on the same page */
     private static final Duration DEDUP_WINDOW = Duration.ofSeconds(30);
     private static final long MAX_EVENTS = 50000;
 
@@ -53,9 +66,9 @@ public class AnalyticsController {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DISPLAY_DATE_FMT = DateTimeFormatter.ofPattern("dd/MM");
 
-    // ─────────────────────────────────────────────────────────
-    // POST /api/analytics/track — Receive pageview beacon
-    // ─────────────────────────────────────────────────────────
+    // =========================================================================
+    // POST /api/analytics/track - Receive pageview beacon
+    // =========================================================================
 
     @PostMapping("/track")
     public Mono<ResponseEntity<Map<String, Object>>> trackEvent(@RequestBody Map<String, Object> event) {
@@ -71,7 +84,7 @@ public class AnalyticsController {
         return redisTemplate.opsForValue().setIfAbsent(dedupKey, "1", DEDUP_WINDOW)
                 .flatMap(wasAbsent -> {
                     if (Boolean.FALSE.equals(wasAbsent)) {
-                        // Duplicate heartbeat — skip storage, still return OK
+                        // Duplicate heartbeat - skip storage, still return OK
                         return Mono.just(ResponseEntity.ok(Map.<String, Object>of(KEY_STATUS, "DEDUPED")));
                     }
 
@@ -108,7 +121,11 @@ public class AnalyticsController {
                 });
     }
 
-    // ───────�"    @GetMapping("/stats")
+    // =========================================================================
+    // GET /api/analytics/stats - Query dashboard stats
+    // =========================================================================
+
+    @GetMapping("/stats")
     public Mono<ResponseEntity<Map<String, Object>>> getAnalyticsStats(
             @RequestParam(required = false) Integer days,
             @RequestParam(required = false) String startDate,
@@ -116,7 +133,7 @@ public class AnalyticsController {
 
         long fiveMinsAgo = System.currentTimeMillis() - 5 * 60 * 1000;
 
-        // 1. Get active visitors from ZSET (score >= 5 minutes ago) — always realtime
+        // 1. Get active visitors from ZSET (score >= 5 minutes ago) - always realtime
         Mono<Long> activeUsersMono = redisTemplate.opsForZSet()
                 .count(ACTIVE_USERS_KEY, Range.closed((double) fiveMinsAgo, Double.POSITIVE_INFINITY))
                 .defaultIfEmpty(0L);
@@ -151,13 +168,13 @@ public class AnalyticsController {
                 });
     }
 
-    // ─────────────────────────────────────────────────────────
+    // =========================================================================
     // Private: Time Range Resolution
-    // ─────────────────────────────────────────────────────────
+    // =========================================================================
 
     /**
      * Resolves query parameters into [startMs, endMs] epoch boundaries.
-     * Priority: startDate+endDate (custom range) > days > default (today = 1 day).
+     * Priority: startDate+endDate (custom range) > days > default (all time = 0L).
      */
     private long[] resolveTimeRange(Integer days, String startDate, String endDate) {
         long now = System.currentTimeMillis();
@@ -194,28 +211,15 @@ public class AnalyticsController {
 
         // Default: no filter params = all time (return everything in Redis)
         return new long[]{0L, now};
-    }" is inclusive, so we set endMs to end-of-day
-                long endMs = end.plusDays(1).atStartOfDay(ZONE_VN).toInstant().toEpochMilli() - 1;
-                return new long[]{startMs, Math.min(endMs, now)};
-            } catch (DateTimeParseException e) {
-                log.warn("Invalid date format: startDate={}, endDate={}", startDate, endDate);
-            }
-        }
-
-        // Days-based range
-        if (days != null && days > 0) {
-            long startMs = now - ((long) days * 24 * 60 * 60 * 1000L);
-            return new long[]{startMs, now};
-        }
-
-        // Default: no filter params = all time (return everything in Redis)
-        return new long[]{0L, now};
     }
 
     /**
      * Filters events list to only include events within [rangeStartMs, rangeEndMs].
      */
     private List<Map<String, Object>> filterEventsByTimeRange(List<Map<String, Object>> events, long rangeStartMs, long rangeEndMs) {
+        if (rangeStartMs <= 0L) {
+            return events;
+        }
         List<Map<String, Object>> filtered = new ArrayList<>();
         for (Map<String, Object> evt : events) {
             Object tsObj = evt.get(KEY_SERVER_TIMESTAMP);
@@ -229,9 +233,9 @@ public class AnalyticsController {
         return filtered;
     }
 
-    // ─────────────────────────────────────────────────────────
+    // =========================================================================
     // Private: Parse & Compute
-    // ─────────────────────────────────────────────────────────
+    // =========================================================================
 
     private Map<String, Object> parseEvent(String json) {
         try {
@@ -254,7 +258,7 @@ public class AnalyticsController {
 
         for (Map<String, Object> evt : events) {
             String visitorId = String.valueOf(evt.getOrDefault(KEY_VISITOR_ID, "anon"));
-            String sessionId = String.valueOf(evt.getOrDefault("sessionId", "ses"));
+            String sessionId = String.valueOf(evt.getOrDefault("sessionId", visitorId));
             String device = String.valueOf(evt.getOrDefault("device", "Desktop"));
             String path = String.valueOf(evt.getOrDefault("path", "/"));
             String ref = String.valueOf(evt.getOrDefault("referrer", "Direct / None"));
@@ -334,14 +338,14 @@ public class AnalyticsController {
                 .toList();
     }
 
-    // ─────────────────────────────────────────────────────────
-    // Daily Buckets — for multi-day ranges (7 days, 30 days, custom)
-    // ─────────────────────────────────────────────────────────
+    // =========================================================================
+    // Daily Buckets - for multi-day ranges (7 days, 30 days, custom)
+    // =========================================================================
 
     /**
      * Groups events into daily buckets between rangeStartMs and rangeEndMs.
      * Each bucket represents one calendar day (Vietnam timezone).
-     * Returns all days in the range, including days with zero events (for proper chart rendering).
+     * Returns all days in the range, including days with zero events.
      */
     private List<Map<String, Object>> computeDailyBuckets(List<Map<String, Object>> events, long rangeStartMs, long rangeEndMs) {
         // Build a map of date -> aggregated data
@@ -349,8 +353,23 @@ public class AnalyticsController {
         Map<String, Set<String>> dailyVisitorSets = new LinkedHashMap<>();
 
         // Pre-fill all days in range (ensures zero-value days appear on chart)
-        LocalDate startDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(rangeStartMs), ZONE_VN);
         LocalDate endDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(rangeEndMs), ZONE_VN);
+        LocalDate startDate;
+
+        if (rangeStartMs <= 0) {
+            // Safety cap for "All Time": cap to earliest event date or max 31 days ago to prevent huge bucket lists
+            long earliestTs = events.stream()
+                    .map(e -> e.get(KEY_SERVER_TIMESTAMP))
+                    .filter(Number.class::isInstance)
+                    .mapToLong(e -> ((Number) e).longValue())
+                    .min()
+                    .orElseGet(() -> System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000);
+            LocalDate earliestDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(earliestTs), ZONE_VN);
+            LocalDate maxPastDate = endDate.minusDays(30);
+            startDate = earliestDate.isBefore(maxPastDate) ? maxPastDate : earliestDate;
+        } else {
+            startDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(rangeStartMs), ZONE_VN);
+        }
 
         for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
             String key = d.format(DATE_FMT);
@@ -367,9 +386,11 @@ public class AnalyticsController {
             LocalDate eventDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(ts), ZONE_VN);
             String dateKey = eventDate.format(DATE_FMT);
 
-            dailyPvCounts.merge(dateKey, 1, Integer::sum);
-            dailyVisitorSets.computeIfAbsent(dateKey, k -> new HashSet<>())
-                    .add(String.valueOf(evt.getOrDefault(KEY_VISITOR_ID, "anon")));
+            if (dailyPvCounts.containsKey(dateKey)) {
+                dailyPvCounts.merge(dateKey, 1, Integer::sum);
+                dailyVisitorSets.computeIfAbsent(dateKey, k -> new HashSet<>())
+                        .add(String.valueOf(evt.getOrDefault(KEY_VISITOR_ID, "anon")));
+            }
         }
 
         // Build response list in chronological order
@@ -377,7 +398,6 @@ public class AnalyticsController {
         for (Map.Entry<String, Integer> entry : dailyPvCounts.entrySet()) {
             String dateKey = entry.getKey();
             Map<String, Object> bucket = new HashMap<>();
-            // Use dd/MM format for display (compact, readable on chart x-axis)
             try {
                 LocalDate d = LocalDate.parse(dateKey, DATE_FMT);
                 bucket.put("time", d.format(DISPLAY_DATE_FMT));
@@ -391,9 +411,9 @@ public class AnalyticsController {
         return buckets;
     }
 
-    // ─────────────────────────────────────────────────────────
-    // Hourly Buckets — for single-day / today view
-    // ─────────────────────────────────────────────────────────
+    // =========================================================================
+    // Hourly Buckets - for single-day / today view
+    // =========================================================================
 
     private List<Map<String, Object>> computeHourlyBuckets(List<Map<String, Object>> events, long now) {
         String[] bucketLabels = {"07:00", "11:00", "15:00", "19:00", "22:00", "02:00"};
