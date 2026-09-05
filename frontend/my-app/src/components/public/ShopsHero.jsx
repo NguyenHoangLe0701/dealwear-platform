@@ -73,6 +73,33 @@ const ShopsHero = () => {
     );
   };
 
+  const currentCityIndexRef = useRef(currentCityIndex);
+
+  useEffect(() => {
+    currentCityIndexRef.current = currentCityIndex;
+  }, [currentCityIndex]);
+
+  // 1. Clock interval — runs once on mount, reads latest city timezone via ref
+  useEffect(() => {
+    const updateTime = () => {
+      const city = cities[currentCityIndexRef.current];
+      if (!city) return;
+      const now = new Date();
+      const timeString = now.toLocaleTimeString('vi-VN', {
+        timeZone: city.timezone,
+        hour12: true,
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+      setCurrentTime(timeString);
+    };
+
+    updateTime();
+    const timeInterval = setInterval(updateTime, 1000);
+    return () => clearInterval(timeInterval);
+  }, []);
+
+  // 2. City rotation interval — rotates city every 4s
   useEffect(() => {
     const handleRotationComplete = () => {
       setCurrentCityIndex((prev) => (prev + 1) % cities.length);
@@ -93,27 +120,9 @@ const ShopsHero = () => {
       });
     };
 
-    const updateTime = () => {
-      const city = cities[currentCityIndex];
-      const now = new Date();
-      const timeString = now.toLocaleTimeString('vi-VN', {
-        timeZone: city.timezone,
-        hour12: true,
-        hour: 'numeric',
-        minute: '2-digit'
-      });
-      setCurrentTime(timeString);
-    };
-
-    updateTime();
-    const timeInterval = setInterval(updateTime, 1000);
     const cityInterval = setInterval(rotateCity, 4000);
-
-    return () => {
-      clearInterval(timeInterval);
-      clearInterval(cityInterval);
-    };
-  }, [currentCityIndex]);
+    return () => clearInterval(cityInterval);
+  }, []);
 
   useEffect(() => {
     const root = heroComponentRef.current;

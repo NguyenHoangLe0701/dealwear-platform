@@ -108,12 +108,7 @@ public class AnalyticsController {
                 });
     }
 
-    // ─────────────────────────────────────────────────────────
-    // GET /api/analytics/stats — Aggregate metrics from Redis
-    // Supports: ?days=7, ?startDate=2026-08-29&endDate=2026-09-05
-    // ─────────────────────────────────────────────────────────
-
-    @GetMapping("/stats")
+    // ───────�"    @GetMapping("/stats")
     public Mono<ResponseEntity<Map<String, Object>>> getAnalyticsStats(
             @RequestParam(required = false) Integer days,
             @RequestParam(required = false) String startDate,
@@ -138,7 +133,7 @@ public class AnalyticsController {
         final long[] timeRange = resolveTimeRange(days, startDate, endDate);
         final long rangeStartMs = timeRange[0];
         final long rangeEndMs = timeRange[1];
-        final int rangeDays = (int) Math.max(1, (rangeEndMs - rangeStartMs) / (24 * 60 * 60 * 1000L));
+        final int rangeDays = (rangeStartMs <= 0L) ? 30 : (int) Math.max(1, (rangeEndMs - rangeStartMs) / (24 * 60 * 60 * 1000L));
 
         return Mono.zip(activeUsersMono, eventsMono)
                 .map(tuple -> {
@@ -172,8 +167,34 @@ public class AnalyticsController {
             try {
                 LocalDate start = LocalDate.parse(startDate, DATE_FMT);
                 LocalDate end = LocalDate.parse(endDate, DATE_FMT);
+                if (start.isAfter(end)) {
+                    LocalDate tmp = start;
+                    start = end;
+                    end = tmp;
+                }
                 long startMs = start.atStartOfDay(ZONE_VN).toInstant().toEpochMilli();
                 // endDate is inclusive, so we set endMs to end-of-day
+                long endMs = end.plusDays(1).atStartOfDay(ZONE_VN).toInstant().toEpochMilli() - 1;
+                return new long[]{startMs, Math.min(endMs, now)};
+            } catch (DateTimeParseException e) {
+                log.warn("Invalid date format: startDate={}, endDate={}", startDate, endDate);
+            }
+        }
+
+        // Days-based range: align to start-of-day in Vietnam timezone for exact accuracy
+        if (days != null && days > 0) {
+            long startMs = java.time.ZonedDateTime.now(ZONE_VN)
+                    .minusDays(days)
+                    .toLocalDate()
+                    .atStartOfDay(ZONE_VN)
+                    .toInstant()
+                    .toEpochMilli();
+            return new long[]{startMs, now};
+        }
+
+        // Default: no filter params = all time (return everything in Redis)
+        return new long[]{0L, now};
+    }" is inclusive, so we set endMs to end-of-day
                 long endMs = end.plusDays(1).atStartOfDay(ZONE_VN).toInstant().toEpochMilli() - 1;
                 return new long[]{startMs, Math.min(endMs, now)};
             } catch (DateTimeParseException e) {
