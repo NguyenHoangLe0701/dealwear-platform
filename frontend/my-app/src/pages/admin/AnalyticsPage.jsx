@@ -17,13 +17,28 @@ import toast from 'react-hot-toast';
 const LazyAnalyticsChart = lazy(() => import('recharts').then(m => {
   const { ResponsiveContainer, LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, Legend } = m;
   return {
-    default: function AnalyticsChartInner({ data }) {
+    default: function AnalyticsChartInner({ data, bucketType }) {
+      const isDaily = bucketType === 'daily';
+      const dataCount = data?.length || 0;
+      // Rotate tick labels when there are many daily data points (e.g. 30 days)
+      const tickAngle = isDaily && dataCount > 10 ? -45 : 0;
+      const xAxisHeight = isDaily && dataCount > 10 ? 60 : 30;
       return (
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 20, right: 10, left: -20, bottom: 10 }}>
+          <LineChart data={data} margin={{ top: 20, right: 10, left: -20, bottom: isDaily && dataCount > 10 ? 20 : 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} vertical={false} />
-            <XAxis dataKey="time" tick={{ fill: '#6b7280', fontSize: 12 }} axisLine={false} tickLine={false} dy={10} />
-            <YAxis tick={{ fill: '#6b7280', fontSize: 12 }} axisLine={false} tickLine={false} dx={-10} />
+            <XAxis 
+              dataKey="time" 
+              tick={{ fill: '#6b7280', fontSize: isDaily && dataCount > 10 ? 10 : 12 }} 
+              axisLine={false} 
+              tickLine={false} 
+              dy={10}
+              angle={tickAngle}
+              textAnchor={tickAngle ? 'end' : 'middle'}
+              height={xAxisHeight}
+              interval={isDaily && dataCount > 15 ? 1 : 0}
+            />
+            <YAxis tick={{ fill: '#6b7280', fontSize: 12 }} axisLine={false} tickLine={false} dx={-10} allowDecimals={false} />
             <Tooltip
               contentStyle={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '12px', color: '#fff', fontSize: '13px' }}
             />
@@ -34,7 +49,7 @@ const LazyAnalyticsChart = lazy(() => import('recharts').then(m => {
               dataKey="visitors" 
               stroke="#3b82f6" 
               strokeWidth={3} 
-              dot={{ r: 4, fill: '#3b82f6' }} 
+              dot={{ r: isDaily && dataCount > 15 ? 2 : 4, fill: '#3b82f6' }} 
               activeDot={{ r: 7 }} 
             />
             <Line 
@@ -43,7 +58,7 @@ const LazyAnalyticsChart = lazy(() => import('recharts').then(m => {
               dataKey="pageviews" 
               stroke="#10b981" 
               strokeWidth={3} 
-              dot={{ r: 4, fill: '#10b981' }} 
+              dot={{ r: isDaily && dataCount > 15 ? 2 : 4, fill: '#10b981' }} 
               activeDot={{ r: 7 }} 
             />
           </LineChart>
@@ -64,8 +79,20 @@ const getDateRangeLabel = (range) => {
   if (range?.value === 1) return `Hôm nay (${new Date().toLocaleDateString('vi-VN')})`;
   if (range?.value === 7) return '7 ngày qua';
   if (range?.value === 30) return '30 ngày qua';
-  if (range?.value === 0) return 'Toàn thời gian';
-  return `${range.value || 1} ngày qua`;
+  if (range?.value === 0 || !range?.value) return 'Toàn thời gian';
+  return `${range.value} ngày qua`;
+};
+
+/** Build query string for analytics API calls based on dateRange state */
+const buildDateQuery = (dateRange) => {
+  if (dateRange?.type === 'custom') {
+    return `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
+  }
+  if (dateRange?.value && dateRange.value > 0) {
+    return `?days=${dateRange.value}`;
+  }
+  // value=0 means "all time" — send no params so BE returns everything
+  return '';
 };
 
 export default function AnalyticsPage() {
@@ -79,9 +106,10 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     let isMounted = true;
+    const query = buildDateQuery(dateRange);
     const fetchTrafficStats = async () => {
       try {
-        const res = await api.get('/analytics/stats');
+        const res = await api.get(`/analytics/stats${query}`);
         if (isMounted && res.data && typeof res.data === 'object') {
           setStats(prev => ({ ...prev, ...res.data }));
         }
@@ -93,18 +121,14 @@ export default function AnalyticsPage() {
     fetchTrafficStats();
     const interval = setInterval(fetchTrafficStats, 5000);
     return () => { isMounted = false; clearInterval(interval); };
-  }, []);
+  }, [dateRange]);
 
   useEffect(() => {
     // Fetch real affiliate revenue & click stats from backend DB with date filter
     let isMounted = true;
-    let query = '';
-    if (dateRange?.type === 'custom') {
-      query = `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
-    } else if (dateRange?.value > 0) {
-      query = `?days=${dateRange.value}`;
-    }
+    const query = buildDateQuery(dateRange);
 
+    setIsLoadingRevenue(true);
     api.get(`/admin/analytics/dashboard${query}`)
       .then(res => {
         if (isMounted && res.data) {
@@ -125,16 +149,11 @@ export default function AnalyticsPage() {
 
   const handleManualRefresh = async () => {
     setIsRefreshingManual(true);
-    let query = '';
-    if (dateRange?.type === 'custom') {
-      query = `?startDate=${dateRange.start}&endDate=${dateRange.end}`;
-    } else if (dateRange?.value > 0) {
-      query = `?days=${dateRange.value}`;
-    }
+    const query = buildDateQuery(dateRange);
 
     try {
       const [trafficRes, revRes] = await Promise.allSettled([
-        api.get('/analytics/stats'),
+        api.get(`/analytics/stats${query}`),
         api.get(`/admin/analytics/dashboard${query}`)
       ]);
 
@@ -263,12 +282,12 @@ export default function AnalyticsPage() {
             <Card className="lg:col-span-2 bg-white dark:bg-neutral-900 border-gray-200 dark:border-neutral-800 p-5 rounded-2xl shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-2">
-                  Biểu đồ lưu lượng truy cập (24h)
+                  Biểu đồ lưu lượng truy cập ({getDateRangeLabel(dateRange)})
                 </h3>
               </div>
               <div className="h-72 w-full">
                 <Suspense fallback={<div className="h-full flex items-center justify-center text-gray-400 text-xs">Đang tải biểu đồ...</div>}>
-                  <LazyAnalyticsChart data={stats.hourlyBuckets || []} />
+                  <LazyAnalyticsChart data={stats.hourlyBuckets || []} bucketType={stats.bucketType || 'hourly'} />
                 </Suspense>
               </div>
             </Card>
@@ -482,7 +501,7 @@ export default function AnalyticsPage() {
 
           <div className="space-y-6">
             <Card className="bg-white dark:bg-neutral-900 border-gray-200 dark:border-neutral-800 p-5 rounded-2xl space-y-4 shadow-sm">
-              <h3 className="font-bold text-sm text-gray-900 dark:text-white">Hôm nay</h3>
+              <h3 className="font-bold text-sm text-gray-900 dark:text-white">{getDateRangeLabel(dateRange)}</h3>
               <div className="grid grid-cols-2 gap-3 text-center">
                 <div className="p-3 bg-gray-50 dark:bg-neutral-800/60 border border-gray-200 dark:border-neutral-700/60 rounded-xl">
                   <Users className="w-5 h-5 text-gray-500 dark:text-neutral-400 mx-auto mb-1" />
@@ -627,13 +646,23 @@ export default function AnalyticsPage() {
                 <label htmlFor="filter-period" className="block text-gray-700 dark:text-neutral-400 mb-1 font-semibold">Khoảng thời gian</label>
                 <select 
                   id="filter-period" 
-                  value={dateRange.value || 1}
-                  onChange={(e) => setDateRange({ type: 'days', value: Number(e.target.value) })}
+                  value={dateRange.type === 'custom' ? 'custom' : (dateRange.value ?? 1)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === 'custom') {
+                      setShowFilterModal(false);
+                      setIsDateModalOpen(true);
+                    } else {
+                      setDateRange({ type: 'days', value: Number(val) });
+                    }
+                  }}
                   className="w-full bg-gray-50 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-900 dark:text-white rounded-xl p-2.5 focus:outline-none"
                 >
                   <option value={1}>Hôm nay ({new Date().toLocaleDateString('vi-VN')})</option>
                   <option value={7}>7 ngày qua</option>
                   <option value={30}>30 ngày qua</option>
+                  <option value={0}>Toàn thời gian</option>
+                  <option value="custom">Tùy chỉnh khoảng ngày...</option>
                 </select>
               </div>
               <div>

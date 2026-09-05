@@ -11,18 +11,25 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Range;
 import reactor.core.publisher.Mono;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 /**
  * Production-grade Web Analytics Controller.
- * Uses Redis as persistent event store (survives gateway restarts & supports multi-instance clusters).
- * Events are stored with a 7-day TTL and deduplicated to prevent heartbeat spam inflation.
+ * Uses Redis as persistent event store (survives gateway restarts &amp; supports multi-instance clusters).
+ * Events are stored with a 31-day TTL and deduplicated to prevent heartbeat spam inflation.
+ *
+ * Supports date-range filtering via query params: days, startDate, endDate.
+ * When range > 1 day, returns daily buckets instead of hourly buckets for meaningful multi-day charts.
  */
 @Slf4j
 @RestController
 @RequestMapping({"/api/analytics", "/api/v1/analytics"})
 @RequiredArgsConstructor
-@SuppressWarnings("java:S2143")
+@SuppressWarnings({"java:S2143", "java:S3776"})
 public class AnalyticsController {
 
     private final ReactiveStringRedisTemplate redisTemplate;
@@ -31,10 +38,10 @@ public class AnalyticsController {
     private static final String EVENTS_KEY = "dw:analytics:events";
     private static final String ACTIVE_USERS_KEY = "dw:analytics:active_users";
     private static final String DEDUP_PREFIX = "dw:analytics:dedup:";
-    private static final Duration EVENT_TTL = Duration.ofDays(7);
+    private static final Duration EVENT_TTL = Duration.ofDays(31);
     /** Minimum interval between pageview events from the same visitor on the same page */
     private static final Duration DEDUP_WINDOW = Duration.ofSeconds(30);
-    private static final long MAX_EVENTS = 5000;
+    private static final long MAX_EVENTS = 50000;
 
     private static final String PERCENT_FORMAT = "%.1f%%";
     private static final String KEY_PAGEVIEWS = "pageviews";
@@ -42,6 +49,9 @@ public class AnalyticsController {
     private static final String KEY_STATUS = "status";
     private static final String KEY_VISITOR_ID = "visitorId";
     private static final String KEY_SERVER_TIMESTAMP = "serverTimestamp";
+    private static final ZoneId ZONE_VN = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter DISPLAY_DATE_FMT = DateTimeFormatter.ofPattern("dd/MM");
 
     // ─────────────────────────────────────────────────────────
     // POST /api/analytics/track — Receive pageview beacon
@@ -100,18 +110,23 @@ public class AnalyticsController {
 
     // ─────────────────────────────────────────────────────────
     // GET /api/analytics/stats — Aggregate metrics from Redis
+    // Supports: ?days=7, ?startDate=2026-08-29&endDate=2026-09-05
     // ─────────────────────────────────────────────────────────
 
     @GetMapping("/stats")
-    public Mono<ResponseEntity<Map<String, Object>>> getAnalyticsStats() {
+    public Mono<ResponseEntity<Map<String, Object>>> getAnalyticsStats(
+            @RequestParam(required = false) Integer days,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+
         long fiveMinsAgo = System.currentTimeMillis() - 5 * 60 * 1000;
-        
-        // 1. Get active visitors from ZSET (score >= 5 minutes ago)
+
+        // 1. Get active visitors from ZSET (score >= 5 minutes ago) — always realtime
         Mono<Long> activeUsersMono = redisTemplate.opsForZSet()
                 .count(ACTIVE_USERS_KEY, Range.closed((double) fiveMinsAgo, Double.POSITIVE_INFINITY))
                 .defaultIfEmpty(0L);
 
-        // 2. Get historical events for other stats
+        // 2. Get all historical events from Redis
         Mono<List<Map<String, Object>>> eventsMono = redisTemplate.opsForList().range(EVENTS_KEY, 0, MAX_EVENTS - 1)
                 .collectList()
                 .map(rawList -> rawList.stream()
@@ -119,16 +134,78 @@ public class AnalyticsController {
                         .filter(evt -> evt != null && !evt.isEmpty())
                         .toList());
 
+        // 3. Resolve the time range boundaries
+        final long[] timeRange = resolveTimeRange(days, startDate, endDate);
+        final long rangeStartMs = timeRange[0];
+        final long rangeEndMs = timeRange[1];
+        final int rangeDays = (int) Math.max(1, (rangeEndMs - rangeStartMs) / (24 * 60 * 60 * 1000L));
+
         return Mono.zip(activeUsersMono, eventsMono)
                 .map(tuple -> {
                     long activeCount = tuple.getT1();
-                    List<Map<String, Object>> events = tuple.getT2();
-                    return ResponseEntity.ok(computeStats(events, activeCount));
+                    List<Map<String, Object>> allEvents = tuple.getT2();
+
+                    // 4. Filter events by the resolved time range
+                    List<Map<String, Object>> filteredEvents = filterEventsByTimeRange(allEvents, rangeStartMs, rangeEndMs);
+
+                    return ResponseEntity.ok(computeStats(filteredEvents, activeCount, rangeDays, rangeStartMs, rangeEndMs));
                 })
                 .onErrorResume(ex -> {
                     log.warn("Redis analytics stats error: {}", ex.getMessage());
-                    return Mono.just(ResponseEntity.ok(computeStats(Collections.emptyList(), 0L)));
+                    return Mono.just(ResponseEntity.ok(computeStats(Collections.emptyList(), 0L, 1, 0L, System.currentTimeMillis())));
                 });
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Private: Time Range Resolution
+    // ─────────────────────────────────────────────────────────
+
+    /**
+     * Resolves query parameters into [startMs, endMs] epoch boundaries.
+     * Priority: startDate+endDate (custom range) > days > default (today = 1 day).
+     */
+    private long[] resolveTimeRange(Integer days, String startDate, String endDate) {
+        long now = System.currentTimeMillis();
+
+        // Custom date range takes priority
+        if (startDate != null && !startDate.isBlank() && endDate != null && !endDate.isBlank()) {
+            try {
+                LocalDate start = LocalDate.parse(startDate, DATE_FMT);
+                LocalDate end = LocalDate.parse(endDate, DATE_FMT);
+                long startMs = start.atStartOfDay(ZONE_VN).toInstant().toEpochMilli();
+                // endDate is inclusive, so we set endMs to end-of-day
+                long endMs = end.plusDays(1).atStartOfDay(ZONE_VN).toInstant().toEpochMilli() - 1;
+                return new long[]{startMs, Math.min(endMs, now)};
+            } catch (DateTimeParseException e) {
+                log.warn("Invalid date format: startDate={}, endDate={}", startDate, endDate);
+            }
+        }
+
+        // Days-based range
+        if (days != null && days > 0) {
+            long startMs = now - ((long) days * 24 * 60 * 60 * 1000L);
+            return new long[]{startMs, now};
+        }
+
+        // Default: no filter params = all time (return everything in Redis)
+        return new long[]{0L, now};
+    }
+
+    /**
+     * Filters events list to only include events within [rangeStartMs, rangeEndMs].
+     */
+    private List<Map<String, Object>> filterEventsByTimeRange(List<Map<String, Object>> events, long rangeStartMs, long rangeEndMs) {
+        List<Map<String, Object>> filtered = new ArrayList<>();
+        for (Map<String, Object> evt : events) {
+            Object tsObj = evt.get(KEY_SERVER_TIMESTAMP);
+            if (tsObj instanceof Number number) {
+                long ts = number.longValue();
+                if (ts >= rangeStartMs && ts <= rangeEndMs) {
+                    filtered.add(evt);
+                }
+            }
+        }
+        return filtered;
     }
 
     // ─────────────────────────────────────────────────────────
@@ -143,7 +220,8 @@ public class AnalyticsController {
         }
     }
 
-    private Map<String, Object> computeStats(List<Map<String, Object>> events, long activeNowCount) {
+    private Map<String, Object> computeStats(List<Map<String, Object>> events, long activeNowCount,
+                                              int rangeDays, long rangeStartMs, long rangeEndMs) {
         long now = System.currentTimeMillis();
 
         Set<String> uniqueVisitors = new HashSet<>();
@@ -179,7 +257,16 @@ public class AnalyticsController {
         result.put("devices", computeDeviceStats(totalPageviews, deviceCounts));
         result.put("topPages", computeTopPages(pageMap, pageVisitorMap));
         result.put("referrerSources", computeReferrerSources(sourceVisitorMap));
-        result.put("hourlyBuckets", computeHourlyBuckets(events, now));
+
+        // Decide bucket type based on range length
+        if (rangeDays > 1) {
+            result.put("hourlyBuckets", computeDailyBuckets(events, rangeStartMs, rangeEndMs));
+            result.put("bucketType", "daily");
+        } else {
+            result.put("hourlyBuckets", computeHourlyBuckets(events, now));
+            result.put("bucketType", "hourly");
+        }
+
         result.put("avgTimeOnPage", computeAvgTimeOnPage(events, totalPageviews, now));
 
         return result;
@@ -226,6 +313,67 @@ public class AnalyticsController {
                 .toList();
     }
 
+    // ─────────────────────────────────────────────────────────
+    // Daily Buckets — for multi-day ranges (7 days, 30 days, custom)
+    // ─────────────────────────────────────────────────────────
+
+    /**
+     * Groups events into daily buckets between rangeStartMs and rangeEndMs.
+     * Each bucket represents one calendar day (Vietnam timezone).
+     * Returns all days in the range, including days with zero events (for proper chart rendering).
+     */
+    private List<Map<String, Object>> computeDailyBuckets(List<Map<String, Object>> events, long rangeStartMs, long rangeEndMs) {
+        // Build a map of date -> aggregated data
+        Map<String, Integer> dailyPvCounts = new LinkedHashMap<>();
+        Map<String, Set<String>> dailyVisitorSets = new LinkedHashMap<>();
+
+        // Pre-fill all days in range (ensures zero-value days appear on chart)
+        LocalDate startDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(rangeStartMs), ZONE_VN);
+        LocalDate endDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(rangeEndMs), ZONE_VN);
+
+        for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
+            String key = d.format(DATE_FMT);
+            dailyPvCounts.put(key, 0);
+            dailyVisitorSets.put(key, new HashSet<>());
+        }
+
+        // Assign each event to its calendar day
+        for (Map<String, Object> evt : events) {
+            Object tsObj = evt.get(KEY_SERVER_TIMESTAMP);
+            if (!(tsObj instanceof Number number)) continue;
+            long ts = number.longValue();
+
+            LocalDate eventDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(ts), ZONE_VN);
+            String dateKey = eventDate.format(DATE_FMT);
+
+            dailyPvCounts.merge(dateKey, 1, Integer::sum);
+            dailyVisitorSets.computeIfAbsent(dateKey, k -> new HashSet<>())
+                    .add(String.valueOf(evt.getOrDefault(KEY_VISITOR_ID, "anon")));
+        }
+
+        // Build response list in chronological order
+        List<Map<String, Object>> buckets = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : dailyPvCounts.entrySet()) {
+            String dateKey = entry.getKey();
+            Map<String, Object> bucket = new HashMap<>();
+            // Use dd/MM format for display (compact, readable on chart x-axis)
+            try {
+                LocalDate d = LocalDate.parse(dateKey, DATE_FMT);
+                bucket.put("time", d.format(DISPLAY_DATE_FMT));
+            } catch (DateTimeParseException e) {
+                bucket.put("time", dateKey);
+            }
+            bucket.put(KEY_PAGEVIEWS, entry.getValue());
+            bucket.put(KEY_VISITORS, dailyVisitorSets.getOrDefault(dateKey, Collections.emptySet()).size());
+            buckets.add(bucket);
+        }
+        return buckets;
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Hourly Buckets — for single-day / today view
+    // ─────────────────────────────────────────────────────────
+
     private List<Map<String, Object>> computeHourlyBuckets(List<Map<String, Object>> events, long now) {
         String[] bucketLabels = {"07:00", "11:00", "15:00", "19:00", "22:00", "02:00"};
         int[] pvCounts = new int[6];
@@ -235,15 +383,10 @@ public class AnalyticsController {
             bucketVisitorSets[i] = new HashSet<>();
         }
 
-        long last24h = now - 24 * 60 * 60 * 1000L;
-
         for (Map<String, Object> evt : events) {
             Object tsObj = evt.get(KEY_SERVER_TIMESTAMP);
             long ts = tsObj instanceof Number number ? number.longValue() : now;
-            if (ts < last24h) {
-                continue; // Only count events within the last 24 hours for 24h hourly buckets
-            }
-            Calendar cal = Calendar.getInstance();
+            Calendar cal = Calendar.getInstance(TimeZone.getTimeZone(ZONE_VN));
             cal.setTimeInMillis(ts);
             int hour = cal.get(Calendar.HOUR_OF_DAY);
             String vid = String.valueOf(evt.getOrDefault(KEY_VISITOR_ID, "anon"));
