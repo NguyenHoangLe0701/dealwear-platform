@@ -116,236 +116,210 @@ const ShopsHero = () => {
   }, [currentCityIndex]);
 
   useEffect(() => {
-    let logoAnim;
-    if (logoRef.current) {
-      logoAnim = gsap.fromTo(logoRef.current,
-        { y: 60, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1.5, ease: 'power4.out', delay: 0.3 }
-      );
-    }
-
     const root = heroComponentRef.current;
-    if (!root) {
-      return () => {
-        if (logoAnim) logoAnim.kill();
-      };
-    }
+    if (!root) return undefined;
 
-    let xTo, yTo, rotationYTo, rotationXTo, opacityTo;
     let idleTimer = null;
     let autoPlayInterval = null;
-    let incr = 0;
-    let oldIncrX = 0;
-    let oldIncrY = 0;
-    let indexImg = 0;
-    let lastImageTime = 0;
 
-    const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
-      const isMobile = globalThis.innerWidth <= 768;
-      // Fixed width relative to viewport keeps aspect ratio perfect and prevents bloating
-      const imgWidth = isMobile ? '35vw' : '20vw';
-
-      const image = document.createElement('img');
-      image.setAttribute('src', heroImages[indexImg]);
-      root.appendChild(image);
-      indexImg = (indexImg + 1) % heroImages.length;
-
-      Object.assign(image.style, {
-        position: 'absolute',
-        left: '0px',
-        top: '0px',
-        maxWidth: imgWidth,
-        maxHeight: isMobile ? '25vh' : '30vh',
-        width: 'auto',
-        height: 'auto',
-        objectFit: 'contain',
-        pointerEvents: 'none',
-        zIndex: '15',
-        borderRadius: '0.75rem',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
-      });
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          image.remove();
-          tl.kill();
-        },
-      });
-
-      if (isAutoPlay) {
-        // Professional, smooth floating animation for mobile autoplay
-        tl.fromTo(image, {
-          x,
-          y,
-          xPercent: -50,
-          yPercent: -50,
-          scale: 0.8,
-          opacity: 0,
-          rotation: (getSafeRandom() - 0.5) * 30,
-        }, {
-          scale: 1,
-          opacity: 1,
-          ease: 'power3.out',
-          duration: 0.8,
-        });
-
-        // Slow, graceful floating drift
-        tl.to(image, {
-          x: `+=${deltaX * 6}`,
-          y: `+=${deltaY * 6}`,
-          rotation: (getSafeRandom() - 0.5) * 20,
-          ease: 'none',
-          duration: 2.5,
-        }, '<');
-
-        // Smooth fade out
-        tl.to(image, {
-          scale: 0.85,
-          opacity: 0,
-          duration: 0.6,
-          ease: 'power2.inOut',
-        }, '-=0.6');
-
-      } else {
-        // Original snappy kinetic animation for desktop cursor trail
-        tl.fromTo(image, {
-          x,
-          y,
-          xPercent: -50 + (getSafeRandom() - 0.5) * 80,
-          yPercent: -50 + (getSafeRandom() - 0.5) * 10,
-          scaleX: 1.3,
-          scaleY: 1.3,
-          opacity: 0,
-          rotation: (getSafeRandom() - 0.5) * 20,
-        }, {
-          scaleX: 1,
-          scaleY: 1,
-          opacity: 1,
-          ease: 'elastic.out(2, 0.6)',
-          duration: 0.6,
-        });
-
-        tl.to(image, {
-          x: `+=${deltaX * 3}`,
-          y: `+=${deltaY * 3}`,
-          rotation: (getSafeRandom() - 0.5) * 20,
-          ease: 'power4.out',
-          duration: 0.5,
-        }, '<');
-
-        tl.to(image, {
-          scale: 0.5,
-          opacity: 0,
-          duration: 0.4,
-          delay: 0.8,
-          ease: 'back.in(1.5)',
-        });
+    const ctx = gsap.context(() => {
+      if (logoRef.current) {
+        gsap.fromTo(logoRef.current,
+          { y: 60, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1.5, ease: 'power4.out', delay: 0.3 }
+        );
       }
-    };
 
-    // quickTo for the Moving Visual (ht2 effect)
-    const card = movingVisualRef.current;
-    xTo = gsap.quickTo(card, "x", { duration: 1, ease: "power4" });
-    yTo = gsap.quickTo(card, "y", { duration: 1, ease: "power4" });
-    rotationYTo = gsap.quickTo(card, "rotationY", { duration: 1, ease: "power4" });
-    rotationXTo = gsap.quickTo(card, "rotationX", { duration: 1, ease: "power4" });
-    opacityTo = gsap.quickTo(card, "opacity", { duration: 0.8, ease: "power2" });
+      const card = movingVisualRef.current;
+      const xTo = gsap.quickTo(card, "x", { duration: 1, ease: "power4" });
+      const yTo = gsap.quickTo(card, "y", { duration: 1, ease: "power4" });
+      const rotationYTo = gsap.quickTo(card, "rotationY", { duration: 1, ease: "power4" });
+      const rotationXTo = gsap.quickTo(card, "rotationX", { duration: 1, ease: "power4" });
+      const opacityTo = gsap.quickTo(card, "opacity", { duration: 0.8, ease: "power2" });
 
-    let firstMove = true;
+      let incr = 0;
+      let oldIncrX = 0;
+      let oldIncrY = 0;
+      let indexImg = 0;
+      let lastImageTime = 0;
+      let firstMove = true;
 
-    // Helper for idle autoplay
-    const startIdleAutoPlay = () => {
-      if (autoPlayInterval) clearInterval(autoPlayInterval);
-      autoPlayInterval = setInterval(() => {
-        // Stop spawning if tab is inactive or mode is alternate
-        if (isAlternateMode || document.hidden) return;
+      const createMedia = (x, y, deltaX, deltaY, isAutoPlay = false) => {
+        const isMobile = globalThis.innerWidth <= 768;
+        const imgWidth = isMobile ? '35vw' : '20vw';
+
+        const image = document.createElement('img');
+        image.setAttribute('src', heroImages[indexImg]);
+        root.appendChild(image);
+        indexImg = (indexImg + 1) % heroImages.length;
+
+        Object.assign(image.style, {
+          position: 'absolute',
+          left: '0px',
+          top: '0px',
+          maxWidth: imgWidth,
+          maxHeight: isMobile ? '25vh' : '30vh',
+          width: 'auto',
+          height: 'auto',
+          objectFit: 'contain',
+          pointerEvents: 'none',
+          zIndex: '15',
+          borderRadius: '0.75rem',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
+        });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            image.remove();
+            tl.kill();
+          },
+        });
+
+        if (isAutoPlay) {
+          tl.fromTo(image, {
+            x,
+            y,
+            xPercent: -50,
+            yPercent: -50,
+            scale: 0.8,
+            opacity: 0,
+            rotation: (getSafeRandom() - 0.5) * 30,
+          }, {
+            scale: 1,
+            opacity: 1,
+            ease: 'power3.out',
+            duration: 0.8,
+          });
+
+          tl.to(image, {
+            x: `+=${deltaX * 6}`,
+            y: `+=${deltaY * 6}`,
+            rotation: (getSafeRandom() - 0.5) * 20,
+            ease: 'none',
+            duration: 2.5,
+          }, '<');
+
+          tl.to(image, {
+            scale: 0.85,
+            opacity: 0,
+            duration: 0.6,
+            ease: 'power2.inOut',
+          }, '-=0.6');
+        } else {
+          tl.fromTo(image, {
+            x,
+            y,
+            xPercent: -50 + (getSafeRandom() - 0.5) * 80,
+            yPercent: -50 + (getSafeRandom() - 0.5) * 10,
+            scaleX: 1.3,
+            scaleY: 1.3,
+            opacity: 0,
+            rotation: (getSafeRandom() - 0.5) * 20,
+          }, {
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1,
+            ease: 'elastic.out(2, 0.6)',
+            duration: 0.6,
+          });
+
+          tl.to(image, {
+            x: `+=${deltaX * 3}`,
+            y: `+=${deltaY * 3}`,
+            rotation: (getSafeRandom() - 0.5) * 20,
+            ease: 'power4.out',
+            duration: 0.5,
+          }, '<');
+
+          tl.to(image, {
+            scale: 0.5,
+            opacity: 0,
+            duration: 0.4,
+            delay: 0.8,
+            ease: 'back.in(1.5)',
+          });
+        }
+      };
+
+      const startIdleAutoPlay = () => {
+        if (autoPlayInterval) clearInterval(autoPlayInterval);
+        autoPlayInterval = setInterval(() => {
+          if (isAlternateMode || document.hidden) return;
+          const rect = root.getBoundingClientRect();
+          const randX = rect.width * (0.2 + 0.6 * getSafeRandom());
+          const randY = rect.height * (0.2 + 0.6 * getSafeRandom());
+          createMedia(randX, randY, (getSafeRandom() - 0.5) * 10, -15, true);
+        }, 1500);
+      };
+
+      const resetIdleTimer = () => {
+        if (idleTimer) clearTimeout(idleTimer);
+        if (autoPlayInterval) clearInterval(autoPlayInterval);
+
+        idleTimer = setTimeout(() => {
+          startIdleAutoPlay();
+        }, 3000);
+      };
+
+      startIdleAutoPlay();
+      resetIdleTimer();
+
+      const handlePointerMove = (e) => {
+        if (e.type.startsWith('touch')) return;
+
         const rect = root.getBoundingClientRect();
-        const randX = rect.width * (0.2 + 0.6 * getSafeRandom());
-        const randY = rect.height * (0.2 + 0.6 * getSafeRandom());
-        createMedia(randX, randY, (getSafeRandom() - 0.5) * 10, -15, true);
-      }, 1500);
-    };
+        const valX = e.clientX - rect.left;
+        const valY = e.clientY - rect.top;
 
-    const resetIdleTimer = () => {
-      if (idleTimer) clearTimeout(idleTimer);
-      if (autoPlayInterval) clearInterval(autoPlayInterval);
-      
-      // If user moves mouse, wait 3 seconds of no movement before starting autoplay again
-      idleTimer = setTimeout(() => {
-        startIdleAutoPlay();
-      }, 3000);
-    };
+        if (isAlternateMode) {
+          opacityTo(1);
+          xTo(valX - (globalThis.innerWidth * 0.1));
+          yTo(valY - (globalThis.innerWidth * 0.15));
 
-    // Start autoplay immediately on mount
-    startIdleAutoPlay();
-    resetIdleTimer();
+          const centerX = globalThis.innerWidth / 2;
+          const centerY = globalThis.innerHeight / 2;
+          rotationYTo((e.clientX - centerX) / 20);
+          rotationXTo((centerY - e.clientY) / 20);
+          return;
+        } else {
+          opacityTo(0);
+        }
 
-    const handlePointerMove = (e) => {
-      // Only process mouse events (desktop)
-      if (e.type.startsWith('touch')) return;
+        if (firstMove) {
+          firstMove = false;
+          oldIncrX = valX;
+          oldIncrY = valY;
+          return;
+        }
 
-      const rect = root.getBoundingClientRect();
-      const valX = e.clientX - rect.left;
-      const valY = e.clientY - rect.top;
+        const deltaX = valX - oldIncrX;
+        const deltaY = valY - oldIncrY;
+        incr += Math.abs(deltaX) + Math.abs(deltaY);
 
-      if (isAlternateMode) {
-        // Handle Moving Visual (ht2 effect)
-        opacityTo(1);
-        xTo(valX - (globalThis.innerWidth * 0.1)); // Center offset
-        yTo(valY - (globalThis.innerWidth * 0.15));
-        
-        const centerX = globalThis.innerWidth / 2;
-        const centerY = globalThis.innerHeight / 2;
-        rotationYTo((e.clientX - centerX) / 20);
-        rotationXTo((centerY - e.clientY) / 20);
-        return;
-      } else {
-        opacityTo(0);
-      }
+        const currentIsMobile = globalThis.innerWidth <= 768;
+        const dynamicResetDist = currentIsMobile ? globalThis.innerWidth / 10 : globalThis.innerWidth / 25;
 
-      // Handle Image Trail (logo mode)
-      if (firstMove) {
-        firstMove = false;
+        if (incr > dynamicResetDist) {
+          incr = 0;
+          const now = Date.now();
+          if (now - lastImageTime > 40) {
+            createMedia(valX, valY, deltaX, deltaY);
+            lastImageTime = now;
+          }
+        }
+
         oldIncrX = valX;
         oldIncrY = valY;
-        return;
-      }
+        resetIdleTimer();
+      };
 
-      const deltaX = valX - oldIncrX;
-      const deltaY = valY - oldIncrY;
-      incr += Math.abs(deltaX) + Math.abs(deltaY);
-
-      const currentIsMobile = globalThis.innerWidth <= 768;
-      const dynamicResetDist = currentIsMobile ? globalThis.innerWidth / 10 : globalThis.innerWidth / 25;
-
-      if (incr > dynamicResetDist) {
-        incr = 0;
-        const now = Date.now();
-        // Anti-spam: Minimum 40ms between image spawns to prevent clustering when scrolling fast
-        if (now - lastImageTime > 40) {
-          createMedia(valX, valY, deltaX, deltaY);
-          lastImageTime = now;
-        }
-      }
-
-      oldIncrX = valX;
-      oldIncrY = valY;
-      resetIdleTimer();
-    };
-
-    root.addEventListener('mousemove', handlePointerMove);
+      root.addEventListener('mousemove', handlePointerMove);
+    }, heroComponentRef);
 
     return () => {
-      clearInterval(autoPlayInterval);
-      clearTimeout(idleTimer);
-      root.removeEventListener('mousemove', handlePointerMove);
-      if (logoAnim) logoAnim.kill();
-      // Kill all quickTo tweens to prevent memory leaks
-      xTo?.tween?.kill();
-      yTo?.tween?.kill();
-      rotationYTo?.tween?.kill();
-      rotationXTo?.tween?.kill();
-      opacityTo?.tween?.kill();
+      if (autoPlayInterval) clearInterval(autoPlayInterval);
+      if (idleTimer) clearTimeout(idleTimer);
+      ctx.revert();
     };
   }, [isAlternateMode]);
 
