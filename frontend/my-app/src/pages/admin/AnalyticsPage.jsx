@@ -128,7 +128,6 @@ export default function AnalyticsPage() {
     let isMounted = true;
     const query = buildDateQuery(dateRange);
 
-    setIsLoadingRevenue(true);
     api.get(`/admin/analytics/dashboard${query}`)
       .then(res => {
         if (isMounted && res.data) {
