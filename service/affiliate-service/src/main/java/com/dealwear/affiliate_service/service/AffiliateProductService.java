@@ -240,17 +240,24 @@ public class AffiliateProductService {
             startDate = endDate.minusDays(days);
             prevEnd = startDate;
             prevStart = prevEnd.minusDays(days);
-        } else if (startDateStr != null && endDateStr != null) {
+        } else if (startDateStr != null && !startDateStr.isBlank() && endDateStr != null && !endDateStr.isBlank()) {
             try {
                 startDate = java.time.LocalDate.parse(startDateStr).atStartOfDay();
                 endDate = java.time.LocalDate.parse(endDateStr).atTime(23, 59, 59);
-                long periodDays = java.time.Duration.between(startDate.atZone(VN_ZONE), endDate.atZone(VN_ZONE)).toDays();
+                long periodDays = Math.max(1, java.time.Duration.between(startDate.atZone(VN_ZONE), endDate.atZone(VN_ZONE)).toDays());
                 prevEnd = startDate;
                 prevStart = prevEnd.minusDays(periodDays);
             } catch (Exception e) {
-                log.warn("Invalid date format. Expected YYYY-MM-DD", e);
+                log.warn("Invalid date format: startDate={}, endDate={}", startDateStr, endDateStr);
             }
+        } else if (days != null && days == 0) {
+            // "Toàn thời gian" (All time): Query everything without date boundaries
+            startDate = null;
+            endDate = null;
+            prevStart = null;
+            prevEnd = null;
         } else {
+            // Default when no params provided: 30 days
             endDate = java.time.LocalDateTime.now(VN_ZONE);
             startDate = endDate.minusDays(30);
             prevEnd = startDate;
@@ -319,26 +326,28 @@ public class AffiliateProductService {
         java.time.LocalDateTime endDate = null;
 
         if (days != null && days > 0) {
-            startDate = java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(days);
-        } else if (startDateStr != null && endDateStr != null) {
+            startDate = java.time.LocalDateTime.now(VN_ZONE).minusDays(days);
+            endDate = java.time.LocalDateTime.now(VN_ZONE);
+        } else if (startDateStr != null && !startDateStr.isBlank() && endDateStr != null && !endDateStr.isBlank()) {
             try {
                 startDate = java.time.LocalDate.parse(startDateStr).atStartOfDay();
                 endDate = java.time.LocalDate.parse(endDateStr).atTime(23, 59, 59);
             } catch (Exception e) {
-                log.warn("Invalid date format. Expected YYYY-MM-DD", e);
+                log.warn("Invalid date format: startDate={}, endDate={}", startDateStr, endDateStr);
             }
+        } else if (days != null && days == 0) {
+            // "Toàn thời gian" (All time): return all historical revenue & clicks
+            startDate = null;
+            endDate = null;
+        } else {
+            // Default when no params provided: 30 days
+            startDate = java.time.LocalDateTime.now(VN_ZONE).minusDays(30);
+            endDate = java.time.LocalDateTime.now(VN_ZONE);
         }
 
         Map<String, Object> result = new HashMap<>();
-        // If specific dates are provided, use getRevenueBetween, otherwise fallback to last 7 days logic if days is null.
-        if (startDate != null || endDate != null) {
-            result.put("revenue", orderRepository.getRevenueBetween(startDate, endDate));
-            result.put("clicks", clickLogRepository.getClicksBetween(startDate, endDate));
-        } else {
-            // Default 7 days if no params provided
-            result.put("revenue", orderRepository.getRevenueBetween(java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(7), null));
-            result.put("clicks", clickLogRepository.getClicksBetween(java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()).minusDays(7), null));
-        }
+        result.put("revenue", orderRepository.getRevenueBetween(startDate, endDate));
+        result.put("clicks", clickLogRepository.getClicksBetween(startDate, endDate));
         return result;
     }
 
