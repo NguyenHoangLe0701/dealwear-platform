@@ -494,7 +494,7 @@ export default function ProductsPage() {
       price: Number(form.price) || 0,
       originalPrice: Number(form.originalPrice) || 0,
       commission: Number(form.commission) || 0,
-      stock: Number(form.stock) || 0,
+      stock: form.stock === '' ? 999 : Number(form.stock),
       discount: Number(form.discount) || 0,
     };
 
