@@ -106,6 +106,7 @@ export default function PublicProductsPage() {
   const [isLoadingServer, setIsLoadingServer] = useState(false);
   const [categoryTree, setCategoryTree]       = useState([]);  // cây danh mục
   const [page, setPage]                       = useState(0);
+  const [totalPages, setTotalPages]           = useState(0);
 
   // Tải cây danh mục
   useEffect(() => {
@@ -135,6 +136,7 @@ export default function PublicProductsPage() {
           const respData = response.data;
           // Support both Spring Page and raw array responses
           const content = respData.content || respData.data?.content || (Array.isArray(respData) ? respData : []);
+          const total = respData.totalPages || respData.data?.totalPages || 0;
 
           // Map fields for general platform/Shopee products
           const mapped = content.map(p => ({
@@ -149,7 +151,8 @@ export default function PublicProductsPage() {
             mapped.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
           }
 
-          setServerProducts(mapped);
+          setServerProducts(prev => page === 0 ? mapped : [...prev, ...mapped]);
+          setTotalPages(total);
         }
       } catch (err) {
         console.error('Failed to fetch public products', err);
@@ -496,7 +499,7 @@ export default function PublicProductsPage() {
       {/* ══ Product Grid ══ */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         {(() => {
-          if (isLoadingServer) {
+          if (isLoadingServer && page === 0) {
             return (
               <LoadingOverlay text="ĐANG TÌM KIẾM..." fullScreen={false} />
             );
@@ -523,11 +526,26 @@ export default function PublicProductsPage() {
             );
           }
           return (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-16">
-              {serverProducts.map((product, i) => (
-                <ProductCard key={product.id} product={product} index={i} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 lg:gap-x-7 lg:gap-y-16">
+                {serverProducts.map((product, i) => (
+                  <ProductCard key={product.id} product={product} index={i} />
+                ))}
+              </div>
+
+              {page < totalPages - 1 && (
+                <div className="flex justify-center mt-12">
+                  <button
+                    type="button"
+                    onClick={() => setPage(p => p + 1)}
+                    disabled={isLoadingServer}
+                    className="px-8 py-3 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white text-[11px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-50 dark:hover:bg-surface-700 transition-colors shadow-sm disabled:opacity-50"
+                  >
+                    {isLoadingServer ? 'Đang tải...' : 'Xem thêm sản phẩm'}
+                  </button>
+                </div>
+              )}
+            </>
           );
         })()}
       </div>
