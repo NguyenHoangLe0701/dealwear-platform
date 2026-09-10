@@ -151,7 +151,12 @@ export default function PublicProductsPage() {
             mapped.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
           }
 
-          setServerProducts(prev => page === 0 ? mapped : [...prev, ...mapped]);
+          setServerProducts(prev => {
+            if (page === 0) return mapped;
+            const existingIds = new Set(prev.map(p => p.id));
+            const newProducts = mapped.filter(p => !existingIds.has(p.id));
+            return [...prev, ...newProducts];
+          });
           setTotalPages(total);
         }
       } catch (err) {
@@ -537,9 +542,10 @@ export default function PublicProductsPage() {
                 <div className="flex justify-center mt-12">
                   <button
                     type="button"
-                    onClick={() => setPage(p => p + 1)}
-                    disabled={isLoadingServer}
-                    className="px-8 py-3 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white text-[11px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-50 dark:hover:bg-surface-700 transition-colors shadow-sm disabled:opacity-50"
+                    onClick={() => {
+                      if (!isLoadingServer) setPage(p => p + 1);
+                    }}
+                    className={`px-8 py-3 bg-white dark:bg-surface-800 border border-gray-200 dark:border-surface-700 text-gray-900 dark:text-white text-[11px] font-black uppercase tracking-[0.15em] rounded-full hover:bg-gray-50 dark:hover:bg-surface-700 transition-colors shadow-sm ${isLoadingServer ? 'opacity-50 cursor-wait' : ''}`}
                   >
                     {isLoadingServer ? 'Đang tải...' : 'Xem thêm sản phẩm'}
                   </button>
