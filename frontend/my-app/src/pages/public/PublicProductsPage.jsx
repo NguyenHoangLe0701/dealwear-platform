@@ -101,6 +101,13 @@ export default function PublicProductsPage() {
     };
   }, []);
 
+  const searchInputRef = useRef(null);
+  useEffect(() => {
+    if (filterOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [filterOpen]);
+
   // Server-side state
   const [serverProducts, setServerProducts]   = useState([]);
   const [isLoadingServer, setIsLoadingServer] = useState(false);
@@ -471,7 +478,7 @@ export default function PublicProductsPage() {
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
               <input
-                ref={(el) => { if (el && document.activeElement !== el) el.focus(); }}
+                ref={searchInputRef}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
