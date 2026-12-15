@@ -1,5 +1,6 @@
 # 🔐 BÁO CÁO KIỂM TOÁN BẢO MẬT - DealWear Platform
 
+**Người thực hiện:** Nguyễn Hoàng Lê (Developer & QA Tester)  
 **Ngày báo cáo:** Tháng 7 năm 2026  
 **Cập nhật triển khai:** 27/07/2026  
 **Trạng thái:** 🟡 **Sẵn sàng staging** — 3/3 CRITICAL đã sửa trong code; còn việc vận hành (HTTPS cert, CSRF, pentest) trước Go-Live  

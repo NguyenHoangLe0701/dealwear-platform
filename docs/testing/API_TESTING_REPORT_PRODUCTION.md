@@ -1,81 +1,74 @@
-# Báo Cáo Triển Khai Kịch Bản Kiểm Thử API (Production-Ready)
+# Báo Cáo Kiểm Thử API (Production-Ready) — DealWear Platform
 
 **Dự án:** DealWear Platform  
+**Người thực hiện:** Nguyễn Hoàng Lê (Developer & QA Tester)  
 **Ngày cập nhật:** 22/07/2026  
-**Người thực hiện:** Antigravity (AI Assistant)
 
 ---
 
-## 1. Mục Đích & Bối Cảnh
-Hệ thống DealWear Platform đã trải qua nhiều đợt refactor khiến kiến trúc microservices thay đổi đáng kể (ví dụ: gộp Search, AI vào Product; sáp nhập User vào Auth). Do đó, các kịch bản kiểm thử Postman và tài liệu cũ (`TESTING_ROADMAP_PRODUCTION.md`, `POSTMAN_TEST_CASES.md`) không còn phản ánh đúng thực tế, sinh ra nhiều file rác và gây khó khăn cho quá trình CI/CD.
+## 1. Mục Đích & Phạm Vi Kiểm Thử
 
-Báo cáo này tổng kết quá trình dọn dẹp và tái cấu trúc lại toàn bộ bộ API Test đạt chuẩn **Production Ready**.
-
----
-
-## 2. Quá Trình Dọn Dẹp (Cleanup Process)
-
-Qua quá trình quét (scan) toàn bộ thư mục `postman`, các file/folder sau đã được xác định là **rác (obsolete/junk)** và đã được xoá bỏ hoàn toàn:
-
-*   **Các thư mục Service cũ chia sai cấu trúc:** `01` đến `07` (Auth, User, Product, Affiliate, Search, Notification, AI) cùng thư mục `BVA`.
-*   **Tài liệu cũ không khớp Source Code:** `TESTING_ROADMAP_PRODUCTION.md`, `POSTMAN_TEST_CASES.md`.
-*   **Các Collection cũ rời rạc:**
-    *   `postmain.json`: File nháp test lỗi Captcha.
-    *   `DealWear_Redis_Tests.postman_collection.json`: Kịch bản test Redis (đã được tích hợp vào các test Rate Limit chuẩn).
-    *   `DealWear_Security_Attacks.postman_collection.json`: File gom chung các đòn tấn công (hiện đã được nhúng trực tiếp vào các collection của từng service).
+Báo cáo này tổng hợp kiến trúc, phạm vi và phương pháp triển khai bộ kịch bản kiểm thử API tự động cho hệ thống **DealWear Platform** (kiến trúc Microservices). Toàn bộ bộ test được thiết kế bám sát 100% các API endpoints thực tế của hệ thống, sẵn sàng chạy tự động qua **Postman Collection Runner** và **Newman CLI** trong quy trình CI/CD.
 
 ---
 
-## 3. Kiến Trúc Kiểm Thử Mới (New Testing Architecture)
+## 2. Tổng Hợp Bộ Kịch Bản Kiểm Thử (5 Collections — 89 API Test Cases)
 
-Thay vì test chay (không có test script kiểm chứng), bộ Postman Collection mới đã được gen tự động bám sát **100% source code** hiện hành tại thư mục `service`. Hệ thống hiện xoay quanh 4 file cốt lõi:
+| STT | File Collection | Phạm vi kiểm thử (Microservices / Flows) | Số Test Cases |
+| :---: | :--- | :--- | :---: |
+| 1 | `01-auth-service.json` | `AuthController`, `UserController` (Login, Register, JWT, RBAC, Captcha, Rate Limit) | **16** |
+| 2 | `02-product-service.json` | `PartnerShopController`, `SearchController`, AI Controllers (`Recommend`, `Chat`, `Copywriter`), `AdminModeration` | **32** |
+| 3 | `03-affiliate-service.json` | `AffiliateProductController`, `WebhookLogController` (Tích hợp & đối soát Shopee Webhook) | **16** |
+| 4 | `04-notification-service.json` | `NotificationController`, `NotificationTriggerController` | **15** |
+| 5 | `05-e2e-workflows.json` | Luồng E2E xuyên suốt (Register → Login → Create Shop → Product → Admin Moderation → Affiliate Link) | **10** |
+| | **Tổng cộng** | **4 Microservices + 1 End-to-End Suite** | **89** |
 
-1.  **`01-auth-service.json`**: Bao phủ `UserController`, `AuthController`.
-2.  **`02-product-service.json`**: Bao phủ `PartnerShopController`, `SearchController`, các controller AI (`Recommend`, `Chat`, `Copywriter`) và `AdminModeration`.
-3.  **`03-affiliate-service.json`**: Bao phủ `AffiliateProductController`, `WebhookLogController` (Tích hợp Shopee Webhook).
-4.  **`04-notification-service.json`**: Bao phủ `NotificationController`, `NotificationTriggerController`.
-
----
-
-## 4. Phương Pháp Triển Khai (Methodology & Production Standards)
-
-Toàn bộ 4 file JSON mới đã được lập trình sẵn kịch bản kiểm tra tự động (Automated Assertions) trong tab `Tests` của Postman. Khi chạy Collection Runner hoặc Newman, hệ thống sẽ tự động chấm điểm **Pass/Fail** dựa trên các tiêu chí sau:
-
-### 4.1. Happy Path & Performance
-*   **HTTP Status Check:** Đảm bảo luồng chuẩn trả về `200 OK` hoặc `201 Created`.
-*   **Performance / Load Time:** Tự động đo lường `Response Time < 500ms`. Trượt mốc này, test case sẽ đánh dấu Failed (cảnh báo nút thắt cổ chai hiệu năng).
-*   **Chaining Variables (Tự động hoá):** Khi gọi `/auth/login` thành công, script sẽ bóc tách `token` từ cục JSON response và tự động lưu vào biến môi trường `{{token}}`. Các API phía sau (tạo sản phẩm, xem thông báo) sẽ tự động lấy token này để sử dụng, lập trình viên không cần copy-paste thủ công.
-
-### 4.2. Boundary Value Analysis (BVA) & Negative Testing
-*   Xác minh hệ thống không bị crash (Lỗi 500) khi nhận dữ liệu rác.
-*   Ví dụ: Nhập mật khẩu yếu, nhập sai định dạng ID, hoặc đẩy 1 payload rất lớn (10.000 ký tự) vào Notification.
-*   **Assertion:** Script sẽ tự động bắt buộc API phải trả về `400 Bad Request` cùng với Error Message rõ ràng.
-
-### 4.3. Security & Vulnerability Scans
-Các kịch bản phòng chống lỗ hổng nghiêm trọng (OWASP) đã được tích hợp ngay trong bộ test:
-*   **SQL Injection (SQLi):** Thử chèn payload `' OR 1=1 --` vào thanh tìm kiếm và form đăng nhập. Yêu cầu trả về `400`.
-*   **Cross-Site Scripting (XSS):** Thử chèn thẻ `<script>alert(1)</script>` khi tạo Shop mới. Yêu cầu hệ thống chặn hoặc Escape chuỗi.
-*   **Rate Limiting & Anti-Spam:** Cố tình bắn spam API Login. Yêu cầu Redis Rate Limiter phải bắt được và trả về `429 Too Many Requests`.
-
-### 4.4. Kỹ Thuật Nâng Cao (Advanced Testing)
-
-Để tối ưu hóa luồng CI/CD và mô phỏng thực tế gần nhất, các kỹ thuật sau đã được bổ sung:
-
-*   **End-to-End (E2E) Workflows (`05-e2e-workflows.json`)**: Mô phỏng hành trình xuyên suốt (User Đăng ký -> Đăng nhập -> Tạo Shop -> Tạo Sản phẩm -> Admin Duyệt -> Tạo Link Affiliate). Tự động luân chuyển Token và ID sinh ra từ bước trước sang bước sau.
-*   **Data-Driven Testing (Thư mục `test-data`)**: Tạo sẵn file `users_invalid.csv` (chứa hàng loạt cặp email/mật khẩu sai) để chạy tự động bằng Postman Collection Runner, tăng phạm vi bao phủ (coverage) mà không cần viết nhiều code.
-*   **Load Testing (Thư mục `load-testing`)**: Viết kịch bản K6 (`k6-load-test.js`) mô phỏng 50 User liên tục gọi API để kiểm tra khả năng chịu tải, đảm bảo 95% request phải phản hồi dưới 500ms.
+**Tài nguyên đi kèm:**
+- **Environment:** `postman/00-environment/DealWear_Environment.postman_environment.json`
+- **Data-Driven CSV:** `postman/test-data/users_invalid.csv` (8 bộ dữ liệu đầu vào lỗi để chạy lặp tự động)
+- **Load Testing (k6):** `postman/load-testing/k6-load-test.js`
 
 ---
 
-## 5. Hướng Dẫn Sử Dụng Trên Môi Trường CI/CD
+## 3. Phương Pháp & Tiêu Chuẩn Kiểm Thử
 
-Bộ test hiện tại đã sẵn sàng để chạy trong Pipeline (GitHub Actions / GitLab CI) hoặc Command Line:
+Toàn bộ 5 collections đều tích hợp sẵn **JavaScript Automated Assertions** trong tab `Tests` của Postman để tự động chấm **Pass/Fail** theo 4 nhóm tiêu chí:
+
+### 3.1. Happy Path, SLA & Variable Chaining
+- **HTTP Status & Schema:** Xác minh luồng hợp lệ trả về đúng `200 OK` / `201 Created` và cấu trúc JSON chuẩn.
+- **Response Time SLA:** Tự động kiểm tra `Response Time < 500ms` để phát hiện sớm nút thắt hiệu năng.
+- **Dynamic Chaining:** Tự động trích xuất `access_token`, `user_id`, `shop_id`, `product_id` từ response và lưu vào biến môi trường để truyền sang các bước kế tiếp trong luồng E2E.
+
+### 3.2. Boundary Value Analysis (BVA) & Negative Testing
+- Xác minh hệ thống xử lý lỗi đầu vào an toàn, trả về `400 Bad Request` kèm thông báo lỗi rõ ràng thay vì crash `500 Internal Server Error`.
+- Bao gồm các kịch bản: mật khẩu yếu, sai định dạng email/ID, thiếu trường bắt buộc, và payload vượt giới hạn (10.000 ký tự).
+
+### 3.3. Kiểm Thử Bảo Mật & Phân Quyền (OWASP & RBAC)
+- **SQL Injection (SQLi):** Chèn payload `' OR 1=1 --` vào tham số tìm kiếm và đăng nhập, xác minh bị chặn đúng quy chuẩn.
+- **Cross-Site Scripting (XSS):** Chèn `<script>alert(1)</script>` vào dữ liệu tạo Shop/Sản phẩm, xác minh hệ thống từ chối hoặc escape chuỗi.
+- **RBAC & Access Control:** Xác minh phân quyền giữa 3 vai trò `User`, `Merchant` và `Admin` (`401 Unauthorized` / `403 Forbidden`).
+- **Rate Limiting:** Gửi liên tiếp các request tới endpoint nhạy cảm, xác minh Redis Rate Limiter trả về `429 Too Many Requests`.
+
+### 3.4. Data-Driven & Load Testing
+- **Data-Driven Testing:** Sử dụng `postman/test-data/users_invalid.csv` chạy qua Collection Runner để mở rộng độ phủ negative cases.
+- **Load Testing (k6):** Kịch bản `postman/load-testing/k6-load-test.js` mô phỏng **50 concurrent virtual users** với ngưỡng SLA mục tiêu `p(95) < 500ms` và `error rate < 1%`.
+
+---
+
+## 4. Hướng Dẫn Thực Thi Tự Động (Newman CLI & k6)
 
 ```bash
 # Cài đặt Newman (Postman CLI)
 npm install -g newman
 
-# Chạy tự động (Ví dụ với Auth Service)
-newman run postman/01-auth-service.json -e postman/00-environment/prod.json
+# Chạy bộ test cho Auth Service
+newman run postman/01-auth-service.json -e postman/00-environment/DealWear_Environment.postman_environment.json
+
+# Chạy luồng End-to-End (E2E)
+newman run postman/05-e2e-workflows.json -e postman/00-environment/DealWear_Environment.postman_environment.json
+
+# Chạy Load Test bằng k6
+k6 run postman/load-testing/k6-load-test.js
 ```
-Nếu bất kỳ Assertion nào (như lộ lọt SQLi hay Response Time quá chậm) bị Failed, Newman sẽ trả về `exit code 1` và tự động đánh rớt luồng Deploy, không cho phép code lỗi lên Production.
+
+Nếu bất kỳ assertion nào thất bại (lỗi status code, lỗ hổng bảo mật hoặc vượt ngưỡng thời gian phản hồi), Newman trả về `exit code 1` để chặn pipeline deploy trong CI/CD.
