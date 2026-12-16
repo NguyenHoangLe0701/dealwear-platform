@@ -29,6 +29,17 @@ Hệ thống DealWear Platform đã có **nền tảng bảo mật vững chắc
 | 🟠 **HIGH** | 3 | Sprint 2 | 🟡 **2/3 xong** (CSRF chưa) |
 | 🟡 **MEDIUM** | 2 | Sprint 2–3 | 🟡 **2/2 phần lớn xong** (Secure cookie phụ thuộc env prod) |
 
+### 📸 Minh Chứng Kiểm Thử Bảo Mật & DevSecOps Quality Gate
+- **SonarQube Cloud (`main`):** Quality Gate Passed — **0 Vulnerabilities**, **Security Rating: A** (New Code & Overall Code).
+- **Postman Security & E2E Suite:** Bao phủ SQL Injection, Missing Token, Rate Limit (`429`), Missing CSRF Token, Account Lockout (Brute Force), Tampered JWT Signature, Access After Logout (Redis Blacklist) — **10/10 E2E Passed**.
+- **6-Stage DevSecOps CI/CD:** Gitleaks Secret Scan → Maven/JUnit 5 → Frontend Lint → SonarCloud → Trivy Container Scan → ArgoCD.
+
+![SonarCloud Security Rating A](../assets/SonarCloud.png)
+
+![Postman Security & E2E Test Results](../assets/postman-security-tests.jpg)
+
+![DevSecOps CI/CD Pipeline](../assets/CICD.png)
+
 ---
 
 ## 📋 TRẠNG THÁI TRIỂN KHAI & VIỆC CÒN LẠI
